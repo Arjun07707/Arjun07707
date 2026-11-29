@@ -1,77 +1,95 @@
-Plan: Stop the snake from going out of bounds
+Plan: Keep the snake inside the contribution grid
+What your screenshot shows
 
-I haven't seen your snake image, and "out of the boundary" can mean a few different things. So the plan starts with a 5-minute diagnosis, then applies the matching fix. As I understand snk's output, the snake enters and leaves through the empty margin around the contribution grid. I haven't verified that against the code, so Step 1 confirms it on your own file.
+The cyan snake segments at the far right are sitting past the last grid column, in the empty margin of the image. That fits snk's usual behavior, which I haven't verified in its code: the snake enters and leaves through the space around the grid. The docs I searched list no option to confine it, so the fix has to happen on the finished SVG, or by replacing the generator.
 
-I also found no option in the docs that confines the snake to the grid. The documented per-file options are only palette, snake colour and dot colours, and snk/svg-only is the faster SVG-only action. So the fix is to crop the finished SVG and check the README markup, not to tweak snk settings.
+There are two fixes. Start with Fix 1, and move to Fix 2 only if you want the snake to stay inside the grid at every moment.
+
+	Fix 1: Crop to the grid	Fix 2: In-grid snake generator
+Result	Margin is clipped. The snake still slides in and out across the grid's edge.	The snake never leaves the grid. It fades in and out inside it.
+Effort	About 30 min	About 2 to 3 hours
+Risk	Low	Medium (you own the path code)
+Keeps snk	Yes	No, replaces it
+
+Both keep your colours, and both keep the same output file names on the output branch, so the README snake block doesn't change.
 
 Step 0: Safety
 
-Back up README.md and snake.yml, or work on a branch. Nothing else in your README or workflows changes.
+Back up README.md and snake.yml, or work on a branch. Check the light and dark SVGs separately, since both are affected.
 
-Step 1: Diagnose (5 min)
-
-Open the generated SVG directly in a browser tab (from your output branch), then compare it with how it looks on your profile.
-
-What you see	Likely cause	Go to
-The snake leaves the grid even when the SVG is opened alone	Normal snk behavior (it starts and ends in the margin)	Step 2
-The SVG looks fine alone, but on your profile the snake leaves a card or frame	Your README wrapper or layout	Step 3
-The snake is cut off at an edge	The image box is the wrong size, or the viewBox is too tight	Step 3
-Old behavior still appears after changes	Caching, or a stale file on the output branch	Step 4
-
-While you're in the SVG source, note three things for Step 2: the root viewBox, the width and height, and the class name on the contribution-cell <rect> elements (versus the snake's own rects). Check both the light and dark files.
-
-Step 2: Crop the SVG to the grid
-
-This is the main fix. If the viewBox shows only the grid, anything the snake does outside it is clipped by the image edge, so it enters and leaves at the border instead of wandering through empty space.
-
-Add scripts/crop-snake.mjs (Node 20, no dependencies):
-Read each SVG file.
-Collect the contribution-cell rects and compute the grid's bounding box (minX, minY, maxX, maxY, using each rect's x, y, width, height).
-Rewrite the root viewBox to that box plus a small padding (about 4px), and set the root width and height to the same dimensions so the aspect ratio stays consistent.
-Leave everything else in the file alone.
-Add two steps to snake.yml, after the snk step and before the publish step:
+Fix 1: Crop the SVG to the grid
+Open the generated SVG source. Note the root viewBox, width and height, and the class on the contribution-cell <rect> elements versus the snake's own rects. I haven't seen the file, so I'm not guessing those names.
+Add scripts/crop-snake.mjs (Node 20, no dependencies). For each file, it should:
+Find the cell rects and compute their bounding box from x, y, width and height.
+Rewrite the root viewBox to that box plus about 4px of padding.
+Set the root width and height to the same dimensions.
+Leave everything else untouched.
+Add two steps to snake.yml between the snk step and the publish step:
 yaml
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Crop snake to the grid
         run: node scripts/crop-snake.mjs dist/github-contribution-grid-snake.svg dist/github-contribution-grid-snake-dark.svg
-Run the workflow from the Actions tab.
+Optional: add a short fade mask on the left and right edges inside the script, so the snake eases in and out at the border instead of being cut hard.
+Run the workflow, then check the result (Step 3 below).
 
-I haven't seen your SVG's structure, so I'm not writing the cell-matching pattern from memory. That's why Step 1 asks you to note the class names. I'll write the exact script once I see them.
+Cropping hides the margin, but the snake still crosses the grid edge. If that bothers you, go to Fix 2.
 
-Step 3: Check the README markup
+Fix 2: In-grid snake generator (the snake never leaves)
 
-Your snake block should be as simple as this, with no fixed height:
+Generate the whole animation yourself, so it only ever occupies grid cells.
 
-html
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Arjun07707/Arjun07707/output/github-contribution-grid-snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Arjun07707/Arjun07707/output/github-contribution-grid-snake.svg">
-  <img alt="Contribution snake" src="https://raw.githubusercontent.com/Arjun07707/Arjun07707/output/github-contribution-grid-snake-dark.svg" width="100%">
-</picture>
-Use width only, because a fixed height can distort or letterbox the image.
-Keep the snake out of any card or frame you built. Place it as its own block between sections.
-If you wrapped it in a custom SVG, nested images clip differently, so tell me and I'll adjust.
-Step 4: Rule out stale files
-Confirm both SVGs on the output branch were updated by the latest run.
-Make sure the dark and light URLs point to the right files and the right branch.
-GitHub caches images, so hard-refresh (Ctrl+Shift+R), or temporarily add ?v=2 to the URLs to bypass the cache.
-Step 5: Optional polish
+Data and geometry
+Fetch the contribution calendar via GraphQL with the workflow token (53 columns by 7 rows, each day's date, count and level).
+Copy the exact cell size, gap and colours from your current SVG (empty cell, the lit levels, cyan snake), so the look is identical.
+Set the viewBox to exactly the grid plus about 4px padding. No margin means nothing can appear outside.
+Path planning
+Targets: every lit cell, visited nearest-first.
+Move one cell at a time, orthogonally, using BFS to the next target while avoiding the snake's own body cells.
+Body length: 5 segments, each following the head's trail.
+If the snake is boxed in, hold position for a moment, then continue.
+Start with the head fading in at the top-left cell, and end after the last lit cell is eaten.
+Each step takes about 0.09 seconds, and there's a minimum loop of about 8 seconds. With about 20 contributions, expect a loop of roughly 10 to 25 seconds.
+Rendering and animation
+Everything shares one master loop (dur=T, repeatCount="indefinite"), so nothing drifts.
+The head and each body segment use <animateTransform type="translate"> with a values list. Segment i uses the head's list shifted by i steps (clamped at the start), so the body follows the trail smoothly.
+Each lit cell gets an <animate attributeName="fill"> that goes from lit to empty when the head arrives, and returns to lit at the end of the loop.
+The snake group fades in at the start and fades out at the end of the loop, so the restart never jumps.
+Output size is a few tens of KB.
+Wiring
 
-Cropping makes the snake appear and vanish at the frame edge. To make that softer, add a short horizontal fade mask at the left and right edges in the crop script, so the snake eases in and out. Only add this if the hard edge bothers you.
+Replace only the snk step in snake.yml with:
 
-Step 6: Verify
-[ ] Open both generated SVGs directly: nothing is drawn beyond the grid edges
-[ ] The grid isn't clipped, with all 53 columns and 7 rows fully visible
-[ ] Dark and light versions both look right
-[ ] On your live profile (hard refresh), the snake stays inside the image area
-[ ] Palette, snake colour and animation timing are unchanged
-[ ] The README diff shows no changes outside the snake block, and no workflow other than snake.yml changed
-Limits
-Cropping hides the excursion but doesn't remove it. The snake still starts and finishes off-grid, so it will seem to slide in from the edge. If you want it to stay inside the grid the whole time, that would need a custom path generator or a different animation. I'd only go that way if the cropped result still bothers you.
-Roll back by reverting the snake.yml change and rerunning the workflow.
+yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build in-grid snake
+        run: node scripts/build-snake.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: Arjun07707
+
+The script writes dist/github-contribution-grid-snake.svg and dist/github-contribution-grid-snake-dark.svg, the same names as now. The publish step to the output branch and your README stay unchanged. If the API call fails, the script exits without writing, so the last good files stay live.
+
+Step 3: Verify (both fixes)
+[ ] Open both SVGs directly: nothing is drawn outside the grid (Fix 2), or the margin is gone (Fix 1)
+[ ] All 53 columns and 7 rows are fully visible, with no clipped edge cells
+[ ] Snake colour, lit-cell colours and the dark background match what you have now
+[ ] Dark and light versions both work
+[ ] On your live profile (hard refresh, Ctrl+Shift+R) the snake stays within the grid area
+[ ] Fix 2 only: lit cells disappear as the head reaches them, and everything resets cleanly at the loop end
+[ ] The README diff shows no changes to the snake block, and no other workflow changed
+Also noticed
+
+Your screenshot shows a small visible note under the snake: "If the graphic is missing, the workflow has not produced the output branch yet — run it once from the Actions tab." It was a setup hint. Now that the graphic loads, it can be removed. I haven't touched it, since you asked for other things to stay unchanged. Tell me if you want it gone.
+
+Risks
+Cache: GitHub may show the old image for a few minutes. Hard-refresh, or add ?v=2 to the image URLs once.
+Fix 1: if the cell class pattern is wrong, the crop will be wrong, so check the output visually.
+Fix 2: the snake follows a simpler route than snk's solver. With your sparse calendar that's fine, but it won't clear every dense grid in the fewest moves.
+Rollback: revert the snake.yml change and rerun the workflow.
 Order and effort
-Diagnose (5 min)
-Crop script and workflow step (30 min)
-README check and cache (10 min)
+Fix 1: crop script and workflow step (30 min), then check
+Only if it isn't enough, Fix 2: static scene with hard-coded path (45 min), then the BFS planner (45 min), then animation and wiring (45 min)
