@@ -22,6 +22,9 @@ jobs:
     timeout-minutes: 10
 
     steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
       - name: Generate snake SVGs
         uses: Platane/snk/svg-only@v3
         with:
@@ -29,6 +32,14 @@ jobs:
           outputs: |
             dist/github-contribution-grid-snake.svg?color_snake=%233984FF&color_dots=%23EBF1FA,%23C9DCF7,%238FB8F0,%235A93EA,%233984FF
             dist/github-contribution-grid-snake-dark.svg?color_snake=%2342D9FF&color_dots=%23101827,%23173055,%231D4A85,%232A6FD6,%2342D9FF
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Crop snake to the grid
+        run: node scripts/crop-snake.mjs dist/github-contribution-grid-snake.svg dist/github-contribution-grid-snake-dark.svg
 
       - name: Publish SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v4
