@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="200" viewBox="0 0 960 200" role="img" aria-labelledby="ps-title ps-desc">
-<title id="ps-title">Playable Signal — 63 contributions across 7 active days</title>
-<desc id="ps-desc">Animated contribution grid for @Arjun07707, 2025-11-30 to 2026-11-29. A ship sweeps the year and fires at 7 busy days; each hit brightens, clears and returns. Public contributions only.</desc>
+<title id="ps-title">Playable Signal — 67 contributions across 8 active days</title>
+<desc id="ps-desc">Animated contribution grid for @Arjun07707, 2025-11-30 to 2026-11-30. A ship sweeps the year and fires at 6 busy days; each hit brightens, clears and returns. Public contributions only.</desc>
 <defs>
   <clipPath id="ps-clip"><rect x="0.5" y="0.5" width="959" height="199" rx="11.5"/></clipPath>
   <clipPath id="ps-grid-area"><rect x="137" y="56" width="686" height="100"/></clipPath>
@@ -47,299 +47,273 @@
   <text class="ps-month" x="761" y="53">Nov</text>
   <line x1="129" y1="174" x2="831" y2="174" stroke="#202C40" stroke-opacity="0.55" stroke-dasharray="2 7"/>
   <g class="ps-grid">
-    <path class="ps-empty" d="M137,62h10v10h-10zM137,75h10v10h-10zM137,88h10v10h-10zM137,101h10v10h-10zM137,114h10v10h-10zM137,127h10v10h-10zM137,140h10v10h-10zM150,62h10v10h-10zM150,75h10v10h-10zM150,88h10v10h-10zM150,101h10v10h-10zM150,114h10v10h-10zM150,127h10v10h-10zM150,140h10v10h-10zM163,62h10v10h-10zM163,75h10v10h-10zM163,88h10v10h-10zM163,101h10v10h-10zM163,114h10v10h-10zM163,127h10v10h-10zM163,140h10v10h-10zM176,62h10v10h-10zM176,75h10v10h-10zM176,88h10v10h-10zM176,101h10v10h-10zM176,114h10v10h-10zM176,127h10v10h-10zM176,140h10v10h-10zM189,62h10v10h-10zM189,75h10v10h-10zM189,88h10v10h-10zM189,101h10v10h-10zM189,114h10v10h-10zM189,127h10v10h-10zM189,140h10v10h-10zM202,62h10v10h-10zM202,75h10v10h-10zM202,88h10v10h-10zM202,101h10v10h-10zM202,114h10v10h-10zM202,127h10v10h-10zM202,140h10v10h-10zM215,62h10v10h-10zM215,75h10v10h-10zM215,88h10v10h-10zM215,101h10v10h-10zM215,114h10v10h-10zM215,127h10v10h-10zM215,140h10v10h-10zM228,62h10v10h-10zM228,75h10v10h-10zM228,88h10v10h-10zM228,101h10v10h-10zM228,114h10v10h-10zM228,127h10v10h-10zM228,140h10v10h-10zM241,62h10v10h-10zM241,75h10v10h-10zM241,88h10v10h-10zM241,101h10v10h-10zM241,114h10v10h-10zM241,127h10v10h-10zM241,140h10v10h-10zM254,62h10v10h-10zM254,75h10v10h-10zM254,88h10v10h-10zM254,101h10v10h-10zM254,114h10v10h-10zM254,127h10v10h-10zM254,140h10v10h-10zM267,62h10v10h-10zM267,75h10v10h-10zM267,88h10v10h-10zM267,101h10v10h-10zM267,114h10v10h-10zM267,127h10v10h-10zM267,140h10v10h-10zM280,62h10v10h-10zM280,75h10v10h-10zM280,88h10v10h-10zM280,101h10v10h-10zM280,114h10v10h-10zM280,127h10v10h-10zM280,140h10v10h-10zM293,62h10v10h-10zM293,75h10v10h-10zM293,88h10v10h-10zM293,101h10v10h-10zM293,114h10v10h-10zM293,127h10v10h-10zM293,140h10v10h-10zM306,62h10v10h-10zM306,75h10v10h-10zM306,88h10v10h-10zM306,101h10v10h-10zM306,114h10v10h-10zM306,127h10v10h-10zM306,140h10v10h-10zM319,62h10v10h-10zM319,75h10v10h-10zM319,88h10v10h-10zM319,101h10v10h-10zM319,114h10v10h-10zM319,127h10v10h-10zM319,140h10v10h-10zM332,62h10v10h-10zM332,75h10v10h-10zM332,88h10v10h-10zM332,101h10v10h-10zM332,114h10v10h-10zM332,127h10v10h-10zM332,140h10v10h-10zM345,62h10v10h-10zM345,75h10v10h-10zM345,88h10v10h-10zM345,101h10v10h-10zM345,114h10v10h-10zM345,127h10v10h-10zM345,140h10v10h-10zM358,62h10v10h-10zM358,75h10v10h-10zM358,88h10v10h-10zM358,101h10v10h-10zM358,114h10v10h-10zM358,127h10v10h-10zM358,140h10v10h-10zM371,62h10v10h-10zM371,75h10v10h-10zM371,88h10v10h-10zM371,101h10v10h-10zM371,114h10v10h-10zM371,127h10v10h-10zM371,140h10v10h-10zM384,62h10v10h-10zM384,75h10v10h-10zM384,88h10v10h-10zM384,101h10v10h-10zM384,114h10v10h-10zM384,127h10v10h-10zM384,140h10v10h-10zM397,62h10v10h-10zM397,75h10v10h-10zM397,88h10v10h-10zM397,101h10v10h-10zM397,114h10v10h-10zM397,127h10v10h-10zM397,140h10v10h-10zM410,62h10v10h-10zM410,75h10v10h-10zM410,88h10v10h-10zM410,101h10v10h-10zM410,114h10v10h-10zM410,127h10v10h-10zM410,140h10v10h-10zM423,62h10v10h-10zM423,75h10v10h-10zM423,88h10v10h-10zM423,101h10v10h-10zM423,114h10v10h-10zM423,127h10v10h-10zM423,140h10v10h-10zM436,62h10v10h-10zM436,75h10v10h-10zM436,88h10v10h-10zM436,101h10v10h-10zM436,114h10v10h-10zM436,127h10v10h-10zM436,140h10v10h-10zM449,62h10v10h-10zM449,75h10v10h-10zM449,88h10v10h-10zM449,101h10v10h-10zM449,114h10v10h-10zM449,127h10v10h-10zM449,140h10v10h-10zM462,62h10v10h-10zM462,75h10v10h-10zM462,88h10v10h-10zM462,101h10v10h-10zM462,114h10v10h-10zM462,127h10v10h-10zM462,140h10v10h-10zM475,62h10v10h-10zM475,75h10v10h-10zM475,88h10v10h-10zM475,101h10v10h-10zM475,114h10v10h-10zM475,127h10v10h-10zM475,140h10v10h-10zM488,62h10v10h-10zM488,75h10v10h-10zM488,88h10v10h-10zM488,101h10v10h-10zM488,114h10v10h-10zM488,127h10v10h-10zM488,140h10v10h-10zM501,62h10v10h-10zM501,75h10v10h-10zM501,88h10v10h-10zM501,101h10v10h-10zM501,114h10v10h-10zM501,127h10v10h-10zM501,140h10v10h-10zM514,62h10v10h-10zM514,75h10v10h-10zM514,88h10v10h-10zM514,101h10v10h-10zM514,114h10v10h-10zM514,127h10v10h-10zM514,140h10v10h-10zM527,62h10v10h-10zM527,75h10v10h-10zM527,88h10v10h-10zM527,101h10v10h-10zM527,114h10v10h-10zM527,127h10v10h-10zM527,140h10v10h-10zM540,62h10v10h-10zM540,75h10v10h-10zM540,88h10v10h-10zM540,101h10v10h-10zM540,114h10v10h-10zM540,127h10v10h-10zM540,140h10v10h-10zM553,62h10v10h-10zM553,75h10v10h-10zM553,88h10v10h-10zM553,101h10v10h-10zM553,114h10v10h-10zM553,127h10v10h-10zM553,140h10v10h-10zM566,62h10v10h-10zM566,75h10v10h-10zM566,88h10v10h-10zM566,101h10v10h-10zM566,114h10v10h-10zM566,127h10v10h-10zM566,140h10v10h-10zM579,62h10v10h-10zM579,75h10v10h-10zM579,88h10v10h-10zM579,101h10v10h-10zM579,114h10v10h-10zM579,127h10v10h-10zM579,140h10v10h-10zM592,62h10v10h-10zM592,75h10v10h-10zM592,88h10v10h-10zM592,101h10v10h-10zM592,114h10v10h-10zM592,127h10v10h-10zM592,140h10v10h-10zM605,62h10v10h-10zM605,75h10v10h-10zM605,88h10v10h-10zM605,101h10v10h-10zM605,114h10v10h-10zM605,127h10v10h-10zM605,140h10v10h-10zM618,62h10v10h-10zM618,75h10v10h-10zM618,88h10v10h-10zM618,101h10v10h-10zM618,114h10v10h-10zM618,127h10v10h-10zM618,140h10v10h-10zM631,62h10v10h-10zM631,75h10v10h-10zM631,88h10v10h-10zM631,101h10v10h-10zM631,114h10v10h-10zM631,127h10v10h-10zM631,140h10v10h-10zM644,62h10v10h-10zM644,75h10v10h-10zM644,88h10v10h-10zM644,101h10v10h-10zM644,114h10v10h-10zM644,127h10v10h-10zM644,140h10v10h-10zM657,62h10v10h-10zM657,75h10v10h-10zM657,88h10v10h-10zM657,101h10v10h-10zM657,114h10v10h-10zM657,127h10v10h-10zM657,140h10v10h-10zM670,62h10v10h-10zM670,75h10v10h-10zM670,88h10v10h-10zM670,101h10v10h-10zM670,114h10v10h-10zM670,127h10v10h-10zM670,140h10v10h-10zM683,62h10v10h-10zM683,75h10v10h-10zM683,88h10v10h-10zM683,101h10v10h-10zM683,114h10v10h-10zM683,127h10v10h-10zM683,140h10v10h-10zM696,62h10v10h-10zM696,75h10v10h-10zM696,88h10v10h-10zM696,101h10v10h-10zM696,114h10v10h-10zM696,127h10v10h-10zM696,140h10v10h-10zM709,62h10v10h-10zM709,75h10v10h-10zM709,88h10v10h-10zM709,101h10v10h-10zM709,114h10v10h-10zM709,127h10v10h-10zM709,140h10v10h-10zM722,62h10v10h-10zM722,75h10v10h-10zM722,88h10v10h-10zM722,101h10v10h-10zM722,114h10v10h-10zM722,127h10v10h-10zM722,140h10v10h-10zM735,62h10v10h-10zM735,75h10v10h-10zM735,88h10v10h-10zM735,101h10v10h-10zM735,114h10v10h-10zM735,127h10v10h-10zM735,140h10v10h-10zM748,62h10v10h-10zM748,75h10v10h-10zM748,88h10v10h-10zM748,101h10v10h-10zM748,114h10v10h-10zM748,127h10v10h-10zM748,140h10v10h-10zM761,62h10v10h-10zM761,75h10v10h-10zM761,88h10v10h-10zM761,101h10v10h-10zM761,114h10v10h-10zM761,127h10v10h-10zM761,140h10v10h-10zM774,62h10v10h-10zM774,75h10v10h-10zM774,88h10v10h-10zM774,101h10v10h-10zM774,114h10v10h-10zM774,127h10v10h-10zM774,140h10v10h-10zM787,62h10v10h-10zM787,75h10v10h-10zM787,88h10v10h-10zM787,101h10v10h-10zM787,114h10v10h-10zM787,127h10v10h-10zM787,140h10v10h-10zM800,62h10v10h-10zM800,75h10v10h-10zM800,88h10v10h-10zM800,101h10v10h-10zM800,114h10v10h-10zM800,127h10v10h-10zM800,140h10v10h-10zM813,62h10v10h-10z"/>
-    
+    <path class="ps-empty" d="M137,62h10v10h-10zM137,75h10v10h-10zM137,88h10v10h-10zM137,101h10v10h-10zM137,114h10v10h-10zM137,127h10v10h-10zM137,140h10v10h-10zM150,62h10v10h-10zM150,75h10v10h-10zM150,88h10v10h-10zM150,101h10v10h-10zM150,114h10v10h-10zM150,127h10v10h-10zM150,140h10v10h-10zM163,62h10v10h-10zM163,75h10v10h-10zM163,88h10v10h-10zM163,101h10v10h-10zM163,114h10v10h-10zM163,127h10v10h-10zM163,140h10v10h-10zM176,62h10v10h-10zM176,75h10v10h-10zM176,88h10v10h-10zM176,101h10v10h-10zM176,114h10v10h-10zM176,127h10v10h-10zM176,140h10v10h-10zM189,62h10v10h-10zM189,75h10v10h-10zM189,88h10v10h-10zM189,101h10v10h-10zM189,114h10v10h-10zM189,127h10v10h-10zM189,140h10v10h-10zM202,62h10v10h-10zM202,75h10v10h-10zM202,88h10v10h-10zM202,101h10v10h-10zM202,114h10v10h-10zM202,127h10v10h-10zM202,140h10v10h-10zM215,62h10v10h-10zM215,75h10v10h-10zM215,88h10v10h-10zM215,101h10v10h-10zM215,114h10v10h-10zM215,127h10v10h-10zM215,140h10v10h-10zM228,62h10v10h-10zM228,75h10v10h-10zM228,88h10v10h-10zM228,101h10v10h-10zM228,114h10v10h-10zM228,127h10v10h-10zM228,140h10v10h-10zM241,62h10v10h-10zM241,75h10v10h-10zM241,88h10v10h-10zM241,101h10v10h-10zM241,114h10v10h-10zM241,127h10v10h-10zM241,140h10v10h-10zM254,62h10v10h-10zM254,75h10v10h-10zM254,88h10v10h-10zM254,101h10v10h-10zM254,114h10v10h-10zM254,127h10v10h-10zM254,140h10v10h-10zM267,62h10v10h-10zM267,75h10v10h-10zM267,88h10v10h-10zM267,101h10v10h-10zM267,114h10v10h-10zM267,127h10v10h-10zM267,140h10v10h-10zM280,62h10v10h-10zM280,75h10v10h-10zM280,88h10v10h-10zM280,101h10v10h-10zM280,114h10v10h-10zM280,127h10v10h-10zM280,140h10v10h-10zM293,62h10v10h-10zM293,75h10v10h-10zM293,88h10v10h-10zM293,101h10v10h-10zM293,114h10v10h-10zM293,127h10v10h-10zM293,140h10v10h-10zM306,62h10v10h-10zM306,75h10v10h-10zM306,88h10v10h-10zM306,101h10v10h-10zM306,114h10v10h-10zM306,127h10v10h-10zM306,140h10v10h-10zM319,62h10v10h-10zM319,75h10v10h-10zM319,88h10v10h-10zM319,101h10v10h-10zM319,114h10v10h-10zM319,127h10v10h-10zM319,140h10v10h-10zM332,62h10v10h-10zM332,75h10v10h-10zM332,88h10v10h-10zM332,101h10v10h-10zM332,114h10v10h-10zM332,127h10v10h-10zM332,140h10v10h-10zM345,62h10v10h-10zM345,75h10v10h-10zM345,88h10v10h-10zM345,101h10v10h-10zM345,114h10v10h-10zM345,127h10v10h-10zM345,140h10v10h-10zM358,62h10v10h-10zM358,75h10v10h-10zM358,88h10v10h-10zM358,101h10v10h-10zM358,114h10v10h-10zM358,127h10v10h-10zM358,140h10v10h-10zM371,62h10v10h-10zM371,75h10v10h-10zM371,88h10v10h-10zM371,101h10v10h-10zM371,114h10v10h-10zM371,127h10v10h-10zM371,140h10v10h-10zM384,62h10v10h-10zM384,75h10v10h-10zM384,88h10v10h-10zM384,101h10v10h-10zM384,114h10v10h-10zM384,127h10v10h-10zM384,140h10v10h-10zM397,62h10v10h-10zM397,75h10v10h-10zM397,88h10v10h-10zM397,101h10v10h-10zM397,114h10v10h-10zM397,127h10v10h-10zM397,140h10v10h-10zM410,62h10v10h-10zM410,75h10v10h-10zM410,88h10v10h-10zM410,101h10v10h-10zM410,114h10v10h-10zM410,127h10v10h-10zM410,140h10v10h-10zM423,62h10v10h-10zM423,75h10v10h-10zM423,88h10v10h-10zM423,101h10v10h-10zM423,114h10v10h-10zM423,127h10v10h-10zM423,140h10v10h-10zM436,62h10v10h-10zM436,75h10v10h-10zM436,88h10v10h-10zM436,101h10v10h-10zM436,114h10v10h-10zM436,127h10v10h-10zM436,140h10v10h-10zM449,62h10v10h-10zM449,75h10v10h-10zM449,88h10v10h-10zM449,101h10v10h-10zM449,114h10v10h-10zM449,127h10v10h-10zM449,140h10v10h-10zM462,62h10v10h-10zM462,75h10v10h-10zM462,88h10v10h-10zM462,101h10v10h-10zM462,114h10v10h-10zM462,127h10v10h-10zM462,140h10v10h-10zM475,62h10v10h-10zM475,75h10v10h-10zM475,88h10v10h-10zM475,101h10v10h-10zM475,114h10v10h-10zM475,127h10v10h-10zM475,140h10v10h-10zM488,62h10v10h-10zM488,75h10v10h-10zM488,88h10v10h-10zM488,101h10v10h-10zM488,114h10v10h-10zM488,127h10v10h-10zM488,140h10v10h-10zM501,62h10v10h-10zM501,75h10v10h-10zM501,88h10v10h-10zM501,101h10v10h-10zM501,114h10v10h-10zM501,127h10v10h-10zM501,140h10v10h-10zM514,62h10v10h-10zM514,75h10v10h-10zM514,88h10v10h-10zM514,101h10v10h-10zM514,114h10v10h-10zM514,127h10v10h-10zM514,140h10v10h-10zM527,62h10v10h-10zM527,75h10v10h-10zM527,88h10v10h-10zM527,101h10v10h-10zM527,114h10v10h-10zM527,127h10v10h-10zM527,140h10v10h-10zM540,62h10v10h-10zM540,75h10v10h-10zM540,88h10v10h-10zM540,101h10v10h-10zM540,114h10v10h-10zM540,127h10v10h-10zM540,140h10v10h-10zM553,62h10v10h-10zM553,75h10v10h-10zM553,88h10v10h-10zM553,101h10v10h-10zM553,114h10v10h-10zM553,127h10v10h-10zM553,140h10v10h-10zM566,62h10v10h-10zM566,75h10v10h-10zM566,88h10v10h-10zM566,101h10v10h-10zM566,114h10v10h-10zM566,127h10v10h-10zM566,140h10v10h-10zM579,62h10v10h-10zM579,75h10v10h-10zM579,88h10v10h-10zM579,101h10v10h-10zM579,114h10v10h-10zM579,127h10v10h-10zM579,140h10v10h-10zM592,62h10v10h-10zM592,75h10v10h-10zM592,88h10v10h-10zM592,101h10v10h-10zM592,114h10v10h-10zM592,127h10v10h-10zM592,140h10v10h-10zM605,62h10v10h-10zM605,75h10v10h-10zM605,88h10v10h-10zM605,101h10v10h-10zM605,114h10v10h-10zM605,127h10v10h-10zM605,140h10v10h-10zM618,62h10v10h-10zM618,75h10v10h-10zM618,88h10v10h-10zM618,101h10v10h-10zM618,114h10v10h-10zM618,127h10v10h-10zM618,140h10v10h-10zM631,62h10v10h-10zM631,75h10v10h-10zM631,88h10v10h-10zM631,101h10v10h-10zM631,114h10v10h-10zM631,127h10v10h-10zM631,140h10v10h-10zM644,62h10v10h-10zM644,75h10v10h-10zM644,88h10v10h-10zM644,101h10v10h-10zM644,114h10v10h-10zM644,127h10v10h-10zM644,140h10v10h-10zM657,62h10v10h-10zM657,75h10v10h-10zM657,88h10v10h-10zM657,101h10v10h-10zM657,114h10v10h-10zM657,127h10v10h-10zM657,140h10v10h-10zM670,62h10v10h-10zM670,75h10v10h-10zM670,88h10v10h-10zM670,101h10v10h-10zM670,114h10v10h-10zM670,127h10v10h-10zM670,140h10v10h-10zM683,62h10v10h-10zM683,75h10v10h-10zM683,88h10v10h-10zM683,101h10v10h-10zM683,114h10v10h-10zM683,127h10v10h-10zM683,140h10v10h-10zM696,62h10v10h-10zM696,75h10v10h-10zM696,88h10v10h-10zM696,101h10v10h-10zM696,114h10v10h-10zM696,127h10v10h-10zM696,140h10v10h-10zM709,62h10v10h-10zM709,75h10v10h-10zM709,88h10v10h-10zM709,101h10v10h-10zM709,114h10v10h-10zM709,127h10v10h-10zM709,140h10v10h-10zM722,62h10v10h-10zM722,75h10v10h-10zM722,88h10v10h-10zM722,101h10v10h-10zM722,114h10v10h-10zM722,127h10v10h-10zM722,140h10v10h-10zM735,62h10v10h-10zM735,75h10v10h-10zM735,88h10v10h-10zM735,101h10v10h-10zM735,114h10v10h-10zM735,127h10v10h-10zM735,140h10v10h-10zM748,62h10v10h-10zM748,75h10v10h-10zM748,88h10v10h-10zM748,101h10v10h-10zM748,114h10v10h-10zM748,127h10v10h-10zM748,140h10v10h-10zM761,62h10v10h-10zM761,75h10v10h-10zM761,88h10v10h-10zM761,101h10v10h-10zM761,114h10v10h-10zM761,127h10v10h-10zM761,140h10v10h-10zM774,62h10v10h-10zM774,75h10v10h-10zM774,88h10v10h-10zM774,101h10v10h-10zM774,114h10v10h-10zM774,127h10v10h-10zM774,140h10v10h-10zM787,62h10v10h-10zM787,75h10v10h-10zM787,88h10v10h-10zM787,101h10v10h-10zM787,114h10v10h-10zM787,127h10v10h-10zM787,140h10v10h-10zM800,62h10v10h-10zM800,75h10v10h-10zM800,88h10v10h-10zM800,101h10v10h-10zM800,114h10v10h-10zM800,127h10v10h-10zM800,140h10v10h-10zM813,62h10v10h-10zM813,75h10v10h-10z"/>
+    <path class="ps-level-1" d="M800,75h10v10h-10z"/>
+    <path class="ps-level-2" d="M800,101h10v10h-10z"/>
   </g>
   
   <g class="ps-target">
       <rect x="774" y="127" width="10" height="10" fill="#26a641" opacity="1">
-        <animate attributeName="fill" keyTimes="0;0.118399;0.123509;0.138842;0.863714;0.889267;1" values="#26a641;#26a641;#d7ffe2;#10151C;#10151C;#26a641;#26a641" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.118399;0.123509;0.138842;0.863714;0.889267;1" values="1;1;1;0;0;1;1" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="fill" keyTimes="0;0.119416;0.12457;0.140034;0.862543;0.888316;1" values="#26a641;#26a641;#d7ffe2;#10151C;#10151C;#26a641;#26a641" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.119416;0.12457;0.140034;0.862543;0.888316;1" values="1;1;1;0;0;1;1" dur="11.64s" repeatCount="indefinite"/>
       </rect>
       <circle class="ps-reticle" cx="779" cy="132" r="9" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.034072;0.037479;0.055366;1" values="19.8;19.8;9;9;9" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.034072;0.037479;0.055366;1" values="0;0;0.85;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.034364;0.037801;0.055842;1" values="19.8;19.8;9;9;9" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.034364;0.037801;0.055842;1" values="0;0;0.85;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <circle class="ps-ring" cx="779" cy="132" r="4" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.118399;0.125213;0.156729;1" values="4;4;14;14;14" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.118399;0.125213;0.156729;1" values="0;0;0.8;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.119416;0.126289;0.158076;1" values="4;4;14;14;14" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.119416;0.126289;0.158076;1" values="0;0;0.8;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <g transform="translate(779 132)">
         <g opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.118399;0.122658;0.15247;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.118399;0.122658;0.15247;1" values="0.2;0.2;1;1;1" dur="11.74s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" keyTimes="0;0.119416;0.123711;0.15378;1" values="0;0;0.9;0;0" dur="11.64s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.119416;0.123711;0.15378;1" values="0.2;0.2;1;1;1" dur="11.64s" repeatCount="indefinite"/>
           <use href="#ps-sparks"/>
         </g>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.055366;0.070698;1" values="779,167;779,167;779,132;779,132" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.055366;0.05707;0.068995;0.070698;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.055842;0.071306;1" values="779,167;779,167;779,132;779,132" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.055842;0.05756;0.069588;0.071306;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.079216;0.094549;1" values="779,167;779,167;779,132;779,132" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.079216;0.08092;0.092845;0.094549;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.079897;0.095361;1" values="779,167;779,167;779,132;779,132" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.079897;0.081615;0.093643;0.095361;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.103066;0.118399;1" values="779,167;779,167;779,132;779,132" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.103066;0.10477;0.116695;0.118399;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.103952;0.119416;1" values="779,167;779,167;779,132;779,132" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.103952;0.10567;0.117698;0.119416;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0004
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.034072;0.199319;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.034364;0.201031;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
       <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 13 · 4 contributions
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.034072;0.156729;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </text>
-    </g>
-  <g class="ps-target">
-      <rect x="800" y="75" width="10" height="10" fill="#0e4429" opacity="1">
-        <animate attributeName="fill" keyTimes="0;0.235945;0.241056;0.256388;0.867973;0.893526;1" values="#0e4429;#0e4429;#d7ffe2;#10151C;#10151C;#0e4429;#0e4429" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.235945;0.241056;0.256388;0.867973;0.893526;1" values="1;1;1;0;0;1;1" dur="11.74s" repeatCount="indefinite"/>
-      </rect>
-      <circle class="ps-reticle" cx="805" cy="80" r="9" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.199319;0.202726;0.220613;1" values="19.8;19.8;9;9;9" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.199319;0.202726;0.220613;1" values="0;0;0.85;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </circle>
-      <circle class="ps-ring" cx="805" cy="80" r="4" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.235945;0.24276;0.274276;1" values="4;4;14;14;14" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.235945;0.24276;0.274276;1" values="0;0;0.8;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </circle>
-      <g transform="translate(805 80)">
-        <g opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.235945;0.240204;0.270017;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.235945;0.240204;0.270017;1" values="0.2;0.2;1;1;1" dur="11.74s" repeatCount="indefinite"/>
-          <use href="#ps-sparks"/>
-        </g>
-      </g>
-      <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.220613;0.235945;1" values="805,167;805,167;805,80;805,80" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.220613;0.222317;0.234242;0.235945;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
-        <use href="#ps-bolt"/>
-      </g>
-      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0005
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.199319;0.274276;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </text>
-      <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 23 · 1 contribution
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.199319;0.274276;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.034364;0.158076;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
     </g>
   <g class="ps-target">
       <rect x="800" y="88" width="10" height="10" fill="#39d353" opacity="1">
-        <animate attributeName="fill" keyTimes="0;0.358603;0.363714;0.379046;0.872232;0.897785;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.358603;0.363714;0.379046;0.872232;0.897785;1" values="1;1;1;0;0;1;1" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="fill" keyTimes="0;0.286082;0.291237;0.306701;0.866838;0.892612;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.286082;0.291237;0.306701;0.866838;0.892612;1" values="1;1;1;0;0;1;1" dur="11.64s" repeatCount="indefinite"/>
       </rect>
       <circle class="ps-reticle" cx="805" cy="93" r="9" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.274276;0.277683;0.295571;1" values="19.8;19.8;9;9;9" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.274276;0.277683;0.295571;1" values="0;0;0.85;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.201031;0.204467;0.222509;1" values="19.8;19.8;9;9;9" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.201031;0.204467;0.222509;1" values="0;0;0.85;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <circle class="ps-ring" cx="805" cy="93" r="4" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.358603;0.365417;0.396934;1" values="4;4;14;14;14" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.358603;0.365417;0.396934;1" values="0;0;0.8;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.286082;0.292955;0.324742;1" values="4;4;14;14;14" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.286082;0.292955;0.324742;1" values="0;0;0.8;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <g transform="translate(805 93)">
         <g opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.358603;0.362862;0.392675;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.358603;0.362862;0.392675;1" values="0.2;0.2;1;1;1" dur="11.74s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" keyTimes="0;0.286082;0.290378;0.320447;1" values="0;0;0.9;0;0" dur="11.64s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.286082;0.290378;0.320447;1" values="0.2;0.2;1;1;1" dur="11.64s" repeatCount="indefinite"/>
           <use href="#ps-sparks"/>
         </g>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.295571;0.310903;1" values="805,167;805,167;805,93;805,93" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.295571;0.297274;0.309199;0.310903;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.222509;0.237973;1" values="805,167;805,167;805,93;805,93" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.222509;0.224227;0.236254;0.237973;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.319421;0.334753;1" values="805,167;805,167;805,93;805,93" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.319421;0.321124;0.333049;0.334753;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.246564;0.262027;1" values="805,167;805,167;805,93;805,93" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.246564;0.248282;0.260309;0.262027;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.343271;0.358603;1" values="805,167;805,167;805,93;805,93" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.343271;0.344974;0.356899;0.358603;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.270619;0.286082;1" values="805,167;805,167;805,93;805,93" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.270619;0.272337;0.284364;0.286082;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
-      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0017
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.274276;0.396934;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0016
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.201031;0.324742;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
       <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 24 · 12 contributions
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.274276;0.396934;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </text>
-    </g>
-  <g class="ps-target">
-      <rect x="800" y="101" width="10" height="10" fill="#006d32" opacity="1">
-        <animate attributeName="fill" keyTimes="0;0.457411;0.462521;0.477853;0.876491;0.902044;1" values="#006d32;#006d32;#d7ffe2;#10151C;#10151C;#006d32;#006d32" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.457411;0.462521;0.477853;0.876491;0.902044;1" values="1;1;1;0;0;1;1" dur="11.74s" repeatCount="indefinite"/>
-      </rect>
-      <circle class="ps-reticle" cx="805" cy="106" r="9" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.396934;0.400341;0.418228;1" values="19.8;19.8;9;9;9" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.396934;0.400341;0.418228;1" values="0;0;0.85;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </circle>
-      <circle class="ps-ring" cx="805" cy="106" r="4" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.457411;0.464225;0.495741;1" values="4;4;14;14;14" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.457411;0.464225;0.495741;1" values="0;0;0.8;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </circle>
-      <g transform="translate(805 106)">
-        <g opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.457411;0.46167;0.491482;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.457411;0.46167;0.491482;1" values="0.2;0.2;1;1;1" dur="11.74s" repeatCount="indefinite"/>
-          <use href="#ps-sparks"/>
-        </g>
-      </g>
-      <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.418228;0.43356;1" values="805,167;805,167;805,106;805,106" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.418228;0.419932;0.431857;0.43356;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
-        <use href="#ps-bolt"/>
-      </g>
-      <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.442078;0.457411;1" values="805,167;805,167;805,106;805,106" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.442078;0.443782;0.455707;0.457411;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
-        <use href="#ps-bolt"/>
-      </g>
-      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0020
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.396934;0.495741;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
-      </text>
-      <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 25 · 3 contributions
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.396934;0.495741;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.201031;0.324742;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
     </g>
   <g class="ps-target">
       <rect x="800" y="114" width="10" height="10" fill="#39d353" opacity="1">
-        <animate attributeName="fill" keyTimes="0;0.580068;0.585179;0.600511;0.88075;0.906303;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.580068;0.585179;0.600511;0.88075;0.906303;1" values="1;1;1;0;0;1;1" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="fill" keyTimes="0;0.409794;0.414948;0.430412;0.871134;0.896907;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.409794;0.414948;0.430412;0.871134;0.896907;1" values="1;1;1;0;0;1;1" dur="11.64s" repeatCount="indefinite"/>
       </rect>
       <circle class="ps-reticle" cx="805" cy="119" r="9" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.495741;0.499148;0.517036;1" values="19.8;19.8;9;9;9" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.495741;0.499148;0.517036;1" values="0;0;0.85;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.324742;0.328179;0.34622;1" values="19.8;19.8;9;9;9" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.324742;0.328179;0.34622;1" values="0;0;0.85;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <circle class="ps-ring" cx="805" cy="119" r="4" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.580068;0.586882;0.618399;1" values="4;4;14;14;14" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.580068;0.586882;0.618399;1" values="0;0;0.8;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.409794;0.416667;0.448454;1" values="4;4;14;14;14" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.409794;0.416667;0.448454;1" values="0;0;0.8;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <g transform="translate(805 119)">
         <g opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.580068;0.584327;0.61414;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.580068;0.584327;0.61414;1" values="0.2;0.2;1;1;1" dur="11.74s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" keyTimes="0;0.409794;0.414089;0.444158;1" values="0;0;0.9;0;0" dur="11.64s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.409794;0.414089;0.444158;1" values="0.2;0.2;1;1;1" dur="11.64s" repeatCount="indefinite"/>
           <use href="#ps-sparks"/>
         </g>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.517036;0.532368;1" values="805,167;805,167;805,119;805,119" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.517036;0.518739;0.530664;0.532368;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.34622;0.361684;1" values="805,167;805,167;805,119;805,119" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.34622;0.347938;0.359966;0.361684;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.540886;0.556218;1" values="805,167;805,167;805,119;805,119" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.540886;0.542589;0.554514;0.556218;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.370275;0.385739;1" values="805,167;805,167;805,119;805,119" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.370275;0.371993;0.384021;0.385739;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.564736;0.580068;1" values="805,167;805,167;805,119;805,119" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.564736;0.56644;0.578365;0.580068;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.39433;0.409794;1" values="805,167;805,167;805,119;805,119" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.39433;0.396048;0.408076;0.409794;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
-      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0049
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.495741;0.618399;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0045
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.324742;0.448454;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
       <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 26 · 29 contributions
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.495741;0.618399;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.324742;0.448454;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
     </g>
   <g class="ps-target">
       <rect x="800" y="127" width="10" height="10" fill="#39d353" opacity="1">
-        <animate attributeName="fill" keyTimes="0;0.702726;0.707836;0.723169;0.885009;0.910562;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.702726;0.707836;0.723169;0.885009;0.910562;1" values="1;1;1;0;0;1;1" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="fill" keyTimes="0;0.533505;0.53866;0.554124;0.87543;0.901203;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.533505;0.53866;0.554124;0.87543;0.901203;1" values="1;1;1;0;0;1;1" dur="11.64s" repeatCount="indefinite"/>
       </rect>
       <circle class="ps-reticle" cx="805" cy="132" r="9" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.618399;0.621806;0.639693;1" values="19.8;19.8;9;9;9" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.618399;0.621806;0.639693;1" values="0;0;0.85;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.448454;0.45189;0.469931;1" values="19.8;19.8;9;9;9" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.448454;0.45189;0.469931;1" values="0;0;0.85;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <circle class="ps-ring" cx="805" cy="132" r="4" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.702726;0.70954;0.741056;1" values="4;4;14;14;14" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.702726;0.70954;0.741056;1" values="0;0;0.8;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.533505;0.540378;0.572165;1" values="4;4;14;14;14" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.533505;0.540378;0.572165;1" values="0;0;0.8;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <g transform="translate(805 132)">
         <g opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.702726;0.706985;0.736797;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.702726;0.706985;0.736797;1" values="0.2;0.2;1;1;1" dur="11.74s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" keyTimes="0;0.533505;0.537801;0.567869;1" values="0;0;0.9;0;0" dur="11.64s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.533505;0.537801;0.567869;1" values="0.2;0.2;1;1;1" dur="11.64s" repeatCount="indefinite"/>
           <use href="#ps-sparks"/>
         </g>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.639693;0.655026;1" values="805,167;805,167;805,132;805,132" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.639693;0.641397;0.653322;0.655026;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.469931;0.485395;1" values="805,167;805,167;805,132;805,132" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.469931;0.471649;0.483677;0.485395;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.663543;0.678876;1" values="805,167;805,167;805,132;805,132" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.663543;0.665247;0.677172;0.678876;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.493986;0.50945;1" values="805,167;805,167;805,132;805,132" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.493986;0.495704;0.507732;0.50945;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.687394;0.702726;1" values="805,167;805,167;805,132;805,132" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.687394;0.689097;0.701022;0.702726;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.518041;0.533505;1" values="805,167;805,167;805,132;805,132" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.518041;0.519759;0.531787;0.533505;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
-      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0055
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.618399;0.741056;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0051
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.448454;0.572165;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
       <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 27 · 6 contributions
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.618399;0.741056;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.448454;0.572165;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
     </g>
   <g class="ps-target">
       <rect x="800" y="140" width="10" height="10" fill="#39d353" opacity="1">
-        <animate attributeName="fill" keyTimes="0;0.825383;0.830494;0.845826;0.889267;0.914821;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.825383;0.830494;0.845826;0.889267;0.914821;1" values="1;1;1;0;0;1;1" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="fill" keyTimes="0;0.657216;0.662371;0.677835;0.879725;0.905498;1" values="#39d353;#39d353;#d7ffe2;#10151C;#10151C;#39d353;#39d353" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.657216;0.662371;0.677835;0.879725;0.905498;1" values="1;1;1;0;0;1;1" dur="11.64s" repeatCount="indefinite"/>
       </rect>
       <circle class="ps-reticle" cx="805" cy="145" r="9" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.741056;0.744463;0.762351;1" values="19.8;19.8;9;9;9" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.741056;0.744463;0.762351;1" values="0;0;0.85;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.572165;0.575601;0.593643;1" values="19.8;19.8;9;9;9" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.572165;0.575601;0.593643;1" values="0;0;0.85;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <circle class="ps-ring" cx="805" cy="145" r="4" opacity="0">
-        <animate attributeName="r" keyTimes="0;0.825383;0.832198;0.863714;1" values="4;4;14;14;14" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" keyTimes="0;0.825383;0.832198;0.863714;1" values="0;0;0.8;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="r" keyTimes="0;0.657216;0.664089;0.695876;1" values="4;4;14;14;14" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.657216;0.664089;0.695876;1" values="0;0;0.8;0;0" dur="11.64s" repeatCount="indefinite"/>
       </circle>
       <g transform="translate(805 145)">
         <g opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.825383;0.829642;0.859455;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
-          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.825383;0.829642;0.859455;1" values="0.2;0.2;1;1;1" dur="11.74s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" keyTimes="0;0.657216;0.661512;0.691581;1" values="0;0;0.9;0;0" dur="11.64s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.657216;0.661512;0.691581;1" values="0.2;0.2;1;1;1" dur="11.64s" repeatCount="indefinite"/>
           <use href="#ps-sparks"/>
         </g>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.762351;0.777683;1" values="805,167;805,167;805,145;805,145" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.762351;0.764055;0.77598;0.777683;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.593643;0.609107;1" values="805,167;805,167;805,145;805,145" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.593643;0.595361;0.607388;0.609107;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.786201;0.801533;1" values="805,167;805,167;805,145;805,145" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.786201;0.787905;0.79983;0.801533;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.617698;0.633162;1" values="805,167;805,167;805,145;805,145" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.617698;0.619416;0.631443;0.633162;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <g class="ps-bolt" opacity="0">
-        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.810051;0.825383;1" values="805,167;805,167;805,145;805,145" dur="11.74s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.810051;0.811755;0.82368;0.825383;1" values="0;0;1;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.641753;0.657216;1" values="805,167;805,167;805,145;805,145" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.641753;0.643471;0.655498;0.657216;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
+        <use href="#ps-bolt"/>
+      </g>
+      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0059
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.572165;0.738832;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
+      </text>
+      <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 28 · 8 contributions
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.572165;0.695876;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
+      </text>
+    </g>
+  <g class="ps-target">
+      <rect x="813" y="62" width="10" height="10" fill="#26a641" opacity="1">
+        <animate attributeName="fill" keyTimes="0;0.823883;0.829038;0.844502;0.884021;0.909794;1" values="#26a641;#26a641;#d7ffe2;#10151C;#10151C;#26a641;#26a641" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.823883;0.829038;0.844502;0.884021;0.909794;1" values="1;1;1;0;0;1;1" dur="11.64s" repeatCount="indefinite"/>
+      </rect>
+      <circle class="ps-reticle" cx="818" cy="67" r="9" opacity="0">
+        <animate attributeName="r" keyTimes="0;0.738832;0.742268;0.760309;1" values="19.8;19.8;9;9;9" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.738832;0.742268;0.760309;1" values="0;0;0.85;0;0" dur="11.64s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="ps-ring" cx="818" cy="67" r="4" opacity="0">
+        <animate attributeName="r" keyTimes="0;0.823883;0.830756;0.862543;1" values="4;4;14;14;14" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="0;0.823883;0.830756;0.862543;1" values="0;0;0.8;0;0" dur="11.64s" repeatCount="indefinite"/>
+      </circle>
+      <g transform="translate(818 67)">
+        <g opacity="0">
+          <animate attributeName="opacity" keyTimes="0;0.823883;0.828179;0.858247;1" values="0;0;0.9;0;0" dur="11.64s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="scale" keyTimes="0;0.823883;0.828179;0.858247;1" values="0.2;0.2;1;1;1" dur="11.64s" repeatCount="indefinite"/>
+          <use href="#ps-sparks"/>
+        </g>
+      </g>
+      <g class="ps-bolt" opacity="0">
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.760309;0.775773;1" values="818,167;818,167;818,67;818,67" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.760309;0.762027;0.774055;0.775773;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
+        <use href="#ps-bolt"/>
+      </g>
+      <g class="ps-bolt" opacity="0">
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.784364;0.799828;1" values="818,167;818,167;818,67;818,67" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.784364;0.786082;0.79811;0.799828;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
+        <use href="#ps-bolt"/>
+      </g>
+      <g class="ps-bolt" opacity="0">
+        <animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="0;0.808419;0.823883;1" values="818,167;818,167;818,67;818,67" dur="11.64s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="linear" keyTimes="0;0.808419;0.810137;0.822165;0.823883;1" values="0;0;1;1;0;0" dur="11.64s" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
       </g>
       <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">SCORE 0063
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.741056;0.863714;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.738832;0.862543;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
-      <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 28 · 8 contributions
-        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.741056;0.863714;1" values="0;1;0;0" dur="11.74s" repeatCount="indefinite"/>
+      <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">LOCKED · Nov 29 · 4 contributions
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="0;0.738832;0.862543;1" values="0;1;0;0" dur="11.64s" repeatCount="indefinite"/>
       </text>
     </g>
   <text class="ps-clear" x="480" y="168" text-anchor="middle" opacity="0" fill="#39d353" font-size="12" letter-spacing="5" font-weight="600" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">SIGNAL CLEAR
-    <animate attributeName="opacity" keyTimes="0;0.876491;0.940375;0.978705;1" values="0;0;0.9;0;0" dur="11.74s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" keyTimes="0;0.87543;0.939863;0.978522;1" values="0;0;0.9;0;0" dur="11.64s" repeatCount="indefinite"/>
   </text>
   <g transform="translate(0 174)">
     <g class="ps-ship">
-      <animateTransform attributeName="transform" type="translate" calcMode="spline" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.4 0 .2 1" keyTimes="0;0.034072;0.156729;0.199319;0.274276;0.396934;0.495741;0.618399;0.741056;0.863714;1" values="-100,0;779,0;779,0;805,0;805,0;805,0;805,0;805,0;805,0;805,0;1060,0" dur="11.74s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" calcMode="spline" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1" keyTimes="0;0.034364;0.158076;0.201031;0.324742;0.448454;0.572165;0.695876;0.738832;0.862543;1" values="-100,0;779,0;779,0;805,0;805,0;805,0;805,0;805,0;818,0;818,0;1060,0" dur="11.64s" repeatCount="indefinite"/>
       <g class="ps-ship-bank">
-        <animateTransform attributeName="transform" type="rotate" keyTimes="0;0.017036;0.034072;0.156729;0.178024;0.199319;0.863714;0.931857;1" values="0 -16 0;8 -16 0;0 -16 0;0 -16 0;8 -16 0;0 -16 0;0 -16 0;8 -16 0;0 -16 0" dur="11.74s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" keyTimes="0;0.017182;0.034364;0.158076;0.179553;0.201031;0.695876;0.717354;0.738832;0.862543;0.931271;1" values="0 -16 0;8 -16 0;0 -16 0;0 -16 0;8 -16 0;0 -16 0;0 -16 0;8 -16 0;0 -16 0;0 -16 0;8 -16 0;0 -16 0" dur="11.64s" repeatCount="indefinite"/>
         <path d="M-30,-6 L-76,0 L-30,6 Z" fill="#7ee787" opacity="0">
-          <animate attributeName="opacity" keyTimes="0;0.008518;0.034072;0.156729;0.165247;0.199319;0.863714;0.872232;1" values="0;0.30;0;0;0.30;0;0;0.30;0" dur="11.74s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" keyTimes="0;0.008591;0.034364;0.158076;0.166667;0.201031;0.695876;0.704467;0.738832;0.862543;0.871134;1" values="0;0.30;0;0;0.30;0;0;0.30;0;0;0.30;0" dur="11.64s" repeatCount="indefinite"/>
         </path>
         <path class="ps-engine" d="M -33,0 L -45,-4 L -45,4 Z">
           <animate attributeName="opacity" values="0.3;0.75;0.3" keyTimes="0;0.5;1" dur="0.5s" repeatCount="indefinite"/>
