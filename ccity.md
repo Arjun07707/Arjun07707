@@ -1,122 +1,106 @@
-Plan: City and radar animate when you reach them
-The limit
+Implementation plan: contribution city fix and scroll-triggered animation
+1. Root cause of the black bases
 
-A profile README can't do true scroll-triggered animation. GitHub strips JavaScript, so nothing can detect scrolling or "this is on screen", and an image has no idea where the viewport is. Any SVG animation starts when the image loads, which is usually well before you scroll down to it.
+The generator only draws ground tiles for empty days (cell.count <= 0), and bars are drawn on top of nothing:
 
-Here are the options, from most practical to most faithful:
+js
+const ground = cells.filter((cell) => cell.count <= 0).map(...)
 
-Option	What the visitor sees	Feasibility
-A. Replaying loop (recommended)	City and radar rise together, hold, drop, and replay every ~9s. Reaching the card shows a rise within seconds, from either scroll direction.	Reliable on GitHub
-B. Lazy-load test	Image only loads near the viewport	Unverified, probably too early to help
-C. Real scroll trigger on a web page	Rise plays exactly when both enter the screen, and replays on re-entry	Works, but off the profile page, on a GitHub Pages page your README links to
+Your bars animate scale(1, 0) to scale(1, 1). While a bar is collapsed (and at the start of every loop), there is no tile under it, so the dark card background shows through. That is the black diamond in your screenshot.
 
-Only the contribution city card changes: scripts/build-city-card.mjs and the regenerated assets/contribution-city.svg. The README, your other sections and the other workflows stay as they are.
+Fix: draw a ground tile for every day, then draw the bars on top.
 
-Option A: Synchronized replaying loop
-A1. Inspect how the scene animates now (10 min)
+js
+const ground = cells
+  .map(({ x, y }) => `M${coord(x)} ${coord(y)}L...Z`)   // same path, no filter
+  .join("");
 
-Open assets/contribution-city.svg and note how the buildings grow: CSS @keyframes or SMIL <animate>, and whether it plays once or repeats. I haven't seen your file, so this decides the path:
+The tile geometry already matches the bar's base diamond (same halfW and halfH), so the bars sit flush on the tile. This is still one <path>, so the file size barely changes.
 
-Path 1 (patch the engine's scene) only if the animation is a simple, uniform grow that you can safely edit into a loop.
-Path 2 (draw the city yourself) otherwise. This is the dependable path, because it gives you full control of timing and sync.
-A2. Loop timing
+2. A hosting constraint to settle first
 
-One shared cycle for both elements, so they always move together:
+"Animate only when visible on screen" needs JavaScript (IntersectionObserver). CSS alone cannot detect scroll position.
 
-Phase	Share of 9s cycle	Look
-Rise	0 to 14% (about 1.3s)	Buildings grow up and the radar polygon grows out
-Hold	14 to 86% (about 6.5s)	Full city, the resting frame
-Drop	86 to 93% (about 0.6s)	Quick retract
-Idle	93 to 100%	Brief empty beat before the next rise
+Where the SVG is shown	Scroll-triggered possible?
+GitHub README (<img> or camo-proxied)	No. No JS runs, and CSS animations start at image load.
+Your own website or portfolio, with the SVG inlined in the HTML	Yes
+<object> or <iframe>	Not reliably. The observer sees only its own frame, so it always reports "visible".
 
-The hold state is your full, finished card. If animation is blocked, or a viewer lands mid-hold, they see a complete city, not a blank one.
+So the plan produces two modes from the same generator, controlled by MODE=web|readme:
 
-A3. Path 2: draw the city yourself
-Use your existing GraphQL calendar data (date, count) to compute isometric positions. Give each day a block with a left face, a right face and a top face, in the same teal colours you have now (top mint #7DE8D5, sides teal #2BC9B0, empty tiles dark teal #0F5C54; adjust them to match your screenshot).
-Draw empty tiles as one merged <path>, and give only days with contributions their own animated group. That keeps the file small with your sparse data. Cap or simplify if you later have a very dense calendar, with a target under 80 KB.
-Each lit block is a group with its base point as the transform origin, so it grows up from the ground:
+web is scroll-triggered and starts hidden when JS arms it.
+readme keeps your current infinite loop as the best available fallback. Optionally, it can instead play once on load.
+3. Redesign the animation as armed, play and reset
+
+The key principle is progressive enhancement. The default state is the fully built city, so nothing breaks without JS. JS adds two classes to the root <svg>:
+
+cc-armed puts everything in its collapsed starting state.
+cc-play runs the rise animation. It is added when the card is in view and removed when it leaves.
 css
-@keyframes cc-rise {
-  0%   { transform: scale(1, 0); }
-  14%  { transform: scale(1, 1); }
-  86%  { transform: scale(1, 1); }
-  93%  { transform: scale(1, 0); }
-  100% { transform: scale(1, 0); }
+/* Armed = hidden start state (only applied when JS is present) */
+.cc-armed .cc-bar        { transform: scale(1, 0); }
+.cc-armed .cc-radar-grow { transform: scale(0); }
+
+/* Play = one-shot rise, staggered, holds the final state */
+.cc-armed.cc-play .cc-bar {
+  animation: ccRise 0.9s cubic-bezier(.2,.8,.2,1) both;
 }
-.cc-bar {
-  animation: cc-rise 9s cubic-bezier(.2, .8, .2, 1) infinite;
+.cc-armed.cc-play .cc-radar-grow {
+  animation: ccGrow 1.1s cubic-bezier(.2,.8,.2,1) 0.5s both;
 }
-xml
-<g class="cc-bar" style="transform-origin:412px 188px; animation-delay:-8.7s"> … </g>
-Wave: give each block a small phase shift, so the rise ripples from left to right (about 1.2s across the whole grid). Do it with a negative animation-delay, which repeats the wave every loop. Only the very first cycle after load can look slightly different, which is harmless.
-A4. Sync the radar graph
 
-Give the radar polygon the same 9s cycle and timing, with its origin at the radar centre (824, 124), and no phase shift:
+@keyframes ccRise { from { transform: scale(1,0) } to { transform: scale(1,1) } }
+@keyframes ccGrow { from { transform: scale(0) }   to { transform: scale(1) } }
 
-css
-@keyframes cc-grow {
-  0%   { transform: scale(0); }
-  14%  { transform: scale(1); }
-  86%  { transform: scale(1); }
-  93%  { transform: scale(0); }
-  100% { transform: scale(0); }
-}
-.cc-radar { animation: cc-grow 9s cubic-bezier(.2, .8, .2, 1) infinite; transform-origin: 824px 124px; }
-
-Only the polygon animates. The grid rings, labels and ticks stay static, so the chart's frame never disappears. The big stats text also stays static.
-
-A5. Reduced motion
-css
 @media (prefers-reduced-motion: reduce) {
-  .cc-bar, .cc-radar { animation: none; }
+  .cc-armed .cc-bar, .cc-armed .cc-radar-grow { transform: none; animation: none !important; }
 }
 
-This should show the full resting frame, but verify it in a browser.
+Changes to the generator:
 
-A6. Ship it
-Commit the script change and run GitHub-Profile-3D-Contrib from the Actions tab. The existing steps rebuild and commit the card.
-Under Path 2 the 3D action's own SVG is no longer used for the card. Leave the workflow as is for now so nothing else changes, and tidy it later if you want.
-Hard-refresh your profile (Ctrl+Shift+R).
-A7. Verify
-[ ] Open the SVG directly: buildings and radar rise together, hold, drop and replay
-[ ] The hold frame matches your current card (colours, big stats, legend)
-[ ] Scroll away from the card and back (up and down): you catch a rise within a few seconds
-[ ] Radar and city start their rise at the same moment
-[ ] No flicker, and the empty beat before each rise is brief
-[ ] Reduced-motion setting shows the full frame
-[ ] File is under about 80 KB, and phone width looks fine
-[ ] The README diff is empty
-A8. Tuning
-If you see	Change
-Replay feels busy	Lengthen the cycle to 14s, so the rise happens less often
-You miss the rise when you arrive	Shorten the cycle to 7s
-Drop looks abrupt	Widen the drop window from 7% to 10%
-Wave feels too slow	Shrink the left-to-right phase spread to 0.8s
-Option B: Lazy-load test (optional, low odds)
+Stagger: change the delay from negative loop-phase to a positive one. Replace -(CITY.wave * (1 - phase)) with CITY.wave * phase. The city then rises as a wave from left to right. You can add a small per-row term (for example + row * 0.01) for a more organic look.
+Radar: the 0.5s delay makes the graph grow in alongside the city instead of before it. You can tune this so both finish together (wave + 0.9s is the city's end time).
+Root element: add class="cc-svg" to the <svg> so the page script can find it.
+Keep transform-box: fill-box and transform-origin: 50% 100% (bars) and 50% 50% (radar). They keep buildings growing from their base and the radar from its center.
+Readme mode: emit the existing @keyframes loop and the animation: ... infinite rules, and don't add the cc-armed logic.
+4. Host-page script (web mode)
 
-Add loading="lazy" to the city's <img> and watch the browser's Network tab while you scroll.
+The SVG is inlined (for example via an HTML include, or fetched and inserted), then:
 
-I haven't verified that GitHub keeps that attribute.
-Even if it does, browsers start lazy loads well before an image is on screen (Chrome uses a distance of over a thousand pixels), so the rise would still likely play before you see it.
-Treat it as a quick experiment, and don't rely on it.
-Option C: True scroll-trigger on a GitHub Pages page
+js
+const svg = document.querySelector('.cc-svg');
+if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  svg.classList.add('cc-armed');
 
-This is the only way to get the exact behavior you described.
+  new IntersectionObserver(
+    ([entry]) => {
+      if (entry.intersectionRatio >= 0.6) svg.classList.add('cc-play');      // visible enough, so animate
+      else if (entry.intersectionRatio === 0) svg.classList.remove('cc-play'); // fully gone, so reset
+    },
+    { threshold: [0, 0.6] }
+  ).observe(svg);
+}
 
-Enable GitHub Pages for a repo, for example Arjun07707.github.io.
-Build a small index.html that inlines the same card SVG. A script uses IntersectionObserver to add an in-view class when about 60% of the card is visible and remove it when it leaves, so the rise replays on every scroll in or out, from either direction.
-In your README, wrap the existing card image in a link to that page, with a short "Open live version" text link. The README image keeps looping as in Option A.
-Let the existing workflow also copy the generated SVG into the Pages repo, or serve it from the same repo's docs/ folder.
+Why this works:
 
-It adds a web page to maintain and takes roughly one to two hours.
+City and graph trigger together. They live in the same SVG, so one observer covers both, which is what you asked for. Each only needs the other's animation timing offset, not a second observer.
+Scrolling up or down both work. The observer fires on any entry.
+Replay on re-entry. Removing cc-play only at ratio 0 avoids flicker while the card is partially visible. Because the class is removed, the bars snap back to collapsed off-screen and rise again next time. If you prefer play once only, call observer.disconnect() after the first trigger.
+Mobile: the card is wide and short, so 0.6 is fine. Lower it to about 0.4 if it feels late on small screens.
+5. "Live tracking" clarification
 
-Risks
-GitHub caching: it may show the old image for a few minutes after an update.
-Scene sync: if you stay on the engine's own scene (Path 1), its timing may not match the radar's loop exactly.
-Sparse data: with about 20 contributions the rise is brief, since few blocks move. That's accurate.
-Rollback: revert the script commit and rerun the workflow.
-Order and effort
-Inspect the scene's animation (10 min)
-Loop and radar sync in the script (60 to 90 min on Path 2)
-Verify and tune (20 min)
-Option C only if you want the true effect (1 to 2 hours)
+The SVG is a snapshot. It is as fresh as the last time the generator ran. For up-to-date numbers, schedule the script with a GitHub Actions cron (for example every 6 or 12 hours) and commit the new SVG. True real-time would require fetching GitHub data at runtime, which needs a token and therefore a small proxy or serverless function. That is probably overkill here. If you meant something different by "live tracking", tell me.
+
+6. Order of work
+Draw ground tiles for all days (fixes the black bases). Verify with --sample.
+Add MODE, the cc-svg class, and the armed/play CSS.
+Switch delays to positive, left-to-right.
+Add the observer snippet to the host page.
+Keep the readme/loop output for GitHub.
+7. Test checklist
+No black diamonds at any point during the animation, including the first frame.
+Open the SVG directly and in an <img>: it should show the full city (no JS means fully built).
+On the page, scroll the card into view: the city rises, then the radar grows. Scroll away and back: it replays.
+Partially scrolled (about 30% visible): nothing triggers or resets.
+Reduced-motion on: static, fully built card.
+A year with only a few active days (--sample) and a year with very busy days: height cap of 30 still looks right.

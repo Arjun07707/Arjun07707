@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribution City - Arjun07707</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #0a2a24 0%, #040e0d 55%, #020807 100%);
+    color: #e8fffa;
+    font-family: 'Segoe UI', -apple-system, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .eyebrow {
+    margin: 0;
+    font-family: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #5fc9bc;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 6vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    color: #7de8d5;
+  }
+  p { margin: 0; max-width: 60ch; color: #9fc3bb; }
+  .city { margin: 0; }
+  .city svg { display: block; width: 100%; height: auto; }
+  .hint { margin-top: 16px; font-size: 14px; color: #6f8f89; }
+  .outro { min-height: 100vh; padding-top: 64px; }
+  a { color: #7de8d5; }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <p class="eyebrow">Arjun07707</p>
+    <h1>The city I built this year</h1>
+    <p>Every building is a day. Taller means more contributions. Scroll down to watch the city and its contribution mix rise together.</p>
+  </section>
+
+  <section class="city" aria-label="Contribution city">
+    <!-- CITY_SVG -->
+    <p class="hint">Scroll the card out of view and back to replay the rise.</p>
+  </section>
+  <script>
+    (() => {
+      const svg = document.querySelector(".cc-svg");
+      if (!svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      svg.classList.add("cc-armed");
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry.intersectionRatio >= 0.6) svg.classList.add("cc-play");
+          else if (entry.intersectionRatio === 0) svg.classList.remove("cc-play");
+        },
+        { threshold: [0, 0.6] },
+      ).observe(svg);
+    })();
+  </script>
+
+  <section class="outro">
+    <p>Generated from the public GitHub contribution calendar. <a href="https://github.com/Arjun07707">Back to the profile</a>.</p>
+  </section>
+</main>
+</body>
+</html>

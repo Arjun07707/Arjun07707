@@ -1,4 +1,5 @@
-﻿import { writeFileSync } from "node:fs";
+﻿import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CARD = { w: 960, h: 400 };
@@ -63,9 +64,17 @@ const LEVELS = [
   { top: "#7DE8D5", left: "#69C2B2", right: "#58A295" },
 ];
 
+const MODE = (process.env.MODE || "readme").toLowerCase() === "web" ? "web" : "readme";
+const IS_WEB = MODE === "web";
+
 const OUTPUT = process.env.OUT_FILE
   ? process.env.OUT_FILE
-  : fileURLToPath(new URL("../assets/contribution-city.svg", import.meta.url));
+  : fileURLToPath(
+      new URL(
+        IS_WEB ? "../docs/contribution-city-web.svg" : "../assets/contribution-city.svg",
+        import.meta.url,
+      ),
+    );
 
 const TOKEN = process.env.GITHUB_TOKEN;
 const USERNAME = process.env.USERNAME || "Arjun07707";
@@ -253,9 +262,8 @@ function buildCity(days) {
   const maxX = Math.max(...xs);
   const spanX = Math.max(1, maxX - minX);
 
-  // Empty days are flat tiles merged into one path, so a sparse year stays small.
+  // A tile under every day, so a collapsed bar never exposes the card background.
   const ground = cells
-    .filter((cell) => cell.count <= 0)
     .map(
       ({ x, y }) =>
         `M${coord(x)} ${coord(y)}` +
@@ -289,9 +297,12 @@ function buildCity(days) {
     .join("\n    ");
 
   const bars = lit
-    .map(({ x, y, count }) => {
+    .map(({ x, y, count, dow }) => {
       const phase = (x - minX) / spanX;
-      const delay = -(CITY.wave * (1 - phase));
+      // Web mode waits for the observer, so a positive delay waves left to right.
+      const delay = IS_WEB
+        ? CITY.wave * phase + dow * 0.01
+        : -(CITY.wave * (1 - phase));
       return (
         `<g class="cc-bar" style="animation-delay:${coord(delay)}s">` +
         `<use href="#cc-b${count}" transform="translate(${coord(x)} ${coord(y)})"/>` +
@@ -379,6 +390,42 @@ function buildRadar(mix) {
     </g>`;
 }
 
+function animationCss() {
+  if (IS_WEB) {
+    return `.cc-bar, .cc-radar-grow { transform-box: fill-box; }
+    .cc-bar { transform-origin: 50% 100%; }
+    .cc-radar-grow { transform-origin: 50% 50%; }
+    .cc-armed .cc-bar { transform: scale(1, 0); }
+    .cc-armed .cc-radar-grow { transform: scale(0); }
+    .cc-armed.cc-play .cc-bar { animation: ccRise 0.9s cubic-bezier(.2, .8, .2, 1) both; }
+    .cc-armed.cc-play .cc-radar-grow { animation: ccGrow 1.1s cubic-bezier(.2, .8, .2, 1) 1s both; }
+    @keyframes ccRise { from { transform: scale(1, 0); } to { transform: scale(1, 1); } }
+    @keyframes ccGrow { from { transform: scale(0); } to { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .cc-armed .cc-bar, .cc-armed .cc-radar-grow { transform: none; animation: none !important; }
+    }`;
+  }
+  return `.cc-bar { animation: ccRise ${CYCLE}s cubic-bezier(.2, .8, .2, 1) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes ccRise {
+      0% { transform: scale(1, 0); }
+      14% { transform: scale(1, 1); }
+      86% { transform: scale(1, 1); }
+      93% { transform: scale(1, 0); }
+      100% { transform: scale(1, 0); }
+    }
+    .cc-radar-grow { animation: ccGrow ${CYCLE}s cubic-bezier(.2, .8, .2, 1) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes ccGrow {
+      0% { transform: scale(0); }
+      14% { transform: scale(1); }
+      86% { transform: scale(1); }
+      93% { transform: scale(0); }
+      100% { transform: scale(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cc-bar, .cc-radar-grow { animation: none; }
+    }`;
+}
+
 function buildCard({ total, activeDays, busiest, mix, days }) {
   const date = formatDate(busiest.date);
   const mixText = AXES.map(([label, field]) => `${label} ${nf.format(mix[field])}`).join(", ");
@@ -399,7 +446,7 @@ function buildCard({ total, activeDays, busiest, mix, days }) {
   const glowRX = LAYOUT.cityW / 2;
   const glowRY = LAYOUT.cityH / 2;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.w}" height="${CARD.h}" viewBox="0 0 ${CARD.w} ${CARD.h}" role="img" aria-labelledby="cc-title cc-desc">
+  return `<svg class="cc-svg" xmlns="http://www.w3.org/2000/svg" width="${CARD.w}" height="${CARD.h}" viewBox="0 0 ${CARD.w} ${CARD.h}" role="img" aria-labelledby="cc-title cc-desc">
 <title id="cc-title">${esc(title)}</title>
 <desc id="cc-desc">${esc(description)}</desc>
 <defs>
@@ -429,25 +476,7 @@ function buildCard({ total, activeDays, busiest, mix, days }) {
     .cc-radar-label { font-size: ${FONT.radarLabel}px; fill: #E8FFFA; }
     .cc-radar-shape { fill: #2BC9B0; fill-opacity: 0.35; stroke: #7DE8D5; stroke-width: 2; stroke-linejoin: round; }
     .cc-radar-dot { fill-opacity: 1; stroke: none; }
-    .cc-bar { animation: ccRise ${CYCLE}s cubic-bezier(.2, .8, .2, 1) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-    @keyframes ccRise {
-      0% { transform: scale(1, 0); }
-      14% { transform: scale(1, 1); }
-      86% { transform: scale(1, 1); }
-      93% { transform: scale(1, 0); }
-      100% { transform: scale(1, 0); }
-    }
-    .cc-radar-grow { animation: ccGrow ${CYCLE}s cubic-bezier(.2, .8, .2, 1) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-    @keyframes ccGrow {
-      0% { transform: scale(0); }
-      14% { transform: scale(1); }
-      86% { transform: scale(1); }
-      93% { transform: scale(0); }
-      100% { transform: scale(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .cc-bar, .cc-radar-grow { animation: none; }
-    }
+    ${animationCss()}
   </style>
 </defs>
 <rect x="0.5" y="0.5" width="${CARD.w - 1}" height="${CARD.h - 1}" rx="22" fill="url(#cc-bg)" stroke="#2BC9B0" stroke-opacity="0.32"/>
@@ -477,6 +506,7 @@ function buildCard({ total, activeDays, busiest, mix, days }) {
 try {
   const stats = SAMPLE ? sampleStats() : await fetchCalendar();
   const card = buildCard(stats);
+  mkdirSync(dirname(OUTPUT), { recursive: true });
   writeFileSync(OUTPUT, card);
   const date = formatDate(stats.busiest.date);
   console.log(
@@ -484,7 +514,7 @@ try {
       AXES.map(([label, field]) => `${label} ${nf.format(stats.mix[field])}`).join(" \u00b7 "),
   );
   console.log(
-    `city card: wrote ${OUTPUT} (${nf.format(stats.total)} contributions, ` +
+    `city card: wrote ${OUTPUT} (${MODE} mode, ${nf.format(stats.total)} contributions, ` +
       `${nf.format(stats.activeDays)} active days, busiest ${nf.format(stats.busiest.count)}${stats.busiest.date ? ` on ${date}` : ""})`,
   );
 } catch (error) {

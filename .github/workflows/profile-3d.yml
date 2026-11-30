@@ -9,6 +9,8 @@ on:
     paths:
       - "settings/city.json"
       - "scripts/build-city-card.mjs"
+      - "scripts/build-city-page.mjs"
+      - "scripts/city-page.template.html"
       - "scripts/round-city.mjs"
       - ".github/workflows/profile-3d.yml"
 
@@ -48,11 +50,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
 
+      - name: Build the scroll-triggered page
+        run: |
+          MODE=web node scripts/build-city-card.mjs
+          node scripts/build-city-page.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+
       - name: Commit generated files
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add profile-3d-contrib/ assets/contribution-city.svg
+          git add profile-3d-contrib/ assets/contribution-city.svg docs/
           if git diff --cached --quiet; then
             echo "City is unchanged; nothing to commit."
             exit 0
