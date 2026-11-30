@@ -242,11 +242,17 @@ Selected work across product engineering, applied AI, and insurance workflows.
   <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Arjun07707&amp;layout=compact&amp;hide_border=true&amp;bg_color=05070D&amp;title_color=F5F7FF&amp;text_color=9BA8BD&amp;langs_count=6" width="495" alt="Top languages in public repositories for Arjun07707" />
 </p>
 
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=Arjun07707&amp;bg_color=05070D&amp;color=42D9FF&amp;line=3984FF&amp;point=9270FF&amp;area=true&amp;area_color=3984FF&amp;hide_border=true&amp;custom_title=Contribution%20Activity" width="100%" alt="Contribution activity graph for Arjun07707" />
-</p>
-
 <p align="center"><sub>Public data only; top languages reflect public repositories, not depth of experience. Cards come from third-party services and may occasionally rate-limit — if one does not load, refresh the page or browse my <a href="https://github.com/Arjun07707?tab=repositories">repositories</a> directly.</sub></p>
+
+<!-- CONTRIBUTION-GRAPH:START -->
+<div align="center">
+
+<h3>Contribution Graph</h3>
+
+<img src="./assets/activity-graph.svg" alt="Animated line and bar chart of Arjun07707's daily contributions over the last 30 days" width="100%">
+
+</div>
+<!-- CONTRIBUTION-GRAPH:END -->
 
 <img src="assets/cosmic-divider.svg" width="100%" alt="" />
 
