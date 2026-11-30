@@ -1,106 +1,122 @@
-Plan: Radar chart in the Contribution City's upper right corner
+Plan: City and radar animate when you reach them
+The limit
 
-This adds a five-axis radar (Commit, Issue, PullReq, Review, Repo) with log-scale rings, like your reference image. The change is only in scripts/build-city-card.mjs, which regenerates assets/contribution-city.svg. The city scene, the big stats, the legend, the README and every workflow stay as they are.
+A profile README can't do true scroll-triggered animation. GitHub strips JavaScript, so nothing can detect scrolling or "this is on screen", and an image has no idea where the viewport is. Any SVG animation starts when the image loads, which is usually well before you scroll down to it.
 
-Step 1: Get the data
+Here are the options, from most practical to most faithful:
 
-Add five fields to the GraphQL query you already run for the stats, using the same token:
+Option	What the visitor sees	Feasibility
+A. Replaying loop (recommended)	City and radar rise together, hold, drop, and replay every ~9s. Reaching the card shows a rise within seconds, from either scroll direction.	Reliable on GitHub
+B. Lazy-load test	Image only loads near the viewport	Unverified, probably too early to help
+C. Real scroll trigger on a web page	Rise plays exactly when both enter the screen, and replays on re-entry	Works, but off the profile page, on a GitHub Pages page your README links to
 
-graphql
-contributionsCollection {
-  totalCommitContributions
-  totalIssueContributions
-  totalPullRequestContributions
-  totalPullRequestReviewContributions
-  totalRepositoryContributions
-  contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
+Only the contribution city card changes: scripts/build-city-card.mjs and the regenerated assets/contribution-city.svg. The README, your other sections and the other workflows stay as they are.
+
+Option A: Synchronized replaying loop
+A1. Inspect how the scene animates now (10 min)
+
+Open assets/contribution-city.svg and note how the buildings grow: CSS @keyframes or SMIL <animate>, and whether it plays once or repeats. I haven't seen your file, so this decides the path:
+
+Path 1 (patch the engine's scene) only if the animation is a simple, uniform grow that you can safely edit into a loop.
+Path 2 (draw the city yourself) otherwise. This is the dependable path, because it gives you full control of timing and sync.
+A2. Loop timing
+
+One shared cycle for both elements, so they always move together:
+
+Phase	Share of 9s cycle	Look
+Rise	0 to 14% (about 1.3s)	Buildings grow up and the radar polygon grows out
+Hold	14 to 86% (about 6.5s)	Full city, the resting frame
+Drop	86 to 93% (about 0.6s)	Quick retract
+Idle	93 to 100%	Brief empty beat before the next rise
+
+The hold state is your full, finished card. If animation is blocked, or a viewer lands mid-hold, they see a complete city, not a blank one.
+
+A3. Path 2: draw the city yourself
+Use your existing GraphQL calendar data (date, count) to compute isometric positions. Give each day a block with a left face, a right face and a top face, in the same teal colours you have now (top mint #7DE8D5, sides teal #2BC9B0, empty tiles dark teal #0F5C54; adjust them to match your screenshot).
+Draw empty tiles as one merged <path>, and give only days with contributions their own animated group. That keeps the file small with your sparse data. Cap or simplify if you later have a very dense calendar, with a target under 80 KB.
+Each lit block is a group with its base point as the transform origin, so it grows up from the ground:
+css
+@keyframes cc-rise {
+  0%   { transform: scale(1, 0); }
+  14%  { transform: scale(1, 1); }
+  86%  { transform: scale(1, 1); }
+  93%  { transform: scale(1, 0); }
+  100% { transform: scale(1, 0); }
 }
-Axis	Field
-Commit	totalCommitContributions
-Issue	totalIssueContributions
-PullReq	totalPullRequestContributions
-Review	totalPullRequestReviewContributions
-Repo	totalRepositoryContributions (repositories you created)
-
-These cover the last year and public activity only. Log the five numbers in the workflow output so you can check them against your profile. They can add up to a different figure than the calendar total in your stats panel, so don't present them as the same number.
-
-Step 2: Scale and geometry
-
-Use four fixed log rings labelled 10, 100, 1K and 10K, as in your reference. A value of 0 or 1 sits at the centre.
-
-js
-const RADAR = { cx: 824, cy: 124, R: 60, scale: 1 };
-const AXES = [
-  ['Commit',  'totalCommitContributions',            -90],
-  ['Issue',   'totalIssueContributions',             -18],
-  ['PullReq', 'totalPullRequestContributions',        54],
-  ['Review',  'totalPullRequestReviewContributions', 126],
-  ['Repo',    'totalRepositoryContributions',       198],
-];
-const rad = d => (d * Math.PI) / 180;
-const r = c => RADAR.R * Math.min(1, Math.log10(Math.max(c, 1)) / 4);
-const pt = (value, deg) => [r(value) * Math.cos(rad(deg)), r(value) * Math.sin(rad(deg))];
-Ring k (1 to 4): a dashed pentagon at radius R·k/4, labelled 10, 100, 1K, 10K along the top axis.
-Axes: dashed lines from the centre to each vertex at radius R.
-Polygon: the five pt() points joined.
-All zeros: draw a small dot at the centre instead of a polygon.
-Step 3: Placement
-
-On the 960×400 card, centre the radar at about (824, 124) with R = 60. That puts it in the empty upper right, since the city strip runs diagonally from upper left to lower right.
-
-Element	Position
-Commit	Above the top vertex
-Issue	Right of its vertex, ends near x=925, leaving about 35px of margin
-PullReq / Review	Below their vertices
-Repo	Left of its vertex
-Ticks (10 / 100 / 1K / 10K)	Along the top axis, 12px, muted
-
-The radar plus labels occupy roughly x 722 to 925 and y 36 to 200.
-
-Step 4: Style
-
-Keep the existing teal scheme (colours sampled by eye, so adjust as needed):
-
-Polygon: fill teal #2BC9B0 at about 35% opacity, stroke mint #7DE8D5, 2px.
-Rings and axes: dashed, low-opacity grey-teal, 1px.
-Axis labels: 16px, near-white, system fonts, no outline.
-Ticks: 12px, muted teal.
-Naming: prefix every class and id with cc- so nothing clashes with the city scene's styles.
-Step 5: Animation
-
-Grow the polygon out from the centre to match the rising buildings. Put the translate on an outer group and animate an inner one, otherwise the animation would replace the translate and send the radar to the corner:
-
+.cc-bar {
+  animation: cc-rise 9s cubic-bezier(.2, .8, .2, 1) infinite;
+}
 xml
-<g transform="translate(824,124)">
-  <g>
-    <animateTransform attributeName="transform" type="scale"
-      from="0" to="1" begin="0s" dur="1.6s" fill="freeze"/>
-    <polygon class="cc-radar-shape" points="…"/>
-  </g>
-</g>
+<g class="cc-bar" style="transform-origin:412px 188px; animation-delay:-8.7s"> … </g>
+Wave: give each block a small phase shift, so the rise ripples from left to right (about 1.2s across the whole grid). Do it with a negative animation-delay, which repeats the wave every loop. Only the very first cycle after load can look slightly different, which is harmless.
+A4. Sync the radar graph
 
-Grid, labels and ticks are static, so only the shape moves. If a viewer doesn't run SVG animation, the shape just shows at full size. The grow-in may finish before you scroll down to the card, the same as the buildings.
+Give the radar polygon the same 9s cycle and timing, with its origin at the radar centre (824, 124), and no phase shift:
 
-Step 6: Clearance check
+css
+@keyframes cc-grow {
+  0%   { transform: scale(0); }
+  14%  { transform: scale(1); }
+  86%  { transform: scale(1); }
+  93%  { transform: scale(0); }
+  100% { transform: scale(0); }
+}
+.cc-radar { animation: cc-grow 9s cubic-bezier(.2, .8, .2, 1) infinite; transform-origin: 824px 124px; }
 
-After the first render, measure the nearest building to the radar's box and keep at least 10px between them. If tall buildings get close, shrink the radar with RADAR.scale (for example 0.85) and leave the city where it is. With your current sparse data there is plenty of room, but this matters as your contributions grow.
+Only the polygon animates. The grid rings, labels and ticks stay static, so the chart's frame never disappears. The big stats text also stays static.
 
-Step 7: Ship and verify
-Commit the script change.
-Run GitHub-Profile-3D-Contrib from the Actions tab. The existing steps rebuild assets/contribution-city.svg and commit it.
-Hard-refresh your profile (Ctrl+Shift+R). GitHub may cache the old image for a few minutes.
+A5. Reduced motion
+css
+@media (prefers-reduced-motion: reduce) {
+  .cc-bar, .cc-radar { animation: none; }
+}
 
-Checklist:
+This should show the full resting frame, but verify it in a browser.
 
-[ ] The radar sits in the top right corner, inside the card frame
-[ ] Polygon vertices match the five numbers in the workflow log
-[ ] Rings, labels and ticks don't overlap each other or the city
-[ ] The city scene, big stats, legend and README are unchanged
-[ ] Looks tidy at phone width
+A6. Ship it
+Commit the script change and run GitHub-Profile-3D-Contrib from the Actions tab. The existing steps rebuild and commit the card.
+Under Path 2 the 3D action's own SVG is no longer used for the card. Leave the workflow as is for now so nothing else changes, and tidy it later if you want.
+Hard-refresh your profile (Ctrl+Shift+R).
+A7. Verify
+[ ] Open the SVG directly: buildings and radar rise together, hold, drop and replay
+[ ] The hold frame matches your current card (colours, big stats, legend)
+[ ] Scroll away from the card and back (up and down): you catch a rise within a few seconds
+[ ] Radar and city start their rise at the same moment
+[ ] No flicker, and the empty beat before each rise is brief
+[ ] Reduced-motion setting shows the full frame
+[ ] File is under about 80 KB, and phone width looks fine
+[ ] The README diff is empty
+A8. Tuning
+If you see	Change
+Replay feels busy	Lengthen the cycle to 14s, so the rise happens less often
+You miss the rise when you arrive	Shorten the cycle to 7s
+Drop looks abrupt	Widen the drop window from 7% to 10%
+Wave feels too slow	Shrink the left-to-right phase spread to 0.8s
+Option B: Lazy-load test (optional, low odds)
 
-Roll back by reverting the script commit and rerunning the workflow.
+Add loading="lazy" to the city's <img> and watch the browser's Network tab while you scroll.
 
-Things to know
-Sparse data. With about 20 contributions a year, the shape will be a small sliver near the centre, and zero axes sit exactly at the centre. That's accurate. The fixed rings match your reference. If you'd prefer the rings scaled to your data so the shape reads more clearly, that's a one-line change, but the ring labels would then stop meaning 10, 100, 1K.
-Phone view. The 12px tick labels shrink to about 5px on a phone, while the 16px axis names stay legible. You can drop the ticks if they look cluttered.
-Why not reuse the engine's radar. The 3D contrib action may draw a similar chart itself, but I haven't verified that, and its position and colours wouldn't be controllable. Drawing your own keeps it in the corner and in your palette.
+I haven't verified that GitHub keeps that attribute.
+Even if it does, browsers start lazy loads well before an image is on screen (Chrome uses a distance of over a thousand pixels), so the rise would still likely play before you see it.
+Treat it as a quick experiment, and don't rely on it.
+Option C: True scroll-trigger on a GitHub Pages page
+
+This is the only way to get the exact behavior you described.
+
+Enable GitHub Pages for a repo, for example Arjun07707.github.io.
+Build a small index.html that inlines the same card SVG. A script uses IntersectionObserver to add an in-view class when about 60% of the card is visible and remove it when it leaves, so the rise replays on every scroll in or out, from either direction.
+In your README, wrap the existing card image in a link to that page, with a short "Open live version" text link. The README image keeps looping as in Option A.
+Let the existing workflow also copy the generated SVG into the Pages repo, or serve it from the same repo's docs/ folder.
+
+It adds a web page to maintain and takes roughly one to two hours.
+
+Risks
+GitHub caching: it may show the old image for a few minutes after an update.
+Scene sync: if you stay on the engine's own scene (Path 1), its timing may not match the radar's loop exactly.
+Sparse data: with about 20 contributions the rise is brief, since few blocks move. That's accurate.
+Rollback: revert the script commit and rerun the workflow.
+Order and effort
+Inspect the scene's animation (10 min)
+Loop and radar sync in the script (60 to 90 min on Path 2)
+Verify and tune (20 min)
+Option C only if you want the true effect (1 to 2 hours)
