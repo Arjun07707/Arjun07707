@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+﻿import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const CARD = { w: 960, h: 400 };
@@ -21,7 +21,6 @@ const LAYOUT = {
   cityW: 580,
   cityY: 20,
   cityH: 360,
-  cityPad: 0.04,
   statColW: 160,
   eyebrowY: 54,
   totalY: 145,
@@ -43,28 +42,34 @@ const AXES = [
   ["Review", "totalPullRequestReviewContributions", 126],
   ["Repo", "totalRepositoryContributions", 198],
 ];
-// Measured with getBBox() on the city group of profile-3d-contrib/profile-cosmic-city.svg.
-const SCENE_BOX = { x: 20, y: 143.79, w: 1196, h: 681.95 };
-const SCENE_VIEW_BOX = (() => {
-  const padX = SCENE_BOX.w * LAYOUT.cityPad;
-  const padY = SCENE_BOX.h * LAYOUT.cityPad;
-  return [
-    SCENE_BOX.x - padX,
-    SCENE_BOX.y - padY,
-    SCENE_BOX.w + padX * 2,
-    SCENE_BOX.h + padY * 2,
-  ]
-    .map((value) => value.toFixed(2))
-    .join(" ");
-})();
 
-const OUTPUT = fileURLToPath(new URL("../assets/contribution-city.svg", import.meta.url));
-const SCENE = process.env.SCENE_FILE
-  ? process.env.SCENE_FILE
-  : fileURLToPath(new URL("../profile-3d-contrib/profile-cosmic-city.svg", import.meta.url));
+// One isometric tile per day, matching the original city's proportions.
+const CITY = {
+  originX: 440,
+  originY: 42,
+  stepX: 9.4,
+  stepY: 5.43,
+  halfW: 8.46,
+  halfH: 4.885,
+  maxH: 30,
+  wave: 1.2,
+};
+const CYCLE = 9;
+const LEVELS = [
+  { top: "#0F5C54", left: "#0D4D46", right: "#0B403B" },
+  { top: "#1B8E80", left: "#17776B", right: "#13635A" },
+  { top: "#22AC9B", left: "#1C9082", right: "#18786D" },
+  { top: "#2BC9B0", left: "#24A893", right: "#1E8D7B" },
+  { top: "#7DE8D5", left: "#69C2B2", right: "#58A295" },
+];
+
+const OUTPUT = process.env.OUT_FILE
+  ? process.env.OUT_FILE
+  : fileURLToPath(new URL("../assets/contribution-city.svg", import.meta.url));
 
 const TOKEN = process.env.GITHUB_TOKEN;
 const USERNAME = process.env.USERNAME || "Arjun07707";
+const SAMPLE = process.argv.includes("--sample");
 
 const QUERY = `query($login: String!) {
   user(login: $login) {
@@ -105,6 +110,7 @@ const coord = (value) => {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
 };
 
+
 function formatDate(iso) {
   if (!iso) return "\u2014";
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
@@ -140,10 +146,22 @@ async function fetchCalendar() {
     throw new Error("GitHub GraphQL returned no contribution calendar");
   }
 
-  const days = calendar.weeks.flatMap((week) => week.contributionDays || []);
+  const days = [];
+  calendar.weeks.forEach((week, weekIndex) => {
+    (week.contributionDays || []).forEach((day) => {
+      const date = day.date;
+      const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+      days.push({
+        date,
+        count: Number(day.contributionCount) || 0,
+        weekIndex,
+        dow,
+      });
+    });
+  });
   if (days.length === 0) throw new Error("contribution calendar is empty");
 
-  const sum = days.reduce((total, day) => total + (Number(day.contributionCount) || 0), 0);
+  const sum = days.reduce((total, day) => total + day.count, 0);
   const total = Number(calendar.totalContributions) || sum;
   if (sum !== total) {
     console.warn(`city card: calendar sum ${sum} differs from total ${total}; using total`);
@@ -152,10 +170,12 @@ async function fetchCalendar() {
   let activeDays = 0;
   let busiest = { count: 0, date: null };
   for (const day of days) {
-    const count = Number(day.contributionCount) || 0;
-    if (count > 0) activeDays += 1;
-    if (count > busiest.count || (count === busiest.count && count > 0 && day.date > busiest.date)) {
-      busiest = { count, date: day.date };
+    if (day.count > 0) activeDays += 1;
+    if (
+      day.count > busiest.count ||
+      (day.count === busiest.count && day.count > 0 && day.date > busiest.date)
+    ) {
+      busiest = { count: day.count, date: day.date };
     }
   }
 
@@ -166,7 +186,126 @@ async function fetchCalendar() {
     mix: Object.fromEntries(
       AXES.map(([, field]) => [field, Math.max(0, Number(collection?.[field]) || 0)]),
     ),
+    days,
   };
+}
+
+function sampleStats() {
+  const pattern = [0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 0, 5, 0, 0, 0, 1];
+  const days = [];
+  for (let weekIndex = 0; weekIndex < 53; weekIndex += 1) {
+    for (let dow = 0; dow < 7; dow += 1) {
+      const index = weekIndex * 7 + dow;
+      const count = index < 365 ? pattern[index % pattern.length] : 0;
+      days.push({
+        date: `2026-01-${String((index % 28) + 1).padStart(2, "0")}`,
+        count,
+        weekIndex,
+        dow,
+      });
+    }
+  }
+
+  const total = days.reduce((sum, day) => sum + day.count, 0);
+  const activeDays = days.filter((day) => day.count > 0).length;
+  const busiest = days.reduce(
+    (best, day) => (day.count > best.count ? { count: day.count, date: day.date } : best),
+    { count: 0, date: null },
+  );
+
+  return {
+    total,
+    activeDays,
+    busiest,
+    mix: {
+      totalCommitContributions: 120,
+      totalIssueContributions: 8,
+      totalPullRequestContributions: 20,
+      totalPullRequestReviewContributions: 4,
+      totalRepositoryContributions: 12,
+    },
+    days,
+  };
+}
+
+function levelFor(count) {
+  if (count <= 0) return 0;
+  if (count <= 2) return 1;
+  if (count <= 5) return 2;
+  if (count <= 9) return 3;
+  return 4;
+}
+
+function heightFor(count) {
+  if (count <= 0) return 0;
+  return Math.min(CITY.maxH, 3 + Math.log2(count + 1) * 4.2);
+}
+
+function buildCity(days) {
+  const cells = days.map((day) => ({
+    ...day,
+    x: CITY.originX + (day.weekIndex - day.dow) * CITY.stepX,
+    y: CITY.originY + (day.weekIndex + day.dow) * CITY.stepY,
+  }));
+
+  const xs = cells.map((cell) => cell.x);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const spanX = Math.max(1, maxX - minX);
+
+  // Empty days are flat tiles merged into one path, so a sparse year stays small.
+  const ground = cells
+    .filter((cell) => cell.count <= 0)
+    .map(
+      ({ x, y }) =>
+        `M${coord(x)} ${coord(y)}` +
+        `L${coord(x + CITY.halfW)} ${coord(y - CITY.halfH)}` +
+        `L${coord(x)} ${coord(y - CITY.halfH * 2)}` +
+        `L${coord(x - CITY.halfW)} ${coord(y - CITY.halfH)}Z`,
+    )
+    .join("");
+
+  const lit = cells
+    .filter((cell) => cell.count > 0)
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+
+  // One reusable block per distinct count; days only translate it into place.
+  const p = (x, y) => `${coord(x)},${coord(y)}`;
+  const counts = [...new Set(lit.map((cell) => cell.count))].sort((a, b) => a - b);
+  const symbols = counts
+    .map((count) => {
+      const height = heightFor(count);
+      const level = LEVELS[levelFor(count)];
+      const w = CITY.halfW;
+      const hh = CITY.halfH;
+      return (
+        `<g id="cc-b${count}">` +
+        `<polygon fill="${level.left}" points="${p(-w, -hh)} ${p(0, 0)} ${p(0, -height)} ${p(-w, -hh - height)}"/>` +
+        `<polygon fill="${level.right}" points="${p(0, 0)} ${p(w, -hh)} ${p(w, -hh - height)} ${p(0, -height)}"/>` +
+        `<polygon fill="${level.top}" points="${p(0, -height)} ${p(w, -hh - height)} ${p(0, -hh * 2 - height)} ${p(-w, -hh - height)}"/>` +
+        `</g>`
+      );
+    })
+    .join("\n    ");
+
+  const bars = lit
+    .map(({ x, y, count }) => {
+      const phase = (x - minX) / spanX;
+      const delay = -(CITY.wave * (1 - phase));
+      return (
+        `<g class="cc-bar" style="animation-delay:${coord(delay)}s">` +
+        `<use href="#cc-b${count}" transform="translate(${coord(x)} ${coord(y)})"/>` +
+        `</g>`
+      );
+    })
+    .join("");
+
+  const body = `<g class="cc-city">
+      <path d="${ground}" fill="${LEVELS[0].top}"/>
+      ${bars}
+    </g>`;
+
+  return { symbols, body };
 }
 
 function buildRadar(mix) {
@@ -226,8 +365,8 @@ function buildRadar(mix) {
           ${rings.join("\n          ")}
           ${lines.join("\n          ")}
         </g>
-        <g>
-          <animateTransform attributeName="transform" type="scale" from="0" to="1" begin="0s" dur="1.6s" fill="freeze"/>
+        <g class="cc-radar-grow">
+          <rect x="${-R}" y="${-R}" width="${R * 2}" height="${R * 2}" fill="none"/>
           ${shape}
         </g>
         <g class="cc-radar-ticks">
@@ -240,51 +379,7 @@ function buildRadar(mix) {
     </g>`;
 }
 
-function extractScene(svg) {
-  const styleStart = svg.indexOf("<style");
-  const styleContentStart = svg.indexOf(">", styleStart);
-  const styleEnd = svg.indexOf("</style>", styleContentStart);
-  if (styleStart < 0 || styleContentStart < 0 || styleEnd < 0) {
-    throw new Error("could not find the scene stylesheet");
-  }
-  const style = svg.slice(styleStart, styleEnd + "</style>".length);
-
-  const backgroundStart = svg.indexOf("<rect", styleEnd);
-  if (backgroundStart < 0) throw new Error("could not find the scene background");
-  const backgroundOpenEnd = svg.indexOf(">", backgroundStart);
-  if (backgroundOpenEnd < 0) throw new Error("could not read the scene background");
-
-  let pos = backgroundOpenEnd + 1;
-  if (svg.startsWith("</rect>", pos)) pos += "</rect>".length;
-  while (pos < svg.length && /\s/.test(svg[pos])) pos += 1;
-
-  if (!svg.startsWith("<g", pos)) throw new Error("could not find the 3D city group");
-
-  const groups = /<g\b|<\/g>/g;
-  groups.lastIndex = pos;
-  let depth = 0;
-  let end = -1;
-  let match;
-  while ((match = groups.exec(svg))) {
-    if (match[0] === "<g") {
-      depth += 1;
-    } else {
-      depth -= 1;
-      if (depth === 0) {
-        end = groups.lastIndex;
-        break;
-      }
-    }
-  }
-
-  if (end < 0) throw new Error("could not find the end of the 3D city group");
-  const group = svg.slice(pos, end);
-  if (!group.includes("cont-top-")) throw new Error("the first scene group does not look like the 3D city");
-
-  return { style, group };
-}
-
-function buildCard({ total, activeDays, busiest, mix }, scene) {
+function buildCard({ total, activeDays, busiest, mix, days }) {
   const date = formatDate(busiest.date);
   const mixText = AXES.map(([label, field]) => `${label} ${nf.format(mix[field])}`).join(", ");
   const title = `Contribution City \u2014 ${nf.format(total)} contributions in the last year`;
@@ -294,6 +389,7 @@ function buildCard({ total, activeDays, busiest, mix }, scene) {
     `Public contribution mix: ${mixText}. ` +
     "Animated 3D city where every building is a day.";
   const radar = buildRadar(mix);
+  const city = buildCity(days);
 
   const dividerX = LAYOUT.textColW + LAYOUT.gutter / 2;
   const stat2X = LAYOUT.textX + LAYOUT.statColW;
@@ -317,6 +413,7 @@ function buildCard({ total, activeDays, busiest, mix }, scene) {
     <stop offset="1" stop-color="#2BC9B0" stop-opacity="0"/>
   </radialGradient>
   <clipPath id="cc-clip"><rect x="0.5" y="0.5" width="${CARD.w - 1}" height="${CARD.h - 1}" rx="22"/></clipPath>
+  ${city.symbols}
   <style>
     .cc-card text { font-family: 'Segoe UI', -apple-system, Helvetica, Arial, sans-serif; }
     .cc-eyebrow { font-family: 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: ${FONT.eyebrow}px; letter-spacing: 4.2px; fill: #5FC9BC; }
@@ -332,20 +429,33 @@ function buildCard({ total, activeDays, busiest, mix }, scene) {
     .cc-radar-label { font-size: ${FONT.radarLabel}px; fill: #E8FFFA; }
     .cc-radar-shape { fill: #2BC9B0; fill-opacity: 0.35; stroke: #7DE8D5; stroke-width: 2; stroke-linejoin: round; }
     .cc-radar-dot { fill-opacity: 1; stroke: none; }
-    .cc-fade { animation: ccFade 0.9s ease-out both; }
-    @keyframes ccFade { from { opacity: 0.55; } to { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .cc-fade { animation: none; } }
+    .cc-bar { animation: ccRise ${CYCLE}s cubic-bezier(.2, .8, .2, 1) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes ccRise {
+      0% { transform: scale(1, 0); }
+      14% { transform: scale(1, 1); }
+      86% { transform: scale(1, 1); }
+      93% { transform: scale(1, 0); }
+      100% { transform: scale(1, 0); }
+    }
+    .cc-radar-grow { animation: ccGrow ${CYCLE}s cubic-bezier(.2, .8, .2, 1) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes ccGrow {
+      0% { transform: scale(0); }
+      14% { transform: scale(1); }
+      86% { transform: scale(1); }
+      93% { transform: scale(0); }
+      100% { transform: scale(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cc-bar, .cc-radar-grow { animation: none; }
+    }
   </style>
 </defs>
 <rect x="0.5" y="0.5" width="${CARD.w - 1}" height="${CARD.h - 1}" rx="22" fill="url(#cc-bg)" stroke="#2BC9B0" stroke-opacity="0.32"/>
 <g class="cc-card" clip-path="url(#cc-clip)">
   <ellipse cx="${glowX}" cy="${glowY}" rx="${glowRX}" ry="${glowRY}" fill="url(#cc-glow)"/>
-  <svg class="cc-scene" x="${LAYOUT.cityX}" y="${LAYOUT.cityY}" width="${LAYOUT.cityW}" height="${LAYOUT.cityH}" viewBox="${SCENE_VIEW_BOX}" preserveAspectRatio="xMidYMid meet" overflow="hidden">
-${scene.style}
-${scene.group}
-  </svg>
+  ${city.body}
   <line x1="${dividerX}" y1="44" x2="${dividerX}" y2="356" stroke="#2BC9B0" stroke-opacity="0.14"/>
-  <g class="cc-fade">
+  <g>
     <text class="cc-eyebrow" x="${LAYOUT.textX}" y="${LAYOUT.eyebrowY}">CONTRIBUTION CITY</text>
     <text class="cc-big" x="${LAYOUT.textX - 2}" y="${LAYOUT.totalY}">${nf.format(total)}</text>
     <text class="cc-label" x="${LAYOUT.textX}" y="${LAYOUT.totalLabelY}">contributions in the last year</text>
@@ -365,9 +475,8 @@ ${scene.group}
 }
 
 try {
-  const scene = extractScene(readFileSync(SCENE, "utf8"));
-  const stats = await fetchCalendar();
-  const card = buildCard(stats, scene);
+  const stats = SAMPLE ? sampleStats() : await fetchCalendar();
+  const card = buildCard(stats);
   writeFileSync(OUTPUT, card);
   const date = formatDate(stats.busiest.date);
   console.log(
@@ -375,7 +484,7 @@ try {
       AXES.map(([label, field]) => `${label} ${nf.format(stats.mix[field])}`).join(" \u00b7 "),
   );
   console.log(
-    `city card: wrote assets/contribution-city.svg (${nf.format(stats.total)} contributions, ` +
+    `city card: wrote ${OUTPUT} (${nf.format(stats.total)} contributions, ` +
       `${nf.format(stats.activeDays)} active days, busiest ${nf.format(stats.busiest.count)}${stats.busiest.date ? ` on ${date}` : ""})`,
   );
 } catch (error) {
