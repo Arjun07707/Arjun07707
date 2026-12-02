@@ -7,6 +7,13 @@ const WINDOW_DAYS = Math.max(1, Number.parseInt(process.env.WINDOW_DAYS || "30",
 const OUT_FILE = process.env.OUT_FILE || "assets/activity-graph.svg";
 const SAMPLE_ARG = process.argv.find((arg) => arg === "--sample" || arg.startsWith("--sample="));
 const SAMPLE_MODE = SAMPLE_ARG?.includes("=") ? SAMPLE_ARG.split("=")[1] : "normal";
+const TEST_MODE = process.argv.includes("--test");
+
+// A centred Gaussian kernel: no shelf and no lag, unlike the old trailing mean.
+const SIGMA = 1.5;
+const EXCLUDE_TODAY_FROM_TREND = true;
+// Extra sample days so the smoother has neighbours before the 30-day window.
+const SAMPLE_CONTEXT_DAYS = 60;
 
 const WIDTH = 960;
 const HEIGHT = 340;
@@ -56,12 +63,14 @@ function formatDate(date) {
 function sampleDays(count, mode) {
   const today = isoDate(new Date());
   const days = [];
+  const windowStart = Math.max(0, count - WINDOW_DAYS);
+  const windowMid = windowStart + Math.floor(WINDOW_DAYS / 2);
 
   for (let index = 0; index < count; index += 1) {
     let value = 0;
     if (mode === "normal") value = SAMPLE_PATTERN[index % SAMPLE_PATTERN.length];
-    if (mode === "single") value = index === Math.floor(count / 2) ? 1 : 0;
-    if (mode === "spike") value = index === Math.floor(count / 2) ? 42 : 0;
+    if (mode === "single") value = index === windowMid ? 1 : 0;
+    if (mode === "spike") value = index === windowMid ? 42 : 0;
 
     days.push({ date: shiftDate(today, index - (count - 1)), count: value });
   }
@@ -116,18 +125,37 @@ async function fetchCalendar() {
   );
 }
 
-function windowDays(days, count) {
-  return days
-    .slice()
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(-count);
+function gaussSmooth(series, sigma = SIGMA) {
+  const radius = Math.ceil(3 * sigma);
+  const weights = Array.from({ length: 2 * radius + 1 }, (_, k) =>
+    Math.exp(-0.5 * ((k - radius) / sigma) ** 2),
+  );
+
+  return series.map((_, index) => {
+    let numerator = 0;
+    let denominator = 0;
+    for (let k = -radius; k <= radius; k += 1) {
+      const neighbour = index + k;
+      if (neighbour < 0 || neighbour >= series.length) continue; // renormalise at the edges
+      numerator += weights[k + radius] * series[neighbour];
+      denominator += weights[k + radius];
+    }
+    return Math.max(0, numerator / denominator); // keep the trend non-negative
+  });
 }
 
-function rolling7(values) {
-  return values.map((_, index) => {
-    const window = values.slice(Math.max(0, index - 6), index + 1);
-    return window.reduce((sum, value) => sum + value, 0) / window.length;
-  });
+function prepareWindow(allDays, count) {
+  const sorted = allDays
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const values = sorted.map((day) => day.count);
+  // Smooth the whole series first, then slice, so the window's left edge uses real history.
+  const smoothed = gaussSmooth(values);
+  const start = Math.max(0, sorted.length - count);
+  const days = sorted.slice(start);
+  const trend = smoothed.slice(start);
+
+  return { days, trend };
 }
 
 function niceScale(maxValue) {
@@ -197,10 +225,10 @@ function monotonePath(points) {
   return path;
 }
 
-function buildSvg(days) {
+function buildSvg(days, trendValues) {
   const count = days.length;
   const values = days.map((day) => day.count);
-  const trend = rolling7(values);
+  const trend = trendValues.map((value) => Math.max(0, value));
   const total = values.reduce((sum, value) => sum + value, 0);
   const active = values.filter((value) => value > 0).length;
   const bestValue = Math.max(...values);
@@ -212,12 +240,12 @@ function buildSvg(days) {
     count === 1 ? (PLOT.x0 + PLOT.x1) / 2 : PLOT.x0 + (index / (count - 1)) * (PLOT.x1 - PLOT.x0);
   const Y = (value) => PLOT.y1 - (value / scale.max) * (PLOT.y1 - PLOT.y0);
 
-  const linePoints = days.map((day, index) => ({ x: X(index), y: Y(trend[index]) }));
-  const linePath = monotonePath(linePoints);
+  const linePoints = trend.map((value, index) => ({ x: X(index), y: Y(value) }));
+  const linePath = linePoints.length > 0 ? monotonePath(linePoints) : "";
   const areaPath =
-    count === 1
-      ? `${linePath} L ${fmt(PLOT.x1)} ${fmt(BASE)} L ${fmt(PLOT.x0)} ${fmt(BASE)} Z`
-      : `${linePath} L ${fmt(X(count - 1))} ${fmt(BASE)} L ${fmt(X(0))} ${fmt(BASE)} Z`;
+    linePoints.length > 0
+      ? `${linePath} L ${fmt(linePoints[linePoints.length - 1].x)} ${fmt(BASE)} L ${fmt(linePoints[0].x)} ${fmt(BASE)} Z`
+      : "";
 
   const windowLabel = `LAST ${count} DAY${count === 1 ? "" : "S"}`;
   const summary =
@@ -259,7 +287,8 @@ function buildSvg(days) {
       const height = (day.count / scale.max) * (PLOT.y1 - PLOT.y0);
       const start = 0.02 + (index / Math.max(1, count - 1)) * 0.1;
       const end = start + 0.1;
-      return `<g transform="translate(${fmt(X(index))},${BASE})"><g><animateTransform attributeName="transform" type="scale" dur="${CYCLE}s" repeatCount="indefinite" values="1 0;1 0;1 1;1 1;1 0;1 0" keyTimes="${kt(0, start, end, 0.88, 0.96, 1)}"/><rect x="-3" y="${fmt(-height)}" width="6" height="${fmt(height)}" rx="2" fill="${COLORS.bar}" fill-opacity="0.35"/></g></g>`;
+      const isToday = index === count - 1;
+      return `<g transform="translate(${fmt(X(index))},${BASE})"><g><animateTransform attributeName="transform" type="scale" dur="${CYCLE}s" repeatCount="indefinite" values="1 0;1 0;1 1;1 1;1 0;1 0" keyTimes="${kt(0, start, end, 0.88, 0.96, 1)}"/><rect x="-3" y="${fmt(-height)}" width="6" height="${fmt(height)}" rx="2" fill="${COLORS.bar}" fill-opacity="${isToday ? 0.2 : 0.35}"/></g></g>`;
     })
     .join("");
 
@@ -290,7 +319,7 @@ function buildSvg(days) {
       ? `<text x="496" y="184" text-anchor="middle" class="ag-note">No contributions in this window</text>`
       : "";
 
-  return `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg" role="img"><title>Contribution activity for ${USERNAME}</title><desc>Daily contributions and a 7-day trend over the last ${count} days.</desc><style>.ag-text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}.ag-eyebrow{font-size:14px;fill:${COLORS.muted};letter-spacing:1.8px;font-weight:600}.ag-summary{font-size:16px;fill:${COLORS.text}}.ag-tick{font-size:12px;fill:${COLORS.muted}}.ag-note{font-size:14px;fill:${COLORS.muted}}.ag-peak{font-size:13px;fill:${COLORS.peak}}</style><defs><linearGradient id="ag-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COLORS.bar}" stop-opacity="0.3"/><stop offset="1" stop-color="${COLORS.bar}" stop-opacity="0"/></linearGradient></defs><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${HEIGHT - 1}" rx="18" fill="${COLORS.card}" stroke="${COLORS.border}"/><g class="ag-text"><g opacity="0"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="${kt(0, 0.06, 0.88, 0.96, 1)}"/><text x="${PLOT.x0}" y="34" class="ag-eyebrow">CONTRIBUTION GRAPH · ${windowLabel}</text><text x="${PLOT.x1}" y="34" text-anchor="end" class="ag-summary">${summary}</text><line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="54" y2="54" stroke="${COLORS.border}" opacity="0.6"/>${grid.join("")}<line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${BASE}" y2="${BASE}" stroke="${COLORS.border}"/>${xTicks.join("")}<path d="${areaPath}" fill="url(#ag-area)" opacity="0"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.2, 0.38, 0.88, 0.96, 1)}"/></path>${bars}<path d="${linePath}" pathLength="1" fill="none" stroke="${COLORS.line}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="${kt(0, 0.08, 0.34, 0.88, 0.96, 1)}"/></path>${points}${peak}${emptyNote}<circle r="9" fill="${COLORS.line}" opacity="0"><animateMotion dur="${CYCLE}s" repeatCount="indefinite" calcMode="linear" path="${linePath}" keyPoints="0;0;1;1;0;0" keyTimes="${kt(0, 0.08, 0.34, 0.88, 0.96, 1)}"/><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;0.16;0.16;0;0" keyTimes="${kt(0, 0.08, 0.1, 0.34, 0.36, 1)}"/></circle><circle r="4" fill="${COLORS.line}" opacity="0"><animateMotion dur="${CYCLE}s" repeatCount="indefinite" calcMode="linear" path="${linePath}" keyPoints="0;0;1;1;0;0" keyTimes="${kt(0, 0.08, 0.34, 0.88, 0.96, 1)}"/><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.08, 0.1, 0.34, 0.36, 1)}"/></circle></g></g></svg>`;
+  return `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg" role="img"><title>Contribution activity for ${USERNAME}</title><desc>Daily contributions and a Gaussian-smoothed trend over the last ${count} days.${EXCLUDE_TODAY_FROM_TREND ? " The trend ends yesterday." : ""}</desc><style>.ag-text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}.ag-eyebrow{font-size:14px;fill:${COLORS.muted};letter-spacing:1.8px;font-weight:600}.ag-summary{font-size:16px;fill:${COLORS.text}}.ag-tick{font-size:12px;fill:${COLORS.muted}}.ag-note{font-size:14px;fill:${COLORS.muted}}.ag-peak{font-size:13px;fill:${COLORS.peak}}.ag-legend{font-size:12px;fill:${COLORS.muted}}</style><defs><linearGradient id="ag-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COLORS.bar}" stop-opacity="0.3"/><stop offset="1" stop-color="${COLORS.bar}" stop-opacity="0"/></linearGradient></defs><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${HEIGHT - 1}" rx="18" fill="${COLORS.card}" stroke="${COLORS.border}"/><g class="ag-text"><g opacity="0"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="${kt(0, 0.06, 0.88, 0.96, 1)}"/><text x="${PLOT.x0}" y="34" class="ag-eyebrow">CONTRIBUTION GRAPH · ${windowLabel}</text><text x="${PLOT.x1}" y="34" text-anchor="end" class="ag-summary">${summary}</text><line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="54" y2="54" stroke="${COLORS.border}" opacity="0.6"/><text x="${PLOT.x0}" y="68" class="ag-legend">Bars: contributions per day · Line: smoothed trend</text>${grid.join("")}<line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${BASE}" y2="${BASE}" stroke="${COLORS.border}"/>${xTicks.join("")}<path d="${areaPath}" fill="url(#ag-area)" opacity="0"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.2, 0.38, 0.88, 0.96, 1)}"/></path>${bars}<path d="${linePath}" pathLength="1" fill="none" stroke="${COLORS.line}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="${kt(0, 0.08, 0.34, 0.88, 0.96, 1)}"/></path>${points}${peak}${emptyNote}<circle r="9" fill="${COLORS.line}" opacity="0"><animateMotion dur="${CYCLE}s" repeatCount="indefinite" calcMode="linear" path="${linePath}" keyPoints="0;0;1;1;0;0" keyTimes="${kt(0, 0.08, 0.34, 0.88, 0.96, 1)}"/><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;0.16;0.16;0;0" keyTimes="${kt(0, 0.08, 0.1, 0.34, 0.36, 1)}"/></circle><circle r="4" fill="${COLORS.line}" opacity="0"><animateMotion dur="${CYCLE}s" repeatCount="indefinite" calcMode="linear" path="${linePath}" keyPoints="0;0;1;1;0;0" keyTimes="${kt(0, 0.08, 0.34, 0.88, 0.96, 1)}"/><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.08, 0.1, 0.34, 0.36, 1)}"/></circle></g></g></svg>`;
 }
 
 function writeIfChanged(file, content) {
@@ -305,14 +334,150 @@ function writeIfChanged(file, content) {
   return true;
 }
 
-async function main() {
-  const days = SAMPLE_ARG
-    ? windowDays(sampleDays(WINDOW_DAYS, SAMPLE_MODE), WINDOW_DAYS)
-    : windowDays(await fetchCalendar(), WINDOW_DAYS);
+function assertTest(condition, message) {
+  if (!condition) throw new Error(message);
+}
 
+async function runTests() {
+  const results = [];
+  const record = (name, fn) => {
+    try {
+      const detail = fn();
+      results.push({ name, pass: true, detail });
+    } catch (error) {
+      results.push({ name, pass: false, detail: error.message });
+    }
+  };
+
+  record("all zeros", () => {
+    const smoothed = gaussSmooth(Array(30).fill(0));
+    assertTest(smoothed.every((value) => value === 0), "expected every value to be 0");
+    return "all 0";
+  });
+
+  record("constant 3", () => {
+    const smoothed = gaussSmooth(Array(30).fill(3));
+    assertTest(
+      smoothed.every((value) => Math.abs(value - 3) < 1e-9),
+      "expected every value to be 3, including the edges",
+    );
+    return "3 everywhere";
+  });
+
+  record("single spike 29", () => {
+    const values = Array(30).fill(0);
+    const spike = 15;
+    values[spike] = 29;
+    const smoothed = gaussSmooth(values);
+    const peak = Math.max(...smoothed);
+    const peakIndex = smoothed.indexOf(peak);
+    assertTest(peakIndex === spike, `peak at ${peakIndex}, expected ${spike}`);
+    assertTest(Math.abs(peak - 7.7) < 0.1, `peak ${peak.toFixed(3)}, expected ~7.7`);
+    for (let k = 1; k <= 5; k += 1) {
+      assertTest(
+        Math.abs(smoothed[spike - k] - smoothed[spike + k]) < 1e-9,
+        `not symmetric at ±${k}`,
+      );
+    }
+    return `peak ${peak.toFixed(2)} on the spike day`;
+  });
+
+  record("mass in the interior", () => {
+    const values = Array(120)
+      .fill(0)
+      .map((_, index) => (index * 7) % 5);
+    const smoothed = gaussSmooth(values);
+    const rawMass = values.slice(20, -20).reduce((sum, value) => sum + value, 0);
+    const smoothMass = smoothed.slice(20, -20).reduce((sum, value) => sum + value, 0);
+    assertTest(
+      Math.abs(smoothMass - rawMass) <= rawMass * 0.01,
+      `smoothed mass ${smoothMass.toFixed(2)} vs raw ${rawMass}`,
+    );
+    return `${smoothMass.toFixed(2)} ≈ ${rawMass}`;
+  });
+
+  record("real-data fixture", () => {
+    const values = Array(30).fill(0);
+    values[10] = 4; // Nov 13: the isolated bar that used to create a shelf
+    values[21] = 13;
+    values[22] = 3;
+    values[23] = 29; // the spike
+    values[24] = 6;
+    values[25] = 8;
+    values[26] = 4;
+    values[27] = 3;
+    values[28] = 5;
+    const smoothed = gaussSmooth(values);
+    const peak = Math.max(...smoothed);
+    const peakIndex = smoothed.indexOf(peak);
+    assertTest(peakIndex === 23, `peak at ${peakIndex}, expected 23`);
+    assertTest(
+      smoothed[10] > smoothed[16] * 2,
+      `Nov 13 is still a shelf (${smoothed[10].toFixed(2)} vs ${smoothed[16].toFixed(2)})`,
+    );
+    return `peak on the spike day; Nov 13 ${smoothed[10].toFixed(2)} vs Nov 19 ${smoothed[16].toFixed(2)}`;
+  });
+
+  if (!TOKEN) {
+    results.push({ name: "real data", pass: true, detail: "skipped (no GITHUB_TOKEN)" });
+  } else {
+    try {
+      const allDays = await fetchCalendar();
+      const { days, trend } = prepareWindow(allDays, WINDOW_DAYS);
+      const values = days.map((day) => day.count);
+      const rawPeak = Math.max(...values);
+      const rawPeakIndex = values.indexOf(rawPeak);
+      const trendPeak = Math.max(...trend);
+      const trendPeakIndex = trend.indexOf(trendPeak);
+      assertTest(
+        trendPeakIndex === rawPeakIndex,
+        `trend peak ${days[trendPeakIndex].date} != raw peak ${days[rawPeakIndex].date}`,
+      );
+      const nov13 = days.findIndex((day) => day.date.endsWith("-11-13"));
+      if (nov13 >= 0 && nov13 + 6 < trend.length) {
+        assertTest(
+          trend[nov13] > trend[nov13 + 6] * 1.5,
+          `Nov 13 is still a shelf (${trend[nov13].toFixed(2)} vs ${trend[nov13 + 6].toFixed(2)})`,
+        );
+      }
+      results.push({
+        name: "real data",
+        pass: true,
+        detail: `peak ${days[trendPeakIndex].date} (${trendPeak.toFixed(2)})`,
+      });
+    } catch (error) {
+      results.push({ name: "real data", pass: false, detail: error.message });
+    }
+  }
+
+  for (const result of results) {
+    console.log(
+      `${result.pass ? "PASS" : "FAIL"}  ${result.name}${result.detail ? ` — ${result.detail}` : ""}`,
+    );
+  }
+
+  if (results.some((result) => !result.pass)) {
+    process.exitCode = 1;
+  }
+}
+
+async function main() {
+  if (TEST_MODE) {
+    await runTests();
+    return;
+  }
+
+  const allDays = SAMPLE_ARG
+    ? sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, SAMPLE_MODE)
+    : await fetchCalendar();
+
+  if (allDays.length === 0) throw new Error("no days in the calendar");
+
+  const { days, trend } = prepareWindow(allDays, WINDOW_DAYS);
   if (days.length === 0) throw new Error("no days in the selected window");
 
-  const svg = buildSvg(days);
+  const trendForChart = EXCLUDE_TODAY_FROM_TREND ? trend.slice(0, -1) : trend;
+  const svg = buildSvg(days, trendForChart);
   writeIfChanged(OUT_FILE, svg);
 }
 
