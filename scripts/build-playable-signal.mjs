@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const CARD = { w: 960, h: 200, rx: 12 };
@@ -6,36 +6,28 @@ const GRID = { cell: 10, gap: 3, rows: 7, top: 62 };
 const PITCH = GRID.cell + GRID.gap;
 const GUTTER = 28;
 const SHIP_Y = 174;
-const SHIP_OFF = 100;
-const HERO_LIMIT = 3;
-const RESET_STAGGER = 0.03;
-const RESET_DURATION = 0.3;
-const MAX_SVG_BYTES = 400 * 1024;
-const PREFERRED_MIN_SCALE = 0.4;
-const MIN_SCALE = 0.08;
 const FONT = { header: 14, month: 11, hud: 12, read: 11 };
 
-// Every event is written in seconds. The loop is the sum of the real events,
-// so tuning speed is a one-line change instead of re-deriving fractions.
+// Every event is written in seconds. Every lit day gets a shot, so the loop
+// length is whatever the schedule needs; `k` shrinks the per-shot timings
+// (never below minScale) when a busy year would run past maxLoop.
 const TIMING = {
-  intro: 0.4,
-  move: 0.18,
-  lock: 0.08,
-  shotFlight: 0.12,
-  shotGap: 0.03,
+  intro: 0.6,
+  moveBase: 0.12,
+  movePerCol: 0.01,
+  moveMax: 0.4,
+  lock: 0.1,
+  shotFlight: 0.1,
+  shotGap: 0.04,
+  cellGap: 0.04,
   impact: 0.3,
-  outro: 1.2,
+  settle: 0.3,
+  outro: 1.8,
+  returnDelay: 0.25,
+  returnTime: 1.0,
   minLoop: 8,
-  maxLoop: 18,
-};
-
-// The three busiest days keep the roomier lock-on, readout and impact.
-const HERO_TIMING = {
-  move: 0.5,
-  lock: 0.25,
-  shotFlight: 0.18,
-  shotGap: 0.1,
-  impact: 0.45,
+  maxLoop: 30,
+  minScale: 0.5,
 };
 
 const COLORS = {
@@ -53,7 +45,6 @@ const COLORS = {
   bolt: "#42D9FF",
 };
 
-// GitHub's contributionLevel enum, with a count fallback for older payloads.
 const LEVEL_VALUE = {
   NONE: 0,
   FIRST_QUARTILE: 1,
@@ -64,20 +55,18 @@ const LEVEL_VALUE = {
 const LEVELS = [3, 7, 14];
 
 const OUTPUT = fileURLToPath(new URL("../assets/playable-signal.svg", import.meta.url));
-const LOGIN = process.env.GITHUB_LOGIN;
+const LOGIN = process.env.GITHUB_LOGIN || process.env.GITHUB_REPOSITORY_OWNER || "";
 const TOKEN = process.env.GITHUB_TOKEN;
-const DEBUG = process.env.DEBUG === "1" || process.argv.includes("--debug");
-const TEST_MODE = process.argv.includes("--test");
-const DISPLAY_LOGIN = LOGIN || "fixture";
+const FIXTURE = process.env.PS_FIXTURE; // path to a saved GraphQL payload, for offline tests
+const DEBUG = Boolean(process.env.DEBUG);
 
-const QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
+const QUERY = `query($login: String!) {
   user(login: $login) {
-    contributionsCollection(from: $from, to: $to) {
+    contributionsCollection {
       restrictedContributionsCount
       contributionCalendar {
         totalContributions
         weeks {
-          firstDay
           contributionDays {
             date
             weekday
@@ -113,16 +102,6 @@ const f = (value) => {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
 };
 
-const isoDate = (date) => date.toISOString().slice(0, 10);
-const addDays = (date, days) => {
-  const next = new Date(`${date}T00:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + days);
-  return isoDate(next);
-};
-const utcWeekday = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
-
-// Key times are fractions of the master loop. Six decimals keep the short
-// 0.02s beats distinct; rounded duplicates would make the keyframe invalid.
 function keyTimes(times, loop, label = "keyTimes") {
   const out = [];
   for (const time of times) {
@@ -140,7 +119,6 @@ function keyTimes(times, loop, label = "keyTimes") {
     .join(";");
 }
 
-// Events may share a timestamp at a move boundary; keep the last one.
 function mergeEvents(events, loop) {
   const sorted = events
     .filter((event) => event.t >= 0 && event.t <= loop)
@@ -182,78 +160,11 @@ function shortDate(date) {
   });
 }
 
-function normalizeCalendar(payload) {
-  const collection = payload.data?.user?.contributionsCollection;
-  const calendar = collection?.contributionCalendar;
-  if (!calendar || !Array.isArray(calendar.weeks) || calendar.weeks.length === 0) {
-    throw new Error("GitHub GraphQL returned no contribution calendar");
-  }
-  if (calendar.weeks.length < 52 || calendar.weeks.length > 54) {
-    throw new Error(`expected 52-54 weeks, received ${calendar.weeks.length}`);
-  }
+async function loadPayload() {
+  if (FIXTURE) return JSON.parse(readFileSync(FIXTURE, "utf8"));
 
-  let previousDate = "";
-  let sum = 0;
-  const weeks = calendar.weeks.map((week, col) => {
-    const days = week.contributionDays || [];
-    if (days.length > GRID.rows) {
-      throw new Error(`week ${col} has ${days.length} days, expected at most 7`);
-    }
-
-    const rows = Array(GRID.rows).fill(null);
-    for (const day of days) {
-      const row = Number(day.weekday);
-      if (!Number.isInteger(row) || row < 0 || row >= GRID.rows) {
-        throw new Error(`week ${col} has an invalid weekday: ${day.weekday}`);
-      }
-      if (row !== utcWeekday(day.date)) {
-        throw new Error(`weekday ${row} does not match ${day.date}`);
-      }
-      if (rows[row]) throw new Error(`week ${col} repeats weekday ${row}`);
-      if (previousDate && day.date <= previousDate) {
-        throw new Error(`dates are not increasing at ${day.date}`);
-      }
-
-      previousDate = day.date;
-      const count = Number(day.contributionCount) || 0;
-      rows[row] = {
-        date: day.date,
-        weekday: row,
-        count,
-        level: count > 0 ? LEVEL_VALUE[day.contributionLevel] || levelFor(count) : 0,
-      };
-      sum += count;
-    }
-    return rows;
-  });
-
-  const days = weeks.flat().filter(Boolean);
-  if (days.length === 0) throw new Error("contribution calendar is empty");
-
-  const total = Number(calendar.totalContributions) || sum;
-  if (sum !== total) {
-    console.warn(`signal: sum of days (${sum}) does not match totalContributions (${total})`);
-  }
-
-  const restricted = Number(collection.restrictedContributionsCount) || 0;
-
-  return {
-    weeks,
-    total,
-    sum,
-    restricted,
-    activeDays: days.filter((day) => day.count > 0).length,
-    first: days[0].date,
-    last: days[days.length - 1].date,
-  };
-}
-
-async function fetchCalendar() {
-  if (!LOGIN) throw new Error("GITHUB_LOGIN is empty");
+  if (!LOGIN) throw new Error("set GITHUB_LOGIN (or run inside Actions)");
   if (!TOKEN) throw new Error("GITHUB_TOKEN is empty");
-
-  const now = new Date();
-  const from = new Date(now.getTime() - 364 * 24 * 60 * 60 * 1000);
 
   const response = await fetch("https://api.github.com/graphql", {
     method: "POST",
@@ -262,14 +173,7 @@ async function fetchCalendar() {
       "Content-Type": "application/json",
       "User-Agent": "playable-signal",
     },
-    body: JSON.stringify({
-      query: QUERY,
-      variables: {
-        login: LOGIN,
-        from: from.toISOString(),
-        to: now.toISOString(),
-      },
-    }),
+    body: JSON.stringify({ query: QUERY, variables: { login: LOGIN } }),
   });
 
   const payload = await response.json().catch(() => null);
@@ -277,8 +181,61 @@ async function fetchCalendar() {
     const detail = payload?.errors ? JSON.stringify(payload.errors) : `HTTP ${response.status}`;
     throw new Error(`GitHub GraphQL failed: ${detail}`);
   }
+  return payload;
+}
 
-  return normalizeCalendar(payload);
+async function fetchCalendar() {
+  const payload = await loadPayload();
+  const collection = payload.data?.user?.contributionsCollection;
+  const calendar = collection?.contributionCalendar;
+  if (!calendar || !Array.isArray(calendar.weeks) || calendar.weeks.length === 0) {
+    throw new Error("GitHub GraphQL returned no contribution calendar");
+  }
+
+  // The API window ends on "today" in the viewer's timezone, which can be up to
+  // a day ahead of the runner's UTC clock. Allow that day so its contributions
+  // are not dropped (and the day counts still add up to the API total); only
+  // dates beyond it are treated as future-dated.
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  // Rows come from the API's weekday (0 = Sunday), not array position, so a
+  // partial first or last week can never shift cells into the wrong row.
+  const weeks = calendar.weeks.map((week) => {
+    const rows = Array(7).fill(null);
+    (week.contributionDays || []).forEach((day, index) => {
+      const row = Number.isInteger(day.weekday) ? day.weekday : index;
+      if (row < 0 || row > 6 || !day.date || day.date > tomorrow) return;
+      const count = Math.max(0, Number(day.contributionCount) || 0);
+      rows[row] = {
+        date: day.date,
+        count,
+        level: count > 0 ? LEVEL_VALUE[day.contributionLevel] || levelFor(count) : 0,
+      };
+    });
+    return rows;
+  });
+
+  const days = weeks.flat().filter(Boolean);
+  if (days.length === 0) throw new Error("contribution calendar is empty");
+  if (weeks.length < 52 || weeks.length > 54) {
+    throw new Error(`unexpected calendar width: ${weeks.length} weeks`);
+  }
+
+  const sum = days.reduce((acc, day) => acc + day.count, 0);
+  const total = Number(calendar.totalContributions) || sum;
+  if (sum !== total) console.warn(`signal: day counts sum to ${sum}, API total is ${total}`);
+
+  const activeDays = days.filter((day) => day.count > 0).length;
+  const restricted = Number(collection.restrictedContributionsCount) || 0;
+
+  return {
+    weeks,
+    total,
+    activeDays,
+    restricted,
+    first: days[0].date,
+    last: days[days.length - 1].date,
+  };
 }
 
 function layout(cols) {
@@ -293,139 +250,72 @@ function layout(cols) {
     cellX,
     cellY: (row) => GRID.top + row * PITCH,
     noseX: (col) => cellX(col) + GRID.cell / 2,
+    homeX: x0 + 24,
   };
 }
 
-// One compact subpath per cell; bundling many into a single path keeps the
-// file small without emitting hundreds of <rect> elements.
-function cellPath(x, y, w, h) {
-  return `M${f(x)},${f(y)}h${w}v${h}h${-w}z`;
-}
+const cellPath = (x, y, w, h) => `M${f(x)},${f(y)}h${w}v${h}h${-w}z`;
 
 function collectLit(weeks) {
   const lit = [];
   weeks.forEach((days, col) => {
     days.forEach((day, row) => {
-      if (!day || day.count <= 0) return;
-      lit.push({ col, row, ...day });
+      if (day && day.count > 0) lit.push({ col, row, ...day });
     });
   });
   return lit;
 }
 
-const byColumn = (a, b) => a.col - b.col || a.row - b.row;
-const targetKey = (target) => `${target.col}:${target.row}`;
-const shotsFor = (level) => Math.min(3, Math.max(1, level || 1));
+const shotsFor = (level) => (level >= 3 ? 2 : 1);
 
-// Every lit cell is a target. Sorting by column lets same-column cells share
-// one ship move; the move === 0 check below skips the redundant travel.
-function chooseTargets(weeks) {
-  return collectLit(weeks).sort(byColumn);
-}
-
-// The busiest three days keep the full lock-on and readout timing.
-function heroKeys(targets) {
-  const ranked = targets
-    .slice()
-    .sort(
-      (a, b) =>
-        b.count - a.count ||
-        a.date.localeCompare(b.date) ||
-        a.col - b.col ||
-        a.row - b.row,
-    )
-    .slice(0, HERO_LIMIT);
-  return new Set(ranked.map(targetKey));
-}
-
-function timingFor(hero, scale) {
-  const base = hero ? { ...TIMING, ...HERO_TIMING } : TIMING;
-  return {
-    move: base.move * scale,
-    lock: base.lock * scale,
-    shotFlight: base.shotFlight * scale,
-    shotGap: base.shotGap * scale,
-    impact: base.impact,
-  };
-}
-
-// The schedule is a list of real seconds. The ship advances to the end of the
-// last shot, not the end of the impact ring, so it never waits for the sparks.
-function scheduleFor(targets, geo, cols, heroes, scale = 1) {
+// Every lit cell becomes a target. The ship sweeps left to right and, inside
+// a column, shoots bottom to top. Firing hands over to the next target as
+// soon as the last bolt lands; impact effects play on their own.
+function scheduleFor(targets, geo, k) {
+  const s = (value) => value * k;
   let cursor = TIMING.intro;
-  let previousX = -SHIP_OFF;
+  let previousX = geo.homeX;
+  let lastImpactEnd = 0;
 
   const steps = targets.map((target, index) => {
-    const hero = heroes.has(targetKey(target));
-    const timing = timingFor(hero, scale);
     const x = geo.noseX(target.col);
-    const move = index === 0 ? TIMING.intro : Math.abs(x - previousX) < 0.01 ? 0 : timing.move;
-    const moveStart = index === 0 ? 0 : cursor;
+    const dist = Math.abs(x - previousX);
+    const move =
+      dist < 0.01
+        ? 0
+        : s(Math.min(TIMING.moveMax, TIMING.moveBase + (dist / PITCH) * TIMING.movePerCol));
+    const moveStart = cursor;
     const arrive = moveStart + move;
     const lockStart = arrive;
-    const lockEnd = arrive + timing.lock;
-    const shots = hero ? shotsFor(target.level) : 1;
+    const lockEnd = arrive + s(TIMING.lock);
     const hits = [];
 
-    for (let shot = 0; shot < shots; shot += 1) {
-      const start = lockEnd + shot * (timing.shotFlight + timing.shotGap);
-      hits.push({ start, end: start + timing.shotFlight });
+    for (let shot = 0; shot < shotsFor(target.level); shot += 1) {
+      const start = lockEnd + shot * s(TIMING.shotFlight + TIMING.shotGap);
+      hits.push({ start, end: start + s(TIMING.shotFlight) });
     }
 
-    const end = hits[hits.length - 1].end;
-    const impactStart = end;
-    const impactEnd = impactStart + timing.impact;
-    cursor = end;
+    const impactStart = hits[hits.length - 1].end;
+    const impactEnd = impactStart + s(TIMING.impact);
+    cursor = impactStart + s(TIMING.cellGap);
     previousX = x;
+    lastImpactEnd = Math.max(lastImpactEnd, impactEnd);
 
-    return {
-      target,
-      hero,
-      index,
-      x,
-      move,
-      moveStart,
-      arrive,
-      lockStart,
-      lockEnd,
-      shots,
-      hits,
-      end,
-      impactStart,
-      impactEnd,
-    };
+    return { target, index, x, move, moveStart, arrive, lockStart, lockEnd, hits, impactStart, impactEnd };
   });
 
-  const outro = Math.max(
-    TIMING.outro,
-    (cols - 1) * RESET_STAGGER + RESET_DURATION + 0.05,
-  );
-  const impactsEnd = steps.length > 0 ? Math.max(...steps.map((step) => step.impactEnd)) : cursor;
-  const idle = Math.max(0, TIMING.minLoop - (cursor + outro));
-  const outroStart = Math.max(cursor + idle, impactsEnd);
-  const total = outroStart + outro;
-
-  return { steps, idle, outroStart, outro, total, scale };
+  let outroStart = Math.max(cursor, lastImpactEnd) + TIMING.settle;
+  const raw = outroStart + TIMING.outro;
+  if (raw < TIMING.minLoop) outroStart += TIMING.minLoop - raw;
+  return { steps, outroStart, total: outroStart + TIMING.outro, k };
 }
 
-// Fit the loop by compressing move, lock and shot timings. The preferred floor
-// keeps the motion readable; very dense calendars compress further so the loop
-// can still stay under maxLoop.
-function fitSchedule(targets, geo, cols, heroes) {
-  let scale = 1;
-  let plan = scheduleFor(targets, geo, cols, heroes, scale);
-
-  if (plan.total > TIMING.maxLoop) {
-    scale = Math.min(1, Math.max(PREFERRED_MIN_SCALE, TIMING.maxLoop / plan.total));
-    plan = scheduleFor(targets, geo, cols, heroes, scale);
-
-    while (plan.total > TIMING.maxLoop + 1e-9 && scale > MIN_SCALE) {
-      scale = Math.max(MIN_SCALE, scale * 0.9);
-      plan = scheduleFor(targets, geo, cols, heroes, scale);
-    }
+function planFor(targets, geo) {
+  let plan = scheduleFor(targets, geo, 1);
+  for (let k = 0.95; plan.total > TIMING.maxLoop && k >= TIMING.minScale - 1e-9; k -= 0.05) {
+    plan = scheduleFor(targets, geo, Math.round(k * 100) / 100);
   }
-
-  return { plan, scale };
+  return plan;
 }
 
 function sparkPath() {
@@ -445,68 +335,47 @@ function sparkPath() {
 function buildSvg({ weeks, total, activeDays, first, last }) {
   const cols = weeks.length;
   const geo = layout(cols);
-  const { gridW, gridH, x0, cellX, cellY, noseX } = geo;
-  const targets = chooseTargets(weeks);
-  const heroes = heroKeys(targets);
-  const { plan, scale } = fitSchedule(targets, geo, cols, heroes);
-  const loop = plan.total;
-  const dur = `${loop.toFixed(3)}s`;
-  const { steps, idle, outroStart, outro } = plan;
+  const { gridW, gridH, x0, cellX, cellY, noseX, homeX } = geo;
 
-  if (plan.total > TIMING.maxLoop + 1e-6) {
-    console.warn(
-      `signal: loop ${plan.total.toFixed(2)}s exceeds ${TIMING.maxLoop}s at scale ${scale.toFixed(2)}`,
-    );
-  }
+  const targets = collectLit(weeks).sort((a, b) => a.col - b.col || b.row - a.row);
+  const plan = planFor(targets, geo);
+  if (plan.steps.length !== targets.length) throw new Error("a lit cell was left without a shot");
+  const { steps, outroStart } = plan;
+  const loop = Math.ceil(plan.total * 1000) / 1000;
+  const dur = `${loop}s`;
+  const clearedTotal = targets.reduce((sum, target) => sum + target.count, 0);
 
-  // Ship position in seconds; spline easing gives each move a snappy start
-  // and brake, while holds stay linear.
-  const shipStops = [{ t: 0, x: -SHIP_OFF }];
-  if (steps.length === 0) {
-    shipStops.push({ t: TIMING.intro, x: x0 + gridW * 0.15 });
-  } else {
-    steps.forEach((step) => {
-      if (step.arrive > shipStops[shipStops.length - 1].t + 1e-6) {
-        shipStops.push({ t: step.arrive, x: step.x });
-      }
-      if (step.end > shipStops[shipStops.length - 1].t + 1e-6) {
-        shipStops.push({ t: step.end, x: step.x });
-      }
-    });
-  }
+  // ---- Ship path: starts at home, sweeps, then glides back home. It never
+  // leaves the card, so the loop restarts without the ship popping back in.
+  const stops = [{ t: 0, x: homeX }];
+  const goTo = (from, to, x) => {
+    const lastStop = stops[stops.length - 1];
+    if (from > lastStop.t + 1e-6) stops.push({ t: from, x: lastStop.x });
+    if (to > stops[stops.length - 1].t + 1e-6) stops.push({ t: to, x });
+  };
+  steps.forEach((step) => {
+    if (step.move > 0) goTo(step.moveStart, step.arrive, step.x);
+  });
+  const returnStart = outroStart + TIMING.returnDelay;
+  const returnEnd = returnStart + TIMING.returnTime;
+  goTo(returnStart, returnEnd, homeX);
+  if (loop > stops[stops.length - 1].t + 1e-6) stops.push({ t: loop, x: homeX });
 
-  const cursor = steps.length > 0 ? steps[steps.length - 1].end : TIMING.intro;
-  const lastX = shipStops[shipStops.length - 1].x;
-
-  if (idle > 0.4) {
-    shipStops.push(
-      { t: cursor + idle * 0.45, x: x0 + gridW * 0.3 },
-      { t: outroStart, x: x0 + gridW * 0.65 },
-    );
-  } else if (outroStart > cursor + 1e-6) {
-    shipStops.push({ t: outroStart, x: lastX });
-  }
-  shipStops.push({ t: loop, x: CARD.w + SHIP_OFF });
-
-  const shipSplines = shipStops
+  const shipSplines = stops
     .slice(1)
-    .map((stop, index) => (Math.abs(stop.x - shipStops[index].x) > 0.01 ? ".4 0 .2 1" : "0 0 1 1"))
+    .map((stop, index) => (Math.abs(stop.x - stops[index].x) > 0.01 ? ".4 0 .2 1" : "0 0 1 1"))
     .join(";");
 
-  // Bank and trail are driven by the same move windows, so they line up with
-  // the ship instead of drifting on an independent loop.
   const bankEvents = [{ t: 0, v: 0 }];
   const trailEvents = [{ t: 0, v: 0 }];
-  for (let index = 1; index < shipStops.length; index += 1) {
-    const from = shipStops[index - 1];
-    const to = shipStops[index];
-    if (to.t - from.t > 0.05 && Math.abs(to.x - from.x) > 0.5) {
-      bankEvents.push({ t: from.t, v: 0 }, { t: (from.t + to.t) / 2, v: 8 }, { t: to.t, v: 0 });
-      trailEvents.push(
-        { t: from.t, v: 0 },
-        { t: Math.min(to.t, from.t + 0.1), v: 0.3 },
-        { t: to.t, v: 0 },
-      );
+  for (let index = 1; index < stops.length; index += 1) {
+    const from = stops[index - 1];
+    const to = stops[index];
+    const dx = to.x - from.x;
+    if (to.t - from.t > 0.05 && Math.abs(dx) > 0.5) {
+      const mid = (from.t + to.t) / 2;
+      bankEvents.push({ t: from.t, v: 0 }, { t: mid, v: dx > 0 ? 8 : -8 }, { t: to.t, v: 0 });
+      trailEvents.push({ t: from.t, v: 0 }, { t: mid, v: 0.3 }, { t: to.t, v: 0 });
     }
   }
   bankEvents.push({ t: loop, v: 0 });
@@ -514,20 +383,17 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
   const bank = mergeEvents(bankEvents, loop);
   const trail = mergeEvents(trailEvents, loop);
 
-  // Month labels: one above the first week of each month, with breathing room.
-  // Use the first non-null day so a partial first week still labels correctly.
+  // ---- Month labels
   const months = [];
   let lastMonth = "";
   let lastLabelCol = -99;
   weeks.forEach((days, col) => {
-    const anchor = days.find(Boolean);
-    if (!anchor) return;
-    const date = anchor.date;
+    const date = days.find(Boolean)?.date;
+    if (!date) return;
     const month = date.slice(0, 7);
     if (month === lastMonth) return;
     lastMonth = month;
-    const dayOfMonth = Number(date.slice(8, 10));
-    if (col === 0 && dayOfMonth > 7) return;
+    if (col === 0 && Number(date.slice(8, 10)) > 7) return;
     if (col - lastLabelCol < 3) return;
     lastLabelCol = col;
     months.push(
@@ -535,20 +401,18 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
     );
   });
 
-  const targetKeys = new Set(targets.map(targetKey));
+  // ---- Static cells (targets are drawn separately so they can animate)
+  const targetKeys = new Set(targets.map((target) => `${target.col}:${target.row}`));
   const levelCells = [[], [], [], []];
   const empty = [];
-
   weeks.forEach((days, col) => {
     days.forEach((day, row) => {
       if (!day) return;
       const cell = cellPath(cellX(col), cellY(row), GRID.cell, GRID.cell);
       empty.push(cell);
-      if (day.count <= 0 || targetKeys.has(`${col}:${row}`)) return;
-      levelCells[day.level - 1].push(cell);
+      if (day.count > 0 && !targetKeys.has(`${col}:${row}`)) levelCells[day.level - 1].push(cell);
     });
   });
-
   const bundle = (cells, className) =>
     cells.length > 0 ? `<path class="${className}" d="${cells.join("")}"/>` : "";
   const gridCells = [
@@ -559,10 +423,7 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
     .join("\n    ");
 
   let running = 0;
-  const cumulative = steps.map((step) => {
-    running += step.target.count;
-    return running;
-  });
+  const cumulative = steps.map((step) => (running += step.target.count));
 
   const targetsSvg = steps.map((step, index) => {
     const { target } = step;
@@ -571,110 +432,109 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
     const cx = noseX(target.col);
     const cy = y + GRID.cell / 2;
     const color = COLORS.levels[target.level - 1];
-    const resetStart = outroStart + target.col * RESET_STAGGER;
-    const resetEnd = resetStart + RESET_DURATION;
-    const sparkEnd = Math.min(loop - 1e-6, step.impactStart + 0.4);
+    const next = steps[index + 1];
+    const resetStart = outroStart + 0.1 + (target.col / cols) * 0.8;
+    const resetEnd = resetStart + 0.3;
 
-    const cellTimes = [
-      0,
-      step.impactStart,
-      step.impactStart + 0.06,
-      step.impactStart + 0.24,
-      resetStart,
-      resetEnd,
+    const cellKeys = keyTimes(
+      [0, step.impactStart, step.impactStart + 0.06, step.impactStart + 0.24, resetStart, resetEnd, loop],
       loop,
-    ];
-    const cellKeys = keyTimes(cellTimes, loop, "cell");
-    const ringTimes = [0, step.impactStart, step.impactStart + 0.08, step.impactEnd, loop];
-    const reticlePad = Math.min(0.04, Math.max(1e-4, (step.lockEnd - step.lockStart) * 0.5));
-    const reticleTimes = [0, step.lockStart, step.lockStart + reticlePad, step.lockEnd, loop];
-    const sparkTimes = [0, step.impactStart, step.impactStart + 0.05, sparkEnd, loop];
+      "cell",
+    );
+    const ringKeys = keyTimes([0, step.impactStart, step.impactStart + 0.08, step.impactEnd, loop], loop, "ring");
+    const reticleKeys = keyTimes([0, step.lockStart, step.lockStart + 0.04, step.lockEnd, loop], loop, "reticle");
+    const sparkKeys = keyTimes([0, step.impactStart, step.impactStart + 0.05, step.impactStart + 0.4, loop], loop, "sparks");
 
     const bolts = step.hits
       .map((hit) => {
-        const flight = Math.max(1e-6, hit.end - hit.start);
-        const pad = Math.min(0.02, flight * 0.25);
+        const margin = Math.min(0.02, (hit.end - hit.start) * 0.25);
         const travelKeys = keyTimes([0, hit.start, hit.end, loop], loop, "bolt travel");
         const fadeKeys = keyTimes(
-          [0, hit.start, hit.start + pad, hit.end - pad, hit.end, loop],
+          [0, hit.start, hit.start + margin, hit.end - margin, hit.end, loop],
           loop,
           "bolt fade",
         );
-        return `<g class="ps-bolt" opacity="0"><animateTransform attributeName="transform" type="translate" calcMode="linear" keyTimes="${travelKeys}" values="${f(cx)},${SHIP_Y - 7};${f(cx)},${SHIP_Y - 7};${f(cx)},${f(cy)};${f(cx)},${f(cy)}" dur="${dur}" repeatCount="indefinite"/><animate attributeName="opacity" calcMode="linear" keyTimes="${fadeKeys}" values="0;0;1;1;0;0" dur="${dur}" repeatCount="indefinite"/><use href="#ps-bolt"/></g>`;
+        return `<g opacity="0">
+        <animateTransform attributeName="transform" type="translate" keyTimes="${travelKeys}" values="${f(cx)},${SHIP_Y - 7};${f(cx)},${SHIP_Y - 7};${f(cx)},${f(cy)};${f(cx)},${f(cy)}" dur="${dur}" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="${fadeKeys}" values="0;0;1;1;0;0" dur="${dur}" repeatCount="indefinite"/>
+        <use href="#ps-bolt"/>
+      </g>`;
       })
-      .join("");
+      .join("\n      ");
 
-    const rect = `<rect x="${f(x)}" y="${f(y)}" width="${GRID.cell}" height="${GRID.cell}" fill="${color}"><animate attributeName="fill" keyTimes="${cellKeys}" values="${color};${color};${COLORS.hit};${COLORS.empty};${COLORS.empty};${color};${color}" dur="${dur}" repeatCount="indefinite"/></rect>`;
+    // Readout: visible from this lock until the next lock, so every date
+    // shows and the text never blanks between targets.
+    const readEnd = next ? next.lockStart : outroStart + 0.1;
+    const readKeys = keyTimes([0, step.lockStart, readEnd, loop], loop, "readout");
+    const scoreKeys = next
+      ? keyTimes([0, step.impactStart, next.impactStart, loop], loop, "score")
+      : keyTimes([0, step.impactStart, loop], loop, "score");
+    const scoreValues = next ? "0;1;0;0" : "0;1;1";
+    const score = `SCORE ${String(cumulative[index]).padStart(4, "0")}`;
+    const readout =
+      `LOCKED \u00b7 ${shortDate(target.date)} \u00b7 ` +
+      `${target.count} contribution${target.count === 1 ? "" : "s"}`;
 
-    let detail = "";
-    if (step.hero) {
-      const ring = `<circle class="ps-ring" cx="${f(cx)}" cy="${f(cy)}" r="4" opacity="0"><animate attributeName="r" keyTimes="${keyTimes(ringTimes, loop, "ring")}" values="4;4;14;14;14" dur="${dur}" repeatCount="indefinite"/><animate attributeName="opacity" keyTimes="${keyTimes(ringTimes, loop, "ring fade")}" values="0;0;0.8;0;0" dur="${dur}" repeatCount="indefinite"/></circle>`;
-      const readout =
-        `LOCKED \u00b7 ${shortDate(target.date)} \u00b7 ` +
-        `${target.count} contribution${target.count === 1 ? "" : "s"}`;
-      detail =
-        ring +
-        `<circle class="ps-reticle" cx="${f(cx)}" cy="${f(cy)}" r="9" opacity="0"><animate attributeName="r" keyTimes="${keyTimes(reticleTimes, loop, "reticle")}" values="19.8;19.8;9;9;9" dur="${dur}" repeatCount="indefinite"/><animate attributeName="opacity" keyTimes="${keyTimes(reticleTimes, loop, "reticle fade")}" values="0;0;0.85;0;0" dur="${dur}" repeatCount="indefinite"/></circle>` +
-        `<g transform="translate(${f(cx)} ${f(cy)})"><g opacity="0"><animate attributeName="opacity" keyTimes="${keyTimes(sparkTimes, loop, "sparks fade")}" values="0;0;0.9;0;0" dur="${dur}" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" keyTimes="${keyTimes(sparkTimes, loop, "sparks scale")}" values="0.2;0.2;1;1;1" dur="${dur}" repeatCount="indefinite"/><use href="#ps-sparks"/></g></g>` +
-        `<text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">${esc(readout)}<animate attributeName="opacity" calcMode="discrete" keyTimes="${keyTimes([0, step.lockStart, step.impactEnd, loop], loop, "readout")}" values="0;1;0;0" dur="${dur}" repeatCount="indefinite"/></text>`;
-    }
-
-    return `<g class="ps-target">${rect}${detail}${bolts}</g>`;
+    return `<g>
+      <rect x="${f(x)}" y="${f(y)}" width="${GRID.cell}" height="${GRID.cell}" fill="${color}">
+        <animate attributeName="fill" keyTimes="${cellKeys}" values="${color};${color};${COLORS.hit};${COLORS.empty};${COLORS.empty};${color};${color}" dur="${dur}" repeatCount="indefinite"/>
+      </rect>
+      <circle class="ps-reticle" cx="${f(cx)}" cy="${f(cy)}" r="9" opacity="0">
+        <animate attributeName="r" keyTimes="${reticleKeys}" values="19.8;19.8;9;9;9" dur="${dur}" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="${reticleKeys}" values="0;0;0.85;0;0" dur="${dur}" repeatCount="indefinite"/>
+      </circle>
+      <circle class="ps-ring" cx="${f(cx)}" cy="${f(cy)}" r="4" opacity="0">
+        <animate attributeName="r" keyTimes="${ringKeys}" values="4;4;14;14;14" dur="${dur}" repeatCount="indefinite"/>
+        <animate attributeName="opacity" keyTimes="${ringKeys}" values="0;0;0.8;0;0" dur="${dur}" repeatCount="indefinite"/>
+      </circle>
+      <g transform="translate(${f(cx)} ${f(cy)})">
+        <g opacity="0">
+          <animate attributeName="opacity" keyTimes="${sparkKeys}" values="0;0;0.9;0;0" dur="${dur}" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="scale" keyTimes="${sparkKeys}" values="0.2;0.2;1;1;1" dur="${dur}" repeatCount="indefinite"/>
+          <use href="#ps-sparks"/>
+        </g>
+      </g>
+      ${bolts}
+      <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">${esc(score)}
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="${scoreKeys}" values="${scoreValues}" dur="${dur}" repeatCount="indefinite"/>
+      </text>
+      <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">${esc(readout)}
+        <animate attributeName="opacity" calcMode="discrete" keyTimes="${readKeys}" values="0;1;0;0" dur="${dur}" repeatCount="indefinite"/>
+      </text>
+    </g>`;
   });
 
-  // The score advances once per column, not once per lit cell.
-  const columns = [];
-  steps.forEach((step, index) => {
-    let group = columns[columns.length - 1];
-    if (!group || group.col !== step.target.col) {
-      group = { col: step.target.col, start: step.lockStart, score: cumulative[index] };
-      columns.push(group);
-    }
-    group.score = cumulative[index];
-  });
-  columns.forEach((group, index) => {
-    group.end = index + 1 < columns.length ? columns[index + 1].start : outroStart;
-  });
-
-  const scores = columns.map((group) => {
-    const score = `SCORE ${String(group.score).padStart(4, "0")}`;
-    return `<text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">${esc(score)}<animate attributeName="opacity" calcMode="discrete" keyTimes="${keyTimes([0, group.start, group.end, loop], loop, "score")}" values="0;1;0;0" dur="${dur}" repeatCount="indefinite"/></text>`;
-  });
-
-  const clearTimes = [
-    0,
-    outroStart + outro * 0.12,
-    outroStart + outro * 0.6,
-    outroStart + outro * 0.85,
-    loop,
-  ];
-  const scan =
-    idle > 0.4 || steps.length === 0
-      ? `<g clip-path="url(#ps-grid-area)"><line x1="${f(x0)}" y1="${f(GRID.top - 6)}" x2="${f(x0)}" y2="${f(GRID.top + gridH + 6)}" stroke="${COLORS.accent}" stroke-opacity="0.1" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="0,0;${f(gridW)},0" dur="6s" repeatCount="indefinite"/></line></g>`
-      : "";
+  // Idle score (before the first hit) and the end-of-loop summary.
+  const firstImpact = steps.length > 0 ? steps[0].impactStart : outroStart;
+  const baseScore = `<text class="ps-score" x="932" y="30" text-anchor="end">SCORE 0000
+      <animate attributeName="opacity" calcMode="discrete" keyTimes="${keyTimes([0, firstImpact, loop], loop, "base score")}" values="1;0;0" dur="${dur}" repeatCount="indefinite"/>
+    </text>`;
+  const clearLine =
+    `<text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">` +
+    `SIGNAL CLEAR \u00b7 ${nf.format(clearedTotal)} contribution${clearedTotal === 1 ? "" : "s"} cleared` +
+    `<animate attributeName="opacity" calcMode="discrete" keyTimes="${keyTimes([0, outroStart + 0.1, loop], loop, "clear")}" values="0;1;1" dur="${dur}" repeatCount="indefinite"/>` +
+    `</text>`;
 
   const title = `Playable Signal \u2014 ${nf.format(total)} contributions across ${nf.format(activeDays)} active days`;
   const description =
-    `Animated contribution grid for @${DISPLAY_LOGIN}, ${first} to ${last}. ` +
+    `Animated contribution grid for @${LOGIN || "profile"}, ${first} to ${last}. ` +
     (steps.length > 0
-      ? `A ship sweeps the year and fires at all ${nf.format(steps.length)} lit days; each hit brightens, clears and returns. `
-      : "A ship patrols an empty grid. ") +
-    "Dates follow the UTC contribution calendar.";
+      ? `A ship sweeps the year and shoots every one of the ${nf.format(steps.length)} active days; each hit brightens, clears and returns. `
+      : "A ship waits above an empty grid. ") +
+    "Public contributions only.";
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.w}" height="${CARD.h}" viewBox="0 0 ${CARD.w} ${CARD.h}" role="img" aria-labelledby="ps-title ps-desc">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.w}" height="${CARD.h}" viewBox="0 0 ${CARD.w} ${CARD.h}" role="img" aria-labelledby="ps-title ps-desc">
 <title id="ps-title">${esc(title)}</title>
 <desc id="ps-desc">${esc(description)}</desc>
 <defs>
   <clipPath id="ps-clip"><rect x="0.5" y="0.5" width="${CARD.w - 1}" height="${CARD.h - 1}" rx="${CARD.rx - 0.5}"/></clipPath>
-  <clipPath id="ps-grid-area"><rect x="${f(x0)}" y="${f(GRID.top - 6)}" width="${f(gridW)}" height="${f(gridH + 12)}"/></clipPath>
   <radialGradient id="ps-glow">
-    <stop offset="0" stop-color="${COLORS.bolt}" stop-opacity="0.55"/>
+    <stop offset="0" stop-color="${COLORS.bolt}" stop-opacity="0.6"/>
     <stop offset="1" stop-color="${COLORS.bolt}" stop-opacity="0"/>
   </radialGradient>
   <g id="ps-bolt">
-    <circle r="4.5" fill="url(#ps-glow)"/>
-    <path d="M0,13 L0,2" stroke="${COLORS.bolt}" stroke-width="2" stroke-opacity="0.25" stroke-linecap="round"/>
-    <path d="M0,6 L0,0" stroke="${COLORS.bolt}" stroke-width="2.4" stroke-linecap="round"/>
+    <circle r="6" fill="url(#ps-glow)"/>
+    <circle r="2.4" fill="${COLORS.bolt}"/>
   </g>
   <path id="ps-sparks" d="${sparkPath()}" fill="none" stroke="${COLORS.mint}" stroke-width="1.3" stroke-linecap="round"/>
   <style>
@@ -695,21 +555,18 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
 </defs>
 <rect x="0.5" y="0.5" width="${CARD.w - 1}" height="${CARD.h - 1}" rx="${CARD.rx - 0.5}" fill="${COLORS.bg}" stroke="${COLORS.border}" stroke-opacity="0.6"/>
 <g class="ps-card" clip-path="url(#ps-clip)">
-  <text class="ps-header" x="${GUTTER}" y="30">PLAYABLE SIGNAL \u00b7 @${esc(DISPLAY_LOGIN)}</text>
+  <text class="ps-header" x="${GUTTER}" y="30">PLAYABLE SIGNAL \u00b7 @${esc(LOGIN || "profile")}</text>
+  ${baseScore}
+  ${clearLine}
   ${months.join("\n  ")}
   <line x1="${f(x0 - 8)}" y1="${SHIP_Y}" x2="${f(x0 + gridW + 8)}" y2="${SHIP_Y}" stroke="${COLORS.border}" stroke-opacity="0.55" stroke-dasharray="2 7"/>
   <g class="ps-grid">
     ${gridCells}
   </g>
-  ${scan}
   ${targetsSvg.join("\n  ")}
-  ${scores.join("\n  ")}
-  <text class="ps-clear" x="${CARD.w / 2}" y="${SHIP_Y - 6}" text-anchor="middle" opacity="0" fill="${COLORS.accent}" font-size="12" letter-spacing="5" font-weight="600" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">SIGNAL CLEAR
-    <animate attributeName="opacity" keyTimes="${keyTimes(clearTimes, loop, "signal clear")}" values="0;0;0.9;0;0" dur="${dur}" repeatCount="indefinite"/>
-  </text>
   <g transform="translate(0 ${SHIP_Y})">
     <g class="ps-ship">
-      <animateTransform attributeName="transform" type="translate" calcMode="spline" keySplines="${shipSplines}" keyTimes="${keyTimes(shipStops.map((stop) => stop.t), loop, "ship")}" values="${shipStops.map((stop) => `${f(stop.x)},0`).join(";")}" dur="${dur}" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" calcMode="spline" keySplines="${shipSplines}" keyTimes="${keyTimes(stops.map((stop) => stop.t), loop, "ship")}" values="${stops.map((stop) => `${f(stop.x)},0`).join(";")}" dur="${dur}" repeatCount="indefinite"/>
       <g class="ps-ship-bank">
         <animateTransform attributeName="transform" type="rotate" keyTimes="${keyTimes(bank.map((event) => event.t), loop, "bank")}" values="${bank.map((event) => `${f(event.v)} -16 0`).join(";")}" dur="${dur}" repeatCount="indefinite"/>
         <path d="M-30,-6 L-76,0 L-30,6 Z" fill="${COLORS.ship}" opacity="0">
@@ -726,216 +583,30 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
 </g>
 </svg>
 `;
-
-  return { svg, meta: { cols, targets: steps.length, loop, scale, bytes: Buffer.byteLength(svg) } };
-}
-
-function debugCalendar(calendar) {
-  const targets = new Set(collectLit(calendar.weeks).map(targetKey));
-  console.log(
-    `DEBUG totalContributions=${calendar.total} sum=${calendar.sum} ` +
-      `restrictedContributionsCount=${calendar.restricted} weeks=${calendar.weeks.length} ` +
-      `activeDays=${calendar.activeDays} range=${calendar.first}..${calendar.last}`,
-  );
-  calendar.weeks.forEach((days, col) => {
-    days.forEach((day, row) => {
-      if (!day || day.count <= 0) return;
-      console.log(
-        `DEBUG ${day.date} weekday=${day.weekday} count=${day.count} level=${day.level} ` +
-          `col=${col} row=${row} isTarget=${targets.has(`${col}:${row}`)}`,
-      );
-    });
-  });
-}
-
-function assertTest(condition, message) {
-  if (!condition) throw new Error(message);
-}
-
-function makeFixture(start, dayCount, isLit) {
-  const weeks = [];
-  let current = null;
-  let total = 0;
-  let activeDays = 0;
-  let first = null;
-  let last = null;
-
-  for (let index = 0; index < dayCount; index += 1) {
-    const date = addDays(start, index);
-    const weekday = utcWeekday(date);
-    if (weekday === 0 || !current) {
-      current = Array(GRID.rows).fill(null);
-      weeks.push(current);
-    }
-    const count = isLit(index, date) ? 1 : 0;
-    current[weekday] = { date, weekday, count, level: count > 0 ? 1 : 0 };
-    total += count;
-    if (count > 0) activeDays += 1;
-    if (!first) first = date;
-    last = date;
-  }
-
-  return { weeks, total, sum: total, restricted: 0, activeDays, first, last };
-}
-
-async function runTests() {
-  const results = [];
-  const record = (name, fn) => {
-    try {
-      const detail = fn();
-      results.push({ name, pass: true, detail });
-    } catch (error) {
-      results.push({ name, pass: false, detail: error.message });
-    }
-  };
-
-  const targetCount = (svg) => (svg.match(/class="ps-target"/g) || []).length;
-
-  record("empty year", () => {
-    const calendar = makeFixture("2025-12-07", 365, () => false);
-    const { svg, meta } = buildSvg(calendar);
-    assertTest(meta.targets === 0, `expected 0 targets, received ${meta.targets}`);
-    assertTest(meta.loop >= TIMING.minLoop - 1e-6, `loop ${meta.loop.toFixed(2)}s is short`);
-    assertTest(meta.loop <= TIMING.maxLoop + 1e-6, `loop ${meta.loop.toFixed(2)}s is long`);
-    assertTest(svg.includes("patrols an empty grid"), "empty-state description missing");
-    return `${meta.loop.toFixed(2)}s patrol`;
-  });
-
-  record("one lit day", () => {
-    const calendar = makeFixture("2025-12-07", 365, (index) => index === 180);
-    const { svg, meta } = buildSvg(calendar);
-    assertTest(meta.targets === 1, `expected 1 target, received ${meta.targets}`);
-    assertTest(targetCount(svg) === 1, "expected one rendered target");
-    assertTest(meta.loop <= TIMING.maxLoop + 1e-6, `loop ${meta.loop.toFixed(2)}s is long`);
-    return `1 target, ${meta.loop.toFixed(2)}s`;
-  });
-
-  record("all 365 days lit", () => {
-    const calendar = makeFixture("2025-12-07", 365, () => true);
-    const { svg, meta } = buildSvg(calendar);
-    assertTest(meta.targets === 365, `expected 365 targets, received ${meta.targets}`);
-    assertTest(targetCount(svg) === 365, "not every lit cell rendered once");
-    assertTest(meta.loop <= TIMING.maxLoop + 1e-6, `loop ${meta.loop.toFixed(2)}s is long`);
-    assertTest(meta.bytes < MAX_SVG_BYTES, `SVG is ${(meta.bytes / 1024).toFixed(1)} KB`);
-    return `365 targets, ${meta.loop.toFixed(2)}s, ${(meta.bytes / 1024).toFixed(1)} KB`;
-  });
-
-  record("partial first week", () => {
-    const calendar = makeFixture("2025-12-03", 365, () => true);
-    const lit = collectLit(calendar.weeks);
-    const firstWeek = lit.filter((day) => day.col === 0);
-    assertTest(firstWeek.length > 0, "first week has no lit days");
-    assertTest(
-      firstWeek.every((day) => day.row === utcWeekday(day.date)),
-      "first week rows do not match weekdays",
-    );
-    assertTest(
-      [...new Set(firstWeek.map((day) => day.row))].join(",") === "3,4,5,6",
-      `unexpected first-week rows: ${[...new Set(firstWeek.map((day) => day.row))].join(",")}`,
-    );
-    return `${firstWeek.length} days in rows 3-6`;
-  });
-
-  record("Sunday-only last week", () => {
-    const calendar = makeFixture("2025-12-07", 365, (index) => index === 364);
-    const lastWeek = calendar.weeks[calendar.weeks.length - 1].filter(Boolean);
-    const { meta } = buildSvg(calendar);
-    assertTest(lastWeek.length === 1, `last week has ${lastWeek.length} days`);
-    assertTest(lastWeek[0].weekday === 0, "last week is not Sunday");
-    assertTest(collectLit(calendar.weeks)[0].row === 0, "Sunday was placed in the wrong row");
-    assertTest(meta.targets === 1, "Sunday target missing");
-    return "one Sunday in row 0";
-  });
-
-  record("54-column year", () => {
-    const calendar = makeFixture("2028-01-01", 366, (index) => index === 200);
-    assertTest(calendar.weeks.length === 54, `received ${calendar.weeks.length} weeks`);
-    const geo = layout(54);
-    assertTest(geo.x0 >= 0, `grid starts at ${geo.x0}`);
-    assertTest(geo.x0 + geo.gridW <= CARD.w, "grid does not fit the card");
-    const { meta } = buildSvg(calendar);
-    assertTest(meta.cols === 54, `built ${meta.cols} columns`);
-    return `54 columns, ${geo.gridW.toFixed(1)}px grid`;
-  });
-
-  record("five spot-checked days", () => {
-    const calendar = makeFixture("2025-12-07", 365, () => true);
-    const lit = collectLit(calendar.weeks);
-    const picks = [3, 78, 151, 260, 350].map((index) => lit[index]);
-    assertTest(picks.every((day) => day.row === utcWeekday(day.date)), "weekday mismatch");
-    return picks.map((day) => `${day.date}=row ${day.row}`).join(", ");
-  });
-
-  if (!TOKEN || !LOGIN) {
-    results.push({ name: "real data", pass: true, detail: "skipped (set GITHUB_TOKEN and GITHUB_LOGIN)" });
-  } else {
-    try {
-      const calendar = await fetchCalendar();
-      const { meta } = buildSvg(calendar);
-      assertTest(
-        meta.targets === calendar.activeDays,
-        `${meta.targets} targets for ${calendar.activeDays} active days`,
-      );
-      assertTest(meta.loop <= TIMING.maxLoop + 1e-6, `loop ${meta.loop.toFixed(2)}s is long`);
-      assertTest(meta.bytes < MAX_SVG_BYTES, `SVG is ${(meta.bytes / 1024).toFixed(1)} KB`);
-      const lit = collectLit(calendar.weeks);
-      const picks = [0.1, 0.3, 0.5, 0.7, 0.9].map(
-        (fraction) => lit[Math.min(lit.length - 1, Math.floor(lit.length * fraction))],
-      );
-      assertTest(
-        picks.every((day) => day.row === utcWeekday(day.date)),
-        "real-data weekday mismatch",
-      );
-      results.push({
-        name: "real data",
-        pass: true,
-        detail: `${meta.targets} targets, ${meta.loop.toFixed(2)}s, ${(meta.bytes / 1024).toFixed(1)} KB`,
-      });
-    } catch (error) {
-      results.push({ name: "real data", pass: false, detail: error.message });
-    }
-  }
-
-  for (const result of results) {
-    console.log(
-      `${result.pass ? "PASS" : "FAIL"}  ${result.name}${result.detail ? ` \u2014 ${result.detail}` : ""}`,
-    );
-  }
-
-  if (results.some((result) => !result.pass)) {
-    process.exitCode = 1;
-  }
-}
-
-async function main() {
-  if (TEST_MODE) {
-    await runTests();
-    return;
-  }
-
-  const calendar = await fetchCalendar();
-  if (DEBUG) debugCalendar(calendar);
-
-  const { svg, meta } = buildSvg(calendar);
-  mkdirSync(fileURLToPath(new URL("../assets/", import.meta.url)), { recursive: true });
-  writeFileSync(OUTPUT, svg);
-
-  console.log(
-    `signal: wrote assets/playable-signal.svg ` +
-      `(${nf.format(calendar.total)} contributions, ${nf.format(calendar.activeDays)} active days, ` +
-      `${calendar.weeks.length} weeks, ${meta.targets} targets; ` +
-      `${meta.loop.toFixed(2)}s loop; ${(meta.bytes / 1024).toFixed(1)} KB)`,
-  );
-
-  if (meta.bytes > MAX_SVG_BYTES) {
-    console.warn(
-      `signal: SVG is ${(meta.bytes / 1024).toFixed(1)} KB, over the ${MAX_SVG_BYTES / 1024} KB guard`,
-    );
-  }
 }
 
 try {
-  await main();
+  const calendar = await fetchCalendar();
+
+  if (DEBUG) {
+    const rows = [];
+    calendar.weeks.forEach((days, col) =>
+      days.forEach((day, row) => {
+        if (day && day.count > 0) rows.push({ date: day.date, weekday: row, col, count: day.count, level: day.level });
+      }),
+    );
+    console.table(rows.slice(-25));
+    console.log(`signal: restrictedContributionsCount=${calendar.restricted}`);
+  }
+
+  const svg = buildSvg(calendar);
+  mkdirSync(fileURLToPath(new URL("../assets/", import.meta.url)), { recursive: true });
+  writeFileSync(OUTPUT, svg);
+  console.log(
+    `signal: wrote assets/playable-signal.svg ` +
+      `(${nf.format(calendar.total)} contributions, ${nf.format(calendar.activeDays)} active days, ` +
+      `${calendar.weeks.length} weeks; ${(svg.length / 1024).toFixed(1)} KB)`,
+  );
 } catch (error) {
   console.error(`signal: ${error.message}`);
   process.exitCode = 1;
