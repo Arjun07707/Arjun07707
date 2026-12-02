@@ -6,13 +6,14 @@ const GRID = { cell: 10, gap: 3, rows: 7, top: 62 };
 const PITCH = GRID.cell + GRID.gap;
 const GUTTER = 28;
 const SHIP_Y = 174;
+const SHIP_OFF = 100; // nose x when fully off-screen (body trails ~76px behind)
 const FONT = { header: 14, month: 11, hud: 12, read: 11 };
 
-// Every event is written in seconds. Every lit day gets a shot, so the loop
+// Every event is written in seconds. Every lit day gets one shot, so the loop
 // length is whatever the schedule needs; `k` shrinks the per-shot timings
 // (never below minScale) when a busy year would run past maxLoop.
 const TIMING = {
-  intro: 0.6,
+  intro: 1.2, // glide-in from off-screen to the first target
   moveBase: 0.12,
   movePerCol: 0.01,
   moveMax: 0.4,
@@ -22,9 +23,9 @@ const TIMING = {
   cellGap: 0.04,
   impact: 0.3,
   settle: 0.3,
-  outro: 1.8,
-  returnDelay: 0.25,
-  returnTime: 1.0,
+  exitDelay: 0.15, // pause after SIGNAL CLEAR appears
+  exitTime: 1.4, // fly to the right edge and off the card
+  tail: 0.5, // empty beat before the loop restarts
   minLoop: 8,
   maxLoop: 30,
   minScale: 0.5,
@@ -250,7 +251,6 @@ function layout(cols) {
     cellX,
     cellY: (row) => GRID.top + row * PITCH,
     noseX: (col) => cellX(col) + GRID.cell / 2,
-    homeX: x0 + 24,
   };
 }
 
@@ -266,24 +266,28 @@ function collectLit(weeks) {
   return lit;
 }
 
-const shotsFor = (level) => (level >= 3 ? 2 : 1);
+const shotsFor = () => 1;
 
-// Every lit cell becomes a target. The ship sweeps left to right and, inside
-// a column, shoots bottom to top. Firing hands over to the next target as
-// soon as the last bolt lands; impact effects play on their own.
+// Every lit cell becomes a target, in strict date order. The ship enters from
+// off-screen left, moves only when the next day starts a new week column,
+// shoots down each column top-to-bottom, then exits to the right. Firing hands
+// over to the next target as soon as the bolt lands; impact effects play on
+// their own.
 function scheduleFor(targets, geo, k) {
   const s = (value) => value * k;
-  let cursor = TIMING.intro;
-  let previousX = geo.homeX;
+  let cursor = 0;
+  let previousX = -SHIP_OFF;
   let lastImpactEnd = 0;
 
   const steps = targets.map((target, index) => {
     const x = geo.noseX(target.col);
     const dist = Math.abs(x - previousX);
     const move =
-      dist < 0.01
-        ? 0
-        : s(Math.min(TIMING.moveMax, TIMING.moveBase + (dist / PITCH) * TIMING.movePerCol));
+      index === 0
+        ? TIMING.intro
+        : dist < 0.01
+          ? 0
+          : s(Math.min(TIMING.moveMax, TIMING.moveBase + (dist / PITCH) * TIMING.movePerCol));
     const moveStart = cursor;
     const arrive = moveStart + move;
     const lockStart = arrive;
@@ -304,10 +308,12 @@ function scheduleFor(targets, geo, k) {
     return { target, index, x, move, moveStart, arrive, lockStart, lockEnd, hits, impactStart, impactEnd };
   });
 
+  const outroLen = TIMING.exitDelay + TIMING.exitTime + TIMING.tail;
   let outroStart = Math.max(cursor, lastImpactEnd) + TIMING.settle;
-  const raw = outroStart + TIMING.outro;
-  if (raw < TIMING.minLoop) outroStart += TIMING.minLoop - raw;
-  return { steps, outroStart, total: outroStart + TIMING.outro, k };
+  if (outroStart + outroLen < TIMING.minLoop) outroStart = TIMING.minLoop - outroLen;
+  const exitStart = outroStart + TIMING.exitDelay;
+  const exitEnd = exitStart + TIMING.exitTime;
+  return { steps, outroStart, exitStart, exitEnd, total: exitEnd + TIMING.tail, k };
 }
 
 function planFor(targets, geo) {
@@ -335,19 +341,24 @@ function sparkPath() {
 function buildSvg({ weeks, total, activeDays, first, last }) {
   const cols = weeks.length;
   const geo = layout(cols);
-  const { gridW, gridH, x0, cellX, cellY, noseX, homeX } = geo;
+  const { gridW, gridH, x0, cellX, cellY, noseX } = geo;
 
-  const targets = collectLit(weeks).sort((a, b) => a.col - b.col || b.row - a.row);
+  const targets = collectLit(weeks).sort((a, b) => a.date.localeCompare(b.date));
+  targets.forEach((target, index) => {
+    if (index > 0 && target.date <= targets[index - 1].date) {
+      throw new Error("targets are not in date order");
+    }
+  });
   const plan = planFor(targets, geo);
   if (plan.steps.length !== targets.length) throw new Error("a lit cell was left without a shot");
-  const { steps, outroStart } = plan;
+  const { steps, outroStart, exitStart, exitEnd } = plan;
   const loop = Math.ceil(plan.total * 1000) / 1000;
   const dur = `${loop}s`;
   const clearedTotal = targets.reduce((sum, target) => sum + target.count, 0);
 
-  // ---- Ship path: starts at home, sweeps, then glides back home. It never
-  // leaves the card, so the loop restarts without the ship popping back in.
-  const stops = [{ t: 0, x: homeX }];
+  // ---- Ship path: enters from off-screen left, sweeps, then exits right.
+  // Both end points are outside the clipped card, so the loop restart is clean.
+  const stops = [{ t: 0, x: -SHIP_OFF }];
   const goTo = (from, to, x) => {
     const lastStop = stops[stops.length - 1];
     if (from > lastStop.t + 1e-6) stops.push({ t: from, x: lastStop.x });
@@ -356,10 +367,8 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
   steps.forEach((step) => {
     if (step.move > 0) goTo(step.moveStart, step.arrive, step.x);
   });
-  const returnStart = outroStart + TIMING.returnDelay;
-  const returnEnd = returnStart + TIMING.returnTime;
-  goTo(returnStart, returnEnd, homeX);
-  if (loop > stops[stops.length - 1].t + 1e-6) stops.push({ t: loop, x: homeX });
+  goTo(exitStart, exitEnd, CARD.w + SHIP_OFF);
+  if (loop > stops[stops.length - 1].t + 1e-6) stops.push({ t: loop, x: CARD.w + SHIP_OFF });
 
   const shipSplines = stops
     .slice(1)
@@ -422,10 +431,14 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
     .filter(Boolean)
     .join("\n    ");
 
+  const cellsSvg = [];
+  const boltsSvg = [];
+  const hudSvg = [];
+
   let running = 0;
   const cumulative = steps.map((step) => (running += step.target.count));
 
-  const targetsSvg = steps.map((step, index) => {
+  steps.forEach((step, index) => {
     const { target } = step;
     const x = cellX(target.col);
     const y = cellY(target.row);
@@ -433,7 +446,7 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
     const cy = y + GRID.cell / 2;
     const color = COLORS.levels[target.level - 1];
     const next = steps[index + 1];
-    const resetStart = outroStart + 0.1 + (target.col / cols) * 0.8;
+    const resetStart = exitStart + 0.2 + (target.col / cols) * 0.7;
     const resetEnd = resetStart + 0.3;
 
     const cellKeys = keyTimes(
@@ -445,22 +458,20 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
     const reticleKeys = keyTimes([0, step.lockStart, step.lockStart + 0.04, step.lockEnd, loop], loop, "reticle");
     const sparkKeys = keyTimes([0, step.impactStart, step.impactStart + 0.05, step.impactStart + 0.4, loop], loop, "sparks");
 
-    const bolts = step.hits
-      .map((hit) => {
-        const margin = Math.min(0.02, (hit.end - hit.start) * 0.25);
-        const travelKeys = keyTimes([0, hit.start, hit.end, loop], loop, "bolt travel");
-        const fadeKeys = keyTimes(
-          [0, hit.start, hit.start + margin, hit.end - margin, hit.end, loop],
-          loop,
-          "bolt fade",
-        );
-        return `<g opacity="0">
+    step.hits.forEach((hit) => {
+      const margin = Math.min(0.02, (hit.end - hit.start) * 0.25);
+      const travelKeys = keyTimes([0, hit.start, hit.end, loop], loop, "bolt travel");
+      const fadeKeys = keyTimes(
+        [0, hit.start, hit.start + margin, hit.end - margin, hit.end, loop],
+        loop,
+        "bolt fade",
+      );
+      boltsSvg.push(`<g opacity="0">
         <animateTransform attributeName="transform" type="translate" keyTimes="${travelKeys}" values="${f(cx)},${SHIP_Y - 7};${f(cx)},${SHIP_Y - 7};${f(cx)},${f(cy)};${f(cx)},${f(cy)}" dur="${dur}" repeatCount="indefinite"/>
         <animate attributeName="opacity" keyTimes="${fadeKeys}" values="0;0;1;1;0;0" dur="${dur}" repeatCount="indefinite"/>
         <use href="#ps-bolt"/>
-      </g>`;
-      })
-      .join("\n      ");
+      </g>`);
+    });
 
     // Readout: visible from this lock until the next lock, so every date
     // shows and the text never blanks between targets.
@@ -475,7 +486,7 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
       `LOCKED \u00b7 ${shortDate(target.date)} \u00b7 ` +
       `${target.count} contribution${target.count === 1 ? "" : "s"}`;
 
-    return `<g>
+    cellsSvg.push(`<g>
       <rect x="${f(x)}" y="${f(y)}" width="${GRID.cell}" height="${GRID.cell}" fill="${color}">
         <animate attributeName="fill" keyTimes="${cellKeys}" values="${color};${color};${COLORS.hit};${COLORS.empty};${COLORS.empty};${color};${color}" dur="${dur}" repeatCount="indefinite"/>
       </rect>
@@ -494,15 +505,23 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
           <use href="#ps-sparks"/>
         </g>
       </g>
-      ${bolts}
+    </g>`);
+
+    hudSvg.push(`<g>
       <text class="ps-score" x="932" y="30" text-anchor="end" opacity="0">${esc(score)}
         <animate attributeName="opacity" calcMode="discrete" keyTimes="${scoreKeys}" values="${scoreValues}" dur="${dur}" repeatCount="indefinite"/>
       </text>
       <text class="ps-read" x="800" y="30" text-anchor="end" opacity="0">${esc(readout)}
         <animate attributeName="opacity" calcMode="discrete" keyTimes="${readKeys}" values="0;1;0;0" dur="${dur}" repeatCount="indefinite"/>
       </text>
-    </g>`;
+    </g>`);
   });
+
+  const targetLayers = [
+    `<g class="ps-cells">\n${cellsSvg.join("\n")}\n  </g>`,
+    `<g class="ps-bolts">\n${boltsSvg.join("\n")}\n  </g>`,
+    `<g class="ps-hud">\n${hudSvg.join("\n")}\n  </g>`,
+  ].join("\n  ");
 
   // Idle score (before the first hit) and the end-of-loop summary.
   const firstImpact = steps.length > 0 ? steps[0].impactStart : outroStart;
@@ -519,8 +538,8 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
   const description =
     `Animated contribution grid for @${LOGIN || "profile"}, ${first} to ${last}. ` +
     (steps.length > 0
-      ? `A ship sweeps the year and shoots every one of the ${nf.format(steps.length)} active days; each hit brightens, clears and returns. `
-      : "A ship waits above an empty grid. ") +
+      ? `A ship enters, shoots every one of the ${nf.format(steps.length)} active days in date order, and exits. Each hit brightens, clears and returns. `
+      : "A ship crosses an empty grid. ") +
     "Public contributions only.";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.w}" height="${CARD.h}" viewBox="0 0 ${CARD.w} ${CARD.h}" role="img" aria-labelledby="ps-title ps-desc">
@@ -563,7 +582,7 @@ function buildSvg({ weeks, total, activeDays, first, last }) {
   <g class="ps-grid">
     ${gridCells}
   </g>
-  ${targetsSvg.join("\n  ")}
+${targetLayers}
   <g transform="translate(0 ${SHIP_Y})">
     <g class="ps-ship">
       <animateTransform attributeName="transform" type="translate" calcMode="spline" keySplines="${shipSplines}" keyTimes="${keyTimes(stops.map((stop) => stop.t), loop, "ship")}" values="${stops.map((stop) => `${f(stop.x)},0`).join(";")}" dur="${dur}" repeatCount="indefinite"/>
