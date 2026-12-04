@@ -441,11 +441,15 @@ function gauge(cx, cy, radius, fraction) {
         <animateTransform attributeName="transform" type="rotate" values="0 ${f(cx)} ${f(cy)};360 ${f(cx)} ${f(cy)}" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>`
       : `<circle cx="${f(cx)}" cy="${f(cy - orbit)}" r="3" fill="${COLORS.cyan}"/>`;
+  const arc =
+    fraction > 0
+      ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="none" stroke="url(#st-grad)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(offset)}" transform="rotate(-90 ${f(cx)} ${f(cy)})">
+        <animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.06, 0.24, 0.9, 0.96, 1)}" values="1;1;${f(offset)};${f(offset)};1;1"/>
+      </circle>`
+      : "";
 
   return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(orbit)}" fill="none" stroke="${COLORS.border}" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
-      <circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="none" stroke="url(#st-grad)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(offset)}" transform="rotate(-90 ${f(cx)} ${f(cy)})">
-        <animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.06, 0.24, 0.9, 0.96, 1)}" values="1;1;${f(offset)};${f(offset)};1;1"/>
-      </circle>
+      ${arc}
       ${satellite}`;
 }
 
