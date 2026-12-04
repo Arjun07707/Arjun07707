@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="290" viewBox="0 0 960 290" role="img" aria-labelledby="st-title st-desc">
+<title id="st-title">GitHub statistics and most used languages for Subhamita Adhikari</title>
+<desc id="st-desc">Two animated cards for @Arjun07707. Total stars, commits in the last year, pull requests, issues, followers and active days, followed by the most used public languages. Public data only.</desc>
+<defs>
+  <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A0F1C"/>
+      <stop offset="1" stop-color="#101827"/>
+    </linearGradient>
+    <linearGradient id="st-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#42D9FF"/>
+      <stop offset="1" stop-color="#9270FF"/>
+    </linearGradient>
+    <radialGradient id="st-nebula-blue" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#3984FF" stop-opacity="0.18"/>
+        <stop offset="1" stop-color="#3984FF" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="st-nebula-violet" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#9270FF" stop-opacity="0.16"/>
+        <stop offset="1" stop-color="#9270FF" stop-opacity="0"/>
+      </radialGradient>
+  <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="469" height="289" rx="11.5"/></clipPath>
+  <clipPath id="st-clip-right"><rect x="490.5" y="0.5" width="469" height="289" rx="11.5"/></clipPath>
+  <clipPath id="st-bar-clip"><rect x="514" y="58" width="422" height="14" rx="7"/></clipPath>
+  <style>
+    .st-text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .st-title { font-size: 15px; font-weight: 700; fill: #3984FF; }
+    .st-row-label { font-size: 12px; fill: #9BA8BD; }
+    .st-row-value { font-size: 14px; font-weight: 600; fill: #F5F7FF; }
+    .st-ring-value { font-size: 30px; font-weight: 700; fill: #F5F7FF; }
+    .st-ring-value-small { font-size: 25px; font-weight: 700; fill: #F5F7FF; }
+    .st-ring-label { font-size: 9px; letter-spacing: 1px; fill: #9BA8BD; }
+    .st-lang-name { font-size: 11px; fill: #9BA8BD; }
+    .st-lang-pct { font-size: 11px; font-weight: 600; fill: #F5F7FF; }
+    .st-empty { font-size: 12px; fill: #68758A; }
+    .st-streak-title { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; fill: #3984FF; }
+    .st-streak-number { font-size: 38px; font-weight: 700; fill: #F5F7FF; }
+    .st-streak-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; fill: #3984FF; }
+    .st-streak-range { font-size: 11px; fill: #68758A; }
+    .st-star { fill: #F5F7FF; }
+    .st-twinkle-0 { animation: st-twinkle-a 7s ease-in-out infinite alternate; }
+    .st-twinkle-1 { animation: st-twinkle-b 8.5s ease-in-out infinite alternate; }
+    .st-twinkle-2 { animation: st-twinkle-c 10s ease-in-out infinite alternate; }
+    @keyframes st-twinkle-a { from { fill-opacity: 0.08; } to { fill-opacity: 0.72; } }
+    @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.12; } }
+    @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+  </style>
+</defs>
+<g class="st-text st-root" opacity="1">
+  <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.9;0.96;1" values="0;1;1;0;0"/>
+
+  <g class="st-card">
+    <g clip-path="url(#st-clip-left)">
+      <rect x="0.5" y="0.5" width="469" height="289" rx="11.5" fill="url(#st-bg)"/>
+      <ellipse cx="410" cy="40" rx="170" ry="120" fill="url(#st-nebula-blue)"/>
+      <circle class="st-star st-twinkle-0" cx="66" cy="275.75" r="0.88" fill="#F5F7FF" fill-opacity="0.53"/>
+    <circle class="st-star st-twinkle-1" cx="79.86" cy="200.63" r="0.56" fill="#F5F7FF" fill-opacity="0.37"/>
+    <circle class="st-star st-twinkle-2" cx="418.63" cy="96.49" r="0.96" fill="#F5F7FF" fill-opacity="0.51"/>
+    <circle class="st-star st-twinkle-0" cx="40.56" cy="136.98" r="0.98" fill="#F5F7FF" fill-opacity="0.32"/>
+    <circle class="st-star st-twinkle-1" cx="346.45" cy="143.99" r="0.58" fill="#F5F7FF" fill-opacity="0.34"/>
+    <circle class="st-star st-twinkle-2" cx="96.47" cy="170.47" r="1.02" fill="#F5F7FF" fill-opacity="0.57"/>
+    <circle class="st-star st-twinkle-0" cx="33.65" cy="130.7" r="1.13" fill="#F5F7FF" fill-opacity="0.19"/>
+    <circle class="st-star st-twinkle-1" cx="43.93" cy="68.75" r="0.52" fill="#F5F7FF" fill-opacity="0.51"/>
+    <circle class="st-star st-twinkle-2" cx="149.3" cy="97.49" r="0.58" fill="#F5F7FF" fill-opacity="0.21"/>
+    <circle class="st-star st-twinkle-0" cx="267.25" cy="42.57" r="0.46" fill="#F5F7FF" fill-opacity="0.2"/>
+    <circle class="st-star st-twinkle-1" cx="8.82" cy="252.25" r="0.46" fill="#F5F7FF" fill-opacity="0.47"/>
+    <circle class="st-star st-twinkle-2" cx="63.25" cy="65.51" r="1.27" fill="#F5F7FF" fill-opacity="0.52"/>
+    <circle class="st-star st-twinkle-0" cx="366.67" cy="193.56" r="0.42" fill="#F5F7FF" fill-opacity="0.54"/>
+    <circle class="st-star st-twinkle-1" cx="203.65" cy="78" r="0.7" fill="#F5F7FF" fill-opacity="0.36"/>
+    <circle class="st-star st-twinkle-2" cx="146.96" cy="261.56" r="1.04" fill="#F5F7FF" fill-opacity="0.48"/>
+    <circle class="st-star st-twinkle-0" cx="398.23" cy="59.4" r="1.17" fill="#F5F7FF" fill-opacity="0.2"/>
+    <circle class="st-star st-twinkle-1" cx="430.11" cy="173.43" r="0.47" fill="#F5F7FF" fill-opacity="0.21"/>
+    <circle class="st-star st-twinkle-2" cx="289.02" cy="20.02" r="1.22" fill="#F5F7FF" fill-opacity="0.31"/>
+    <circle class="st-star st-twinkle-0" cx="168.25" cy="120.94" r="0.88" fill="#F5F7FF" fill-opacity="0.32"/>
+    <circle class="st-star st-twinkle-1" cx="382.54" cy="48.23" r="1.06" fill="#F5F7FF" fill-opacity="0.45"/>
+    <circle class="st-star st-twinkle-2" cx="100.23" cy="228.19" r="0.98" fill="#F5F7FF" fill-opacity="0.36"/>
+    <circle class="st-star st-twinkle-0" cx="96.67" cy="59.56" r="0.81" fill="#F5F7FF" fill-opacity="0.36"/>
+    <circle class="st-star st-twinkle-1" cx="426.64" cy="136.24" r="0.91" fill="#F5F7FF" fill-opacity="0.32"/>
+    <circle class="st-star st-twinkle-2" cx="288.99" cy="182.44" r="0.69" fill="#F5F7FF" fill-opacity="0.48"/>
+    <circle class="st-star st-twinkle-0" cx="446.58" cy="80.6" r="0.97" fill="#F5F7FF" fill-opacity="0.54"/>
+      <text class="st-title" x="24" y="36">Subhamita Adhikari · GitHub statistics</text>
+      <g class="st-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.07;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.07;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
+        
+        <text class="st-row-label" x="24" y="80">Total stars</text>
+        <text class="st-row-value" x="294" y="80" text-anchor="end">0</text>
+      </g>
+      <g class="st-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.056;0.086;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.056;0.086;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
+        <line x1="24" x2="294" y1="98" y2="98" stroke="#202C40" opacity="0.45"/>
+        <text class="st-row-label" x="24" y="112">Commits (last year)</text>
+        <text class="st-row-value" x="294" y="112" text-anchor="end">78</text>
+      </g>
+      <g class="st-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.072;0.102;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.072;0.102;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
+        <line x1="24" x2="294" y1="130" y2="130" stroke="#202C40" opacity="0.45"/>
+        <text class="st-row-label" x="24" y="144">Pull requests</text>
+        <text class="st-row-value" x="294" y="144" text-anchor="end">0</text>
+      </g>
+      <g class="st-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.088;0.118;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.088;0.118;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
+        <line x1="24" x2="294" y1="162" y2="162" stroke="#202C40" opacity="0.45"/>
+        <text class="st-row-label" x="24" y="176">Issues</text>
+        <text class="st-row-value" x="294" y="176" text-anchor="end">0</text>
+      </g>
+      <g class="st-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.104;0.134;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.104;0.134;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
+        <line x1="24" x2="294" y1="194" y2="194" stroke="#202C40" opacity="0.45"/>
+        <text class="st-row-label" x="24" y="208">Followers</text>
+        <text class="st-row-value" x="294" y="208" text-anchor="end">1</text>
+      </g>
+      <g>
+        <circle cx="372" cy="150" r="68" fill="none" stroke="#202C40" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
+      <circle cx="372" cy="150" r="58" fill="none" stroke="url(#st-grad)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.97" transform="rotate(-90 372 150)">
+        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.06;0.24;0.9;0.96;1" values="1;1;0.97;0.97;1;1"/>
+      </circle>
+      <circle cx="372" cy="82" r="3" fill="#42D9FF">
+        <animateTransform attributeName="transform" type="rotate" values="0 372 150;360 372 150" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
+      </circle>
+        <text class="st-ring-value" x="372" y="156" text-anchor="middle">11</text>
+        <text class="st-ring-label" x="372" y="176" text-anchor="middle">active days</text>
+      </g>
+    </g>
+    <rect x="0.5" y="0.5" width="469" height="289" rx="11.5" fill="none" stroke="#202C40"/>
+  </g>
+
+  <g class="st-card">
+    <g clip-path="url(#st-clip-right)">
+      <rect x="490.5" y="0.5" width="469" height="289" rx="11.5" fill="url(#st-bg)"/>
+      <ellipse cx="550" cy="40" rx="170" ry="120" fill="url(#st-nebula-violet)"/>
+      <circle class="st-star st-twinkle-0" cx="558.22" cy="168.82" r="0.64" fill="#F5F7FF" fill-opacity="0.15"/>
+    <circle class="st-star st-twinkle-1" cx="744.76" cy="119.85" r="1.07" fill="#F5F7FF" fill-opacity="0.3"/>
+    <circle class="st-star st-twinkle-2" cx="709.47" cy="264.75" r="0.58" fill="#F5F7FF" fill-opacity="0.29"/>
+    <circle class="st-star st-twinkle-0" cx="762.44" cy="9.32" r="1.22" fill="#F5F7FF" fill-opacity="0.16"/>
+    <circle class="st-star st-twinkle-1" cx="944.54" cy="142.13" r="1.05" fill="#F5F7FF" fill-opacity="0.38"/>
+    <circle class="st-star st-twinkle-2" cx="535.47" cy="200.9" r="0.85" fill="#F5F7FF" fill-opacity="0.34"/>
+    <circle class="st-star st-twinkle-0" cx="729.92" cy="226.43" r="1.05" fill="#F5F7FF" fill-opacity="0.22"/>
+    <circle class="st-star st-twinkle-1" cx="746.26" cy="48.82" r="1.28" fill="#F5F7FF" fill-opacity="0.55"/>
+    <circle class="st-star st-twinkle-2" cx="794.01" cy="195.3" r="0.92" fill="#F5F7FF" fill-opacity="0.24"/>
+    <circle class="st-star st-twinkle-0" cx="653.36" cy="254.11" r="0.71" fill="#F5F7FF" fill-opacity="0.38"/>
+    <circle class="st-star st-twinkle-1" cx="517.03" cy="20.09" r="1" fill="#F5F7FF" fill-opacity="0.5"/>
+    <circle class="st-star st-twinkle-2" cx="889.45" cy="263.62" r="0.43" fill="#F5F7FF" fill-opacity="0.4"/>
+    <circle class="st-star st-twinkle-0" cx="574.96" cy="75.58" r="1.13" fill="#F5F7FF" fill-opacity="0.19"/>
+    <circle class="st-star st-twinkle-1" cx="647.69" cy="167.4" r="0.4" fill="#F5F7FF" fill-opacity="0.24"/>
+    <circle class="st-star st-twinkle-2" cx="787.47" cy="132.03" r="1.05" fill="#F5F7FF" fill-opacity="0.55"/>
+    <circle class="st-star st-twinkle-0" cx="732" cy="175.68" r="0.61" fill="#F5F7FF" fill-opacity="0.36"/>
+    <circle class="st-star st-twinkle-1" cx="658.98" cy="132.82" r="0.5" fill="#F5F7FF" fill-opacity="0.31"/>
+    <circle class="st-star st-twinkle-2" cx="541.65" cy="217.34" r="1.11" fill="#F5F7FF" fill-opacity="0.22"/>
+    <circle class="st-star st-twinkle-0" cx="548.02" cy="152.54" r="0.85" fill="#F5F7FF" fill-opacity="0.46"/>
+    <circle class="st-star st-twinkle-1" cx="887.2" cy="42.27" r="0.94" fill="#F5F7FF" fill-opacity="0.42"/>
+    <circle class="st-star st-twinkle-2" cx="803.51" cy="79.25" r="1.22" fill="#F5F7FF" fill-opacity="0.45"/>
+    <circle class="st-star st-twinkle-0" cx="795.5" cy="45.38" r="1.14" fill="#F5F7FF" fill-opacity="0.56"/>
+    <circle class="st-star st-twinkle-1" cx="925.62" cy="232.85" r="0.6" fill="#F5F7FF" fill-opacity="0.52"/>
+    <circle class="st-star st-twinkle-2" cx="666.94" cy="128.09" r="0.97" fill="#F5F7FF" fill-opacity="0.51"/>
+    <circle class="st-star st-twinkle-0" cx="568.87" cy="234.96" r="0.82" fill="#F5F7FF" fill-opacity="0.49"/>
+      <text class="st-title" x="514" y="36">Most used languages</text>
+      <rect x="514" y="58" width="422" height="14" rx="7" fill="#202C40" opacity="0.55"/>
+      <g clip-path="url(#st-bar-clip)">
+        <rect class="st-bar-seg" x="514" y="58" width="401.45" height="14" fill="#3984FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.12;0.96;1" values="0;0;401.45;401.45;401.45"/>
+        </rect>
+        <rect class="st-bar-seg" x="915.45" y="58" width="9.11" height="14" fill="#9270FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.14;0.96;1" values="0;0;9.11;9.11;9.11"/>
+        </rect>
+        <rect class="st-bar-seg" x="924.56" y="58" width="4.22" height="14" fill="#9270FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.12;0.16;0.96;1" values="0;0;4.22;4.22;4.22"/>
+        </rect>
+        <rect class="st-bar-seg" x="928.78" y="58" width="3.81" height="14" fill="#42D9FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.18;0.96;1" values="0;0;3.81;3.81;3.81"/>
+        </rect>
+        <rect class="st-bar-seg" x="932.59" y="58" width="3.41" height="14" fill="#F5F7FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.16;0.2;0.96;1" values="0;0;3.41;3.41;3.41"/>
+        </rect>
+      </g>
+      
+      <g class="st-legend-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.17;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.17;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
+        <circle class="st-legend-dot" cx="517" cy="92" r="3.2" fill="#3984FF"/>
+        <text class="st-lang-name" x="526" y="96">TypeScript</text>
+        <text class="st-lang-pct" x="690" y="96" text-anchor="end">97.9%</text>
+      </g>
+      <g class="st-legend-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.158;0.188;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.158;0.188;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
+        <circle class="st-legend-dot" cx="741" cy="92" r="3.2" fill="#9270FF"/>
+        <text class="st-lang-name" x="750" y="96">CSS</text>
+        <text class="st-lang-pct" x="914" y="96" text-anchor="end">1.5%</text>
+      </g>
+      <g class="st-legend-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.176;0.206;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.176;0.206;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
+        <circle class="st-legend-dot" cx="517" cy="120" r="3.2" fill="#9270FF"/>
+        <text class="st-lang-name" x="526" y="124">Nix</text>
+        <text class="st-lang-pct" x="690" y="124" text-anchor="end">0.3%</text>
+      </g>
+      <g class="st-legend-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.194;0.224;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.194;0.224;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
+        <circle class="st-legend-dot" cx="741" cy="120" r="3.2" fill="#42D9FF"/>
+        <text class="st-lang-name" x="750" y="124">Dockerfile</text>
+        <text class="st-lang-pct" x="914" y="124" text-anchor="end">0.2%</text>
+      </g>
+      <g class="st-legend-row" opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.212;0.242;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.212;0.242;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
+        <circle class="st-legend-dot" cx="517" cy="148" r="3.2" fill="#F5F7FF"/>
+        <text class="st-lang-name" x="526" y="152">JavaScript</text>
+        <text class="st-lang-pct" x="690" y="152" text-anchor="end">0.1%</text>
+      </g>
+    </g>
+    <rect x="490.5" y="0.5" width="469" height="289" rx="11.5" fill="none" stroke="#202C40"/>
+  </g>
+</g>
+</svg>
