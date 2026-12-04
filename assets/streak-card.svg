@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="210" viewBox="0 0 960 210" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">Contribution streak for Subhamita Adhikari</title>
-<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 24, 2026 – Dec 4, 2026), and the longest daily streak (Nov 24, 2026 – Dec 4, 2026). Public data only.</desc>
+<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 4, 2026), and the longest daily streak (Nov 23, 2026 – Dec 4, 2026). Public data only.</desc>
 <defs>
   <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0A0F1C"/>
@@ -100,17 +100,17 @@
       <circle cx="480" cy="42" r="3" fill="#42D9FF">
         <animateTransform attributeName="transform" type="rotate" values="0 480 92;360 480 92" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-ring-value-small" x="480" y="99" text-anchor="middle">11</text>
+        <text class="st-ring-value-small" x="480" y="99" text-anchor="middle">12</text>
         <text class="st-streak-label" x="480" y="158" text-anchor="middle">Current streak</text>
-        <text class="st-streak-range" x="480" y="176" text-anchor="middle">Nov 24, 2026 – Dec 4, 2026</text>
+        <text class="st-streak-range" x="480" y="176" text-anchor="middle">Nov 23, 2026 – Dec 4, 2026</text>
       </g>
 
       <g opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.18;0.24;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.18;0.24;0.9;0.96;1" values="0,6;0,6;0,0;0,0;0,0;0,0"/>
-        <text class="st-streak-number" x="800" y="96" text-anchor="middle">11</text>
+        <text class="st-streak-number" x="800" y="96" text-anchor="middle">12</text>
         <text class="st-streak-label" x="800" y="126" text-anchor="middle">Longest streak</text>
-        <text class="st-streak-range" x="800" y="150" text-anchor="middle">Nov 24, 2026 – Dec 4, 2026</text>
+        <text class="st-streak-range" x="800" y="150" text-anchor="middle">Nov 23, 2026 – Dec 4, 2026</text>
       </g>
     </g>
     <rect x="0.5" y="0.5" width="959" height="209" rx="12" fill="none" stroke="#202C40"/>
