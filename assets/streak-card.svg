@@ -18,7 +18,7 @@
         <stop offset="0" stop-color="#9270FF" stop-opacity="0.16"/>
         <stop offset="1" stop-color="#9270FF" stop-opacity="0"/>
       </radialGradient>
-  <clipPath id="st-clip-streak"><rect x="0.5" y="0.5" width="959" height="209" rx="11.5"/></clipPath>
+  <clipPath id="st-clip-streak"><rect x="0.5" y="0.5" width="959" height="209" rx="12"/></clipPath>
   <style>
     .st-text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .st-title { font-size: 15px; font-weight: 700; fill: #3984FF; }
@@ -47,7 +47,7 @@
   <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.9;0.96;1" values="0;1;1;0;0"/>
   <g class="st-card">
     <g clip-path="url(#st-clip-streak)">
-      <rect x="0.5" y="0.5" width="959" height="209" rx="11.5" fill="url(#st-bg)"/>
+      <rect x="0.5" y="0.5" width="959" height="209" rx="12" fill="url(#st-bg)"/>
       <ellipse cx="890" cy="36" rx="170" ry="120" fill="url(#st-nebula-blue)"/>
       <circle class="st-star st-twinkle-0" cx="80.88" cy="194" r="0.5" fill="#F5F7FF" fill-opacity="0.53"/>
     <circle class="st-star st-twinkle-1" cx="572.43" cy="111.5" r="0.68" fill="#F5F7FF" fill-opacity="0.59"/>
@@ -113,7 +113,7 @@
         <text class="st-streak-range" x="800" y="150" text-anchor="middle">Nov 24, 2026 – Dec 3, 2026</text>
       </g>
     </g>
-    <rect x="0.5" y="0.5" width="959" height="209" rx="11.5" fill="none" stroke="#202C40"/>
+    <rect x="0.5" y="0.5" width="959" height="209" rx="12" fill="none" stroke="#202C40"/>
   </g>
 </g>
 </svg>

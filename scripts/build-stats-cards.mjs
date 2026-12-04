@@ -589,8 +589,8 @@ function buildOverview(data) {
 <desc id="st-desc">${esc(description)}</desc>
 <defs>
   ${gradientDefs()}
-  <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="11.5"/></clipPath>
-  <clipPath id="st-clip-right"><rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="11.5"/></clipPath>
+  <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12"/></clipPath>
+  <clipPath id="st-clip-right"><rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12"/></clipPath>
   <clipPath id="st-bar-clip"><rect x="${f(barX)}" y="58" width="${f(barW)}" height="14" rx="7"/></clipPath>
   ${styleBlock()}
 </defs>
@@ -599,7 +599,7 @@ function buildOverview(data) {
 
   <g class="st-card">
     <g clip-path="url(#st-clip-left)">
-      <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="11.5" fill="url(#st-bg)"/>
+      <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="url(#st-bg)"/>
       ${leftNebula}
       ${starfield(`${data.login}-overview-left`, CARD_W, OVERVIEW_H, 25)}
       <text class="st-title" x="${leftX + PAD}" y="36">${esc(`${name} \u00b7 GitHub statistics`)}</text>
@@ -610,12 +610,12 @@ function buildOverview(data) {
         <text class="st-ring-label" x="${f(leftX + 372)}" y="176" text-anchor="middle">active days</text>
       </g>
     </g>
-    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="11.5" fill="none" stroke="${COLORS.border}"/>
+    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="none" stroke="${COLORS.border}"/>
   </g>
 
   <g class="st-card">
     <g clip-path="url(#st-clip-right)">
-      <rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="11.5" fill="url(#st-bg)"/>
+      <rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="url(#st-bg)"/>
       ${rightNebula}
       ${starfield(`${data.login}-overview-right`, CARD_W, OVERVIEW_H, 25, rightX)}
       <text class="st-title" x="${f(rightX + PAD)}" y="36">Most used languages</text>
@@ -626,7 +626,7 @@ function buildOverview(data) {
       ${emptyLanguage}
       ${legend}
     </g>
-    <rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="11.5" fill="none" stroke="${COLORS.border}"/>
+    <rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="none" stroke="${COLORS.border}"/>
   </g>
 </g>
 </svg>
@@ -671,14 +671,14 @@ function buildStreak(data) {
 <desc id="st-desc">${esc(description)}</desc>
 <defs>
   ${gradientDefs()}
-  <clipPath id="st-clip-streak"><rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="11.5"/></clipPath>
+  <clipPath id="st-clip-streak"><rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12"/></clipPath>
   ${styleBlock()}
 </defs>
 <g class="st-text st-root" opacity="1">
   <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.04, 0.9, 0.96, 1)}" values="0;1;1;0;0"/>
   <g class="st-card">
     <g clip-path="url(#st-clip-streak)">
-      <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="11.5" fill="url(#st-bg)"/>
+      <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12" fill="url(#st-bg)"/>
       ${nebula}
       ${starfield(`${data.login}-streak`, W, STREAK_H, 25)}
       <text class="st-streak-title" x="${PAD}" y="28">CONTRIBUTION STREAK</text>
@@ -707,7 +707,7 @@ function buildStreak(data) {
         <text class="st-streak-range" x="800" y="150" text-anchor="middle">${esc(longestRange)}</text>`,
       )}
     </g>
-    <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="11.5" fill="none" stroke="${COLORS.border}"/>
+    <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12" fill="none" stroke="${COLORS.border}"/>
   </g>
 </g>
 </svg>

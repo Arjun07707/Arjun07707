@@ -18,8 +18,8 @@
         <stop offset="0" stop-color="#9270FF" stop-opacity="0.16"/>
         <stop offset="1" stop-color="#9270FF" stop-opacity="0"/>
       </radialGradient>
-  <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="469" height="289" rx="11.5"/></clipPath>
-  <clipPath id="st-clip-right"><rect x="490.5" y="0.5" width="469" height="289" rx="11.5"/></clipPath>
+  <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="469" height="289" rx="12"/></clipPath>
+  <clipPath id="st-clip-right"><rect x="490.5" y="0.5" width="469" height="289" rx="12"/></clipPath>
   <clipPath id="st-bar-clip"><rect x="514" y="58" width="422" height="14" rx="7"/></clipPath>
   <style>
     .st-text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
@@ -50,7 +50,7 @@
 
   <g class="st-card">
     <g clip-path="url(#st-clip-left)">
-      <rect x="0.5" y="0.5" width="469" height="289" rx="11.5" fill="url(#st-bg)"/>
+      <rect x="0.5" y="0.5" width="469" height="289" rx="12" fill="url(#st-bg)"/>
       <ellipse cx="410" cy="40" rx="170" ry="120" fill="url(#st-nebula-blue)"/>
       <circle class="st-star st-twinkle-0" cx="66" cy="275.75" r="0.88" fill="#F5F7FF" fill-opacity="0.53"/>
     <circle class="st-star st-twinkle-1" cx="79.86" cy="200.63" r="0.56" fill="#F5F7FF" fill-opacity="0.37"/>
@@ -125,12 +125,12 @@
         <text class="st-ring-label" x="372" y="176" text-anchor="middle">active days</text>
       </g>
     </g>
-    <rect x="0.5" y="0.5" width="469" height="289" rx="11.5" fill="none" stroke="#202C40"/>
+    <rect x="0.5" y="0.5" width="469" height="289" rx="12" fill="none" stroke="#202C40"/>
   </g>
 
   <g class="st-card">
     <g clip-path="url(#st-clip-right)">
-      <rect x="490.5" y="0.5" width="469" height="289" rx="11.5" fill="url(#st-bg)"/>
+      <rect x="490.5" y="0.5" width="469" height="289" rx="12" fill="url(#st-bg)"/>
       <ellipse cx="550" cy="40" rx="170" ry="120" fill="url(#st-nebula-violet)"/>
       <circle class="st-star st-twinkle-0" cx="558.22" cy="168.82" r="0.64" fill="#F5F7FF" fill-opacity="0.15"/>
     <circle class="st-star st-twinkle-1" cx="744.76" cy="119.85" r="1.07" fill="#F5F7FF" fill-opacity="0.3"/>
@@ -213,7 +213,7 @@
         <text class="st-lang-pct" x="690" y="152" text-anchor="end">0.1%</text>
       </g>
     </g>
-    <rect x="490.5" y="0.5" width="469" height="289" rx="11.5" fill="none" stroke="#202C40"/>
+    <rect x="490.5" y="0.5" width="469" height="289" rx="12" fill="none" stroke="#202C40"/>
   </g>
 </g>
 </svg>
