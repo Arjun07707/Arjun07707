@@ -90,7 +90,7 @@
         <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.056;0.086;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
         <line x1="24" x2="294" y1="98" y2="98" stroke="#202C40" opacity="0.45"/>
         <text class="st-row-label" x="24" y="112">Commits (last year)</text>
-        <text class="st-row-value" x="294" y="112" text-anchor="end">80</text>
+        <text class="st-row-value" x="294" y="112" text-anchor="end">82</text>
       </g>
       <g class="st-row" opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.072;0.102;0.9;0.96;1" values="0;0;1;1;0;0"/>
@@ -121,7 +121,7 @@
       <circle cx="372" cy="82" r="3" fill="#42D9FF">
         <animateTransform attributeName="transform" type="rotate" values="0 372 150;360 372 150" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-ring-value" x="372" y="156" text-anchor="middle">13</text>
+        <text class="st-ring-value" x="372" y="156" text-anchor="middle">14</text>
         <text class="st-ring-label" x="372" y="176" text-anchor="middle">active days</text>
       </g>
     </g>
