@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Builds the self-hosted GitHub stats cards:
- *   assets/stats-overview.svg  (statistics + most-used languages, 960x290)
- *   assets/streak-card.svg     (total contributions + streaks, 960x210)
+ *   assets/stats-overview.svg  (statistics + most-used languages, 760x276)
+ *   assets/streak-card.svg     (total contributions + streaks, 760x208)
  *
  * Usage:
  *   node scripts/build-stats-cards.mjs
@@ -28,28 +28,44 @@ const USERNAME =
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const OUT_DIR = resolve(process.cwd(), flag("--out-dir", "assets"));
 
-const W = 960;
-const OVERVIEW_H = 290;
-const STREAK_H = 210;
-const CARD_W = 470;
-const CARD_GAP = 20;
-const PAD = 24;
+const CANVAS = { w: 760, gap: 16, pad: 24 };
+const W = CANVAS.w;
+const OVERVIEW_H = 276;
+const STREAK_H = 208;
+const CARD_W = (W - CANVAS.gap) / 2;
+const CARD_GAP = CANVAS.gap;
+const PAD = CANVAS.pad;
 const CYCLE = 14;
 const MIN_SEGMENT = 3;
 const DAY = 86400000;
 const NEBULA = process.env.NEBULA !== "false";
 
+const TYPE = {
+  eyebrow: 14,
+  title: 20,
+  label: 15,
+  value: 17,
+  legend: 15,
+  ringNum: 34,
+  ringCap: 14,
+  bigNum: 32,
+  colLabel: 18,
+  date: 14,
+  floor: 14,
+};
+
 const COLORS = {
-  bg0: "#0A0F1C",
-  bg1: "#101827",
+  bg0: "#05070D",
+  bg1: "#0A0F1C",
   border: "#202C40",
-  title: "#3984FF",
+  title: "#5B9BFF",
   text: "#F5F7FF",
   label: "#9BA8BD",
-  date: "#68758A",
+  date: "#9BA8BD",
   cyan: "#42D9FF",
   violet: "#9270FF",
   star: "#F5F7FF",
+  nebulaBlue: "#3984FF",
 };
 
 const MONTHS = [
@@ -89,6 +105,122 @@ const esc = (value) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+
+const FONT_STACK = "-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+
+const TEXT_STYLES = {
+  eyebrow: {
+    size: TYPE.eyebrow,
+    weight: 600,
+    color: COLORS.label,
+    spacing: 1.6,
+    className: "st-eyebrow",
+  },
+  title: { size: TYPE.title, weight: 700, color: COLORS.title, spacing: 0, className: "st-title" },
+  rowLabel: { size: TYPE.label, weight: 500, color: COLORS.label, spacing: 0, className: "st-row-label" },
+  rowValue: { size: TYPE.value, weight: 700, color: COLORS.text, spacing: 0, className: "st-row-value" },
+  legend: { size: TYPE.legend, weight: 500, color: COLORS.text, spacing: 0, className: "st-lang-name" },
+  legendPct: { size: TYPE.legend, weight: 700, color: COLORS.text, spacing: 0, className: "st-lang-pct" },
+  ringNum: { size: TYPE.ringNum, weight: 700, color: COLORS.text, spacing: 0, className: "st-ring-value" },
+  ringCap: { size: TYPE.ringCap, weight: 500, color: COLORS.label, spacing: 0, className: "st-ring-label" },
+  bigNum: { size: TYPE.bigNum, weight: 700, color: COLORS.text, spacing: 0, className: "st-streak-number" },
+  colLabel: { size: TYPE.colLabel, weight: 600, color: COLORS.title, spacing: 0, className: "st-streak-label" },
+  date: { size: TYPE.date, weight: 500, color: COLORS.date, spacing: 0, className: "st-streak-range" },
+  empty: { size: TYPE.floor, weight: 500, color: COLORS.label, spacing: 0, className: "st-empty" },
+};
+
+function textWidth(text, size, letterSpacing = 0, weight = 400) {
+  const chars = [...String(text)].length;
+  const factor = weight >= 700 ? 0.6 : weight >= 600 ? 0.58 : 0.56;
+  return chars * size * factor + Math.max(0, chars - 1) * letterSpacing;
+}
+
+function textBox(text, x, y, size, anchor = "start", letterSpacing = 0, weight = 400) {
+  const width = textWidth(text, size, letterSpacing, weight);
+  const left = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x;
+  return { x: left, y: y - size * 0.8, w: width, h: size };
+}
+
+function addText(layout, styleName, text, x, y, anchor = "start") {
+  const style = TEXT_STYLES[styleName];
+  layout.push({ text: String(text), ...style, box: textBox(text, x, y, style.size, anchor, style.spacing, style.weight) });
+  const anchorAttr = anchor === "start" ? "" : ` text-anchor="${anchor}"`;
+  const spacingAttr = style.spacing ? ` letter-spacing="${f(style.spacing)}"` : "";
+  return `<text class="${style.className}" x="${f(x)}" y="${f(y)}"${anchorAttr}${spacingAttr}>${esc(text)}</text>`;
+}
+
+function checkTextLayout(layout, container, label) {
+  for (const item of layout) {
+    const box = item.box;
+    if (
+      box.x < container.x - 0.5 ||
+      box.y < container.y - 0.5 ||
+      box.x + box.w > container.x + container.w + 0.5 ||
+      box.y + box.h > container.y + container.h + 0.5
+    ) {
+      throw new Error(
+        `${label}: "${item.text}" overflows its card ` +
+          `(${f(box.x)}, ${f(box.y)}, ${f(box.w)}, ${f(box.h)})`,
+      );
+    }
+  }
+
+  for (let first = 0; first < layout.length; first += 1) {
+    for (let second = first + 1; second < layout.length; second += 1) {
+      const a = layout[first].box;
+      const b = layout[second].box;
+      if (a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5 && a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5) {
+        throw new Error(`${label}: "${layout[first].text}" overlaps "${layout[second].text}"`);
+      }
+    }
+  }
+}
+
+function linearChannel(value) {
+  const channel = value / 255;
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex) {
+  const value = hex.replace("#", "");
+  const red = linearChannel(Number.parseInt(value.slice(0, 2), 16));
+  const green = linearChannel(Number.parseInt(value.slice(2, 4), 16));
+  const blue = linearChannel(Number.parseInt(value.slice(4, 6), 16));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(foreground, background) {
+  const first = luminance(foreground);
+  const second = luminance(background);
+  const lighter = Math.max(first, second);
+  const darker = Math.min(first, second);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function checkContrast(layout, label, background = COLORS.bg1) {
+  for (const item of layout) {
+    const ratio = contrastRatio(item.color, background);
+    if (ratio < 4.5) {
+      throw new Error(`${label}: "${item.text}" has contrast ${ratio.toFixed(2)}:1`);
+    }
+  }
+}
+
+function compactNumber(value) {
+  const number = Number(value) || 0;
+  if (number >= 9950000000) return `${Math.round(number / 1000000000)}B`;
+  if (number >= 995000000) return `${(number / 1000000000).toFixed(1)}B`;
+  if (number >= 9950000) return `${Math.round(number / 1000000)}M`;
+  if (number >= 1000000) return `${(number / 1000000).toFixed(1)}M`;
+  if (number >= 999500) return `${(number / 1000000).toFixed(1)}M`;
+  if (number >= 9950) return `${Math.round(number / 1000)}k`;
+  if (number >= 1000) return `${(number / 1000).toFixed(1)}k`;
+  return nf.format(number);
+}
+
+function box(x, y, w, h) {
+  return { x, y, w, h };
+}
 
 function flag(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -162,19 +294,88 @@ function keyTimes(...values) {
   return rounded.join(";");
 }
 
-function starfield(seed, width, height, count, x0 = 0, y0 = 0) {
+function pointInBox(x, y, box) {
+  return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
+}
+
+function segmentHitsBox(x1, y1, x2, y2, box) {
+  const minX = Math.min(x1, x2);
+  const maxX = Math.max(x1, x2);
+  const minY = Math.min(y1, y2);
+  const maxY = Math.max(y1, y2);
+  return !(maxX < box.x || minX > box.x + box.w || maxY < box.y || minY > box.y + box.h);
+}
+
+function starfield(seed, width, height, boxes = [], x0 = 0, y0 = 0) {
   const random = mulberry32(hash(seed));
-  const stars = [];
-  for (let index = 0; index < count; index += 1) {
-    const x = x0 + 8 + random() * (width - 16);
-    const y = y0 + 8 + random() * (height - 16);
-    const radius = 0.4 + random() * 0.9;
-    const opacity = 0.15 + random() * 0.45;
-    stars.push(
-      `<circle class="st-star st-twinkle-${index % 3}" cx="${f(x)}" cy="${f(y)}" r="${f(radius)}" fill="${COLORS.star}" fill-opacity="${f(opacity)}"/>`,
-    );
+  const points = [];
+  const shapes = [];
+  const groups = [
+    { count: 20, min: 0.4, max: 0.8, opMin: 0.2, opMax: 0.6 },
+    { count: 14, min: 0.8, max: 1.2, opMin: 0.4, opMax: 0.8 },
+    { count: 6, min: 1.2, max: 1.8, opMin: 0.6, opMax: 1 },
+  ];
+  let index = 0;
+
+  for (const group of groups) {
+    for (let count = 0; count < group.count; count += 1) {
+      let placed = null;
+      for (let attempt = 0; attempt < 120 && !placed; attempt += 1) {
+        const x = x0 + 8 + random() * (width - 16);
+        const y = y0 + 8 + random() * (height - 16);
+        if (!boxes.some((box) => pointInBox(x, y, box))) placed = { x, y };
+      }
+      if (!placed) continue;
+      const radius = group.min + random() * (group.max - group.min);
+      const opacity = group.opMin + random() * (group.opMax - group.opMin);
+      points.push(placed);
+      shapes.push(
+        `<circle class="st-star st-twinkle-${index % 3}" cx="${f(placed.x)}" cy="${f(placed.y)}" r="${f(radius)}" fill="${COLORS.star}" fill-opacity="${f(opacity)}"/>`,
+      );
+      index += 1;
+    }
   }
-  return stars.join("\n    ");
+
+  const anchors = [
+    { x: x0 + 14, y: y0 + 14 },
+    { x: x0 + width - 14, y: y0 + 14 },
+    { x: x0 + 14, y: y0 + height - 14 },
+    { x: x0 + width - 14, y: y0 + height - 14 },
+  ];
+  for (const anchor of anchors) {
+    if (boxes.some((box) => pointInBox(anchor.x, anchor.y, box))) continue;
+    const radius = 2.2;
+    shapes.push(
+      `<path class="st-anchor st-twinkle-${index % 3}" d="M${f(anchor.x)},${f(anchor.y - radius)} L${f(anchor.x + radius * 0.18)},${f(anchor.y - radius * 0.18)} L${f(anchor.x + radius)},${f(anchor.y)} L${f(anchor.x + radius * 0.18)},${f(anchor.y + radius * 0.18)} L${f(anchor.x)},${f(anchor.y + radius)} L${f(anchor.x - radius * 0.18)},${f(anchor.y + radius * 0.18)} L${f(anchor.x - radius)},${f(anchor.y)} L${f(anchor.x - radius * 0.18)},${f(anchor.y - radius * 0.18)} Z" fill="${COLORS.star}" fill-opacity="0.9"/>`,
+    );
+    points.push(anchor);
+    index += 1;
+  }
+
+  const edge = points.filter(
+    (point) =>
+      point.x < x0 + 26 ||
+      point.x > x0 + width - 26 ||
+      point.y < y0 + 22 ||
+      point.y > y0 + height - 22,
+  );
+  let lines = 0;
+  for (let i = 0; i < edge.length && lines < 6; i += 1) {
+    for (let j = i + 1; j < edge.length && lines < 6; j += 1) {
+      const a = edge[i];
+      const b = edge[j];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (distance < 18 || distance > 110) continue;
+      if (boxes.some((box) => segmentHitsBox(a.x, a.y, b.x, b.y, box))) continue;
+      shapes.push(
+        `<line class="st-constellation" x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" stroke="${COLORS.label}" stroke-width="0.6" opacity="0.18"/>`,
+      );
+      lines += 1;
+      break;
+    }
+  }
+
+  return { svg: shapes.join("\n    "), points };
 }
 
 function computeStreaks(calendar, today = todayIso()) {
@@ -432,49 +633,168 @@ function truncate(text, length) {
   return text.length > length ? `${text.slice(0, length - 1)}\u2026` : text;
 }
 
-function gauge(cx, cy, radius, fraction) {
-  const orbit = radius + 10;
-  const offset = 1 - clamp(fraction, 0, 1);
-  const satellite =
-    fraction > 0
-      ? `<circle cx="${f(cx)}" cy="${f(cy - orbit)}" r="3" fill="${COLORS.cyan}">
-        <animateTransform attributeName="transform" type="rotate" values="0 ${f(cx)} ${f(cy)};360 ${f(cx)} ${f(cy)}" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
-      </circle>`
-      : `<circle cx="${f(cx)}" cy="${f(cy - orbit)}" r="3" fill="${COLORS.cyan}"/>`;
+function gauge(cx, cy, radius, fraction, options = {}) {
+  const {
+    ticks = false,
+    orbit = radius + 12,
+    start = 0.06,
+    end = 0.26,
+    star = false,
+    satellite = true,
+    stroke = 8,
+  } = options;
+  const safe = clamp(fraction, 0, 1);
+  const offset = 1 - safe;
+  const theta = -Math.PI / 2 + safe * Math.PI * 2;
+  const headX = cx + radius * Math.cos(theta);
+  const headY = cy + radius * Math.sin(theta);
+  const times = keyTimes(0, start, end, 0.9, 0.96, 1);
+
+  const tickLines = ticks
+    ? Array.from({ length: 12 }, (_, index) => {
+        const angle = (-90 + index * 30) * (Math.PI / 180);
+        const x1 = cx + Math.cos(angle) * (radius + 5);
+        const y1 = cy + Math.sin(angle) * (radius + 5);
+        const x2 = cx + Math.cos(angle) * (radius + 8);
+        const y2 = cy + Math.sin(angle) * (radius + 8);
+        return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${COLORS.label}" stroke-width="1.1" opacity="0.5"/>`;
+      }).join("\n      ")
+    : "";
+
   const arc =
-    fraction > 0
-      ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="none" stroke="url(#st-grad)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(offset)}" transform="rotate(-90 ${f(cx)} ${f(cy)})">
-        <animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.06, 0.24, 0.9, 0.96, 1)}" values="1;1;${f(offset)};${f(offset)};1;1"/>
+    safe > 0
+      ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="none" stroke="url(#st-grad)" stroke-width="${stroke}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(offset)}" transform="rotate(-90 ${f(cx)} ${f(cy)})">
+        <animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${times}" values="1;1;${f(offset)};${f(offset)};1;1"/>
       </circle>`
       : "";
 
+  const head =
+    safe > 0 && !star
+      ? `<g opacity="1">
+        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${times}" values="0;0;1;1;0;0"/>
+        <circle cx="${f(headX)}" cy="${f(headY)}" r="8" fill="${COLORS.cyan}" fill-opacity="0.18"/>
+        <circle cx="${f(headX)}" cy="${f(headY)}" r="3.4" fill="${COLORS.cyan}"/>
+      </g>`
+      : "";
+
+  const starMark = star
+    ? `<path d="M${f(cx)},${f(cy - radius - 4.5)} L${f(cx + 1)},${f(cy - radius - 1)} L${f(cx + 4.5)},${f(cy - radius)} L${f(cx + 1)},${f(cy - radius + 1)} L${f(cx)},${f(cy - radius + 4.5)} L${f(cx - 1)},${f(cy - radius + 1)} L${f(cx - 4.5)},${f(cy - radius)} L${f(cx - 1)},${f(cy - radius - 1)} Z" fill="${COLORS.text}" fill-opacity="0.95"/>`
+    : "";
+
+  const satelliteSvg = satellite
+    ? `<circle cx="${f(cx)}" cy="${f(cy - orbit)}" r="2.6" fill="${COLORS.cyan}" fill-opacity="0.9">
+        <animateTransform attributeName="transform" type="rotate" values="0 ${f(cx)} ${f(cy)};360 ${f(cx)} ${f(cy)}" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
+      </circle>`
+    : "";
+
   return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(orbit)}" fill="none" stroke="${COLORS.border}" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
+      <circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="none" stroke="${COLORS.border}" stroke-width="${stroke}"/>
+      ${tickLines}
       ${arc}
-      ${satellite}`;
+      ${head}
+      ${starMark}
+      ${satelliteSvg}`;
+}
+
+function planetMedallion(cx, cy, radius) {
+  const orbit = radius + 14;
+  return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(orbit)}" fill="none" stroke="${COLORS.border}" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
+      <ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(radius + 10)}" ry="13" transform="rotate(-18 ${f(cx)} ${f(cy)})" fill="none" stroke="${COLORS.label}" stroke-width="1.8" opacity="0.45"/>
+      <circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="url(#st-planet)" stroke="${COLORS.border}" stroke-width="1.5"/>
+      <circle cx="${f(cx - 12)}" cy="${f(cy - 12)}" r="10" fill="${COLORS.title}" fill-opacity="0.1"/>
+      <circle cx="${f(cx)}" cy="${f(cy - orbit)}" r="2.6" fill="${COLORS.cyan}" fill-opacity="0.9">
+        <animateTransform attributeName="transform" type="rotate" values="0 ${f(cx)} ${f(cy)};360 ${f(cx)} ${f(cy)}" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
+      </circle>`;
+}
+
+function galaxyEmblem(cx, cy, radius, languages, seed) {
+  const random = mulberry32(hash(seed));
+  const palette = (languages.length > 0 ? languages : [{ name: "Other", percent: 100 }]).map(
+    (item, index) => ({
+      color: languageColor(item.name, index),
+      weight: Math.max(0.1, item.percent),
+    }),
+  );
+  const totalWeight = palette.reduce((sum, item) => sum + item.weight, 0);
+  const pickColor = () => {
+    let remaining = random() * totalWeight;
+    for (const item of palette) {
+      remaining -= item.weight;
+      if (remaining <= 0) return item.color;
+    }
+    return palette[palette.length - 1].color;
+  };
+
+  const arms = 2;
+  const perArm = 110;
+  const buckets = new Map();
+  for (let arm = 0; arm < arms; arm += 1) {
+    for (let index = 0; index < perArm; index += 1) {
+      const progress = (index + random() * 0.7) / perArm;
+      const angle = arm * Math.PI + progress * Math.PI * 3.2;
+      const distance = 4 + (radius - 6) * Math.pow(progress, 0.72);
+      const x = cx + Math.cos(angle) * distance + (random() - 0.5) * 3;
+      const y = cy + Math.sin(angle) * distance * 0.72 + (random() - 0.5) * 3;
+      const dot = 0.4 + random() * 0.7;
+      const color = pickColor();
+      const segment = `M${f(x - dot)},${f(y)}a${f(dot)},${f(dot)} 0 1,0 ${f(dot * 2)},0a${f(dot)},${f(dot)} 0 1,0 ${f(-dot * 2)},0`;
+      buckets.set(color, `${buckets.get(color) || ""}${segment}`);
+    }
+  }
+
+  const dust = [...buckets.entries()]
+    .map(([color, path]) => `<path d="${path}" fill="${color}" fill-opacity="0.62"/>`)
+    .join("\n        ");
+  const sparks = Array.from({ length: 7 }, () => {
+    const angle = random() * Math.PI * 2;
+    const distance = 6 + random() * (radius - 12);
+    return `<circle cx="${f(cx + Math.cos(angle) * distance)}" cy="${f(cy + Math.sin(angle) * distance * 0.72)}" r="${f(0.7 + random() * 0.5)}" fill="${COLORS.star}" fill-opacity="0.85"/>`;
+  }).join("\n        ");
+
+  return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius + 12)}" fill="none" stroke="${COLORS.border}" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 ${f(cx)} ${f(cy)};360 ${f(cx)} ${f(cy)}" keyTimes="0;1" dur="180s" repeatCount="indefinite"/>
+        ${dust}
+      </g>
+      ${sparks}
+      <circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius * 0.22)}" fill="${COLORS.title}" fill-opacity="0.18"/>
+      <circle cx="${f(cx)}" cy="${f(cy)}" r="3" fill="${COLORS.text}" fill-opacity="0.9"/>
+      <circle cx="${f(cx)}" cy="${f(cy - radius - 12)}" r="2.6" fill="${COLORS.cyan}" fill-opacity="0.9">
+        <animateTransform attributeName="transform" type="rotate" values="0 ${f(cx)} ${f(cy)};360 ${f(cx)} ${f(cy)}" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
+      </circle>`;
+}
+
+function shootingStar(x1, y1, x2, y2, start = 0.56) {
+  const end = start + 0.04;
+  const fade = end + 0.04;
+  return `<g opacity="0">
+        <animate attributeName="opacity" dur="25s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, fade, 1)}" values="0;0;0.85;0;0"/>
+        <line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${COLORS.text}" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+      </g>`;
 }
 
 function styleBlock() {
   return `<style>
-    .st-text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
-    .st-title { font-size: 15px; font-weight: 700; fill: ${COLORS.title}; }
-    .st-row-label { font-size: 12px; fill: ${COLORS.label}; }
-    .st-row-value { font-size: 14px; font-weight: 600; fill: ${COLORS.text}; }
-    .st-ring-value { font-size: 30px; font-weight: 700; fill: ${COLORS.text}; }
-    .st-ring-value-small { font-size: 25px; font-weight: 700; fill: ${COLORS.text}; }
-    .st-ring-label { font-size: 9px; letter-spacing: 1px; fill: ${COLORS.label}; }
-    .st-lang-name { font-size: 11px; fill: ${COLORS.label}; }
-    .st-lang-pct { font-size: 11px; font-weight: 600; fill: ${COLORS.text}; }
-    .st-empty { font-size: 12px; fill: ${COLORS.date}; }
-    .st-streak-title { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; fill: ${COLORS.title}; }
-    .st-streak-number { font-size: 38px; font-weight: 700; fill: ${COLORS.text}; }
-    .st-streak-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; fill: ${COLORS.title}; }
-    .st-streak-range { font-size: 11px; fill: ${COLORS.date}; }
+    .st-text { font-family: ${FONT_STACK}; }
+    .st-eyebrow { font-size: ${TYPE.eyebrow}px; font-weight: 600; letter-spacing: 1.6px; fill: ${COLORS.label}; }
+    .st-title { font-size: ${TYPE.title}px; font-weight: 700; fill: ${COLORS.title}; }
+    .st-row-label { font-size: ${TYPE.label}px; font-weight: 500; fill: ${COLORS.label}; }
+    .st-row-value { font-size: ${TYPE.value}px; font-weight: 700; fill: ${COLORS.text}; font-variant-numeric: tabular-nums; }
+    .st-lang-name { font-size: ${TYPE.legend}px; font-weight: 500; fill: ${COLORS.text}; }
+    .st-lang-pct { font-size: ${TYPE.legend}px; font-weight: 700; fill: ${COLORS.text}; font-variant-numeric: tabular-nums; }
+    .st-ring-value { font-size: ${TYPE.ringNum}px; font-weight: 700; fill: ${COLORS.text}; }
+    .st-ring-label { font-size: ${TYPE.ringCap}px; font-weight: 500; fill: ${COLORS.label}; }
+    .st-streak-number { font-size: ${TYPE.bigNum}px; font-weight: 700; fill: ${COLORS.text}; }
+    .st-streak-label { font-size: ${TYPE.colLabel}px; font-weight: 600; fill: ${COLORS.title}; }
+    .st-streak-range { font-size: ${TYPE.date}px; font-weight: 500; fill: ${COLORS.date}; }
+    .st-empty { font-size: ${TYPE.floor}px; font-weight: 500; fill: ${COLORS.label}; }
     .st-star { fill: ${COLORS.star}; }
+    .st-constellation { stroke: ${COLORS.label}; }
     .st-twinkle-0 { animation: st-twinkle-a 7s ease-in-out infinite alternate; }
     .st-twinkle-1 { animation: st-twinkle-b 8.5s ease-in-out infinite alternate; }
     .st-twinkle-2 { animation: st-twinkle-c 10s ease-in-out infinite alternate; }
-    @keyframes st-twinkle-a { from { fill-opacity: 0.08; } to { fill-opacity: 0.72; } }
-    @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.12; } }
+    @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
+    @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
   </style>`;
 }
@@ -482,120 +802,198 @@ function styleBlock() {
 function gradientDefs() {
   const nebula = NEBULA
     ? `<radialGradient id="st-nebula-blue" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="${COLORS.title}" stop-opacity="0.18"/>
-        <stop offset="1" stop-color="${COLORS.title}" stop-opacity="0"/>
+        <stop offset="0" stop-color="${COLORS.nebulaBlue}" stop-opacity="0.2"/>
+        <stop offset="1" stop-color="${COLORS.nebulaBlue}" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="st-nebula-violet" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="${COLORS.violet}" stop-opacity="0.16"/>
+        <stop offset="0" stop-color="${COLORS.violet}" stop-opacity="0.18"/>
         <stop offset="1" stop-color="${COLORS.violet}" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="st-nebula-cyan" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="${COLORS.cyan}" stop-opacity="0.12"/>
+        <stop offset="1" stop-color="${COLORS.cyan}" stop-opacity="0"/>
       </radialGradient>`
     : "";
   return `<linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${COLORS.bg0}"/>
       <stop offset="1" stop-color="${COLORS.bg1}"/>
     </linearGradient>
+    <linearGradient id="st-border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${COLORS.title}" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="${COLORS.violet}" stop-opacity="0.55"/>
+    </linearGradient>
     <linearGradient id="st-grad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="${COLORS.cyan}"/>
       <stop offset="1" stop-color="${COLORS.violet}"/>
     </linearGradient>
+    <linearGradient id="st-divider" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${COLORS.border}" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="${COLORS.border}" stop-opacity="0.8"/>
+      <stop offset="0.8" stop-color="${COLORS.border}" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="${COLORS.border}" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="st-planet" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#22395C"/>
+      <stop offset="1" stop-color="#0B1220"/>
+    </radialGradient>
     ${nebula}`;
+}
+
+function displayLanguages(languages) {
+  if (languages.length <= 5) return languages;
+  const top = languages.slice(0, 4);
+  const rest = languages.slice(4);
+  return [
+    ...top,
+    {
+      name: "Other",
+      bytes: rest.reduce((sum, item) => sum + item.bytes, 0),
+      percent: Number(rest.reduce((sum, item) => sum + item.percent, 0).toFixed(1)),
+    },
+  ];
+}
+
+function nebulaEllipse(cx, cy, rx, ry, id) {
+  return NEBULA
+    ? `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="url(#${id})"/>`
+    : "";
 }
 
 function buildOverview(data) {
   const name = data.name || data.login;
-  const leftX = 0;
   const rightX = CARD_W + CARD_GAP;
-  const barX = rightX + PAD;
-  const barW = CARD_W - PAD * 2;
+  const leftTexts = [];
+  const rightTexts = [];
   const rows = [
     ["Total stars", data.totalStars],
-    ["Commits (last year)", data.commitsLastYear],
+    ["Commits last year", data.commitsLastYear],
     ["Pull requests", data.pullRequests],
     ["Issues", data.issues],
     ["Followers", data.followers],
   ];
+  const rowYs = [108, 144, 180, 216, 252];
   const activeFraction = clamp(data.activeDays / 365, 0, 1);
   const languages = largestRemainder(data.languages);
-  const widths = barWidths(languages, barW);
-  const legendX = [barX, barX + 224];
-  const legendY = 96;
-  const legendStep = 28;
+  const shown = displayLanguages(languages);
+  const barX = 24;
+  const barY = 82;
+  const barH = 12;
+  const barW = CARD_W - PAD * 2;
+  const widths = barWidths(shown, barW);
+  const legendYs = [128, 158, 188, 218, 248];
+  const ring = { cx: 292, cy: 176, r: 44 };
+
+  const eyebrow = addText(
+    leftTexts,
+    "eyebrow",
+    truncate(name.toUpperCase(), 26),
+    24,
+    34,
+  );
+  const title = addText(leftTexts, "title", "GitHub statistics", 24, 60);
 
   const rowSvg = rows
     .map(([label, value], index) => {
-      const y = 80 + index * 32;
-      const start = 0.04 + index * 0.016;
+      const y = rowYs[index];
+      const start = 0.06 + index * 0.02;
       const end = start + 0.03;
-      const separator =
+      const divider =
         index > 0
-          ? `<line x1="${leftX + PAD}" x2="${leftX + 294}" y1="${f(y - 14)}" y2="${f(y - 14)}" stroke="${COLORS.border}" opacity="0.45"/>`
+          ? `<line x1="24" x2="216" y1="${f(y - 18)}" y2="${f(y - 18)}" stroke="${COLORS.border}" opacity="0.55"/>`
           : "";
+      const labelSvg = addText(leftTexts, "rowLabel", label, 24, y);
+      const valueSvg = addText(leftTexts, "rowValue", compactNumber(value), 216, y, "end");
       return `<g class="st-row" opacity="1">
         <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
-        ${separator}
-        <text class="st-row-label" x="${leftX + PAD}" y="${y}">${esc(label)}</text>
-        <text class="st-row-value" x="${leftX + 294}" y="${y}" text-anchor="end">${nf.format(value)}</text>
+        ${divider}
+        ${labelSvg}
+        ${valueSvg}
       </g>`;
     })
     .join("\n      ");
 
-  const segments = languages
+  const ringNumber = addText(leftTexts, "ringNum", nf.format(data.activeDays), ring.cx, ring.cy + 12, "middle");
+  const ringCaption = addText(leftTexts, "ringCap", "active days", ring.cx, 238, "middle");
+
+  const segments = shown
     .map((item, index) => {
       const width = widths[index];
-      const x = barX + widths.slice(0, index).reduce((sum, value) => sum + value, 0);
-      const start = 0.08 + index * 0.02;
+      const x = rightX + barX + widths.slice(0, index).reduce((sum, value) => sum + value, 0);
+      const start = 0.08 + index * 0.015;
       const end = start + 0.04;
-      return `<rect class="st-bar-seg" x="${f(x)}" y="58" width="${f(width)}" height="14" fill="${languageColor(item.name, index)}">
+      return `<rect class="st-bar-seg" x="${f(x)}" y="${barY}" width="${f(width)}" height="${barH}" fill="${languageColor(item.name, index)}">
           <animate attributeName="width" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.96, 1)}" values="0;0;${f(width)};${f(width)};${f(width)}"/>
         </rect>`;
     })
     .join("\n        ");
 
-  const legend = languages
+  const legend = shown
     .map((item, index) => {
-      const column = index % 2;
-      const row = Math.floor(index / 2);
-      const x = legendX[column];
-      const y = legendY + row * legendStep;
+      const y = legendYs[index];
       const start = 0.14 + index * 0.018;
       const end = start + 0.03;
+      const dot = `<circle class="st-legend-dot" cx="${f(rightX + barX + 6)}" cy="${f(y - 4)}" r="3.2" fill="${languageColor(item.name, index)}"/>`;
+      const label = addText(rightTexts, "legend", truncate(item.name, 12), rightX + barX + 20, y);
+      const percent = addText(rightTexts, "legendPct", `${item.percent.toFixed(1)}%`, rightX + barX + 176, y, "end");
       return `<g class="st-legend-row" opacity="1">
         <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
-        <circle class="st-legend-dot" cx="${f(x + 3)}" cy="${f(y - 4)}" r="3.2" fill="${languageColor(item.name, index)}"/>
-        <text class="st-lang-name" x="${f(x + 12)}" y="${y}">${esc(truncate(item.name, 16))}</text>
-        <text class="st-lang-pct" x="${f(x + 176)}" y="${y}" text-anchor="end">${item.percent.toFixed(1)}%</text>
+        ${dot}
+        ${label}
+        ${percent}
       </g>`;
     })
     .join("\n      ");
 
   const emptyLanguage =
-    languages.length === 0
-      ? `<text class="st-empty" x="${barX}" y="84">No language data yet</text>`
+    shown.length === 0
+      ? addText(rightTexts, "empty", "No language data yet", rightX + barX, 116)
       : "";
 
-  const leftNebula = NEBULA
-    ? `<ellipse cx="${f(leftX + 410)}" cy="40" rx="170" ry="120" fill="url(#st-nebula-blue)"/>`
-    : "";
-  const rightNebula = NEBULA
-    ? `<ellipse cx="${f(rightX + 60)}" cy="40" rx="170" ry="120" fill="url(#st-nebula-violet)"/>`
-    : "";
+  const rightEyebrow = addText(rightTexts, "eyebrow", "BY CODE SIZE", rightX + 24, 34);
+  const rightTitle = addText(rightTexts, "title", "Most used languages", rightX + 24, 60);
 
-  const title = `GitHub statistics and most used languages for ${name}`;
+  checkTextLayout(leftTexts, box(12, 8, CARD_W - 24, OVERVIEW_H - 16), "stats card");
+  checkTextLayout(rightTexts, box(rightX + 12, 8, CARD_W - 24, OVERVIEW_H - 16), "languages card");
+  checkContrast([...leftTexts, ...rightTexts], "overview");
+
+  const leftNebula = [
+    nebulaEllipse(40, 250, 160, 100, "st-nebula-blue"),
+    nebulaEllipse(330, 30, 150, 110, "st-nebula-violet"),
+    nebulaEllipse(340, 250, 120, 90, "st-nebula-cyan"),
+  ].join("\n      ");
+  const rightNebula = [
+    nebulaEllipse(rightX + 40, 30, 150, 110, "st-nebula-blue"),
+    nebulaEllipse(rightX + 340, 250, 160, 100, "st-nebula-violet"),
+    nebulaEllipse(rightX + 292, 180, 120, 90, "st-nebula-cyan"),
+  ].join("\n      ");
+
+  const leftStars = starfield(`${data.login}-overview-left`, CARD_W, OVERVIEW_H, [
+    box(18, 16, 270, 52),
+    box(18, 94, 204, 166),
+    box(234, 114, 116, 116),
+    box(244, 216, 96, 22),
+  ]);
+  const rightStars = starfield(`${data.login}-overview-right`, CARD_W, OVERVIEW_H, [
+    box(rightX + 18, 16, 310, 52),
+    box(rightX + 18, 76, 330, 26),
+    box(rightX + 22, 110, 180, 152),
+    box(rightX + 220, 110, 140, 140),
+  ], rightX);
+
+  const titleText = `GitHub statistics and most used languages for ${name}`;
   const description =
     `Two animated cards for @${data.login}. Total stars, commits in the last year, ` +
     `pull requests, issues, followers and active days, followed by the most used public languages. ` +
     `Public data only.`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${OVERVIEW_H}" viewBox="0 0 ${W} ${OVERVIEW_H}" role="img" aria-labelledby="st-title st-desc">
-<title id="st-title">${esc(title)}</title>
+<title id="st-title">${esc(titleText)}</title>
 <desc id="st-desc">${esc(description)}</desc>
 <defs>
   ${gradientDefs()}
   <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12"/></clipPath>
   <clipPath id="st-clip-right"><rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12"/></clipPath>
-  <clipPath id="st-bar-clip"><rect x="${f(barX)}" y="58" width="${f(barW)}" height="14" rx="7"/></clipPath>
+  <clipPath id="st-bar-clip"><rect x="${f(rightX + barX)}" y="${barY}" width="${f(barW)}" height="${barH}" rx="6"/></clipPath>
   ${styleBlock()}
 </defs>
 <g class="st-text st-root" opacity="1">
@@ -605,32 +1003,35 @@ function buildOverview(data) {
     <g clip-path="url(#st-clip-left)">
       <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="url(#st-bg)"/>
       ${leftNebula}
-      ${starfield(`${data.login}-overview-left`, CARD_W, OVERVIEW_H, 25)}
-      <text class="st-title" x="${leftX + PAD}" y="36">${esc(`${name} \u00b7 GitHub statistics`)}</text>
+      ${leftStars.svg}
+      ${shootingStar(300, 40, 356, 72)}
+      ${eyebrow}
+      ${title}
       ${rowSvg}
-      <g>
-        ${gauge(leftX + 372, 150, 58, activeFraction)}
-        <text class="st-ring-value" x="${f(leftX + 372)}" y="156" text-anchor="middle">${nf.format(data.activeDays)}</text>
-        <text class="st-ring-label" x="${f(leftX + 372)}" y="176" text-anchor="middle">active days</text>
-      </g>
+      ${gauge(ring.cx, ring.cy, ring.r, activeFraction, { ticks: true, start: 0.08, end: 0.28 })}
+      ${ringNumber}
+      ${ringCaption}
     </g>
-    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="none" stroke="${COLORS.border}"/>
+    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
   </g>
 
   <g class="st-card">
     <g clip-path="url(#st-clip-right)">
       <rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="url(#st-bg)"/>
       ${rightNebula}
-      ${starfield(`${data.login}-overview-right`, CARD_W, OVERVIEW_H, 25, rightX)}
-      <text class="st-title" x="${f(rightX + PAD)}" y="36">Most used languages</text>
-      <rect x="${f(barX)}" y="58" width="${f(barW)}" height="14" rx="7" fill="${COLORS.border}" opacity="0.55"/>
+      ${rightStars.svg}
+      ${shootingStar(rightX + 300, 40, rightX + 356, 72)}
+      ${rightEyebrow}
+      ${rightTitle}
+      <rect x="${f(rightX + barX)}" y="${barY}" width="${f(barW)}" height="${barH}" rx="6" fill="${COLORS.border}" opacity="0.55"/>
       <g clip-path="url(#st-bar-clip)">
         ${segments}
       </g>
       ${emptyLanguage}
       ${legend}
+      ${galaxyEmblem(rightX + 292, 180, 52, shown, `${data.login}-emblem`)}
     </g>
-    <rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="none" stroke="${COLORS.border}"/>
+    <rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
   </g>
 </g>
 </svg>
@@ -646,29 +1047,85 @@ function buildStreak(data) {
   const longestRange = longest.length > 0 ? formatRange(longest.start, longest.end) : "No streak yet";
   const currentLabel = "Current streak";
   const longestLabel = "Longest streak";
+  const centers = [143, 380, 617];
+  const medallionY = 96;
+  const medallionR = 40;
+  const labelY = 168;
+  const dateY = 192;
+  const texts = [];
+
   const title = `Contribution streak for ${data.name || data.login}`;
   const description =
     `Total contributions since ${formatMonthYear(data.createdAt)}, the current daily streak ` +
     `(${currentRange}), and the longest daily streak (${longestRange}). Public data only.`;
-  const nebula = NEBULA
-    ? `<ellipse cx="890" cy="36" rx="170" ry="120" fill="url(#st-nebula-blue)"/>`
-    : "";
+
+  const eyebrow = addText(texts, "eyebrow", "CONTRIBUTION STREAK", 24, 34);
+
+  const totalNumber = addText(
+    texts,
+    "bigNum",
+    compactNumber(data.totalContributions),
+    centers[0],
+    medallionY + 12,
+    "middle",
+  );
+  const totalLabel = addText(texts, "colLabel", "Total contributions", centers[0], labelY, "middle");
+  const totalDate = addText(texts, "date", totalRange, centers[0], dateY, "middle");
+
+  const currentNumber = addText(
+    texts,
+    "bigNum",
+    compactNumber(current.length),
+    centers[1],
+    medallionY + 12,
+    "middle",
+  );
+  const currentLabelText = addText(texts, "colLabel", currentLabel, centers[1], labelY, "middle");
+  const currentDate = addText(texts, "date", currentRange, centers[1], dateY, "middle");
+
+  const longestNumber = addText(
+    texts,
+    "bigNum",
+    compactNumber(longest.length),
+    centers[2],
+    medallionY + 12,
+    "middle",
+  );
+  const longestLabelText = addText(texts, "colLabel", longestLabel, centers[2], labelY, "middle");
+  const longestDate = addText(texts, "date", longestRange, centers[2], dateY, "middle");
+
+  checkTextLayout(texts, box(12, 8, W - 24, STREAK_H - 16), "streak card");
+  checkContrast(texts, "streak");
 
   const column = (start, content) => {
     const end = start + 0.06;
     return `<g opacity="1">
         <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0,6;0,6;0,0;0,0;0,0;0,0"/>
         ${content}
       </g>`;
   };
 
   const divider = (x, start) => {
     const end = start + 0.06;
-    return `<line x1="${x}" x2="${x}" y1="44" y2="178" stroke="${COLORS.border}" opacity="0.7">
-        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;0.7;0.7;0;0"/>
+    return `<line x1="${x}" x2="${x}" y1="44" y2="178" stroke="url(#st-divider)" stroke-width="1">
+        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
       </line>`;
   };
+
+  const nebula = [
+    nebulaEllipse(60, 190, 160, 100, "st-nebula-blue"),
+    nebulaEllipse(700, 20, 160, 100, "st-nebula-violet"),
+    nebulaEllipse(380, 220, 140, 80, "st-nebula-cyan"),
+  ].join("\n      ");
+
+  const stars = starfield(`${data.login}-streak`, W, STREAK_H, [
+    box(18, 18, 230, 30),
+    ...centers.flatMap((center) => [
+      box(center - 40, 72, 80, 44),
+      box(center - 110, 150, 220, 20),
+      box(center - 110, 178, 220, 18),
+    ]),
+  ]);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${STREAK_H}" viewBox="0 0 ${W} ${STREAK_H}" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">${esc(title)}</title>
@@ -684,48 +1141,75 @@ function buildStreak(data) {
     <g clip-path="url(#st-clip-streak)">
       <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12" fill="url(#st-bg)"/>
       ${nebula}
-      ${starfield(`${data.login}-streak`, W, STREAK_H, 25)}
-      <text class="st-streak-title" x="${PAD}" y="28">CONTRIBUTION STREAK</text>
-      ${divider(320, 0.1)}
-      ${divider(640, 0.1)}
+      ${stars.svg}
+      ${shootingStar(240, 36, 290, 68)}
+      ${eyebrow}
+      ${divider(262, 0.1)}
+      ${divider(499, 0.1)}
 
       ${column(
         0.1,
-        `<text class="st-streak-number" x="160" y="96" text-anchor="middle">${nf.format(data.totalContributions)}</text>
-        <text class="st-streak-label" x="160" y="126" text-anchor="middle">Total contributions</text>
-        <text class="st-streak-range" x="160" y="150" text-anchor="middle">${esc(totalRange)}</text>`,
+        `${planetMedallion(centers[0], medallionY, medallionR)}
+        ${totalNumber}
+        ${totalLabel}
+        ${totalDate}`,
       )}
 
       ${column(
         0.14,
-        `${gauge(480, 92, 40, currentFraction)}
-        <text class="st-ring-value-small" x="480" y="99" text-anchor="middle">${nf.format(current.length)}</text>
-        <text class="st-streak-label" x="480" y="158" text-anchor="middle">${esc(currentLabel)}</text>
-        <text class="st-streak-range" x="480" y="176" text-anchor="middle">${esc(currentRange)}</text>`,
+        `${gauge(centers[1], medallionY, medallionR, currentFraction, { start: 0.14, end: 0.34 })}
+        ${currentNumber}
+        ${currentLabelText}
+        ${currentDate}`,
       )}
 
       ${column(
         0.18,
-        `<text class="st-streak-number" x="800" y="96" text-anchor="middle">${nf.format(longest.length)}</text>
-        <text class="st-streak-label" x="800" y="126" text-anchor="middle">${esc(longestLabel)}</text>
-        <text class="st-streak-range" x="800" y="150" text-anchor="middle">${esc(longestRange)}</text>`,
+        `${gauge(centers[2], medallionY, medallionR, longest.length > 0 ? 1 : 0, {
+          start: 0.18,
+          end: 0.38,
+          star: longest.length > 0,
+        })}
+        ${longestNumber}
+        ${longestLabelText}
+        ${longestDate}`,
       )}
     </g>
-    <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12" fill="none" stroke="${COLORS.border}"/>
+    <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
   </g>
 </g>
 </svg>
 `;
 }
 
+function checkXmlStructure(svg) {
+  const stack = [];
+  const tagPattern = /<\/?([A-Za-z][A-Za-z0-9:_-]*)(?:\s[^<>]*?)?\/?>/g;
+  for (const match of svg.matchAll(tagPattern)) {
+    const raw = match[0];
+    const name = match[1];
+    if (raw.startsWith("</")) {
+      const open = stack.pop();
+      if (open !== name) throw new Error(`invalid XML: </${name}> closes <${open}>`);
+    } else if (!raw.endsWith("/>")) {
+      stack.push(name);
+    }
+  }
+  if (stack.length > 0) throw new Error(`invalid XML: unclosed <${stack[stack.length - 1]}>`);
+}
+
 function validateSvg(svg) {
   const problems = [];
+  checkXmlStructure(svg);
   if (/NaN|undefined|Infinity/.test(svg)) problems.push("non-finite value");
   if (/<script|foreignObject|<filter|mix-blend-mode|<image|@import/i.test(svg)) {
     problems.push("unsupported feature");
   }
   if (/id="(?!st-)/.test(svg) || /class="(?!st-)/.test(svg)) {
     problems.push("unprefixed id or class");
+  }
+  if (Buffer.byteLength(svg, "utf8") > 70 * 1024) {
+    problems.push("over 70 KB");
   }
 
   for (const match of svg.matchAll(/<(animate|animateTransform)\b([^>]*)>/g)) {
@@ -923,6 +1407,23 @@ function runTests() {
     return `${withPercent.map((item) => item.percent.toFixed(1)).join(" + ")} = 100.0`;
   });
 
+  record("compact numbers stay short", () => {
+    const cases = [
+      [999, "999"],
+      [1000, "1.0k"],
+      [9999, "10k"],
+      [999499, "999k"],
+      [999500, "1.0M"],
+      [9999999, "10M"],
+      [999500000, "1.0B"],
+    ];
+    for (const [input, expected] of cases) {
+      const actual = compactNumber(input);
+      assertTest(actual === expected, `compactNumber(${input}) = ${actual}, expected ${expected}`);
+    }
+    return "999 -> 999, 9999 -> 10k, 999500 -> 1.0M";
+  });
+
   record("one language", () => {
     const data = makeSample("one-language", today);
     const { overview } = buildBoth(data);
@@ -939,9 +1440,16 @@ function runTests() {
     const { overview, streak } = buildBoth(data);
     const overviewBytes = Buffer.byteLength(overview, "utf8");
     const streakBytes = Buffer.byteLength(streak, "utf8");
+    const legendRows = (overview.match(/class="st-legend-row"/g) || []).length;
+    const shownPercents = [...overview.matchAll(/class="st-lang-pct"[^>]*>([\d.]+)%/g)].map((match) =>
+      Number(match[1]),
+    );
+    const tenths = shownPercents.reduce((sum, value) => sum + Math.round(value * 10), 0);
     assertTest(overviewBytes < 60 * 1024, `overview is ${overviewBytes} bytes`);
     assertTest(streakBytes < 60 * 1024, `streak is ${streakBytes} bytes`);
-    return `${(overviewBytes / 1024).toFixed(1)} KB + ${(streakBytes / 1024).toFixed(1)} KB`;
+    assertTest(legendRows === 5, `legend rows ${legendRows}, expected 5`);
+    assertTest(tenths === 1000, `shown percentages sum to ${tenths / 10}%, expected 100.0%`);
+    return `${(overviewBytes / 1024).toFixed(1)} KB + ${(streakBytes / 1024).toFixed(1)} KB, legend sums to 100.0%`;
   });
 
   for (const result of results) {
