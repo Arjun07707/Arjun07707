@@ -1,47 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="290" viewBox="0 0 960 290" role="img" aria-labelledby="st-title st-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="276" viewBox="0 0 760 276" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">GitHub statistics and most used languages for Subhamita Adhikari</title>
 <desc id="st-desc">Two animated cards for @Arjun07707. Total stars, commits in the last year, pull requests, issues, followers and active days, followed by the most used public languages. Public data only.</desc>
 <defs>
   <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0A0F1C"/>
-      <stop offset="1" stop-color="#101827"/>
+      <stop offset="0" stop-color="#05070D"/>
+      <stop offset="1" stop-color="#0A0F1C"/>
+    </linearGradient>
+    <linearGradient id="st-border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B9BFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9270FF" stop-opacity="0.55"/>
     </linearGradient>
     <linearGradient id="st-grad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#42D9FF"/>
       <stop offset="1" stop-color="#9270FF"/>
     </linearGradient>
+    <linearGradient id="st-divider" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#202C40" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#202C40" stop-opacity="0.8"/>
+      <stop offset="0.8" stop-color="#202C40" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#202C40" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="st-planet" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#22395C"/>
+      <stop offset="1" stop-color="#0B1220"/>
+    </radialGradient>
     <radialGradient id="st-nebula-blue" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#3984FF" stop-opacity="0.18"/>
+        <stop offset="0" stop-color="#3984FF" stop-opacity="0.2"/>
         <stop offset="1" stop-color="#3984FF" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="st-nebula-violet" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#9270FF" stop-opacity="0.16"/>
+        <stop offset="0" stop-color="#9270FF" stop-opacity="0.18"/>
         <stop offset="1" stop-color="#9270FF" stop-opacity="0"/>
       </radialGradient>
-  <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="469" height="289" rx="12"/></clipPath>
-  <clipPath id="st-clip-right"><rect x="490.5" y="0.5" width="469" height="289" rx="12"/></clipPath>
-  <clipPath id="st-bar-clip"><rect x="514" y="58" width="422" height="14" rx="7"/></clipPath>
+      <radialGradient id="st-nebula-cyan" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#42D9FF" stop-opacity="0.12"/>
+        <stop offset="1" stop-color="#42D9FF" stop-opacity="0"/>
+      </radialGradient>
+  <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="371" height="275" rx="12"/></clipPath>
+  <clipPath id="st-clip-right"><rect x="388.5" y="0.5" width="371" height="275" rx="12"/></clipPath>
+  <clipPath id="st-bar-clip"><rect x="412" y="82" width="324" height="12" rx="6"/></clipPath>
   <style>
-    .st-text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
-    .st-title { font-size: 15px; font-weight: 700; fill: #3984FF; }
-    .st-row-label { font-size: 12px; fill: #9BA8BD; }
-    .st-row-value { font-size: 14px; font-weight: 600; fill: #F5F7FF; }
-    .st-ring-value { font-size: 30px; font-weight: 700; fill: #F5F7FF; }
-    .st-ring-value-small { font-size: 25px; font-weight: 700; fill: #F5F7FF; }
-    .st-ring-label { font-size: 9px; letter-spacing: 1px; fill: #9BA8BD; }
-    .st-lang-name { font-size: 11px; fill: #9BA8BD; }
-    .st-lang-pct { font-size: 11px; font-weight: 600; fill: #F5F7FF; }
-    .st-empty { font-size: 12px; fill: #68758A; }
-    .st-streak-title { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; fill: #3984FF; }
-    .st-streak-number { font-size: 38px; font-weight: 700; fill: #F5F7FF; }
-    .st-streak-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; fill: #3984FF; }
-    .st-streak-range { font-size: 11px; fill: #68758A; }
+    .st-text { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    .st-eyebrow { font-size: 14px; font-weight: 600; letter-spacing: 1.6px; fill: #9BA8BD; }
+    .st-title { font-size: 20px; font-weight: 700; fill: #5B9BFF; }
+    .st-row-label { font-size: 15px; font-weight: 500; fill: #9BA8BD; }
+    .st-row-value { font-size: 17px; font-weight: 700; fill: #F5F7FF; font-variant-numeric: tabular-nums; }
+    .st-lang-name { font-size: 15px; font-weight: 500; fill: #F5F7FF; }
+    .st-lang-pct { font-size: 15px; font-weight: 700; fill: #F5F7FF; font-variant-numeric: tabular-nums; }
+    .st-ring-value { font-size: 34px; font-weight: 700; fill: #F5F7FF; }
+    .st-ring-label { font-size: 14px; font-weight: 500; fill: #9BA8BD; }
+    .st-streak-number { font-size: 32px; font-weight: 700; fill: #F5F7FF; }
+    .st-streak-label { font-size: 18px; font-weight: 600; fill: #5B9BFF; }
+    .st-streak-range { font-size: 14px; font-weight: 500; fill: #9BA8BD; }
+    .st-empty { font-size: 14px; font-weight: 500; fill: #9BA8BD; }
     .st-star { fill: #F5F7FF; }
+    .st-constellation { stroke: #9BA8BD; }
     .st-twinkle-0 { animation: st-twinkle-a 7s ease-in-out infinite alternate; }
     .st-twinkle-1 { animation: st-twinkle-b 8.5s ease-in-out infinite alternate; }
     .st-twinkle-2 { animation: st-twinkle-c 10s ease-in-out infinite alternate; }
-    @keyframes st-twinkle-a { from { fill-opacity: 0.08; } to { fill-opacity: 0.72; } }
-    @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.12; } }
+    @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
+    @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
   </style>
 </defs>
@@ -50,170 +68,259 @@
 
   <g class="st-card">
     <g clip-path="url(#st-clip-left)">
-      <rect x="0.5" y="0.5" width="469" height="289" rx="12" fill="url(#st-bg)"/>
-      <ellipse cx="410" cy="40" rx="170" ry="120" fill="url(#st-nebula-blue)"/>
-      <circle class="st-star st-twinkle-0" cx="66" cy="275.75" r="0.88" fill="#F5F7FF" fill-opacity="0.53"/>
-    <circle class="st-star st-twinkle-1" cx="79.86" cy="200.63" r="0.56" fill="#F5F7FF" fill-opacity="0.37"/>
-    <circle class="st-star st-twinkle-2" cx="418.63" cy="96.49" r="0.96" fill="#F5F7FF" fill-opacity="0.51"/>
-    <circle class="st-star st-twinkle-0" cx="40.56" cy="136.98" r="0.98" fill="#F5F7FF" fill-opacity="0.32"/>
-    <circle class="st-star st-twinkle-1" cx="346.45" cy="143.99" r="0.58" fill="#F5F7FF" fill-opacity="0.34"/>
-    <circle class="st-star st-twinkle-2" cx="96.47" cy="170.47" r="1.02" fill="#F5F7FF" fill-opacity="0.57"/>
-    <circle class="st-star st-twinkle-0" cx="33.65" cy="130.7" r="1.13" fill="#F5F7FF" fill-opacity="0.19"/>
-    <circle class="st-star st-twinkle-1" cx="43.93" cy="68.75" r="0.52" fill="#F5F7FF" fill-opacity="0.51"/>
-    <circle class="st-star st-twinkle-2" cx="149.3" cy="97.49" r="0.58" fill="#F5F7FF" fill-opacity="0.21"/>
-    <circle class="st-star st-twinkle-0" cx="267.25" cy="42.57" r="0.46" fill="#F5F7FF" fill-opacity="0.2"/>
-    <circle class="st-star st-twinkle-1" cx="8.82" cy="252.25" r="0.46" fill="#F5F7FF" fill-opacity="0.47"/>
-    <circle class="st-star st-twinkle-2" cx="63.25" cy="65.51" r="1.27" fill="#F5F7FF" fill-opacity="0.52"/>
-    <circle class="st-star st-twinkle-0" cx="366.67" cy="193.56" r="0.42" fill="#F5F7FF" fill-opacity="0.54"/>
-    <circle class="st-star st-twinkle-1" cx="203.65" cy="78" r="0.7" fill="#F5F7FF" fill-opacity="0.36"/>
-    <circle class="st-star st-twinkle-2" cx="146.96" cy="261.56" r="1.04" fill="#F5F7FF" fill-opacity="0.48"/>
-    <circle class="st-star st-twinkle-0" cx="398.23" cy="59.4" r="1.17" fill="#F5F7FF" fill-opacity="0.2"/>
-    <circle class="st-star st-twinkle-1" cx="430.11" cy="173.43" r="0.47" fill="#F5F7FF" fill-opacity="0.21"/>
-    <circle class="st-star st-twinkle-2" cx="289.02" cy="20.02" r="1.22" fill="#F5F7FF" fill-opacity="0.31"/>
-    <circle class="st-star st-twinkle-0" cx="168.25" cy="120.94" r="0.88" fill="#F5F7FF" fill-opacity="0.32"/>
-    <circle class="st-star st-twinkle-1" cx="382.54" cy="48.23" r="1.06" fill="#F5F7FF" fill-opacity="0.45"/>
-    <circle class="st-star st-twinkle-2" cx="100.23" cy="228.19" r="0.98" fill="#F5F7FF" fill-opacity="0.36"/>
-    <circle class="st-star st-twinkle-0" cx="96.67" cy="59.56" r="0.81" fill="#F5F7FF" fill-opacity="0.36"/>
-    <circle class="st-star st-twinkle-1" cx="426.64" cy="136.24" r="0.91" fill="#F5F7FF" fill-opacity="0.32"/>
-    <circle class="st-star st-twinkle-2" cx="288.99" cy="182.44" r="0.69" fill="#F5F7FF" fill-opacity="0.48"/>
-    <circle class="st-star st-twinkle-0" cx="446.58" cy="80.6" r="0.97" fill="#F5F7FF" fill-opacity="0.54"/>
-      <text class="st-title" x="24" y="36">Subhamita Adhikari · GitHub statistics</text>
+      <rect x="0.5" y="0.5" width="371" height="275" rx="12" fill="url(#st-bg)"/>
+      <ellipse cx="40" cy="250" rx="160" ry="100" fill="url(#st-nebula-blue)"/>
+      <ellipse cx="330" cy="30" rx="150" ry="110" fill="url(#st-nebula-violet)"/>
+      <ellipse cx="340" cy="250" rx="120" ry="90" fill="url(#st-nebula-cyan)"/>
+      <circle class="st-star st-twinkle-0" cx="53.48" cy="262.07" r="0.61" fill="#F5F7FF" fill-opacity="0.54"/>
+    <circle class="st-star st-twinkle-1" cx="329.99" cy="91.97" r="0.65" fill="#F5F7FF" fill-opacity="0.52"/>
+    <circle class="st-star st-twinkle-2" cx="236.79" cy="103.45" r="0.7" fill="#F5F7FF" fill-opacity="0.4"/>
+    <circle class="st-star st-twinkle-0" cx="252.5" cy="248.7" r="0.42" fill="#F5F7FF" fill-opacity="0.38"/>
+    <circle class="st-star st-twinkle-1" cx="298.4" cy="32.37" r="0.43" fill="#F5F7FF" fill-opacity="0.29"/>
+    <circle class="st-star st-twinkle-2" cx="118.8" cy="92.92" r="0.48" fill="#F5F7FF" fill-opacity="0.25"/>
+    <circle class="st-star st-twinkle-0" cx="8.64" cy="239.77" r="0.43" fill="#F5F7FF" fill-opacity="0.48"/>
+    <circle class="st-star st-twinkle-1" cx="351.21" cy="224.18" r="0.72" fill="#F5F7FF" fill-opacity="0.47"/>
+    <circle class="st-star st-twinkle-2" cx="14.23" cy="235.6" r="0.57" fill="#F5F7FF" fill-opacity="0.3"/>
+    <circle class="st-star st-twinkle-0" cx="314" cy="56.77" r="0.74" fill="#F5F7FF" fill-opacity="0.25"/>
+    <circle class="st-star st-twinkle-1" cx="330.56" cy="99.21" r="0.54" fill="#F5F7FF" fill-opacity="0.36"/>
+    <circle class="st-star st-twinkle-2" cx="301.7" cy="46.17" r="0.69" fill="#F5F7FF" fill-opacity="0.46"/>
+    <circle class="st-star st-twinkle-0" cx="228.34" cy="173.53" r="0.53" fill="#F5F7FF" fill-opacity="0.5"/>
+    <circle class="st-star st-twinkle-1" cx="351.91" cy="76.89" r="0.65" fill="#F5F7FF" fill-opacity="0.55"/>
+    <circle class="st-star st-twinkle-2" cx="241.3" cy="9.9" r="0.49" fill="#F5F7FF" fill-opacity="0.35"/>
+    <circle class="st-star st-twinkle-0" cx="242.31" cy="253.7" r="0.49" fill="#F5F7FF" fill-opacity="0.24"/>
+    <circle class="st-star st-twinkle-1" cx="83.39" cy="15.36" r="0.54" fill="#F5F7FF" fill-opacity="0.53"/>
+    <circle class="st-star st-twinkle-2" cx="251.81" cy="110.99" r="0.69" fill="#F5F7FF" fill-opacity="0.22"/>
+    <circle class="st-star st-twinkle-0" cx="173.73" cy="86.25" r="0.4" fill="#F5F7FF" fill-opacity="0.23"/>
+    <circle class="st-star st-twinkle-1" cx="229.1" cy="103.58" r="0.69" fill="#F5F7FF" fill-opacity="0.23"/>
+    <circle class="st-star st-twinkle-2" cx="243.17" cy="101.15" r="1.17" fill="#F5F7FF" fill-opacity="0.42"/>
+    <circle class="st-star st-twinkle-0" cx="317.94" cy="53.43" r="1.1" fill="#F5F7FF" fill-opacity="0.72"/>
+    <circle class="st-star st-twinkle-1" cx="261.26" cy="90.53" r="0.88" fill="#F5F7FF" fill-opacity="0.53"/>
+    <circle class="st-star st-twinkle-2" cx="332.17" cy="252.04" r="0.84" fill="#F5F7FF" fill-opacity="0.52"/>
+    <circle class="st-star st-twinkle-0" cx="290.07" cy="105.12" r="0.9" fill="#F5F7FF" fill-opacity="0.69"/>
+    <circle class="st-star st-twinkle-1" cx="267.07" cy="238.62" r="0.8" fill="#F5F7FF" fill-opacity="0.63"/>
+    <circle class="st-star st-twinkle-2" cx="302.46" cy="80.75" r="1.07" fill="#F5F7FF" fill-opacity="0.7"/>
+    <circle class="st-star st-twinkle-0" cx="263.66" cy="249.19" r="0.97" fill="#F5F7FF" fill-opacity="0.77"/>
+    <circle class="st-star st-twinkle-1" cx="319.6" cy="87.59" r="0.87" fill="#F5F7FF" fill-opacity="0.54"/>
+    <circle class="st-star st-twinkle-2" cx="203.8" cy="71.1" r="1" fill="#F5F7FF" fill-opacity="0.61"/>
+    <circle class="st-star st-twinkle-0" cx="25.64" cy="15.57" r="1.05" fill="#F5F7FF" fill-opacity="0.61"/>
+    <circle class="st-star st-twinkle-1" cx="232.96" cy="218.88" r="1" fill="#F5F7FF" fill-opacity="0.5"/>
+    <circle class="st-star st-twinkle-2" cx="8.13" cy="17.98" r="1" fill="#F5F7FF" fill-opacity="0.64"/>
+    <circle class="st-star st-twinkle-0" cx="13.92" cy="15.79" r="1.09" fill="#F5F7FF" fill-opacity="0.77"/>
+    <circle class="st-star st-twinkle-1" cx="223.37" cy="10.13" r="1.62" fill="#F5F7FF" fill-opacity="0.63"/>
+    <circle class="st-star st-twinkle-2" cx="325.94" cy="85.67" r="1.54" fill="#F5F7FF" fill-opacity="0.66"/>
+    <circle class="st-star st-twinkle-0" cx="226.7" cy="188.4" r="1.46" fill="#F5F7FF" fill-opacity="0.81"/>
+    <circle class="st-star st-twinkle-1" cx="293.59" cy="100.86" r="1.58" fill="#F5F7FF" fill-opacity="0.76"/>
+    <circle class="st-star st-twinkle-2" cx="314.68" cy="29.75" r="1.4" fill="#F5F7FF" fill-opacity="0.61"/>
+    <circle class="st-star st-twinkle-0" cx="359.49" cy="223.58" r="1.78" fill="#F5F7FF" fill-opacity="0.81"/>
+    <path class="st-anchor st-twinkle-1" d="M14,11.8 L14.4,13.6 L16.2,14 L14.4,14.4 L14,16.2 L13.6,14.4 L11.8,14 L13.6,13.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <path class="st-anchor st-twinkle-2" d="M358,11.8 L358.4,13.6 L360.2,14 L358.4,14.4 L358,16.2 L357.6,14.4 L355.8,14 L357.6,13.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <path class="st-anchor st-twinkle-0" d="M14,259.8 L14.4,261.6 L16.2,262 L14.4,262.4 L14,264.2 L13.6,262.4 L11.8,262 L13.6,261.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <path class="st-anchor st-twinkle-1" d="M358,259.8 L358.4,261.6 L360.2,262 L358.4,262.4 L358,264.2 L357.6,262.4 L355.8,262 L357.6,261.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <line class="st-constellation" x1="53.48" y1="262.07" x2="14" y2="262" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="8.64" y1="239.77" x2="14" y2="262" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="351.21" y1="224.18" x2="358" y2="262" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="14.23" y1="235.6" x2="14" y2="262" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="351.91" y1="76.89" x2="358" y2="14" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="83.39" y1="15.36" x2="25.64" y2="15.57" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+      <g opacity="0">
+        <animate attributeName="opacity" dur="25s" repeatCount="indefinite" keyTimes="0;0.56;0.6;0.64;1" values="0;0;0.85;0;0"/>
+        <line x1="300" y1="40" x2="356" y2="72" stroke="#F5F7FF" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+      </g>
+      <text class="st-eyebrow" x="24" y="34" letter-spacing="1.6">SUBHAMITA ADHIKARI</text>
+      <text class="st-title" x="24" y="60">GitHub statistics</text>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.07;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.07;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.06;0.09;0.9;0.96;1" values="0;0;1;1;0;0"/>
         
-        <text class="st-row-label" x="24" y="80">Total stars</text>
-        <text class="st-row-value" x="294" y="80" text-anchor="end">0</text>
+        <text class="st-row-label" x="24" y="108">Total stars</text>
+        <text class="st-row-value" x="216" y="108" text-anchor="end">0</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.056;0.086;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.056;0.086;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
-        <line x1="24" x2="294" y1="98" y2="98" stroke="#202C40" opacity="0.45"/>
-        <text class="st-row-label" x="24" y="112">Commits (last year)</text>
-        <text class="st-row-value" x="294" y="112" text-anchor="end">82</text>
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.11;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <line x1="24" x2="216" y1="126" y2="126" stroke="#202C40" opacity="0.55"/>
+        <text class="st-row-label" x="24" y="144">Commits last year</text>
+        <text class="st-row-value" x="216" y="144" text-anchor="end">83</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.072;0.102;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.072;0.102;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
-        <line x1="24" x2="294" y1="130" y2="130" stroke="#202C40" opacity="0.45"/>
-        <text class="st-row-label" x="24" y="144">Pull requests</text>
-        <text class="st-row-value" x="294" y="144" text-anchor="end">0</text>
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.13;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <line x1="24" x2="216" y1="162" y2="162" stroke="#202C40" opacity="0.55"/>
+        <text class="st-row-label" x="24" y="180">Pull requests</text>
+        <text class="st-row-value" x="216" y="180" text-anchor="end">0</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.088;0.118;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.088;0.118;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
-        <line x1="24" x2="294" y1="162" y2="162" stroke="#202C40" opacity="0.45"/>
-        <text class="st-row-label" x="24" y="176">Issues</text>
-        <text class="st-row-value" x="294" y="176" text-anchor="end">0</text>
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.12;0.15;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <line x1="24" x2="216" y1="198" y2="198" stroke="#202C40" opacity="0.55"/>
+        <text class="st-row-label" x="24" y="216">Issues</text>
+        <text class="st-row-value" x="216" y="216" text-anchor="end">0</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.104;0.134;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.104;0.134;0.9;0.96;1" values="-10,0;-10,0;0,0;0,0;0,0;0,0"/>
-        <line x1="24" x2="294" y1="194" y2="194" stroke="#202C40" opacity="0.45"/>
-        <text class="st-row-label" x="24" y="208">Followers</text>
-        <text class="st-row-value" x="294" y="208" text-anchor="end">1</text>
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.17;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <line x1="24" x2="216" y1="234" y2="234" stroke="#202C40" opacity="0.55"/>
+        <text class="st-row-label" x="24" y="252">Followers</text>
+        <text class="st-row-value" x="216" y="252" text-anchor="end">1</text>
       </g>
-      <g>
-        <circle cx="372" cy="150" r="68" fill="none" stroke="#202C40" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
-      <circle cx="372" cy="150" r="58" fill="none" stroke="url(#st-grad)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.96" transform="rotate(-90 372 150)">
-        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.06;0.24;0.9;0.96;1" values="1;1;0.96;0.96;1;1"/>
+      <circle cx="292" cy="176" r="56" fill="none" stroke="#202C40" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
+      <circle cx="292" cy="176" r="44" fill="none" stroke="#202C40" stroke-width="8"/>
+      <line x1="292" y1="127" x2="292" y2="124" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="316.5" y1="133.56" x2="318" y2="130.97" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="334.44" y1="151.5" x2="337.03" y2="150" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="341" y1="176" x2="344" y2="176" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="334.44" y1="200.5" x2="337.03" y2="202" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="316.5" y1="218.44" x2="318" y2="221.03" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="292" y1="225" x2="292" y2="228" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="267.5" y1="218.44" x2="266" y2="221.03" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="249.56" y1="200.5" x2="246.97" y2="202" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="243" y1="176" x2="240" y2="176" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="249.56" y1="151.5" x2="246.97" y2="150" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <line x1="267.5" y1="133.56" x2="266" y2="130.97" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
+      <circle cx="292" cy="176" r="44" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.96" transform="rotate(-90 292 176)">
+        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.28;0.9;0.96;1" values="1;1;0.96;0.96;1;1"/>
       </circle>
-      <circle cx="372" cy="82" r="3" fill="#42D9FF">
-        <animateTransform attributeName="transform" type="rotate" values="0 372 150;360 372 150" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
-      </circle>
-        <text class="st-ring-value" x="372" y="156" text-anchor="middle">14</text>
-        <text class="st-ring-label" x="372" y="176" text-anchor="middle">active days</text>
+      <g opacity="1">
+        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.28;0.9;0.96;1" values="0;0;1;1;0;0"/>
+        <circle cx="303.24" cy="133.46" r="8" fill="#42D9FF" fill-opacity="0.18"/>
+        <circle cx="303.24" cy="133.46" r="3.4" fill="#42D9FF"/>
       </g>
+      
+      <circle cx="292" cy="120" r="2.6" fill="#42D9FF" fill-opacity="0.9">
+        <animateTransform attributeName="transform" type="rotate" values="0 292 176;360 292 176" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
+      </circle>
+      <text class="st-ring-value" x="292" y="188" text-anchor="middle">15</text>
+      <text class="st-ring-label" x="292" y="238" text-anchor="middle">active days</text>
     </g>
-    <rect x="0.5" y="0.5" width="469" height="289" rx="12" fill="none" stroke="#202C40"/>
+    <rect x="0.5" y="0.5" width="371" height="275" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
   </g>
 
   <g class="st-card">
     <g clip-path="url(#st-clip-right)">
-      <rect x="490.5" y="0.5" width="469" height="289" rx="12" fill="url(#st-bg)"/>
-      <ellipse cx="550" cy="40" rx="170" ry="120" fill="url(#st-nebula-violet)"/>
-      <circle class="st-star st-twinkle-0" cx="558.22" cy="168.82" r="0.64" fill="#F5F7FF" fill-opacity="0.15"/>
-    <circle class="st-star st-twinkle-1" cx="744.76" cy="119.85" r="1.07" fill="#F5F7FF" fill-opacity="0.3"/>
-    <circle class="st-star st-twinkle-2" cx="709.47" cy="264.75" r="0.58" fill="#F5F7FF" fill-opacity="0.29"/>
-    <circle class="st-star st-twinkle-0" cx="762.44" cy="9.32" r="1.22" fill="#F5F7FF" fill-opacity="0.16"/>
-    <circle class="st-star st-twinkle-1" cx="944.54" cy="142.13" r="1.05" fill="#F5F7FF" fill-opacity="0.38"/>
-    <circle class="st-star st-twinkle-2" cx="535.47" cy="200.9" r="0.85" fill="#F5F7FF" fill-opacity="0.34"/>
-    <circle class="st-star st-twinkle-0" cx="729.92" cy="226.43" r="1.05" fill="#F5F7FF" fill-opacity="0.22"/>
-    <circle class="st-star st-twinkle-1" cx="746.26" cy="48.82" r="1.28" fill="#F5F7FF" fill-opacity="0.55"/>
-    <circle class="st-star st-twinkle-2" cx="794.01" cy="195.3" r="0.92" fill="#F5F7FF" fill-opacity="0.24"/>
-    <circle class="st-star st-twinkle-0" cx="653.36" cy="254.11" r="0.71" fill="#F5F7FF" fill-opacity="0.38"/>
-    <circle class="st-star st-twinkle-1" cx="517.03" cy="20.09" r="1" fill="#F5F7FF" fill-opacity="0.5"/>
-    <circle class="st-star st-twinkle-2" cx="889.45" cy="263.62" r="0.43" fill="#F5F7FF" fill-opacity="0.4"/>
-    <circle class="st-star st-twinkle-0" cx="574.96" cy="75.58" r="1.13" fill="#F5F7FF" fill-opacity="0.19"/>
-    <circle class="st-star st-twinkle-1" cx="647.69" cy="167.4" r="0.4" fill="#F5F7FF" fill-opacity="0.24"/>
-    <circle class="st-star st-twinkle-2" cx="787.47" cy="132.03" r="1.05" fill="#F5F7FF" fill-opacity="0.55"/>
-    <circle class="st-star st-twinkle-0" cx="732" cy="175.68" r="0.61" fill="#F5F7FF" fill-opacity="0.36"/>
-    <circle class="st-star st-twinkle-1" cx="658.98" cy="132.82" r="0.5" fill="#F5F7FF" fill-opacity="0.31"/>
-    <circle class="st-star st-twinkle-2" cx="541.65" cy="217.34" r="1.11" fill="#F5F7FF" fill-opacity="0.22"/>
-    <circle class="st-star st-twinkle-0" cx="548.02" cy="152.54" r="0.85" fill="#F5F7FF" fill-opacity="0.46"/>
-    <circle class="st-star st-twinkle-1" cx="887.2" cy="42.27" r="0.94" fill="#F5F7FF" fill-opacity="0.42"/>
-    <circle class="st-star st-twinkle-2" cx="803.51" cy="79.25" r="1.22" fill="#F5F7FF" fill-opacity="0.45"/>
-    <circle class="st-star st-twinkle-0" cx="795.5" cy="45.38" r="1.14" fill="#F5F7FF" fill-opacity="0.56"/>
-    <circle class="st-star st-twinkle-1" cx="925.62" cy="232.85" r="0.6" fill="#F5F7FF" fill-opacity="0.52"/>
-    <circle class="st-star st-twinkle-2" cx="666.94" cy="128.09" r="0.97" fill="#F5F7FF" fill-opacity="0.51"/>
-    <circle class="st-star st-twinkle-0" cx="568.87" cy="234.96" r="0.82" fill="#F5F7FF" fill-opacity="0.49"/>
-      <text class="st-title" x="514" y="36">Most used languages</text>
-      <rect x="514" y="58" width="422" height="14" rx="7" fill="#202C40" opacity="0.55"/>
+      <rect x="388.5" y="0.5" width="371" height="275" rx="12" fill="url(#st-bg)"/>
+      <ellipse cx="428" cy="30" rx="150" ry="110" fill="url(#st-nebula-blue)"/>
+      <ellipse cx="728" cy="250" rx="160" ry="100" fill="url(#st-nebula-violet)"/>
+      <ellipse cx="680" cy="180" rx="120" ry="90" fill="url(#st-nebula-cyan)"/>
+      <circle class="st-star st-twinkle-0" cx="489.21" cy="10.88" r="0.62" fill="#F5F7FF" fill-opacity="0.36"/>
+    <circle class="st-star st-twinkle-1" cx="603.36" cy="9.25" r="0.76" fill="#F5F7FF" fill-opacity="0.21"/>
+    <circle class="st-star st-twinkle-2" cx="702.95" cy="250.56" r="0.41" fill="#F5F7FF" fill-opacity="0.42"/>
+    <circle class="st-star st-twinkle-0" cx="456.34" cy="72.12" r="0.72" fill="#F5F7FF" fill-opacity="0.23"/>
+    <circle class="st-star st-twinkle-1" cx="397.38" cy="59.12" r="0.66" fill="#F5F7FF" fill-opacity="0.38"/>
+    <circle class="st-star st-twinkle-2" cx="635.56" cy="75.61" r="0.76" fill="#F5F7FF" fill-opacity="0.47"/>
+    <circle class="st-star st-twinkle-0" cx="741" cy="59.21" r="0.55" fill="#F5F7FF" fill-opacity="0.52"/>
+    <circle class="st-star st-twinkle-1" cx="610.02" cy="263.37" r="0.49" fill="#F5F7FF" fill-opacity="0.3"/>
+    <circle class="st-star st-twinkle-2" cx="629.4" cy="105.54" r="0.56" fill="#F5F7FF" fill-opacity="0.45"/>
+    <circle class="st-star st-twinkle-0" cx="744.26" cy="263.68" r="0.44" fill="#F5F7FF" fill-opacity="0.27"/>
+    <circle class="st-star st-twinkle-1" cx="398.94" cy="34.99" r="0.65" fill="#F5F7FF" fill-opacity="0.3"/>
+    <circle class="st-star st-twinkle-2" cx="711.89" cy="262.84" r="0.75" fill="#F5F7FF" fill-opacity="0.46"/>
+    <circle class="st-star st-twinkle-0" cx="453.91" cy="14.28" r="0.8" fill="#F5F7FF" fill-opacity="0.2"/>
+    <circle class="st-star st-twinkle-1" cx="645.85" cy="73.46" r="0.58" fill="#F5F7FF" fill-opacity="0.38"/>
+    <circle class="st-star st-twinkle-2" cx="494.03" cy="71.61" r="0.79" fill="#F5F7FF" fill-opacity="0.49"/>
+    <circle class="st-star st-twinkle-0" cx="616.57" cy="10.55" r="0.47" fill="#F5F7FF" fill-opacity="0.39"/>
+    <circle class="st-star st-twinkle-1" cx="665.63" cy="251.85" r="0.41" fill="#F5F7FF" fill-opacity="0.48"/>
+    <circle class="st-star st-twinkle-2" cx="751.84" cy="191.97" r="0.61" fill="#F5F7FF" fill-opacity="0.51"/>
+    <circle class="st-star st-twinkle-0" cx="601.41" cy="233.99" r="0.63" fill="#F5F7FF" fill-opacity="0.56"/>
+    <circle class="st-star st-twinkle-1" cx="510.5" cy="12.59" r="0.49" fill="#F5F7FF" fill-opacity="0.58"/>
+    <circle class="st-star st-twinkle-2" cx="731.78" cy="35.46" r="1.18" fill="#F5F7FF" fill-opacity="0.66"/>
+    <circle class="st-star st-twinkle-0" cx="592.19" cy="114.13" r="0.99" fill="#F5F7FF" fill-opacity="0.76"/>
+    <circle class="st-star st-twinkle-1" cx="706.95" cy="72.81" r="1.11" fill="#F5F7FF" fill-opacity="0.41"/>
+    <circle class="st-star st-twinkle-2" cx="580.28" cy="11.52" r="1" fill="#F5F7FF" fill-opacity="0.53"/>
+    <circle class="st-star st-twinkle-0" cx="680.8" cy="11.2" r="0.91" fill="#F5F7FF" fill-opacity="0.56"/>
+    <circle class="st-star st-twinkle-1" cx="407.36" cy="105.52" r="1.1" fill="#F5F7FF" fill-opacity="0.59"/>
+    <circle class="st-star st-twinkle-2" cx="518.81" cy="264.48" r="0.9" fill="#F5F7FF" fill-opacity="0.64"/>
+    <circle class="st-star st-twinkle-0" cx="502.4" cy="264.19" r="1.11" fill="#F5F7FF" fill-opacity="0.69"/>
+    <circle class="st-star st-twinkle-1" cx="536.58" cy="74.62" r="1.15" fill="#F5F7FF" fill-opacity="0.57"/>
+    <circle class="st-star st-twinkle-2" cx="597.04" cy="224.9" r="1.1" fill="#F5F7FF" fill-opacity="0.49"/>
+    <circle class="st-star st-twinkle-0" cx="645.47" cy="75.44" r="1.17" fill="#F5F7FF" fill-opacity="0.72"/>
+    <circle class="st-star st-twinkle-1" cx="440.46" cy="265.96" r="1.09" fill="#F5F7FF" fill-opacity="0.48"/>
+    <circle class="st-star st-twinkle-2" cx="422.13" cy="108.12" r="0.91" fill="#F5F7FF" fill-opacity="0.45"/>
+    <circle class="st-star st-twinkle-0" cx="396.03" cy="99.95" r="0.98" fill="#F5F7FF" fill-opacity="0.56"/>
+    <circle class="st-star st-twinkle-1" cx="741.41" cy="91.12" r="1.57" fill="#F5F7FF" fill-opacity="0.7"/>
+    <circle class="st-star st-twinkle-2" cx="734.69" cy="20.8" r="1.3" fill="#F5F7FF" fill-opacity="0.8"/>
+    <circle class="st-star st-twinkle-0" cx="540.67" cy="104.56" r="1.5" fill="#F5F7FF" fill-opacity="0.82"/>
+    <circle class="st-star st-twinkle-1" cx="731.59" cy="38.78" r="1.39" fill="#F5F7FF" fill-opacity="0.96"/>
+    <circle class="st-star st-twinkle-2" cx="401.18" cy="190.98" r="1.37" fill="#F5F7FF" fill-opacity="0.7"/>
+    <circle class="st-star st-twinkle-0" cx="398.28" cy="128.54" r="1.61" fill="#F5F7FF" fill-opacity="0.79"/>
+    <path class="st-anchor st-twinkle-1" d="M402,11.8 L402.4,13.6 L404.2,14 L402.4,14.4 L402,16.2 L401.6,14.4 L399.8,14 L401.6,13.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <path class="st-anchor st-twinkle-2" d="M746,11.8 L746.4,13.6 L748.2,14 L746.4,14.4 L746,16.2 L745.6,14.4 L743.8,14 L745.6,13.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <path class="st-anchor st-twinkle-0" d="M402,259.8 L402.4,261.6 L404.2,262 L402.4,262.4 L402,264.2 L401.6,262.4 L399.8,262 L401.6,261.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <path class="st-anchor st-twinkle-1" d="M746,259.8 L746.4,261.6 L748.2,262 L746.4,262.4 L746,264.2 L745.6,262.4 L743.8,262 L745.6,261.6 Z" fill="#F5F7FF" fill-opacity="0.9"/>
+    <line class="st-constellation" x1="489.21" y1="10.88" x2="453.91" y2="14.28" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="603.36" y1="9.25" x2="510.5" y2="12.59" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="397.38" y1="59.12" x2="398.94" y2="34.99" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="741" y1="59.21" x2="741.41" y2="91.12" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="610.02" y1="263.37" x2="711.89" y2="262.84" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+    <line class="st-constellation" x1="744.26" y1="263.68" x2="711.89" y2="262.84" stroke="#9BA8BD" stroke-width="0.6" opacity="0.18"/>
+      <g opacity="0">
+        <animate attributeName="opacity" dur="25s" repeatCount="indefinite" keyTimes="0;0.56;0.6;0.64;1" values="0;0;0.85;0;0"/>
+        <line x1="688" y1="40" x2="744" y2="72" stroke="#F5F7FF" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+      </g>
+      <text class="st-eyebrow" x="412" y="34" letter-spacing="1.6">BY CODE SIZE</text>
+      <text class="st-title" x="412" y="60">Most used languages</text>
+      <rect x="412" y="82" width="324" height="12" rx="6" fill="#202C40" opacity="0.55"/>
       <g clip-path="url(#st-bar-clip)">
-        <rect class="st-bar-seg" x="514" y="58" width="401.45" height="14" fill="#3984FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.12;0.96;1" values="0;0;401.45;401.45;401.45"/>
+        <rect class="st-bar-seg" x="412" y="82" width="305.51" height="12" fill="#3984FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.12;0.96;1" values="0;0;305.51;305.51;305.51"/>
         </rect>
-        <rect class="st-bar-seg" x="915.45" y="58" width="9.11" height="14" fill="#9270FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.14;0.96;1" values="0;0;9.11;9.11;9.11"/>
+        <rect class="st-bar-seg" x="717.51" y="82" width="7.63" height="12" fill="#9270FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.095;0.135;0.96;1" values="0;0;7.63;7.63;7.63"/>
         </rect>
-        <rect class="st-bar-seg" x="924.56" y="58" width="4.22" height="14" fill="#9270FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.12;0.16;0.96;1" values="0;0;4.22;4.22;4.22"/>
+        <rect class="st-bar-seg" x="725.15" y="82" width="3.93" height="12" fill="#9270FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.11;0.15;0.96;1" values="0;0;3.93;3.93;3.93"/>
         </rect>
-        <rect class="st-bar-seg" x="928.78" y="58" width="3.81" height="14" fill="#42D9FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.18;0.96;1" values="0;0;3.81;3.81;3.81"/>
+        <rect class="st-bar-seg" x="729.07" y="82" width="3.62" height="12" fill="#42D9FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.125;0.165;0.96;1" values="0;0;3.62;3.62;3.62"/>
         </rect>
-        <rect class="st-bar-seg" x="932.59" y="58" width="3.41" height="14" fill="#F5F7FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.16;0.2;0.96;1" values="0;0;3.41;3.41;3.41"/>
+        <rect class="st-bar-seg" x="732.69" y="82" width="3.31" height="12" fill="#F5F7FF">
+          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.18;0.96;1" values="0;0;3.31;3.31;3.31"/>
         </rect>
       </g>
       
       <g class="st-legend-row" opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.17;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.17;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
-        <circle class="st-legend-dot" cx="517" cy="92" r="3.2" fill="#3984FF"/>
-        <text class="st-lang-name" x="526" y="96">TypeScript</text>
-        <text class="st-lang-pct" x="690" y="96" text-anchor="end">97.9%</text>
+        <circle class="st-legend-dot" cx="418" cy="124" r="3.2" fill="#3984FF"/>
+        <text class="st-lang-name" x="432" y="128">TypeScript</text>
+        <text class="st-lang-pct" x="588" y="128" text-anchor="end">97.9%</text>
       </g>
       <g class="st-legend-row" opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.158;0.188;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.158;0.188;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
-        <circle class="st-legend-dot" cx="741" cy="92" r="3.2" fill="#9270FF"/>
-        <text class="st-lang-name" x="750" y="96">CSS</text>
-        <text class="st-lang-pct" x="914" y="96" text-anchor="end">1.5%</text>
+        <circle class="st-legend-dot" cx="418" cy="154" r="3.2" fill="#9270FF"/>
+        <text class="st-lang-name" x="432" y="158">CSS</text>
+        <text class="st-lang-pct" x="588" y="158" text-anchor="end">1.5%</text>
       </g>
       <g class="st-legend-row" opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.176;0.206;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.176;0.206;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
-        <circle class="st-legend-dot" cx="517" cy="120" r="3.2" fill="#9270FF"/>
-        <text class="st-lang-name" x="526" y="124">Nix</text>
-        <text class="st-lang-pct" x="690" y="124" text-anchor="end">0.3%</text>
+        <circle class="st-legend-dot" cx="418" cy="184" r="3.2" fill="#9270FF"/>
+        <text class="st-lang-name" x="432" y="188">Nix</text>
+        <text class="st-lang-pct" x="588" y="188" text-anchor="end">0.3%</text>
       </g>
       <g class="st-legend-row" opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.194;0.224;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.194;0.224;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
-        <circle class="st-legend-dot" cx="741" cy="120" r="3.2" fill="#42D9FF"/>
-        <text class="st-lang-name" x="750" y="124">Dockerfile</text>
-        <text class="st-lang-pct" x="914" y="124" text-anchor="end">0.2%</text>
+        <circle class="st-legend-dot" cx="418" cy="214" r="3.2" fill="#42D9FF"/>
+        <text class="st-lang-name" x="432" y="218">Dockerfile</text>
+        <text class="st-lang-pct" x="588" y="218" text-anchor="end">0.2%</text>
       </g>
       <g class="st-legend-row" opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.212;0.242;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <animateTransform attributeName="transform" type="translate" dur="14s" repeatCount="indefinite" keyTimes="0;0.212;0.242;0.9;0.96;1" values="0,4;0,4;0,0;0,0;0,0;0,0"/>
-        <circle class="st-legend-dot" cx="517" cy="148" r="3.2" fill="#F5F7FF"/>
-        <text class="st-lang-name" x="526" y="152">JavaScript</text>
-        <text class="st-lang-pct" x="690" y="152" text-anchor="end">0.1%</text>
+        <circle class="st-legend-dot" cx="418" cy="244" r="3.2" fill="#F5F7FF"/>
+        <text class="st-lang-name" x="432" y="248">JavaScript</text>
+        <text class="st-lang-pct" x="588" y="248" text-anchor="end">0.1%</text>
       </g>
+      <circle cx="680" cy="180" r="64" fill="none" stroke="#202C40" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 680 180;360 680 180" keyTimes="0;1" dur="180s" repeatCount="indefinite"/>
+        <path d="M684.56,179.67a0.57,0.57 0 1,0 1.14,0a0.57,0.57 0 1,0 -1.14,0M686.31,180.07a0.51,0.51 0 1,0 1.01,0a0.51,0.51 0 1,0 -1.01,0M686.62,181.45a0.91,0.91 0 1,0 1.82,0a0.91,0.91 0 1,0 -1.82,0M686.67,181.53a0.62,0.62 0 1,0 1.23,0a0.62,0.62 0 1,0 -1.23,0M687.42,182.57a0.7,0.7 0 1,0 1.39,0a0.7,0.7 0 1,0 -1.39,0M686.8,181.83a1.07,1.07 0 1,0 2.14,0a1.07,1.07 0 1,0 -2.14,0M688.81,183.25a0.94,0.94 0 1,0 1.88,0a0.94,0.94 0 1,0 -1.88,0M687.73,183.38a0.55,0.55 0 1,0 1.09,0a0.55,0.55 0 1,0 -1.09,0M686.38,185.6a1.05,1.05 0 1,0 2.1,0a1.05,1.05 0 1,0 -2.1,0M686.1,186.64a0.46,0.46 0 1,0 0.92,0a0.46,0.46 0 1,0 -0.92,0M687.32,187.72a0.41,0.41 0 1,0 0.82,0a0.41,0.41 0 1,0 -0.82,0M684.46,187.84a0.72,0.72 0 1,0 1.45,0a0.72,0.72 0 1,0 -1.45,0M685.38,188.67a1.04,1.04 0 1,0 2.07,0a1.04,1.04 0 1,0 -2.07,0M684.34,188.43a0.66,0.66 0 1,0 1.31,0a0.66,0.66 0 1,0 -1.31,0M684.39,191.17a0.79,0.79 0 1,0 1.58,0a0.79,0.79 0 1,0 -1.58,0M683.49,189.89a0.55,0.55 0 1,0 1.1,0a0.55,0.55 0 1,0 -1.1,0M680.07,190.52a0.76,0.76 0 1,0 1.52,0a0.76,0.76 0 1,0 -1.52,0M678.34,190.7a1.05,1.05 0 1,0 2.11,0a1.05,1.05 0 1,0 -2.11,0M678.77,193.03a1.1,1.1 0 1,0 2.2,0a1.1,1.1 0 1,0 -2.2,0M675.58,190.98a0.89,0.89 0 1,0 1.78,0a0.89,0.89 0 1,0 -1.78,0M675.74,192.56a0.65,0.65 0 1,0 1.3,0a0.65,0.65 0 1,0 -1.3,0M672.46,193.14a0.69,0.69 0 1,0 1.39,0a0.69,0.69 0 1,0 -1.39,0M670.06,192.37a0.6,0.6 0 1,0 1.21,0a0.6,0.6 0 1,0 -1.21,0M668.86,191.04a0.96,0.96 0 1,0 1.92,0a0.96,0.96 0 1,0 -1.92,0M664.68,190.87a1.06,1.06 0 1,0 2.13,0a1.06,1.06 0 1,0 -2.13,0M664.26,189.2a0.69,0.69 0 1,0 1.39,0a0.69,0.69 0 1,0 -1.39,0M662.63,190.21a1.08,1.08 0 1,0 2.15,0a1.08,1.08 0 1,0 -2.15,0M661.03,186.79a0.68,0.68 0 1,0 1.35,0a0.68,0.68 0 1,0 -1.35,0M660.46,186.32a0.67,0.67 0 1,0 1.35,0a0.67,0.67 0 1,0 -1.35,0M657.32,185.42a0.87,0.87 0 1,0 1.73,0a0.87,0.87 0 1,0 -1.73,0M655.88,183.3a1,1 0 1,0 2.01,0a1,1 0 1,0 -2.01,0M657.11,184.35a0.53,0.53 0 1,0 1.07,0a0.53,0.53 0 1,0 -1.07,0M656.79,180.12a0.75,0.75 0 1,0 1.51,0a0.75,0.75 0 1,0 -1.51,0M654.01,180.38a0.84,0.84 0 1,0 1.68,0a0.84,0.84 0 1,0 -1.68,0M653.61,178.21a0.67,0.67 0 1,0 1.35,0a0.67,0.67 0 1,0 -1.35,0M655.32,176.17a0.88,0.88 0 1,0 1.75,0a0.88,0.88 0 1,0 -1.75,0M654.42,174.38a0.74,0.74 0 1,0 1.48,0a0.74,0.74 0 1,0 -1.48,0M654.75,174.41a0.41,0.41 0 1,0 0.83,0a0.41,0.41 0 1,0 -0.83,0M656.51,170.7a0.5,0.5 0 1,0 1,0a0.5,0.5 0 1,0 -1,0M656.58,171.72a0.82,0.82 0 1,0 1.65,0a0.82,0.82 0 1,0 -1.65,0M657.77,167.81a0.67,0.67 0 1,0 1.33,0a0.67,0.67 0 1,0 -1.33,0M658.36,166.59a0.79,0.79 0 1,0 1.58,0a0.79,0.79 0 1,0 -1.58,0M661.72,166.69a0.45,0.45 0 1,0 0.89,0a0.45,0.45 0 1,0 -0.89,0M661.29,163.37a0.63,0.63 0 1,0 1.26,0a0.63,0.63 0 1,0 -1.26,0M664.06,161.76a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0M667.16,161.07a0.42,0.42 0 1,0 0.84,0a0.42,0.42 0 1,0 -0.84,0M668.08,160.74a0.94,0.94 0 1,0 1.88,0a0.94,0.94 0 1,0 -1.88,0M671.72,159.38a1.04,1.04 0 1,0 2.08,0a1.04,1.04 0 1,0 -2.08,0M673.13,158.87a0.91,0.91 0 1,0 1.83,0a0.91,0.91 0 1,0 -1.83,0M676.8,158.34a0.63,0.63 0 1,0 1.26,0a0.63,0.63 0 1,0 -1.26,0M679.19,158.9a0.93,0.93 0 1,0 1.86,0a0.93,0.93 0 1,0 -1.86,0M680.84,158.45a0.99,0.99 0 1,0 1.98,0a0.99,0.99 0 1,0 -1.98,0M685.09,158.74a0.8,0.8 0 1,0 1.59,0a0.8,0.8 0 1,0 -1.59,0M685.64,156.49a1.05,1.05 0 1,0 2.1,0a1.05,1.05 0 1,0 -2.1,0M693.01,158a0.98,0.98 0 1,0 1.96,0a0.98,0.98 0 1,0 -1.96,0M695.89,158.3a0.9,0.9 0 1,0 1.8,0a0.9,0.9 0 1,0 -1.8,0M698.38,159.26a1.07,1.07 0 1,0 2.13,0a1.07,1.07 0 1,0 -2.13,0M699.61,162.73a0.5,0.5 0 1,0 1,0a0.5,0.5 0 1,0 -1,0M703.19,162.42a0.76,0.76 0 1,0 1.52,0a0.76,0.76 0 1,0 -1.52,0M706.98,163.63a0.52,0.52 0 1,0 1.05,0a0.52,0.52 0 1,0 -1.05,0M708.5,166.21a0.71,0.71 0 1,0 1.43,0a0.71,0.71 0 1,0 -1.43,0M711.13,167.69a0.56,0.56 0 1,0 1.12,0a0.56,0.56 0 1,0 -1.12,0M711.94,168.98a0.96,0.96 0 1,0 1.92,0a0.96,0.96 0 1,0 -1.92,0M714.16,172.56a1.07,1.07 0 1,0 2.13,0a1.07,1.07 0 1,0 -2.13,0M715.3,175.95a1,1 0 1,0 2,0a1,1 0 1,0 -2,0M716.66,177.08a0.59,0.59 0 1,0 1.18,0a0.59,0.59 0 1,0 -1.18,0M715.57,179.68a0.56,0.56 0 1,0 1.13,0a0.56,0.56 0 1,0 -1.13,0M714.75,181.81a0.83,0.83 0 1,0 1.65,0a0.83,0.83 0 1,0 -1.65,0M716.97,185.21a0.56,0.56 0 1,0 1.12,0a0.56,0.56 0 1,0 -1.12,0M716.11,184.74a0.76,0.76 0 1,0 1.52,0a0.76,0.76 0 1,0 -1.52,0M715.71,188.67a0.57,0.57 0 1,0 1.14,0a0.57,0.57 0 1,0 -1.14,0M714.98,190.86a0.8,0.8 0 1,0 1.61,0a0.8,0.8 0 1,0 -1.61,0M713.38,195.32a0.92,0.92 0 1,0 1.85,0a0.92,0.92 0 1,0 -1.85,0M711.14,195.27a0.92,0.92 0 1,0 1.85,0a0.92,0.92 0 1,0 -1.85,0M709.46,196.38a0.7,0.7 0 1,0 1.4,0a0.7,0.7 0 1,0 -1.4,0M707.75,201.27a0.66,0.66 0 1,0 1.33,0a0.66,0.66 0 1,0 -1.33,0M703.87,202.58a0.52,0.52 0 1,0 1.04,0a0.52,0.52 0 1,0 -1.04,0M700.28,204.31a0.87,0.87 0 1,0 1.74,0a0.87,0.87 0 1,0 -1.74,0M699.58,205.03a0.57,0.57 0 1,0 1.14,0a0.57,0.57 0 1,0 -1.14,0M696.75,206.94a0.65,0.65 0 1,0 1.29,0a0.65,0.65 0 1,0 -1.29,0M691.28,208.34a0.74,0.74 0 1,0 1.47,0a0.74,0.74 0 1,0 -1.47,0M690.98,209.7a0.59,0.59 0 1,0 1.17,0a0.59,0.59 0 1,0 -1.17,0M683.25,208.97a0.61,0.61 0 1,0 1.23,0a0.61,0.61 0 1,0 -1.23,0M680.69,209.73a0.58,0.58 0 1,0 1.17,0a0.58,0.58 0 1,0 -1.17,0M677.48,211.69a0.75,0.75 0 1,0 1.5,0a0.75,0.75 0 1,0 -1.5,0M673.14,211.32a0.42,0.42 0 1,0 0.84,0a0.42,0.42 0 1,0 -0.84,0M667.31,209.62a0.85,0.85 0 1,0 1.7,0a0.85,0.85 0 1,0 -1.7,0M666.56,209.15a0.73,0.73 0 1,0 1.46,0a0.73,0.73 0 1,0 -1.46,0M664.41,210.38a0.44,0.44 0 1,0 0.87,0a0.44,0.44 0 1,0 -0.87,0M658.23,209.69a0.84,0.84 0 1,0 1.68,0a0.84,0.84 0 1,0 -1.68,0M653.44,206.78a0.89,0.89 0 1,0 1.78,0a0.89,0.89 0 1,0 -1.78,0M650.36,204.9a0.56,0.56 0 1,0 1.11,0a0.56,0.56 0 1,0 -1.11,0M646.58,203.13a0.76,0.76 0 1,0 1.52,0a0.76,0.76 0 1,0 -1.52,0M645.55,201.82a1.05,1.05 0 1,0 2.09,0a1.05,1.05 0 1,0 -2.09,0M641.88,199.83a0.58,0.58 0 1,0 1.15,0a0.58,0.58 0 1,0 -1.15,0M639.16,195.83a0.95,0.95 0 1,0 1.91,0a0.95,0.95 0 1,0 -1.91,0M637.44,192.78a0.62,0.62 0 1,0 1.23,0a0.62,0.62 0 1,0 -1.23,0M636.13,190.08a0.63,0.63 0 1,0 1.27,0a0.63,0.63 0 1,0 -1.27,0M632.62,189.88a1.05,1.05 0 1,0 2.1,0a1.05,1.05 0 1,0 -2.1,0M631.81,186.69a1,1 0 1,0 2.01,0a1,1 0 1,0 -2.01,0M630.74,181.05a1.05,1.05 0 1,0 2.11,0a1.05,1.05 0 1,0 -2.11,0M631.74,178.42a0.76,0.76 0 1,0 1.51,0a0.76,0.76 0 1,0 -1.51,0M632.83,176.04a0.63,0.63 0 1,0 1.27,0a0.63,0.63 0 1,0 -1.27,0M632.3,171.47a0.79,0.79 0 1,0 1.58,0a0.79,0.79 0 1,0 -1.58,0M633.26,170.22a1.01,1.01 0 1,0 2.02,0a1.01,1.01 0 1,0 -2.02,0M634.98,164.78a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0M634.36,162.21a0.84,0.84 0 1,0 1.67,0a0.84,0.84 0 1,0 -1.67,0M636.63,160.02a0.75,0.75 0 1,0 1.5,0a0.75,0.75 0 1,0 -1.5,0M674.03,181.15a1.01,1.01 0 1,0 2.02,0a1.01,1.01 0 1,0 -2.02,0M673.1,180.46a0.83,0.83 0 1,0 1.66,0a0.83,0.83 0 1,0 -1.66,0M671.45,179.66a0.51,0.51 0 1,0 1.02,0a0.51,0.51 0 1,0 -1.02,0M673.23,178.38a1.07,1.07 0 1,0 2.15,0a1.07,1.07 0 1,0 -2.15,0M671.46,178.28a0.55,0.55 0 1,0 1.09,0a0.55,0.55 0 1,0 -1.09,0M671.16,175.71a0.99,0.99 0 1,0 1.97,0a0.99,0.99 0 1,0 -1.97,0M670.09,175.31a0.44,0.44 0 1,0 0.87,0a0.44,0.44 0 1,0 -0.87,0M671.57,173.53a0.71,0.71 0 1,0 1.43,0a0.71,0.71 0 1,0 -1.43,0M670.09,174.53a0.94,0.94 0 1,0 1.88,0a0.94,0.94 0 1,0 -1.88,0M671.68,173.12a0.66,0.66 0 1,0 1.31,0a0.66,0.66 0 1,0 -1.31,0M670.81,171.54a1.03,1.03 0 1,0 2.05,0a1.03,1.03 0 1,0 -2.05,0M672.76,172.78a1.03,1.03 0 1,0 2.06,0a1.03,1.03 0 1,0 -2.06,0M673.14,169.76a0.62,0.62 0 1,0 1.24,0a0.62,0.62 0 1,0 -1.24,0M675.31,169.22a0.81,0.81 0 1,0 1.62,0a0.81,0.81 0 1,0 -1.62,0M676.69,170.48a0.83,0.83 0 1,0 1.66,0a0.83,0.83 0 1,0 -1.66,0M676.7,169.37a0.73,0.73 0 1,0 1.46,0a0.73,0.73 0 1,0 -1.46,0M677.16,168.56a0.53,0.53 0 1,0 1.05,0a0.53,0.53 0 1,0 -1.05,0M679.47,168.83a1,1 0 1,0 2.01,0a1,1 0 1,0 -2.01,0M681.22,167.42a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0M681.84,167.26a0.99,0.99 0 1,0 1.97,0a0.99,0.99 0 1,0 -1.97,0M684.77,168.23a1.08,1.08 0 1,0 2.15,0a1.08,1.08 0 1,0 -2.15,0M687.85,169.04a0.58,0.58 0 1,0 1.16,0a0.58,0.58 0 1,0 -1.16,0M687.18,169.53a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0M690.52,169.43a0.47,0.47 0 1,0 0.95,0a0.47,0.47 0 1,0 -0.95,0M691.73,168.49a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0M694.31,169.33a0.67,0.67 0 1,0 1.33,0a0.67,0.67 0 1,0 -1.33,0M696.88,171.69a0.41,0.41 0 1,0 0.83,0a0.41,0.41 0 1,0 -0.83,0M697.42,172.85a0.65,0.65 0 1,0 1.3,0a0.65,0.65 0 1,0 -1.3,0M697.6,171.87a0.87,0.87 0 1,0 1.73,0a0.87,0.87 0 1,0 -1.73,0M701.44,175.82a0.92,0.92 0 1,0 1.83,0a0.92,0.92 0 1,0 -1.83,0M700.97,175.29a1.08,1.08 0 1,0 2.15,0a1.08,1.08 0 1,0 -2.15,0M701.99,175.73a1.05,1.05 0 1,0 2.09,0a1.05,1.05 0 1,0 -2.09,0M701.32,178.53a0.5,0.5 0 1,0 0.99,0a0.5,0.5 0 1,0 -0.99,0M702.07,180.06a0.72,0.72 0 1,0 1.43,0a0.72,0.72 0 1,0 -1.43,0M702.24,181.85a1.05,1.05 0 1,0 2.11,0a1.05,1.05 0 1,0 -2.11,0M704.12,182.75a0.76,0.76 0 1,0 1.52,0a0.76,0.76 0 1,0 -1.52,0M704.47,185.35a0.73,0.73 0 1,0 1.46,0a0.73,0.73 0 1,0 -1.46,0M703.11,185.55a1.07,1.07 0 1,0 2.14,0a1.07,1.07 0 1,0 -2.14,0M704.17,187.81a0.49,0.49 0 1,0 0.97,0a0.49,0.49 0 1,0 -0.97,0M701.76,188.81a0.65,0.65 0 1,0 1.3,0a0.65,0.65 0 1,0 -1.3,0M701.62,191.22a0.85,0.85 0 1,0 1.7,0a0.85,0.85 0 1,0 -1.7,0M699.07,193.31a0.61,0.61 0 1,0 1.23,0a0.61,0.61 0 1,0 -1.23,0M697.05,196.2a0.93,0.93 0 1,0 1.85,0a0.93,0.93 0 1,0 -1.85,0M696.86,197.28a1.07,1.07 0 1,0 2.13,0a1.07,1.07 0 1,0 -2.13,0M695.06,198.29a0.52,0.52 0 1,0 1.04,0a0.52,0.52 0 1,0 -1.04,0M691.46,197.22a0.54,0.54 0 1,0 1.08,0a0.54,0.54 0 1,0 -1.08,0M687.72,200.91a1.03,1.03 0 1,0 2.07,0a1.03,1.03 0 1,0 -2.07,0M687.6,200.06a0.81,0.81 0 1,0 1.62,0a0.81,0.81 0 1,0 -1.62,0M684.84,202.17a0.83,0.83 0 1,0 1.66,0a0.83,0.83 0 1,0 -1.66,0M681.58,201.89a0.78,0.78 0 1,0 1.57,0a0.78,0.78 0 1,0 -1.57,0M678.26,202.78a0.67,0.67 0 1,0 1.35,0a0.67,0.67 0 1,0 -1.35,0M676.16,201.46a0.58,0.58 0 1,0 1.17,0a0.58,0.58 0 1,0 -1.17,0M675,203.59a0.79,0.79 0 1,0 1.58,0a0.79,0.79 0 1,0 -1.58,0M670.14,203.18a0.95,0.95 0 1,0 1.89,0a0.95,0.95 0 1,0 -1.89,0M664.52,202.35a0.51,0.51 0 1,0 1.02,0a0.51,0.51 0 1,0 -1.02,0M664.93,199.28a0.44,0.44 0 1,0 0.88,0a0.44,0.44 0 1,0 -0.88,0M658.79,200.66a0.85,0.85 0 1,0 1.69,0a0.85,0.85 0 1,0 -1.69,0M658.94,198.38a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0M654.39,197.13a1,1 0 1,0 1.99,0a1,1 0 1,0 -1.99,0M652.83,196.5a1.09,1.09 0 1,0 2.18,0a1.09,1.09 0 1,0 -2.18,0M649.44,195.37a0.97,0.97 0 1,0 1.94,0a0.97,0.97 0 1,0 -1.94,0M647.95,190.74a0.94,0.94 0 1,0 1.88,0a0.94,0.94 0 1,0 -1.88,0M646.15,191.6a0.94,0.94 0 1,0 1.89,0a0.94,0.94 0 1,0 -1.89,0M643.53,185.76a0.89,0.89 0 1,0 1.78,0a0.89,0.89 0 1,0 -1.78,0M644.14,184.89a0.56,0.56 0 1,0 1.12,0a0.56,0.56 0 1,0 -1.12,0M642.81,183.08a0.73,0.73 0 1,0 1.46,0a0.73,0.73 0 1,0 -1.46,0M643.89,182.29a0.54,0.54 0 1,0 1.08,0a0.54,0.54 0 1,0 -1.08,0M643.12,179.64a1.02,1.02 0 1,0 2.03,0a1.02,1.02 0 1,0 -2.03,0M641.17,175.06a0.84,0.84 0 1,0 1.68,0a0.84,0.84 0 1,0 -1.68,0M644.23,172.65a0.49,0.49 0 1,0 0.98,0a0.49,0.49 0 1,0 -0.98,0M642.82,171.57a0.76,0.76 0 1,0 1.53,0a0.76,0.76 0 1,0 -1.53,0M645.11,168.54a1.03,1.03 0 1,0 2.06,0a1.03,1.03 0 1,0 -2.06,0M647.4,166.68a0.49,0.49 0 1,0 0.97,0a0.49,0.49 0 1,0 -0.97,0M647,166.13a0.77,0.77 0 1,0 1.55,0a0.77,0.77 0 1,0 -1.55,0M648.93,161.35a0.68,0.68 0 1,0 1.37,0a0.68,0.68 0 1,0 -1.37,0M652.03,156.78a0.56,0.56 0 1,0 1.11,0a0.56,0.56 0 1,0 -1.11,0M657.06,154.47a0.72,0.72 0 1,0 1.45,0a0.72,0.72 0 1,0 -1.45,0M658.39,155.52a0.87,0.87 0 1,0 1.74,0a0.87,0.87 0 1,0 -1.74,0M661.12,153.34a0.45,0.45 0 1,0 0.9,0a0.45,0.45 0 1,0 -0.9,0M663.03,152.61a0.99,0.99 0 1,0 1.98,0a0.99,0.99 0 1,0 -1.98,0M668.42,151.77a1.08,1.08 0 1,0 2.17,0a1.08,1.08 0 1,0 -2.17,0M674.14,148.78a0.68,0.68 0 1,0 1.36,0a0.68,0.68 0 1,0 -1.36,0M674.75,150.3a0.77,0.77 0 1,0 1.53,0a0.77,0.77 0 1,0 -1.53,0M681.43,149.09a0.43,0.43 0 1,0 0.87,0a0.43,0.43 0 1,0 -0.87,0M684.54,148.88a0.46,0.46 0 1,0 0.92,0a0.46,0.46 0 1,0 -0.92,0M689.01,150.63a0.79,0.79 0 1,0 1.58,0a0.79,0.79 0 1,0 -1.58,0M692,148.93a1.01,1.01 0 1,0 2.03,0a1.01,1.01 0 1,0 -2.03,0M695.57,151.49a0.82,0.82 0 1,0 1.63,0a0.82,0.82 0 1,0 -1.63,0M698.05,152.86a0.89,0.89 0 1,0 1.77,0a0.89,0.89 0 1,0 -1.77,0M704.8,153.36a0.58,0.58 0 1,0 1.16,0a0.58,0.58 0 1,0 -1.16,0M709.16,155.95a0.82,0.82 0 1,0 1.64,0a0.82,0.82 0 1,0 -1.64,0M712.96,155.96a0.52,0.52 0 1,0 1.04,0a0.52,0.52 0 1,0 -1.04,0M713.91,159.22a0.55,0.55 0 1,0 1.1,0a0.55,0.55 0 1,0 -1.1,0M716.45,159.14a0.97,0.97 0 1,0 1.94,0a0.97,0.97 0 1,0 -1.94,0M720.01,163.25a1.09,1.09 0 1,0 2.19,0a1.09,1.09 0 1,0 -2.19,0M720.44,166a0.52,0.52 0 1,0 1.05,0a0.52,0.52 0 1,0 -1.05,0M724.32,168.65a0.47,0.47 0 1,0 0.93,0a0.47,0.47 0 1,0 -0.93,0M724.95,169.92a1.02,1.02 0 1,0 2.03,0a1.02,1.02 0 1,0 -2.03,0M725.2,174.32a0.76,0.76 0 1,0 1.51,0a0.76,0.76 0 1,0 -1.51,0M726.66,179.7a1.1,1.1 0 1,0 2.19,0a1.1,1.1 0 1,0 -2.19,0M728.33,180.45a0.46,0.46 0 1,0 0.93,0a0.46,0.46 0 1,0 -0.93,0M727.69,182.7a0.49,0.49 0 1,0 0.99,0a0.49,0.49 0 1,0 -0.99,0M726.96,188.95a0.49,0.49 0 1,0 0.97,0a0.49,0.49 0 1,0 -0.97,0M726.62,191.62a0.86,0.86 0 1,0 1.72,0a0.86,0.86 0 1,0 -1.72,0M725.05,194.96a0.77,0.77 0 1,0 1.54,0a0.77,0.77 0 1,0 -1.54,0M724.79,195.25a0.96,0.96 0 1,0 1.92,0a0.96,0.96 0 1,0 -1.92,0M719.48,198.16a0.89,0.89 0 1,0 1.78,0a0.89,0.89 0 1,0 -1.78,0" fill="#3984FF" fill-opacity="0.62"/>
+        <path d="M667.35,190.41a0.92,0.92 0 1,0 1.84,0a0.92,0.92 0 1,0 -1.84,0M691.85,157.76a0.67,0.67 0 1,0 1.34,0a0.67,0.67 0 1,0 -1.34,0M688.91,167.33a1.04,1.04 0 1,0 2.08,0a1.04,1.04 0 1,0 -2.08,0M667.78,201.76a0.96,0.96 0 1,0 1.92,0a0.96,0.96 0 1,0 -1.92,0M649.96,159.53a0.71,0.71 0 1,0 1.42,0a0.71,0.71 0 1,0 -1.42,0" fill="#9270FF" fill-opacity="0.62"/>
+      </g>
+      <circle cx="694.19" cy="159.83" r="0.72" fill="#F5F7FF" fill-opacity="0.85"/>
+        <circle cx="655.86" cy="173.27" r="1.09" fill="#F5F7FF" fill-opacity="0.85"/>
+        <circle cx="706.54" cy="159.37" r="0.98" fill="#F5F7FF" fill-opacity="0.85"/>
+        <circle cx="658.56" cy="181.05" r="0.91" fill="#F5F7FF" fill-opacity="0.85"/>
+        <circle cx="689.72" cy="175.11" r="0.92" fill="#F5F7FF" fill-opacity="0.85"/>
+        <circle cx="686.53" cy="151.95" r="1.09" fill="#F5F7FF" fill-opacity="0.85"/>
+        <circle cx="675.88" cy="193.77" r="0.94" fill="#F5F7FF" fill-opacity="0.85"/>
+      <circle cx="680" cy="180" r="11.44" fill="#5B9BFF" fill-opacity="0.18"/>
+      <circle cx="680" cy="180" r="3" fill="#F5F7FF" fill-opacity="0.9"/>
+      <circle cx="680" cy="116" r="2.6" fill="#42D9FF" fill-opacity="0.9">
+        <animateTransform attributeName="transform" type="rotate" values="0 680 180;360 680 180" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
+      </circle>
     </g>
-    <rect x="490.5" y="0.5" width="469" height="289" rx="12" fill="none" stroke="#202C40"/>
+    <rect x="388.5" y="0.5" width="371" height="275" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
   </g>
 </g>
 </svg>
