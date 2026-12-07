@@ -8,6 +8,14 @@
   <sub>⭐ <a href="https://github.com/Arjun07707/employee_management">employee_management</a> · <a href="https://github.com/Arjun07707/AI-Claims-Ace">AI-Claims-Ace</a> · <a href="https://github.com/Arjun07707/InsurEase">InsurEase</a></sub>
 </p>
 
+<!-- PROFILE-BADGES:START -->
+<p align="center">
+  <a href="https://github.com/Arjun07707?tab=followers"><img src="./assets/badge-followers.svg" alt="Followers" height="32"></a>
+  &nbsp;
+  <img src="./assets/badge-status.svg" alt="GitHub status: Reading the star's mail" height="32">
+</p>
+<!-- PROFILE-BADGES:END -->
+
 <p align="center">
   <a href="https://github.com/Arjun07707">
     <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&amp;weight=500&amp;size=18&amp;duration=3200&amp;pause=900&amp;color=42D9FF&amp;center=true&amp;vCenter=true&amp;width=720&amp;lines=Computer+Science+Student;AI%2FML+Enthusiast;Full-Stack+Developer;Astronomy+Explorer;Creative+Problem+Solver" width="100%" alt="Computer Science Student, AI/ML Enthusiast, Full-Stack Developer, Astronomy Explorer, Creative Problem Solver" />
@@ -32,13 +40,6 @@
 </p>
 
 <img src="assets/cosmic-divider.svg" width="100%" alt="" />
-
-<!-- PROFILE-STRIP:START -->
-<div align="center">
-  <img src="./assets/profile-strip.svg" alt="Profile strip: followers, profile views when available, and current GitHub status" width="100%">
-  <!-- Route B only: <img src="https://YOUR-WORKER/hit" width="1" height="1" alt=""> -->
-</div>
-<!-- PROFILE-STRIP:END -->
 
 ## About Me
 

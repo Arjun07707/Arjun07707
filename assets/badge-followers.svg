@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="32" viewBox="0 0 184 32" role="img" aria-labelledby="pb-title pb-desc">
+<title id="pb-title">Followers: 1</title>
+<desc id="pb-desc">GitHub followers: 1.</desc>
+<defs>
+  <linearGradient id="pb-value-grad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#9270FF"/>
+    <stop offset="1" stop-color="#3984FF"/>
+  </linearGradient>
+  <linearGradient id="pb-shine" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="pb-clip"><rect width="184" height="32" rx="6"/></clipPath>
+  <clipPath id="pb-value-clip"><rect x="146" width="38" height="32"/></clipPath>
+  <style>
+    .pb-label, .pb-value { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    .pb-label { font-size: 14px; font-weight: 600; letter-spacing: 1.2px; fill: #9BA8BD; }
+    .pb-value { font-size: 14px; font-weight: 700; fill: #05070D; font-variant-numeric: tabular-nums; }
+    .pb-star { animation: pb-twinkle-a 7s ease-in-out infinite alternate; }
+    .pb-twinkle-0 { animation-name: pb-twinkle-a; animation-duration: 7s; }
+    .pb-twinkle-1 { animation-name: pb-twinkle-b; animation-duration: 8.5s; }
+    .pb-twinkle-2 { animation-name: pb-twinkle-c; animation-duration: 10s; }
+    @keyframes pb-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
+    @keyframes pb-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
+    @keyframes pb-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+  </style>
+</defs>
+<g clip-path="url(#pb-clip)">
+  <rect width="146" height="32" fill="#0A0F1C"/>
+  <rect x="146" width="38" height="32" fill="url(#pb-value-grad)"/>
+  <g clip-path="url(#pb-value-clip)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="-60 0;98 0" dur="8s" repeatCount="indefinite"/>
+      <rect x="146" y="-12" width="22" height="56" fill="url(#pb-shine)" transform="rotate(18 146 16)"/>
+    </g>
+  </g>
+  <circle class="pb-star pb-twinkle-0" cx="6.85" cy="6.24" r="0.72" fill="#F5F7FF" fill-opacity="0.45"/>
+      <circle class="pb-star pb-twinkle-1" cx="7.44" cy="24.75" r="0.8" fill="#F5F7FF" fill-opacity="0.46"/>
+      <circle class="pb-star pb-twinkle-2" cx="139.48" cy="7.93" r="0.68" fill="#F5F7FF" fill-opacity="0.46"/>
+      <circle class="pb-star pb-twinkle-0" cx="135.88" cy="24.27" r="0.72" fill="#F5F7FF" fill-opacity="0.58"/>
+      <circle class="pb-star pb-twinkle-1" cx="57.28" cy="3.69" r="0.61" fill="#F5F7FF" fill-opacity="0.47"/>
+      <circle class="pb-star pb-twinkle-2" cx="104.72" cy="27.09" r="0.62" fill="#F5F7FF" fill-opacity="0.44"/>
+  <g class="pb-icon">
+        <line x1="17" y1="20" x2="21" y2="12.5" stroke="#9270FF" stroke-width="0.7" opacity="0.3"/>
+        <line x1="21" y1="12.5" x2="25.5" y2="20.5" stroke="#3984FF" stroke-width="0.7" opacity="0.3"/>
+        <line x1="17" y1="20" x2="25.5" y2="20.5" stroke="#3984FF" stroke-width="0.7" opacity="0.22"/>
+        <circle class="pb-star pb-twinkle-0" cx="17" cy="20" r="1.35" fill="#9270FF"/>
+        <circle class="pb-star pb-twinkle-1" cx="21" cy="12.5" r="1.55" fill="#42D9FF"/>
+        <circle class="pb-star pb-twinkle-2" cx="25.5" cy="20.5" r="1.2" fill="#F5F7FF"/>
+      </g>
+  <text class="pb-label" x="34" y="21" textLength="97.8" lengthAdjust="spacing">FOLLOWERS</text>
+  <text class="pb-value" x="160" y="21" textLength="9.8" lengthAdjust="spacing">1</text>
+</g>
+<rect x="0.5" y="0.5" width="183" height="31" rx="5.5" fill="none" stroke="#202C40" stroke-width="1"/>
+<line x1="146" y1="0" x2="146" y2="32" stroke="#202C40" stroke-width="1"/>
+</svg>
