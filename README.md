@@ -10,9 +10,12 @@
 
 <!-- PROFILE-BADGES:START -->
 <p align="center">
+  <img src="./assets/badge-views.svg" alt="Profile views" height="32">
+  &nbsp;
   <a href="https://github.com/Arjun07707?tab=followers"><img src="./assets/badge-followers.svg" alt="Followers" height="32"></a>
   &nbsp;
   <img src="./assets/badge-status.svg" alt="GitHub status: Reading the star's mail" height="32">
+  <img src="https://hits.sh/github.com/Arjun07707.svg" width="1" height="1" alt="">
 </p>
 <!-- PROFILE-BADGES:END -->
 

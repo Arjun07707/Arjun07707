@@ -28,7 +28,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: Arjun07707
-          COUNTER_URL: ${{ vars.COUNTER_URL }}   # Route B only
+          VIEWS_COUNT_URL: ${{ vars.VIEWS_COUNT_URL }}   # own worker, optional
+          COUNTER_URL: ${{ vars.COUNTER_URL }}           # legacy name, optional
+          VIEWS_STATS_URL: ${{ vars.VIEWS_STATS_URL }}   # empty uses hits.sh
 
       - name: Commit
         run: |

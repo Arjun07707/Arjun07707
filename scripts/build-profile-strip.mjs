@@ -10,7 +10,9 @@
  *   node scripts/build-profile-strip.mjs --sample[=normal|zero|one|many|huge|no-status|long-status|limited|no-views|zero-views|expired]
  *   node scripts/build-profile-strip.mjs --test
  *
- * Views (Route B): set COUNTER_URL to the worker base URL or its /count endpoint.
+ * Views: by default the count comes from the public hits.sh stats endpoint that
+ * backs the 1x1 tracking pixel in README.md. Set VIEWS_COUNT_URL (or COUNTER_URL)
+ * to a worker base URL or its /count endpoint to use your own counter instead.
  * Without a reachable counter the views badge is skipped and any stale file is removed.
  *
  * Public data only. If the GitHub API fails, the script exits before writing,
@@ -27,7 +29,14 @@ const USERNAME =
   "Arjun07707";
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const OUT_DIR = resolve(process.cwd(), flag("--out-dir", "assets"));
-const COUNTER_URL = (process.env.COUNTER_URL || "").trim();
+const VIEWS_COUNT_URL = (process.env.VIEWS_COUNT_URL || process.env.COUNTER_URL || "").trim();
+const DEFAULT_VIEWS_STATS_URL = "https://hits.sh/api/urns/github.com/Arjun07707";
+const VIEWS_STATS_URL =
+  process.env.VIEWS_STATS_URL && process.env.VIEWS_STATS_URL.trim()
+    ? process.env.VIEWS_STATS_URL.trim()
+    : VIEWS_COUNT_URL
+      ? ""
+      : DEFAULT_VIEWS_STATS_URL;
 const SHOW_VIEWS = process.env.SHOW_VIEWS !== "false";
 const STATUS_TEXT = (process.env.STATUS_TEXT || "").trim();
 
@@ -207,27 +216,41 @@ const PROFILE_QUERY = `query($login: String!) {
   }
 }`;
 
-async function readCounter(url, quiet = false) {
+function parseCount(body) {
+  const value = typeof body === "object" && body !== null ? (body.count ?? body.total ?? body.value) : body;
+  const count = Number(value);
+  if (!Number.isFinite(count) || count < 0) throw new Error("counter did not return a count");
+  return Math.round(count);
+}
+
+async function readJsonCount(endpoint, quiet = false) {
   try {
-    const endpoint = /\/count\/?$/.test(url) ? url : `${url.replace(/\/+$/, "")}/count`;
     const response = await fetch(endpoint, {
       headers: { "Cache-Control": "no-cache", "User-Agent": "Arjun07707-profile-badges" },
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error(`counter returned ${response.status}`);
-    const body = await response.json();
-    const count = Number(typeof body === "object" && body !== null ? body.count : body);
-    if (!Number.isFinite(count) || count < 0) throw new Error("counter did not return a count");
-    return Math.round(count);
+    return parseCount(await response.json());
   } catch (error) {
     if (!quiet) console.warn(`profile badges: views hidden (${error.message})`);
     return null;
   }
 }
 
+async function readCounter(url, quiet = false) {
+  const endpoint = /\/count\/?$/.test(url) ? url : `${url.replace(/\/+$/, "")}/count`;
+  return readJsonCount(endpoint, quiet);
+}
+
+async function readStatsCounter(url, quiet = false) {
+  return readJsonCount(url, quiet);
+}
+
 async function fetchViews() {
-  if (!SHOW_VIEWS || !COUNTER_URL) return null;
-  return readCounter(COUNTER_URL);
+  if (!SHOW_VIEWS) return null;
+  if (VIEWS_COUNT_URL) return readCounter(VIEWS_COUNT_URL);
+  if (VIEWS_STATS_URL) return readStatsCounter(VIEWS_STATS_URL);
+  return null;
 }
 
 async function fetchLiveData(login) {
@@ -644,6 +667,19 @@ async function runTests() {
     return "counter returns null";
   });
 
+  await record("counter JSON shapes", () => {
+    const cases = [
+      [{ count: 12 }, 12],
+      [{ total: 34 }, 34],
+      [{ value: 56 }, 56],
+      [78, 78],
+    ];
+    for (const [body, expected] of cases) {
+      assertTest(parseCount(body) === expected, `parseCount(${JSON.stringify(body)}) !== ${expected}`);
+    }
+    return "worker and stats payloads";
+  });
+
   await record("views visible", () => {
     const data = makeSample("normal", now);
     const { badges } = build(data);
@@ -660,6 +696,7 @@ async function runTests() {
       [15, "15"],
       [999, "999"],
       [1234, "1,234"],
+      [1802, "1,802"],
       [9999, "9,999"],
       [12345, "12.3K"],
       [999999, "1.0M"],
