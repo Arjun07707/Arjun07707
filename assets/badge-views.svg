@@ -17,10 +17,11 @@
     .pb-label, .pb-value { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
     .pb-label { font-size: 14px; font-weight: 600; letter-spacing: 1.2px; fill: #9BA8BD; }
     .pb-value { font-size: 14px; font-weight: 700; fill: #05070D; font-variant-numeric: tabular-nums; }
-    .pb-star { animation: pb-twinkle-a 7s ease-in-out infinite alternate; animation-delay: -1.2s; }
-    .pb-twinkle-0 { animation-name: pb-twinkle-a; animation-duration: 7s; }
-    .pb-twinkle-1 { animation-name: pb-twinkle-b; animation-duration: 8.5s; }
-    .pb-twinkle-2 { animation-name: pb-twinkle-c; animation-duration: 10s; }
+    .pb-star { animation: pb-twinkle-a 4.2s ease-in-out infinite alternate; animation-delay: -1.2s; }
+    .pb-follower-star { animation-duration: 4s; }
+    .pb-twinkle-0 { animation-name: pb-twinkle-a; animation-duration: 3.6s; }
+    .pb-twinkle-1 { animation-name: pb-twinkle-b; animation-duration: 4.2s; }
+    .pb-twinkle-2 { animation-name: pb-twinkle-c; animation-duration: 4.8s; }
     @keyframes pb-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes pb-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes pb-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }

@@ -368,7 +368,7 @@ function viewsIcon(delay) {
       </g>`;
 }
 
-function followersIcon() {
+function followersIcon(delay) {
   const stars = [
     { x: 17, y: 20, r: 1.35, fill: COLORS.violet },
     { x: 21, y: 12.5, r: 1.55, fill: COLORS.cyan },
@@ -381,7 +381,7 @@ function followersIcon() {
         ${stars
           .map(
             (star, index) =>
-              `<circle class="pb-star pb-twinkle-${index}" cx="${star.x}" cy="${star.y}" r="${star.r}" fill="${star.fill}"/>`,
+              `<circle class="pb-star pb-follower-star" style="animation-delay:${f(delay + index * 0.55)}s" cx="${star.x}" cy="${star.y}" r="${star.r}" fill="${star.fill}"/>`,
           )
           .join("\n        ")}
       </g>`;
@@ -401,7 +401,7 @@ function statusIcon(limited, delay) {
 
 function badgeIcon(cfg, limited, delay) {
   if (cfg.icon === "views") return viewsIcon(delay);
-  if (cfg.icon === "followers") return followersIcon();
+  if (cfg.icon === "followers") return followersIcon(delay);
   return statusIcon(limited, delay);
 }
 
@@ -410,10 +410,11 @@ function styleBlock(delay) {
     .pb-label, .pb-value { font-family: ${FONT_STACK}; }
     .pb-label { font-size: ${LABEL_SIZE}px; font-weight: 600; letter-spacing: ${LABEL_SPACING}px; fill: ${COLORS.label}; }
     .pb-value { font-size: ${VALUE_SIZE}px; font-weight: 700; fill: ${COLORS.dark}; font-variant-numeric: tabular-nums; }
-    .pb-star { animation: pb-twinkle-a 7s ease-in-out infinite alternate; animation-delay: ${delay}s; }
-    .pb-twinkle-0 { animation-name: pb-twinkle-a; animation-duration: 7s; }
-    .pb-twinkle-1 { animation-name: pb-twinkle-b; animation-duration: 8.5s; }
-    .pb-twinkle-2 { animation-name: pb-twinkle-c; animation-duration: 10s; }
+    .pb-star { animation: pb-twinkle-a 4.2s ease-in-out infinite alternate; animation-delay: ${delay}s; }
+    .pb-follower-star { animation-duration: 4s; }
+    .pb-twinkle-0 { animation-name: pb-twinkle-a; animation-duration: 3.6s; }
+    .pb-twinkle-1 { animation-name: pb-twinkle-b; animation-duration: 4.2s; }
+    .pb-twinkle-2 { animation-name: pb-twinkle-c; animation-duration: 4.8s; }
     @keyframes pb-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes pb-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes pb-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
