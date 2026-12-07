@@ -841,6 +841,24 @@ async function runTests() {
     return "views tile present";
   });
 
+  await record("contrast and type floor", () => {
+    const svg = build(makeSample("normal", now));
+    const styles = new Map(Object.values(TEXT_STYLES).map((style) => [style.className, style]));
+    let minimum = Infinity;
+    for (const match of svg.matchAll(/<text class="(ps-[a-z-]+)"[^>]*>/g)) {
+      const style = styles.get(match[1]);
+      if (!style) continue;
+      assertTest(style.size >= TYPE.floor, `${style.className} is below the type floor`);
+      minimum = Math.min(
+        minimum,
+        contrastRatio(style.color, COLORS.bg0),
+        contrastRatio(style.color, COLORS.bg1),
+      );
+    }
+    assertTest(minimum >= 4.5, `minimum contrast ${minimum.toFixed(2)}:1`);
+    return `minimum ${minimum.toFixed(2)}:1`;
+  });
+
   await record("compact numbers stay short", () => {
     const cases = [
       [0, "0"],
