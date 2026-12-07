@@ -1,194 +1,148 @@
-Plan: Galaxy makeover of GitHub Stats, Top Languages and Streak
+Plan: Make the GitHub Stats galaxy theme prominent, aligned and clearly readable
 
-Your screenshot has three cards: a stats list with an "active days" ring, a most-used-languages card, and a wide streak card with total contributions, current streak and longest streak. I'll rebuild each in your cosmic style as self-generated SVGs, so they no longer depend on hosted widgets. Only the numbers shown in your screenshot belong to someone else, so every value will come from your own data.
+Your cards already work. This pass changes presentation only, in scripts/build-stats-cards.mjs and the two SVGs it writes (stats-overview.svg, streak-card.svg). The data logic, workflow, file names and README block stay as they are. I haven't seen the script's constants, so measurements below are estimates from your screenshot, and Step 1 replaces them with real values.
 
-Why "fix" means self-host
+What the screenshot shows
+Problem	Where	Fix
+Text is small. Estimated effective sizes: legend about 11px, dates about 10px, "active days" about 9px	All cards	New type scale with a hard floor (Step 3)
+Date text is dim. #68758A on the card background is only about 4.1:1 contrast, below the 4.5:1 guideline for small text	Streak dates, ring caption	Use #9BA8BD (about 8:1) for all readable text
+Streak columns don't share baselines: "Total contributions" and "Longest streak" labels sit about 28px higher than "Current streak", and the date rows differ too	Streak card	One shared grid, equal-size medallions (Step 5)
+The active-days arc looks like a stray dash, because the ring track is almost invisible	Stats card	Visible track, month ticks, glowing head (Step 5)
+The languages card has empty space in its lower half, and the two-column legend is uneven	Languages card	Single aligned column plus a galaxy emblem (Step 5)
+The galaxy theme is faint: scattered dots and a soft glow only	All cards	Layered nebula, spiral emblems, bright stars, constellation lines (Step 4)
+Step 1: Audit the current script (10 min)
 
-The public stats instances are known to fail intermittently. One maintainer reply attributes broken images to public-deployment downtime caused by GitHub API rate limits, and another thread traces a streak widget's 504 errors to the image server, not to GitHub. I haven't tested your exact URLs, so Step 1 confirms it. Hosting your own copy of those projects on Vercel is the other fix, but it limits theming and needs a token, so I'd draw the cards myself, as with your other sections. 
-github
-github
+Find the font sizes, colours, card sizes and positions. Move them into three constant blocks so every later tweak is one line:
 
-Scope
-New: scripts/build-stats-cards.mjs, .github/workflows/stats-cards.yml, assets/stats-overview.svg and assets/streak-card.svg.
-README: replace only the old stats, top-languages and streak images with one marked block. The section heading stays.
-Unchanged: trophies (if you have them), the new contribution graph block, snake, city, and every other section and workflow.
-Step 1: Confirm and record (5 min)
+js
+const CANVAS = { w: 760, gap: 16, pad: 24 };
+const TYPE = { eyebrow: 14, title: 20, label: 15, value: 17, legend: 15, ringNum: 34,
+               ringCap: 14, bigNum: 32, colLabel: 18, date: 14, floor: 14 };
+const THEME = { bg1: '#05070D', bg2: '#0A0F1C', border: '#202C40', text: '#F5F7FF',
+                sub: '#9BA8BD', blue: '#5B9BFF', cyan: '#42D9FF', violet: '#9270FF' };
 
-Open each old widget URL in a browser tab and note which fail. Copy the old lines into a note, and back up the README. Check whether they sit inside a table, because that affects Step 8.
+Save the current SVGs as before copies.
 
-Step 2: Data layer
+Step 2: Alignment system
 
-One script, using the workflow token. Public data only, unless you add a personal access token and enable private contributions on your profile.
+Canvas width 760, down from 960. This is the biggest legibility lever. The image stretches to the page width (width="100%", about 845px on desktop), so a narrower canvas enlarges everything: scale goes from about 0.88 to about 1.11, roughly 26% larger text before any size change. On a 390px phone it goes from about 0.37 to about 0.47. The section becomes about 50px taller.
 
-Card item	Source	Rule
-Total stars	Sum of stargazerCount across your public, non-fork repos	Profile repo excluded
-Commits (last year)	contributionsCollection.totalCommitContributions	Label says "last year"
-Pull requests, Issues	pullRequests { totalCount } and issues { totalCount }	All-time totals
-Followers	followers { totalCount }	
-Active days (ring)	Days with at least 1 contribution in the last year	Ring fill = active days ÷ 365
-Languages	Per-repo languages(first:10, orderBy:{field:SIZE, direction:DESC})	Sum bytes, top 6 plus "Other", forks and the profile repo excluded
-Total contributions	Sum of yearly totalContributions from account creation	Range label <created date> – Present
-Streaks	Daily calendar across all years	See below
+Item	Spec
+Top row	Two cards of 372×276 with a 16px gap (stats-overview.svg, 760×276)
+Streak card	760×208 (streak-card.svg)
+Padding	24px on every card
+Vertical rhythm	Everything snaps to a 4px grid
+Corners	12px radius, transparent outside, so it works on GitHub's light and dark pages
 
-Percentages. Round to one decimal with the largest-remainder method so the legend sums to exactly 100.
+Stats card (372×276)
 
-All-time totals. To my knowledge, each contributions query covers at most one year, so the script loops year by year from your account's creation year. With an account from 2024, that's only a few calls.
+Header: eyebrow SUBHAMITA ADHIKARI (14px, letter-spaced) at y=34, title GitHub statistics (20px bold) at y=60. The old one-line title would overflow at the new size (about 38 characters, roughly 425 units against 324 available).
+Rows: five rows at baselines 108, 144, 180, 216, 252 (36px pitch). Labels left at x=24. Values right-aligned at x=216 with text-anchor="end". Hairline dividers between rows.
+Ring: centre (292, 176), r=44, stroke 8, vertically centred on the row block.
 
-Streak rules
+Languages card (372×276)
 
-A day is active if its count is above 0, using GitHub's calendar dates (UTC, so contributions between midnight and 5:30 am IST count toward the previous day).
-Longest: the longest run of consecutive active days. On ties, use the most recent.
-Current: the run ending today, or ending yesterday if today has no contributions yet. If neither day is active it's 0, and the card says "No active streak".
-Each streak shows its date range, formatted like Sep 13, 2026 – Sep 18, 2026.
+Header: eyebrow BY CODE SIZE, title Most used languages, same positions as the stats card.
+Bar: y=82 to 94, spanning x 24 to 348, 3px minimum segment width.
+Legend: top 4 languages plus Other if there are more than 5, one column at baselines 128, 158, 188, 218, 248. Dot at x=30, name at x=44, percentage right-aligned at x=200 with tabular numerals. Percentages use one decimal and sum to 100.
+Emblem: galaxy at centre (292, 180), r about 52, mirroring the ring in the stats card.
 
-If an API call fails, the script exits without writing, so the last good SVGs stay live.
+Streak card (760×208)
 
-Step 3: Design system (galaxy theme)
-Card: #0A0F1C to #101827 gradient, thin #202C40 border, 12px corners.
-Background: about 25 tiny stars per card, positions seeded from your username so they don't jump between runs, plus an optional faint blue and violet nebula in one corner (NEBULA = false removes it).
-Titles: blue #3984FF, bold, matching your reference.
-Text: primary #F5F7FF, labels #9BA8BD, dates #68758A.
-Gauges: cyan to violet gradient arcs on dashed orbit rings, each with a small orbiting satellite dot.
-Fonts: system only, no outlines. Prefix classes and ids with st-.
-Step 4: Cards
-Card 1: Stats (left of the top row)
+Eyebrow CONTRIBUTION STREAK at (24, 34).
+Three equal columns centred at x=143, 380, 617, with fading vertical dividers at x=262 and x=499.
+Shared rows in every column: medallion centre y=96 (r=40), label baseline y=168, date baseline y=192.
+Step 3: Type scale and contrast
 
-Title Subhamita Adhikari · GitHub statistics. Rows: Total stars, Commits (last year), Pull requests, Issues, Followers, with values right-aligned. On the right, the "active days" ring: number in the centre, active days beneath, and a satellite dot orbiting the ring.
+Units are for the 760 canvas. At about 1.11× on desktop, 14 units renders near 15.5px.
 
-Card 2: Most used languages (right of the top row)
+Role	Size	Weight	Colour
+Eyebrow	14, letter-spaced	600	#9BA8BD
+Card title	20	700	#5B9BFF
+Row label	15	500	#9BA8BD
+Row value	17	700	#F5F7FF
+Legend name / percent	15 / 15	500 / 700	#F5F7FF
+Ring number	34	700	#F5F7FF
+Ring caption	14	500	#9BA8BD
+Streak numbers (in medallions)	32	700	#F5F7FF
+Streak labels	18	600	#5B9BFF
+Dates	14	500	#9BA8BD
+Floor: nothing below 14 units, and nothing lighter than weight 500.
+Small blue text: use the lighter #5B9BFF (about 7:1), because the current #3984FF is about 5.4:1.
+#68758A: keep it for decoration only, never for text.
+Fonts: system stack only (-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif), no outlines on text.
+Phone reality: about 14 units renders near 6.6px on a 390px screen. The numbers (32+ units) stay clear, and the small text gets tight. Step 7 covers the options.
+Step 4: Make the galaxy theme prominent, without hurting legibility
 
-Title Most used languages. A segmented bar of language colours with a 3px minimum segment width so small shares stay visible, then a two-column legend (dot, name, percentage), ordered by rank in rows like your reference. Use your palette for known languages (TypeScript #3984FF, Python #42D9FF, CSS #9270FF) and a cosmic ramp for the rest, so it matches your Solar System. Cards 1 and 2 share one file, stats-overview.svg, so they scale together (viewBox 960×290).
+Layers, back to front, in every card:
 
-Card 3: Streak (full width, streak-card.svg, viewBox 960×210)
+Base: #05070D to #0A0F1C gradient, with a thin border gradient from blue to violet at about 50% opacity.
+Nebula: 3 large radial-gradient ellipses (blue #3984FF at 22%, violet #9270FF at 18%, cyan #42D9FF at 12%), placed behind the emblems and card corners and away from text. Radial gradients, not blur filters, so it stays light.
+Spiral galaxy dust: in the languages emblem, about 220 tiny dots along 2 or 3 log-spiral arms, coloured by language share, rotating once per 180 seconds.
+Star field: about 40 stars per card in 3 sizes, seeded from your username so they stay put between runs, plus 4 brighter anchor stars with small 4-point glints.
+Constellation lines: a few faint lines joining stars along card edges.
+Orbit rings: concentric dashed rings around every gauge, each with a small orbiting satellite.
+Shooting star: one thin, short streak per card, roughly every 25 seconds, never flashing.
 
-Three columns with thin vertical dividers:
+Text-safe rule. The script keeps an exclusion list of text bounding boxes (known from the layout constants). It never places stars inside them, and nebula opacity directly behind text stays at 20% or less. Keep each card under about 120 decorative elements and 70 KB.
 
-Total contributions: big number, blue label, Dec 2024 – Present style date range beneath.
-Current streak: ring with the number in the centre. Ring fill is current ÷ longest, empty if 0 (with the little dot at the top, as in your reference), and the label Current streak with its range or No active streak.
-Longest streak: big number, label, and its date range.
-Step 5: Animation
+Step 5: Card-by-card changes
+Stats card
+Ring: a full visible track (#202C40, stroke 8), 12 small month ticks, and the active arc in a cyan-to-violet gradient with a glowing round head. Your 14 of 365 days is about 4%, a short arc, so the visible track and head are what make it read as a gauge. Fill stays honest (active days ÷ 365).
+The satellite dot rides the orbit ring concentric with the gauge, not floating beside it.
+Number centred in the ring, active days beneath it at 14 units.
+Languages card
+Bar and legend as in Step 2, with right-aligned percentages.
+The galaxy emblem fills the empty right half, with arms coloured by language, so TypeScript dominates the picture just as it dominates your code.
+Streak card
 
-Everything shares one 14-second SMIL loop, with the same dur on every element so nothing drifts. Ambient motion runs separately.
+Three equal medallions turn the columns into three planets:
 
-Phase	Share of cycle	Look
-Cards in	0 to 4%	Fade in
-Stat rows	4 to 14%	Rows slide in from the left, staggered
-Rings	6 to 24%	Arcs draw on
-Language bar	8 to 26%	Segments fill left to right, one after another
-Legend	14 to 28%	Rows fade in, staggered
-Streak columns	10 to 28%	Numbers fade up, dividers appear
-Hold	to 90%	The finished cards
-Fade out	90 to 96%	Recede
-Idle	96 to 100%	A short beat
+Total contributions: a planet with a Saturn-like ring, number inside, label Total contributions, date Nov 2025 – Present.
+Current streak: progress ring (current ÷ longest), number inside, label, and its range.
+Longest streak: a full ring with a small star at the top, number inside, label, and its range.
 
-Continuous ambient motion: slow star twinkle (CSS, three groups) and the satellite dots (about 20 seconds per orbit).
+Because all three sit in the same zone, labels and dates share baselines. When the current streak ends yesterday, as yours does now, it keeps the existing rule (today still open), and the date text shows the true end day.
 
-xml
-<circle cx="120" cy="140" r="46" pathLength="1" fill="none" stroke="url(#st-grad)"
-        stroke-width="7" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="1"
-        transform="rotate(-90 120 140)">
-  <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite"
-    values="1;1;0.844;0.844;1;1" keyTimes="0;.06;.24;.90;.96;1"/>
-</circle>
-<circle r="3.5" fill="#42D9FF">
-  <animateMotion dur="20s" repeatCount="indefinite"
-    path="M120,94 a46,46 0 1,1 0,92 a46,46 0 1,1 0,-92"/>
-</circle>
+Step 6: Animation
 
-0.844 is a made-up example (1 − 57/365). The script computes the real fraction per ring. I haven't run any of this in a browser, so Step 7 tests it.
+The 14-second master loop stays: cards fade in, rows slide in, rings and the language bar draw on, then the finished card holds until about 90% of the cycle. Changes:
 
-Limits. A README can't animate on scroll, so the draw-on replays on a loop and you'll catch it within seconds of arriving. The hold frame is the finished card. SVG animation ignores the reduced-motion setting, so speeds stay gentle. Numbers fade in but can't count up without scripting.
+Text only fades in. It doesn't slide or blur, so it's readable the moment it appears.
+Keep the hold frame at 70% or more of the cycle, so the card is legible almost all the time.
+Ambient motion (twinkle, satellites, emblem rotation, shooting star) stays slow and subtle, with no flashing.
+SVG animation ignores the reduced-motion setting, so speeds stay gentle, and the hold frame looks complete on its own.
+Step 7: Phone legibility
 
-Phone view. The cards scale with the page width, so on a 390px phone the 16px text renders at roughly 6 or 7px. Your reference has the same property. If that bothers you, the alternative is to split each card into its own full-width, narrower image so text stays larger, at the cost of a taller section.
+The canvas change gets you about 26% on desktop and 27% on phone. Beyond that, an image shrinks as a whole, so the options are limited:
 
-Step 6: Workflow
+Option 1 (default): accept the current phone result. Big numbers stay clear. Small text is tight but present.
+Option 2 (experiment): add narrower stacked mobile versions of the cards and serve them with <source media="(max-width: 600px)"> inside <picture>. I haven't verified that GitHub honours width-based media queries there, only that it honours color-scheme ones, so test on a real phone before building it. If it fails, the dark fallback image still shows.
+Step 8: Build and verify
 
-Create .github/workflows/stats-cards.yml:
+Add three checks to the script, so mistakes fail the run before they ship:
 
-yaml
-name: Stats Cards
-on:
-  schedule:
-    - cron: "30 20 * * *"   # 02:00 IST, after the activity graph job
-  workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: stats-cards
-  cancel-in-progress: true
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build stats cards
-        run: node scripts/build-stats-cards.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USERNAME: Arjun07707
-      - name: Commit
-        run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add assets/stats-overview.svg assets/streak-card.svg
-          git diff --cached --quiet || git commit -m "chore: update stats cards [skip ci]"
-          git pull --rebase
-          git push
+Fit check: estimate each text's width (chars × fontSize × 0.56) and fail if any text overflows its container or overlaps another text box. The script prints which one.
+Contrast check: compute the ratio for every text and background pair, and fail below 4.5:1 for small text.
+Size check: keep each SVG under about 70 KB, and run xmllint --noout on both.
 
-The staggered schedule and git pull --rebase avoid collisions with your other jobs, and [skip ci] keeps these commits from retriggering the snake workflow.
+Then compare before and after in a browser at 1000px, 700px and 390px (device emulation), and on both GitHub's light and dark page themes.
 
-Step 7: Test before shipping
-
-Add a --test mode and a --sample mode (fake data). Run xmllint --noout on both SVGs and keep each under about 60 KB.
-
-Test	Expected
-No contributions at all	Streaks 0, No active streak, empty rings, and no crash
-Active today	Current streak includes today
-Active yesterday only	Current streak still counts
-Gap of 2 days	Streak resets
-Two equal longest streaks	The most recent is shown
-Percentages	Sum to exactly 100.0
-One language	One full segment and a single legend row
-Long repo-heavy account	Stays under the file limit
-
-Then compare the active-days count, total contributions and streak against your profile's own contribution view.
-
-Step 8: README change
-Run the workflow once so both SVGs exist.
-Replace the old stats, top-languages and streak images with this block. If they were in a table, remove the table so no blank cells remain:
-html
-<!-- GITHUB-STATS:START -->
-<div align="center">
-  <img src="./assets/stats-overview.svg" alt="Animated cards with Arjun07707's GitHub statistics and most used languages" width="100%">
-  <img src="./assets/streak-card.svg" alt="Animated card with total contributions, current streak and longest streak" width="100%">
-</div>
-<!-- GITHUB-STATS:END -->
-
-Keep the section heading, any trophies line, and the contribution graph block exactly as they are.
-
-Step 9: Verify
-[ ] The workflow runs green and commits only the two SVGs
-[ ] Opening each SVG directly shows rings drawing, the bar filling, then holding and replaying
-[ ] Stars, commits, PRs, issues and followers match your profile
-[ ] Language percentages match your repos and sum to 100
-[ ] Total contributions, current streak and longest streak (with dates) match your profile
-[ ] Zero-value states look intentional, not broken
-[ ] No overlap between text and rings, and nothing flickers
-[ ] The cards load on your live profile after a hard refresh (Ctrl+Shift+R), and are readable on a phone
-[ ] The README diff shows only the replaced widgets
-Risks
-Sparse data: you have 4 repos, 0 stars and a short history, so many values are small or zero. They'll be accurate and will grow with your work.
-Numbers differ by window: these cards use all-time and last-year windows, while your graph uses 30 days. Each card labels its window.
-SMIL support: some mobile apps may show a still frame, so the hold frame must look complete.
-Caching: GitHub may show old images for a few minutes.
-Rollback: revert the commit and the README block.
-Order and effort
-Confirm the broken widgets (5 min)
-Data layer, streak logic and tests (60 min)
-Stats and languages SVG (60 min)
-Streak SVG (45 min)
-Animation (45 min)
-Workflow and README (20 min)
+[ ] Stats card: label and value rows aligned, ring centred on the rows, and the arc visible against its track
+[ ] Languages card: single aligned legend, no empty half, and percentages summing to 100
+[ ] Streak card: all three numbers, labels and dates on shared baselines
+[ ] No text under 14 units, and all dim text is #9BA8BD or brighter
+[ ] Galaxy theme clearly visible at a glance, with nothing sitting behind text
+[ ] Animation plays, then holds, with nothing flickering
+[ ] Numbers still match your profile
+[ ] README diff is empty
+Ship and roll back
+Commit the script change and run Stats Cards from the Actions tab. The existing steps commit the new SVGs.
+Hard-refresh your profile (Ctrl+Shift+R). GitHub may cache old images for a few minutes.
+To roll back, revert the commit and rerun the workflow.
+Effort
+Audit and constants refactor (20 min)
+Layout grid and type scale (45 min)
+Galaxy layers and exclusion zones (60 min)
+Medallions, ring and emblem (60 min)
+Checks and cross-width testing (30 min)
