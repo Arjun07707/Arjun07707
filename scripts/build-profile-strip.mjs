@@ -95,6 +95,7 @@ const BADGES = {
 };
 
 const ALL_BADGE_FILES = Object.values(BADGES).map((badge) => badge.file);
+const ANIMATION_DELAY = { views: -1.2, followers: -2.6, status: -4.1 };
 
 const nf = new Intl.NumberFormat("en-US");
 const f = (value) => String(Number(Number(value).toFixed(2)));
@@ -357,11 +358,11 @@ function starsFor(seed, labelPillW, labelTextW) {
     .join("\n      ");
 }
 
-function viewsIcon() {
+function viewsIcon(delay) {
   return `<g class="pb-icon">
         <circle cx="${f(ICON_CX)}" cy="${f(ICON_CY)}" r="5.5" fill="none" stroke="${COLORS.cyan}" stroke-width="1" opacity="0.55"/>
         <g>
-          <animateTransform attributeName="transform" type="rotate" from="0 ${f(ICON_CX)} ${f(ICON_CY)}" to="360 ${f(ICON_CX)} ${f(ICON_CY)}" dur="6s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="rotate" from="0 ${f(ICON_CX)} ${f(ICON_CY)}" to="360 ${f(ICON_CX)} ${f(ICON_CY)}" dur="6s" begin="${delay}s" repeatCount="indefinite"/>
           <circle cx="${f(ICON_CX)}" cy="${f(ICON_CY - 5.5)}" r="1.7" fill="${COLORS.cyan}"/>
         </g>
       </g>`;
@@ -386,30 +387,30 @@ function followersIcon() {
       </g>`;
 }
 
-function statusIcon(limited) {
+function statusIcon(limited, delay) {
   const color = limited ? COLORS.amber : COLORS.cyan;
   return `<g class="pb-icon">
         <circle cx="${f(ICON_CX)}" cy="${f(ICON_CY)}" r="5" fill="${color}" fill-opacity="0.12"/>
         <circle cx="${f(ICON_CX)}" cy="${f(ICON_CY)}" r="2.6" fill="${color}"/>
         <circle cx="${f(ICON_CX)}" cy="${f(ICON_CY)}" r="2.6" fill="none" stroke="${color}" stroke-width="1.2" opacity="0.7">
-          <animate attributeName="r" values="2.6;7" dur="3s" repeatCount="indefinite"/>
-          <animate attributeName="opacity" values="0.7;0" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="2.6;7" dur="3s" begin="${delay}s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.7;0" dur="3s" begin="${delay}s" repeatCount="indefinite"/>
         </circle>
       </g>`;
 }
 
-function badgeIcon(cfg, limited) {
-  if (cfg.icon === "views") return viewsIcon();
+function badgeIcon(cfg, limited, delay) {
+  if (cfg.icon === "views") return viewsIcon(delay);
   if (cfg.icon === "followers") return followersIcon();
-  return statusIcon(limited);
+  return statusIcon(limited, delay);
 }
 
-function styleBlock() {
+function styleBlock(delay) {
   return `<style>
     .pb-label, .pb-value { font-family: ${FONT_STACK}; }
     .pb-label { font-size: ${LABEL_SIZE}px; font-weight: 600; letter-spacing: ${LABEL_SPACING}px; fill: ${COLORS.label}; }
     .pb-value { font-size: ${VALUE_SIZE}px; font-weight: 700; fill: ${COLORS.dark}; font-variant-numeric: tabular-nums; }
-    .pb-star { animation: pb-twinkle-a 7s ease-in-out infinite alternate; }
+    .pb-star { animation: pb-twinkle-a 7s ease-in-out infinite alternate; animation-delay: ${delay}s; }
     .pb-twinkle-0 { animation-name: pb-twinkle-a; animation-duration: 7s; }
     .pb-twinkle-1 { animation-name: pb-twinkle-b; animation-duration: 8.5s; }
     .pb-twinkle-2 { animation-name: pb-twinkle-c; animation-duration: 10s; }
@@ -428,6 +429,7 @@ function buildBadge(cfg, value, options = {}) {
   const labelX = PAD + ICON + ICON_GAP;
   const valueX = labelPillW + PAD;
   const stars = starsFor(`${cfg.key}-${value}`, labelPillW, labelTextW);
+  const delay = ANIMATION_DELAY[cfg.key] ?? 0;
   const limited = Boolean(options.limited);
   const full = String(options.full || value);
   const title = `${cfg.title}: ${full}`;
@@ -453,19 +455,19 @@ function buildBadge(cfg, value, options = {}) {
   </linearGradient>
   <clipPath id="pb-clip"><rect width="${width}" height="${BADGE_H}" rx="${RADIUS}"/></clipPath>
   <clipPath id="pb-value-clip"><rect x="${labelPillW}" width="${valuePillW}" height="${BADGE_H}"/></clipPath>
-  ${styleBlock()}
+  ${styleBlock(delay)}
 </defs>
 <g clip-path="url(#pb-clip)">
   <rect width="${labelPillW}" height="${BADGE_H}" fill="${COLORS.bg}"/>
   <rect x="${labelPillW}" width="${valuePillW}" height="${BADGE_H}" fill="url(#pb-value-grad)"/>
   <g clip-path="url(#pb-value-clip)">
     <g>
-      <animateTransform attributeName="transform" type="translate" values="-60 0;${valuePillW + 60} 0" dur="8s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="-60 0;${valuePillW + 60} 0" dur="8s" begin="${delay}s" repeatCount="indefinite"/>
       <rect x="${labelPillW}" y="-12" width="22" height="56" fill="url(#pb-shine)" transform="rotate(18 ${labelPillW} 16)"/>
     </g>
   </g>
   ${stars}
-  ${badgeIcon(cfg, limited)}
+  ${badgeIcon(cfg, limited, delay)}
   <text class="pb-label" x="${labelX}" y="${LINE_Y}" textLength="${f(labelTextW)}" lengthAdjust="spacing">${esc(cfg.label)}</text>
   <text class="pb-value" x="${valueX}" y="${LINE_Y}" textLength="${f(valueTextW)}" lengthAdjust="spacing">${esc(value)}</text>
 </g>
