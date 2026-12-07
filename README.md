@@ -33,6 +33,13 @@
 
 <img src="assets/cosmic-divider.svg" width="100%" alt="" />
 
+<!-- PROFILE-STRIP:START -->
+<div align="center">
+  <img src="./assets/profile-strip.svg" alt="Profile strip: followers, profile views when available, and current GitHub status" width="100%">
+  <!-- Route B only: <img src="https://YOUR-WORKER/hit" width="1" height="1" alt=""> -->
+</div>
+<!-- PROFILE-STRIP:END -->
+
 ## About Me
 
 I'm a B.Tech Computer Science undergraduate with a minor in Astronomy, Astrophysics and Astrobiology, based in Kolkata. My work moves between AI/ML experiments, full-stack product builds, and interface design.
