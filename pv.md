@@ -1,189 +1,147 @@
-Plan: Galaxy "Profile Strip" under the hero (followers, profile views, status)
+Plan: Compact galaxy badge bar under the repo-star links
 
-I'm reading your request as three tiles directly below the hero block (after the buttons and the orbit divider, before About):
+I'm reading your request as: replace the two cards below the divider (Followers and Status) with a row of small badges like your reference, add Profile Views, and move the row up to sit right under the hero banner and the ⭐ employee_management · AI-Claims-Ace · InsurEase line. The hero banner, star line, typing heading, intro, buttons, divider and every section below stay as they are.
 
-Followers: your live follower count.
-Profile views: a visit counter.
-Status: your GitHub profile status message.
+Design choice: three separate badge images
 
-If you meant the strip to sit between the banner image and the intro text, it's the same block moved up. Everything else stays unchanged. New files only: scripts/build-profile-strip.mjs, .github/workflows/profile-strip.yml, assets/profile-strip.svg, and one README block.
+I'd build three small SVGs, one per badge, instead of one wide bar. Each is a native 32px-tall image shown at 1:1, so:
 
-The catch: profile views
+Phone view. Inline images wrap onto the next line on a narrow screen. A single wide bar would shrink the text tiny on a phone.
+Clickable. Followers can link to your followers tab. A single image can't have separate links.
+Reference match. Your reference is three separate badges with gaps.
+Step 0: Back up
 
-GitHub gives a README no view count, and a workflow can't see who visits. Every "views" badge works by counting requests to an image on someone's server. A common hosted choice is komarev's ghpvc badge, which takes your username in the URL. Three things to know before choosing:
+Back up README.md, or work on a branch. You already have scripts/build-profile-strip.mjs and profile-strip.yml from the previous plan. This plan reuses the data layer (followers, status, views) and replaces only the drawing code.
 
-The number is approximate. GitHub proxies and caches images, bots and link previews can inflate it, and it counts image loads, not unique people.
-Hosted counters go down like the stats widgets did.
-Repo traffic statistics don't substitute. As far as I know they report visits to a repository page, not to your profile page, and I haven't verified that for a profile repo.
-	Route A: hosted badge	Route B: your own counter (recommended)
-Look	Generic badge, restyled with its options	Fully galaxy-themed tile
-Setup	2 minutes	About 1 hour (free Cloudflare account)
-Dependency	Third-party service	Your own tiny Worker
-Data	Their service	A single integer you own
+Step 1: Decide where views comes from
 
-Followers and status need neither route, because they come from the GitHub API.
+The "1,802" in your reference is that image's own number, not yours. Your options:
 
-Step 1: Choose your status
+Your own counter (the Cloudflare Worker route from the earlier plan, if you set it up). Then the views badge is drawn in the same galaxy style, with the number baked in at each run.
+A hosted counter badge. It would sit in the same row but won't match the galaxy styling, because the number lives inside someone else's image.
+Skip views. The row then has two badges, and the script centres them.
 
-The status tile shows the status you set on GitHub (your profile, then Edit status). Set it now, and pick something true. If no status is set (or it has expired), the tile shows a quiet placeholder, and a STATUS_TEXT fallback constant lets you supply one instead. The script never invents a status.
+Whichever you choose, the count is approximate: it counts image loads, bots and link previews included, and your own visits count too.
 
-Step 2: Design (one SVG, viewBox 760×112)
-Tile	Width	Content
-Followers	200	Orbit medallion where each follower is a star (up to 12, then a +), label FOLLOWERS, big number
-Profile views	200	Radar medallion with a slow sweeping arm, label PROFILE VIEWS, big number
-Status	320	Pulsing dot (a pulsar), label STATUS, message on up to two lines
+Step 2: Badge anatomy (height 32, galaxy theme)
 
-Tiles are 20 units apart. Each is a 12px-rounded card with the same #0A0F1C to #101827 gradient and #202C40 border as your stats cards, a faint blue/violet nebula in one corner, and about 15 seeded stars kept clear of the text.
+Each badge has a dark label pill on the left and a bright value pill on the right:
 
-Type scale, matching your stats pass so everything reads clearly:
+Part	Spec
+Label pill	#0A0F1C fill, 1px #202C40 border, text #9BA8BD, uppercase, 14 units, weight 600, 1.2 letter-spacing, with a small icon first
+Value pill	Two-stop gradient, text #05070D (dark), 14 units, weight 700
+Corners	6px radius on the outer shape, shared across both pills
+Padding	14px each side, 6px between the icon and label
+Badge	Label	Icon	Value gradient
+Profile views	PROFILE VIEWS	Small orbit with a dot	Cyan #42D9FF to blue #3984FF
+Followers	FOLLOWERS	Three-star constellation	Violet #9270FF to blue #3984FF
+Status	STATUS	Pulsing dot (cyan, or amber if limited availability)	Blue #3984FF to violet #9270FF
 
-Role	Size	Weight	Colour
-Tile label	14, letter-spaced	600	#9BA8BD
-Number	30	700	#F5F7FF
-Status message	15	500	#F5F7FF
-Status footnote (for example "Limited availability")	14	500	#9BA8BD
+Why dark text on the bright pills. By my arithmetic, white text on #9270FF or #3984FF is only about 3.3:1 contrast, and dark #05070D is about 5.7:1. Run both through a contrast checker before shipping. Your reference used white on pink, but those palette colours are not suited to it.
 
-Nothing goes below 14 units, no text uses #68758A, and fonts are system fonts only. At 760 units across, the strip renders slightly larger than 1:1 on desktop. On a 390px phone it scales to about 0.5, so labels render near 7px and numbers near 15px. The numbers stay readable, and the status tile is the part to check.
+Galaxy touches, kept small. The bar must stay a "small bar". Add about 6 tiny stars in each label pill's margins, always outside the text boxes, plus a faint star between badges. No nebula behind text.
 
-Number formatting: 1,234 below 10,000, then 12.3K.
+Sizing. The badge's width comes from its text:
 
-Status text: about 25 characters per line, two lines, truncated with an ellipsis. The full text goes in the image's alt text.
+Use textLength with lengthAdjust="spacing" on every text, so text fits exactly whatever fonts the viewer has.
+Width = padding + icon + text widths + padding, estimated as characters × 14 × 0.7.
+Status text is uppercased, with a maximum of about 26 characters and an ellipsis beyond that (the full text goes in alt).
+Numbers show as 1,802 below 10,000, then 12.3K.
 
-Step 3: Data (followers and status)
+Illustrative skeleton (widths are made up):
 
-scripts/build-profile-strip.mjs (Node 20, no dependencies) calls GraphQL with the workflow token:
+xml
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="32" viewBox="0 0 172 32"
+     role="img" aria-label="Followers: 1">
+  <defs>
+    <linearGradient id="pb-g" x1="0" x2="1">
+      <stop offset="0" stop-color="#9270FF"/><stop offset="1" stop-color="#3984FF"/>
+    </linearGradient>
+    <clipPath id="pb-c"><rect width="172" height="32" rx="6"/></clipPath>
+  </defs>
+  <g clip-path="url(#pb-c)">
+    <rect width="118" height="32" fill="#0A0F1C"/>
+    <rect x="118" width="54" height="32" fill="url(#pb-g)"/>
+  </g>
+  <rect x=".5" y=".5" width="171" height="31" rx="5.5" fill="none" stroke="#202C40"/>
+  <text x="38" y="21" font-size="14" font-weight="600" fill="#9BA8BD"
+        textLength="70" lengthAdjust="spacing">FOLLOWERS</text>
+  <text x="127" y="21" font-size="14" font-weight="700" fill="#05070D"
+        textLength="36" lengthAdjust="spacing">1</text>
+</svg>
 
-graphql
-query($login: String!) {
-  user(login: $login) {
-    followers { totalCount }
-    status { message emoji indicatesLimitedAvailability expiresAt }
-  }
-}
-A null status, or one whose expiresAt has passed, uses the placeholder (or STATUS_TEXT).
-Skip the status emoji: it arrives as a shortcode or HTML, and emoji fonts vary inside an SVG image. The pulsing dot replaces it. Cyan means set, and amber means indicatesLimitedAvailability.
-If the API call fails, the script exits without writing, so the last good SVG stays live.
-Step 4: Views (choose a route)
-Route A: hosted badge (quick)
+Prefix ids and classes with pb- so nothing clashes. Use system fonts only (-apple-system, 'Segoe UI', Roboto, Arial, sans-serif), and no outlines on text.
 
-Skip the views tile and make the strip two tiles (set SHOW_VIEWS = false; the script re-centres them). Add the badge next to the strip in the README, styled through its URL options, and test that it loads. It won't match the galaxy theme.
+Step 3: Animation (subtle, text always readable)
 
-Route B: your own counter
-Worker + KV (free tier). Create a Cloudflare Worker with one KV key, views.
-GET /hit increments the key and returns a 1×1 transparent SVG, with Cache-Control: no-store.
-GET /count returns { "count": n }, read-only.
-Store only the integer. No IP addresses, no logs.
-Tracking pixel. Add <img src="https://YOUR-WORKER/hit" width="1" height="1" alt=""> inside the README block.
-Bake the count in. The script reads /count (set COUNTER_URL as a repository variable) and draws it into the tile. The number updates each time the workflow runs, so it lags by up to 6 hours.
-Test that it counts. Load your profile in a private window two or three times and see whether /count goes up. I haven't verified how GitHub's image proxy treats no-store. If it doesn't increment per visit, the counter is only a rough trend, and you should say so or drop the tile.
-
-Known weaknesses: KV read-modify-write isn't atomic, so simultaneous hits can be undercounted (fine at your traffic). Your own visits count too. Treat the number as "approximate views", and label the tile that way if you like.
-
-Step 5: Animation
-
-Everything is slow, with no flashing, and the first frame is already complete.
+Unlike your card loops, text never fades in and out. The badge looks finished on the first frame, and only decoration moves:
 
 Piece	Motion
-Strip	Tiles fade in one after another over about 1.2s
-Follower stars	Gentle twinkle, and the orbit ring turns once per minute
-Views radar	Sweep arm rotating once per 8 seconds
-Status dot	A soft pulse ring every 3 seconds
+Status dot	A soft ring expands and fades every 3 seconds
+Value pill	A faint diagonal shimmer (about 8% white, clipped to the pill) crosses once every 8 seconds
 Stars	Slow twinkle, three groups
-xml
-<circle cx="44" cy="56" r="6" fill="#42D9FF"/>
-<circle cx="44" cy="56" r="6" fill="none" stroke="#42D9FF">
-  <animate attributeName="r" values="6;22" dur="3s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values=".6;0" dur="3s" repeatCount="indefinite"/>
-</circle>
+Views icon	The dot orbits once per 6 seconds
+Followers icon	The three stars twinkle out of phase
 
-SVG animation ignores the reduced-motion setting, so keep the motion subtle. A viewer that can't run SVG animation still sees a finished strip.
+SVG animation ignores the reduced-motion setting, so everything stays slow, with no flashing.
 
-Step 6: Workflow
+Step 4: Change the script
 
-Create .github/workflows/profile-strip.yml:
+In scripts/build-profile-strip.mjs, keep the data code and replace the drawing code:
+
+Add a BADGES config (label, icon, gradient, key) and a drawBadge(cfg, value) function.
+Write three files: assets/badge-views.svg, assets/badge-followers.svg, assets/badge-status.svg.
+Handle the cases:
+Counter unreachable or not set up. Skip the views file.
+No status, or an expired one. Skip the status file, because the script never invents one.
+Skipped badges. Delete any stale file, so the old value doesn't linger.
+If the API call fails, exit without writing, so the last good files stay live.
+Add --sample and --test modes. Test 0 followers, 12,345 followers, a very long status, an amber status, and missing views. Run xmllint --noout on each file, and check each is a few KB.
+Step 5: Update the workflow (one line)
+
+In .github/workflows/profile-strip.yml, change the commit step's git add to:
 
 yaml
-name: Profile Strip
-on:
-  schedule:
-    - cron: "15 */6 * * *"
-  workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: profile-strip
-  cancel-in-progress: true
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build profile strip
-        run: node scripts/build-profile-strip.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USERNAME: Arjun07707
-          COUNTER_URL: ${{ vars.COUNTER_URL }}   # Route B only
-      - name: Commit
-        run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add assets/profile-strip.svg
-          git diff --cached --quiet || git commit -m "chore: update profile strip [skip ci]"
-          git pull --rebase
-          git push
+          git add assets/badge-views.svg assets/badge-followers.svg assets/badge-status.svg
 
-Every 6 hours keeps status changes fresh, and the unchanged-file check avoids commit noise. git pull --rebase handles collisions with your other jobs, and [skip ci] keeps these commits from retriggering the snake workflow.
+If you ran the old version, also run git rm assets/profile-strip.svg once, so it doesn't linger. Schedule, permissions and the rest stay the same.
 
-Step 7: README block
+Step 6: README edits
 
-Run the workflow once first so the SVG exists, then paste this after the hero's divider and before About. Back up the README first.
+Run the workflow once first so the three SVGs exist.
 
+Remove the old Followers and Status block (<!-- PROFILE-STRIP:START --> to END) below the divider. Keep the Route B tracking pixel if you use one.
+Add this directly after the ⭐ … repo links row and before the "Full-Stack Developer" typing heading:
 html
-<!-- PROFILE-STRIP:START -->
-<div align="center">
-  <img src="./assets/profile-strip.svg" alt="Profile strip: followers, profile views and current GitHub status" width="100%">
-  <!-- Route B only: <img src="https://YOUR-WORKER/hit" width="1" height="1" alt=""> -->
-</div>
-<!-- PROFILE-STRIP:END -->
-Step 8: Test before shipping
-
-Add --sample and --test modes to the script.
-
-Case	Expected
-0 followers	Empty orbit, 0, and no crash
-1 follower	One star
-15 followers	12 stars plus +
-12,345 followers	12.3K
-Status null	Placeholder or STATUS_TEXT
-Status over 50 characters	Two lines, ellipsis
-Limited-availability status	Amber dot and footnote
-Counter unreachable	Views tile hidden, strip still builds
-
-Also run xmllint --noout, keep the file under about 40 KB, and check a contrast pass on every text pair (4.5:1 or better).
-
-Step 9: Verify
-[ ] The workflow runs green and commits only assets/profile-strip.svg
-[ ] The follower count matches your profile, and the status matches what you set on GitHub
-[ ] Alignment is clean: labels and numbers share baselines across tiles, with equal gaps
-[ ] Route B: the count rises when you reload your profile, or you've labelled it as approximate
-[ ] The strip loads on your live profile after a hard refresh (Ctrl+Shift+R), looks right on both GitHub light and dark pages, and holds up at phone width
-[ ] Hero, About and every other section are unchanged, and the README diff is only the new block
+<!-- PROFILE-BADGES:START -->
+<p align="center">
+  <img src="./assets/badge-views.svg" alt="Profile views" height="32">
+  <a href="https://github.com/Arjun07707?tab=followers"><img src="./assets/badge-followers.svg" alt="Followers" height="32"></a>
+  <img src="./assets/badge-status.svg" alt="Status" height="32">
+  <!-- tracking pixel for your own counter, if used: <img src="https://YOUR-WORKER/hit" width="1" height="1" alt=""> -->
+</p>
+<!-- PROFILE-BADGES:END -->
+Use height only, so each badge scales by its own aspect ratio.
+If the star row and typing heading sit inside one centered <div>, put this block inside the same div, so alignment is unchanged.
+Delete the <img> for any badge you're skipping.
+Step 7: Verify
+[ ] The workflow runs green and commits only the badge SVGs
+[ ] The badges sit in a row, centred, directly under the star line, with the typing heading right after them
+[ ] The old Followers and Status cards are gone, and the hero, buttons, divider and later sections are unchanged
+[ ] Followers matches your profile, and status matches what you set on GitHub
+[ ] Views loads and rises when you reload (private window), or the badge is skipped
+[ ] All badge text is legible, with nothing clipped
+[ ] The row wraps cleanly onto two lines at phone width (use device emulation at 390px)
+[ ] It looks right on both the light and dark GitHub page themes
+[ ] Hard-refresh your profile (Ctrl+Shift+R) to get past image caching
 Risks
-Views accuracy (see above). If the counter doesn't hold up in testing, keep followers and status only.
-Small numbers: 1 follower and a short history are accurate, and they grow.
-Worker upkeep: Route B adds one external piece you now own. If it fails, the tile hides and the rest keeps working.
-Caching: GitHub may show the old image for a few minutes.
-Rollback: delete the README block and revert the commit.
+Status is public. The badge shows whatever status you have set, so keep it presentable.
+Views accuracy: see Step 1.
+Caching: GitHub may show old images for a few minutes.
+Rollback: restore the old README block and revert the script and workflow commits.
 Order and effort
-Set your GitHub status (2 min)
-Static strip with sample data (45 min)
-Data script, edge cases and tests (40 min)
-Animation (25 min)
-Workflow and README (15 min)
-Route B only: Worker and testing (60 min)
-
-One more thing from your screenshot: the heading reads "Full-Stack Develope". That's very likely the typing animation caught mid-word, so it needs no action unless it stays that way on a later look.
+Choose the views route (5 min)
+Static badges with sample values (40 min)
+Wire real data and the edge-case tests (30 min)
+Animation (20 min)
+Workflow edit and README swap (15 min)
