@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="208" viewBox="0 0 760 208" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">Contribution streak for Subhamita Adhikari</title>
-<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 6, 2026), and the longest daily streak (Nov 23, 2026 – Dec 6, 2026). Public data only.</desc>
+<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 8, 2026), and the longest daily streak (Nov 23, 2026 – Dec 8, 2026). Public data only.</desc>
 <defs>
   <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#05070D"/>
@@ -140,7 +140,7 @@
       <circle cx="143" cy="42" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 143 96;360 143 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="143" y="108" text-anchor="middle">91</text>
+        <text class="st-streak-number" x="143" y="108" text-anchor="middle">100</text>
         <text class="st-streak-label" x="143" y="168" text-anchor="middle">Total contributions</text>
         <text class="st-streak-range" x="143" y="192" text-anchor="middle">Nov 2025 – Present</text>
       </g>
@@ -162,9 +162,9 @@
       <circle cx="380" cy="44" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 380 96;360 380 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="380" y="108" text-anchor="middle">14</text>
+        <text class="st-streak-number" x="380" y="108" text-anchor="middle">16</text>
         <text class="st-streak-label" x="380" y="168" text-anchor="middle">Current streak</text>
-        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 6, 2026</text>
+        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 8, 2026</text>
       </g>
 
       <g opacity="1">
@@ -180,9 +180,9 @@
       <circle cx="617" cy="44" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 617 96;360 617 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="617" y="108" text-anchor="middle">14</text>
+        <text class="st-streak-number" x="617" y="108" text-anchor="middle">16</text>
         <text class="st-streak-label" x="617" y="168" text-anchor="middle">Longest streak</text>
-        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 6, 2026</text>
+        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 8, 2026</text>
       </g>
     </g>
     <rect x="0.5" y="0.5" width="759" height="207" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
