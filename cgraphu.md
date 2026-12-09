@@ -1,175 +1,152 @@
-Plan: Galaxy makeover of the Contribution Graph, with detailed statistics
+Plan: Static text, only the trend line animates, with cleaner alignment and larger type
 
-Your current card works: bars, smoothed trend, peak label and one summary line. This pass restyles it in your galaxy theme, adds a statistics panel, and enlarges the small text. All changes are in scripts/build-activity-graph.mjs, and the output stays assets/activity-graph.svg. The workflow, README block, streak card and every other section stay as they are. The graph's canvas gets taller, but the README image is width="100%", so nothing needs editing.
+You're right. In my last plan a single 12-second loop faded and replayed the whole card, text included. The fix is to make everything static and animate only the curved trend line.
 
-What your screenshot shows
-Observation	Fix
-The legend, axis ticks and date labels are small (about 11 to 12px) and dim	New type scale with a 14-unit floor, and brighter label colour (Step 3)
-The only statistics are one line: 94 contributions, 17 active days, best day 29	Four stat tiles plus an insights row (Step 2)
-The galaxy theme is faint: a few stars and a soft corner glow	Nebula area, glowing star-tipped bars, comet-trail head, supernova peak (Step 4)
-The y-axis tops out at 40 for a best day of 29, wasting space	Tighter headroom rule (Step 2)
-The legend says "Bars… Line…", which says nothing about meaning	Galaxy-worded legend (Step 4)
-Step 1: Audit and constants (10 min)
+Better approach: a comet on a line that never disappears
 
-Open the script and move layout, type and colour values into constants. Save the current SVG as a before copy.
+Your idea (animate only the curve) is the core of the plan. I'd change one detail: the line shouldn't redraw from nothing. Drawing it on and retracting it makes the chart blank for part of every loop, which is its own distraction. Instead:
 
-js
-const CANVAS = { w: 760, pad: 24 };
-const WINDOW_DAYS = 30;          // main chart and tiles
-const WEEKDAY_DAYS = 90;         // weekday pattern uses a longer window
-const SIGMA = 1.5;               // Gaussian trend, unchanged
-const TYPE = { eyebrow: 14, tileLabel: 14, tileValue: 30, tileSub: 14, tick: 14,
-               legend: 14, insight: 15, floor: 14 };
-const THEME = { bg1: '#05070D', bg2: '#0A0F1C', border: '#202C40', text: '#F5F7FF',
-                sub: '#9BA8BD', blue: '#5B9BFF', cyan: '#42D9FF', violet: '#9270FF' };
-Step 2: Layout (760×500, 4px grid)
-Zone	y range	Content
-Header	0 to 56	Eyebrow CONTRIBUTION GRAPH · LAST 30 DAYS left, date range Nov 10 – Dec 9 right
-Stat tiles	60 to 140	Four tiles, 166 wide, 12 gap
-Chart	156 to 372	Plot x 64 to 736, y 180 to 332, tick labels at y 358
-Legend	380	One line under the chart
-Insights	396 to 488	Weekday pattern (left) and highlights (right)
+The full trend line is always visible, static, from the first frame.
+A short bright comet glides along it, then rests, on a 12-second loop.
+Text, tiles, bars, peak marker, axes, nebula and stars are fully static, with no fades, slides or twinkle.
 
-Stat tiles
+The first frame is the finished card, so screenshots, link previews and apps that don't run SVG animation all look right.
 
-Contributions: total for the window, with a small triangle (drawn as a path) and % vs previous 30 days.
-Active days: 17 / 30, with 57% consistency beneath.
-Best day: the count, with its date beneath.
-Daily average: 3.1 per day, with 5.5 per active day beneath.
+Step 1: What your screenshot shows
 
-The streak card already shows streaks and the all-time total, so none of that is repeated here.
+Besides the animation, I found these alignment and legibility problems:
 
-Insights row
+Issue	Where
+X-axis dates are unevenly spaced (Nov 10, 17, 25, Dec 2, Today: gaps of 7, 8, 7 and 7 days), and Today runs to within about 5px of the card edge	Chart
+A star glint sits on top of the 30 tick label, and others float inside the plot	Chart
+The legend, WEEKDAY PATTERN heading and bars are packed together, and Most active: Thursday sits right on the card's bottom edge	Insights
+Weekday letters M T W T F S S are ambiguous (two T's, two S's)	Weekday panel
+Highlights are sentences with mixed colours and a ragged right edge	Highlights
+CONTRIBUTIONS nearly touches its tile edge, and small text is about 14 units	Tiles
+Step 2: Animation spec
 
-Weekday pattern (over WEEKDAY_DAYS): seven mini bars, Monday to Sunday, with the top day highlighted and a caption like Most active: Thursday. The label says 90 DAYS, because four of each weekday in 30 days is too small a sample to mean much.
-Highlights: best week (the highest 7-day sum with its dates), longest quiet stretch (the longest run of zero days inside the window), and last 30 vs previous 30 with both numbers.
-
-Chart rules
-
-yMax = round ceiling (1, 2, 5, 10 steps) of max(best × 1.2, 5), so the peak label fits without wasted space.
-Weekend columns get a barely-there lighter band, which makes the weekday panel readable at a glance.
-Zero-contribution days get a tiny dim dot on the baseline, so all 30 columns are visible.
-Trend line: Gaussian σ = 1.5 over the whole year, then sliced to the window. This is the fix you already have, and it doesn't change.
-Step 3: Statistics definitions
-
-All computed from the calendar you already fetch. Days follow GitHub's calendar dates (UTC), so contributions between midnight and 5:30 am IST count toward the previous day.
-
-Stat	Rule
-Total / active days	Sum of counts, and days with count above 0, in the last 30 days (today included)
-Consistency	active ÷ 30, rounded to a whole percent
-Best day	The max count, ties going to the most recent day
-Averages	total ÷ 30, and total ÷ active days
-Previous window	Days 31 to 60 back. Delta = (current − previous) ÷ previous. If previous is 0, show New activity instead of a percentage. If both are 0, show a dash.
-Best week	Max sum over any 7 consecutive days inside the window
-Quiet stretch	Longest run of consecutive zero days inside the window
-Weekday totals	Sum by Monday to Sunday over the last 90 days. If all are equal, caption reads Even across the week and nothing is highlighted.
-
-Honesty. Percentage swings are volatile with small counts, so tiles show absolute numbers first. Add a footnote if the previous window total is under 10.
-
-Step 4: Galaxy theme (prominent, text-safe)
-
-Layers, back to front:
-
-Base: #05070D to #0A0F1C gradient, border gradient from blue to violet at about 50% opacity.
-Nebula: large radial-gradient ellipses (blue, violet, cyan at 12 to 22%), placed behind the chart's lower area and the top corners. Nebula opacity directly behind text stays at 20% or lower.
-Stars: about 45 tiny seeded stars, plus 4 brighter ones with small glints, placed only outside text boxes (the script keeps an exclusion list).
-Constellation lines: a few faint lines near the card edges.
-Area under the trend: nebula gradient, blue at the line fading to violet-transparent at the baseline.
-Daily bars: thin columns in a blue-to-cyan gradient, each topped by a small glowing star dot. The best day gets a larger four-point glint.
-Trend line: the comet trail in cyan, with a bright head dot that travels along it.
-Peak: violet supernova marker with two orbit rings, one soft pulse, and the label Best · Nov 26 · 29. The label is clamped inside the plot, and it moves beside the marker if the peak is at the top.
-Weekday panel: bars as small stars on a baseline, with the top weekday in violet.
-
-Legend: Stars: contributions per day · Comet trail: smoothed trend.
-
-Cap: under about 150 decorative elements and under 80 KB total.
-
-Step 5: Type scale and contrast
-Role	Size	Weight	Colour
-Eyebrow	14, letter-spaced	600	#9BA8BD
-Tile label	14	600	#9BA8BD
-Tile value	30	700	#F5F7FF
-Tile sub-text	14	500	#9BA8BD
-Axis ticks	14	500	#9BA8BD
-Legend	14	500	#9BA8BD
-Insight text	15	500	#F5F7FF
-Peak label	14	600	violet-tinted #B8A2FF
-
-No text below 14 units or lighter than weight 500, and #68758A is never used for text. System fonts only, and no outlines. Delta colours are decorative (cyan up, soft amber down), and the triangle's direction carries the meaning. At 760 units wide the card renders slightly above 1:1 on desktop. On a 390px phone it scales to about 0.5, so the 30-unit numbers stay clear, and the 14-unit text is small but present.
-
-Step 6: Animation (12-second master loop)
-
-Everything shares one dur and repeatCount="indefinite", with keyTimes for each element. Text fades in, never slides, so it's readable the instant it appears.
-
-Phase	Share	Look
-Frame	0 to 5%	Card and nebula fade in
-Tiles	3 to 14%	Tiles fade up one after another
-Stars rise	6 to 26%	Bars grow from the baseline in a ripple, each igniting its star at the tip
-Comet draws	12 to 38%	Trend line draws left to right, with the head dot riding it, and the nebula fills in below
-Supernova	38 to 46%	Peak marker appears with one pulse
-Insights	30 to 48%	Weekday stars rise, highlight text fades in
-Hold	to 90%	Finished card (about 40% of the cycle shows the finished frame while it replays)
-Fade out	90 to 96%	Recede
-Idle	96 to 100%	A short beat
-
-Ambient motion: slow twinkle (three star groups), peak rings expanding once every 4 seconds, and a faint shimmer along the best day's glint.
+Delete the master loop (keyTimes, reach(), per-bar transforms, fades, twinkle CSS). Keep only this:
 
 xml
-<g transform="translate(px,py)">
-  <circle r="6" fill="#9270FF"/>
-  <circle r="6" fill="none" stroke="#9270FF">
-    <animate attributeName="r" values="6;26" dur="4s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values=".6;0" dur="4s" repeatCount="indefinite"/>
-  </circle>
+<path id="gr-line" d="…" pathLength="1" fill="none" stroke="#42D9FF"
+      stroke-width="2.5" stroke-linecap="round"/>
+
+<g id="gr-comet">
+  <!-- tail -->
+  <path d="…" pathLength="1" fill="none" stroke="#9FEBFF" stroke-opacity=".55"
+        stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.16 2">
+    <animate attributeName="stroke-dashoffset" dur="12s" repeatCount="indefinite"
+      values="0.16;-1.02;-1.02" keyTimes="0;.58;1"/>
+  </path>
+  <!-- head -->
+  <path d="…" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="4.5"
+        stroke-linecap="round" stroke-dasharray="0.004 2">
+    <animate attributeName="stroke-dashoffset" dur="12s" repeatCount="indefinite"
+      values="0.004;-1.176;-1.176" keyTimes="0;.58;1"/>
+  </path>
 </g>
+Timing: about 7 seconds of travel, then 5 seconds of rest.
+Alignment of head and tail: the head's offset is the tail's minus 0.156 (the tail length minus the head length), so the head leads the tail at every moment. The d is the same trend path in all three.
+No flashing: the comet is a gentle brightening over a line that's already visible.
+Kill switch: a COMET constant. Set it to false and the card is fully static.
 
-Numbers fade in and can't count up without scripting. A README image can't wait until you scroll to it, so the loop replays and you'll catch the rise within seconds of arriving. SVG animation ignores the reduced-motion setting, so speeds stay gentle, and the hold frame is a complete card for viewers that don't run the animation. I haven't tested this in browsers, so Step 8 covers it.
+Reduced motion: SVG animation ignores that setting, so the comet stays slow and subtle.
 
-Step 7: Script changes
-Data: reuse the existing GraphQL calendar. It covers the last year, so the previous window and 90-day weekday data are already there, with no extra calls.
-Functions: add windowStats(), previousWindow(), bestWeek(), quietStretch() and weekdayTotals(), and replace drawChart() with the layered drawing above.
-Failure: if the API call fails, exit without writing, so the last good SVG stays live.
-Checks (reuse what you built for the stats cards):
-A fit check that fails the run if any text overflows its box or overlaps another.
-A contrast check (4.5:1 for small text).
-xmllint --noout, and a size check under 80 KB.
-Step 8: Tests
+Step 3: Layout grid (canvas 760×560, 4px grid, 24px padding)
+Zone	y range	Spec
+Header	0 to 56	Eyebrow at x=24, baseline 36. Date range right-aligned at x=736, baseline 36
+Tiles	56 to 144	Four tiles, 169 wide, 12 gap, at x = 24, 205, 386, 567. Label baseline 80, value 114, sub-text 136
+Chart headroom	168 to 200	Peak label at baseline about 192, centred on the marker and clamped inside x 72 to 736
+Plot	x 72 to 736, y 200 to 336	Gridlines, bars, trend
+Y ticks	x=60, right-aligned	Baseline at gridline + 5
+X labels	baseline 364	Placed every 7 days counting back from today: Nov 11, Nov 18, Nov 25, Dec 2, Today. The last label is end-anchored at x=736
+Legend	baseline 396, x=24	One line, 15 units
+Divider	y=412	Hairline #202C40
+Insights	412 to 560	Both headings at baseline 438, last rows share baseline 536
 
-Add --sample and --test modes with fixtures.
+Weekday panel (x 24 to 348)
 
+Heading WEEKDAY PATTERN · 90 DAYS at baseline 438.
+Caption Most active: Thursday at baseline 464 (16 units, white), directly under the heading, not at the bottom.
+Bars on a baseline at y=514, maximum height 36, in seven equal columns. Labels are Mon Tue Wed Thu Fri Sat Sun at baseline 536, and the top day is violet.
+
+Highlights panel (x 388 to 736)
+Turn the sentences into an aligned table, with labels left in #9BA8BD and values right-aligned at x=736 in white bold:
+
+Label	Value
+Best week	65 · Nov 24–30
+Longest quiet stretch	9 days
+Last 30 vs previous 30	96 vs 0
+
+Rows sit at baselines 472, 504, 536, with hairlines between them. Numbers use font-variant-numeric: tabular-nums.
+
+Tile text: rename the first tile label from CONTRIBUTIONS to TOTAL, which fits comfortably at the new size. Shorten sub-texts so they fit: 5.3 / active day, 60% consistency, New activity.
+
+Step 4: Type scale
+
+Nothing is below 14 units, and every text colour is #9BA8BD or brighter, never #68758A.
+
+Role	Now	New	Weight	Colour
+Eyebrow and date range	14	15	600	#9BA8BD
+Tile label	14	14, caps, 0.8 spacing	600	#9BA8BD
+Tile value	30	32	700	#F5F7FF
+Tile sub-text	14	15	500	#9BA8BD
+Axis ticks and dates	14	15	500	#9BA8BD
+Legend	14	15	500	#9BA8BD
+Peak label	14	15	600	#B8A2FF
+Insight headings	14	14, caps	600	#9BA8BD
+Insight rows	15	15 label / 16 value	500 / 700	#9BA8BD / #F5F7FF
+
+System fonts only, no outlines on text. At 760 units wide, the card renders about 9% larger than 1:1 on desktop. On a 390px phone it scales to about 0.5, so the 32-unit numbers stay clear and the 14 to 15 unit text is small but present.
+
+Step 5: Galaxy theme, calmer
+Keep the base gradient, border gradient, nebula and bar and area gradients.
+Remove star dots and glints from inside the plot, and from behind any text box. Stars may appear only in the card margins and the band between sections, and the script's exclusion list enforces it.
+Keep the peak's violet marker with its two rings, now static.
+Nebula opacity directly behind text stays at 20% or lower.
+Step 6: Script changes
+Remove: all fades, the master loop and its timing code, per-bar animation, and any twinkle @keyframes.
+Add: the comet group and COMET flag.
+Rebuild layout from the grid above as constants. Compute x labels backward from today.
+Add guards that fail the build:
+Animation guard: the SVG may contain exactly two <animate elements (tail and head), both inside #gr-comet, and no @keyframes. This stops any future change from animating text.
+Fit and overlap: estimate text widths (chars × size × 0.55), and fail if any text overflows its container, leaves the 24 to 736 range, or overlaps another text box.
+Decor guard: no star or glint inside any text box or the plot.
+Alignment: tile baselines match across tiles, and the last rows in both insight panels share baseline 536.
+Contrast at 4.5:1 minimum, xmllint --noout, and file size under 80 KB.
+Keep --sample and --test modes.
+Step 7: Tests
 Case	Expected
-All zeros	0 tiles, flat baseline, No contributions in this window, no weekday highlight
-One active day	Best day = that day, quiet stretch counted correctly
-Tie for best day	The most recent is shown
-Previous window is 0	New activity, no division by zero
-Every day active	Quiet stretch 0, consistency 100%
-Best day at yMax	Peak label moves beside the marker
-Equal weekday totals	Even across the week
-Cross-check	Window total is at most the all-time total on the streak card (yours: 94 against 100)
+All zeros	Flat baseline, 0 tiles, comet runs along the flat line or is skipped
+Single active day	Layout holds, with the peak label clamped inside the plot
+Best day at the right edge	Peak label stays within x 72 to 736
+Long previous-window text (New activity)	Fits its tile
+Top weekday tie	Tied days highlighted, or Even across the week if all are equal
+Dates	X labels are exactly 7 days apart, ending in Today
 
 Then compare before and after in a browser at 1000px, 700px and 390px, on GitHub's light and dark page themes.
 
-Step 9: Ship and verify
-Commit the script change.
-Run Activity Graph from the Actions tab (workflow_dispatch). The existing steps commit the new SVG.
+Step 8: Ship and verify
+Commit the script change and run Activity Graph from the Actions tab. The existing steps commit the new SVG.
 Hard-refresh your profile (Ctrl+Shift+R). GitHub may cache the old image for a few minutes.
-To roll back, revert the commit and rerun the workflow.
-[ ] Tiles, chart and insights are aligned, with equal gaps and shared baselines
-[ ] Every number matches your calendar (spot-check three dates)
-[ ] The galaxy theme is clearly visible, and nothing decorative sits behind text
-[ ] Peak label is inside the plot, and the trend still has no shelf or lag
-[ ] The animation plays and then holds, with nothing flashing
-[ ] Phone width is readable
-[ ] README diff is empty
-Risks
-Small sample: 30 days of data is thin, so percentage changes jump. Absolute numbers lead, and the weekday panel uses 90 days.
-Height: the card grows from about 320 to 500 units. If you'd rather keep it shorter, drop the highlights panel and keep the tiles and weekday strip.
-SMIL support: some mobile apps may show a still frame, so the hold frame has to look complete.
-Window labels: this card covers 30 days, while the streak card covers all time. Each card labels its window.
+To roll back, revert the commit and rerun the workflow. The README doesn't change.
+
+Checklist:
+
+[ ] Screen-record 30 seconds: text, tiles, bars, axes and the peak never change opacity or position, and only the comet moves
+[ ] The trend line is visible in full at every moment
+[ ] Text is aligned as specified: tile baselines, right-aligned numbers, and Today fully inside the card
+[ ] Weekday labels read Mon to Sun, and the caption sits under its heading
+[ ] Numbers match your calendar (spot-check three dates)
+[ ] The card reads correctly on light and dark GitHub pages
+[ ] The README diff is empty
+Tuning
+If you see	Change
+Comet still draws attention	Lengthen the loop to 20s, or set COMET false
+Text still too small on desktop	Canvas width 700 (about 9% larger), and shorten tile sub-texts further
+Chart feels bare without the stars	Add a few more in the margins only
 Effort
-Audit and constants (10 min)
-Statistics functions and tests (45 min)
-Layout and type scale (45 min)
-Galaxy layers (60 min)
-Animation (40 min)
-Checks and cross-width testing (30 min)
+Remove animation, add comet (20 min)
+Layout grid and highlights table (50 min)
+Type scale and guards (40 min)
+Tests and cross-width check (30 min)
