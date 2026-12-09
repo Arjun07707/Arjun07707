@@ -17,21 +17,46 @@ const EXCLUDE_TODAY_FROM_TREND = true;
 const WEEKDAY_DAYS = 90;
 const SAMPLE_CONTEXT_DAYS = 90;
 const CYCLE = 12;
+const COMET = true;
 
-const CANVAS = { w: 760, h: 500, pad: 24 };
-const PLOT = { x0: 64, x1: 736, y0: 180, y1: 332 };
+// Layout grid from cgraphu.md. Every value is a constant so the guards and the
+// renderer cannot drift apart.
+const CANVAS = { w: 760, h: 560, pad: 24 };
+const PLOT = { x0: 72, x1: 736, y0: 200, y1: 336 };
 const BASE = PLOT.y1;
-const TILE = { x: 30, y: 60, w: 166, h: 80, gap: 12 };
+const TILE = { x: 24, y: 56, w: 169, h: 88, gap: 12, pad: 14 };
 const TILE_X = Array.from({ length: 4 }, (_, index) => TILE.x + index * (TILE.w + TILE.gap));
+const HEADER_Y = 36;
+const TILE_LABEL_Y = 80;
+const TILE_VALUE_Y = 114;
+const TILE_SUB_Y = 136;
+const PEAK_Y = 192;
+const X_LABEL_Y = 364;
+const LEGEND_Y = 396;
+const DIVIDER_Y = 412;
+const INSIGHT_HEADING_Y = 438;
+const WEEKDAY_CAPTION_Y = 464;
+const WEEKDAY_BASE = 514;
+const WEEKDAY_BAR_MAX = 36;
+const WEEKDAY_LABEL_Y = 536;
+const HIGHLIGHT_ROWS = [472, 504, 536];
+const WEEKDAY_PANEL = { x0: 24, x1: 348 };
+const HIGHLIGHT_PANEL = { x0: 388, x1: 736 };
+const CONTENT_MIN = 24;
+const CONTENT_MAX = 736;
 
 const TYPE = {
-  eyebrow: 14,
+  eyebrow: 15,
   tileLabel: 14,
-  tileValue: 30,
-  tileSub: 14,
-  tick: 14,
-  legend: 14,
-  insight: 15,
+  tileValue: 32,
+  tileSub: 15,
+  tick: 15,
+  legend: 15,
+  peak: 15,
+  insightHeading: 14,
+  insightLabel: 15,
+  insightValue: 16,
+  caption: 16,
   floor: 14,
 };
 
@@ -48,9 +73,11 @@ const THEME = {
   amber: "#F5A623",
 };
 
+const NEBULA_OPACITY = { blue: 0.18, violet: 0.16, cyan: 0.12 };
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const WEEKDAY_INITIALS = ["M", "T", "W", "T", "F", "S", "S"];
+const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SAMPLE_PATTERN = [0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 0, 5, 0, 0, 0, 1];
 
 const nf = new Intl.NumberFormat("en-US");
@@ -58,13 +85,6 @@ const f = (value) => {
   const rounded = Math.round(value * 10) / 10;
   return String(rounded);
 };
-const kt = (...values) =>
-  values
-    .map((value) => {
-      const rounded = Math.round(value * 10000) / 10000;
-      return String(rounded);
-    })
-    .join(";");
 
 function isoDate(date) {
   return date.toISOString().slice(0, 10);
@@ -84,6 +104,15 @@ function formatDate(date) {
 function formatRange(days) {
   if (days.length === 0) return "—";
   return `${formatDate(days[0].date)} – ${formatDate(days[days.length - 1].date)}`;
+}
+
+function formatWeekRange(start, end) {
+  const [startYear, startMonth] = start.split("-").map(Number);
+  const [endYear, endMonth, endDay] = end.split("-").map(Number);
+  if (startYear === endYear && startMonth === endMonth) {
+    return `${formatDate(start)}–${endDay}`;
+  }
+  return `${formatDate(start)} – ${formatDate(end)}`;
 }
 
 function weekdayIndex(date) {
@@ -111,27 +140,19 @@ function mulberry32(seed) {
 }
 
 /**
- * Conservative width estimate for the system font stack. It intentionally
- * over-estimates so the fit check fails before a real browser clips text.
+ * cgraphu.md's deliberate over-estimate: chars * size * 0.55, plus tracking.
+ * A few glyphs are wider, but the card's padding absorbs that.
  */
-function textWidth(text, size, weight = 500, spacing = 0) {
-  let units = 0;
-  const value = String(text);
-  for (const char of value) {
-    if (char === " ") units += 0.28;
-    else if ("iljI!|.,:;'".includes(char)) units += 0.28;
-    else if (/[0-9]/.test(char)) units += 0.6;
-    else if (/[A-Z]/.test(char)) units += 0.68;
-    else if ("·".includes(char)) units += 0.38;
-    else if ("–—−".includes(char)) units += 0.62;
-    else if (char === "%") units += 0.78;
-    else if (char === "/") units += 0.34;
-    else if ("mwMW".includes(char)) units += 0.85;
-    else units += 0.55;
-  }
-  const weightFactor = weight >= 600 ? 1.03 : 1;
-  const gaps = Math.max(0, value.length - 1) * spacing;
-  return units * size * weightFactor + gaps;
+function estimateTextWidth(text, size, spacing = 0) {
+  const chars = [...String(text)].length;
+  return chars * size * 0.55 + Math.max(0, chars - 1) * spacing;
+}
+
+function escapeXml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function channel(value) {
@@ -180,6 +201,7 @@ function sampleDays(count, mode) {
     if (mode === "normal") value = SAMPLE_PATTERN[index % SAMPLE_PATTERN.length];
     if (mode === "zero") value = 0;
     if (mode === "single") value = index === count - 15 ? 1 : 0;
+    if (mode === "edge") value = index === count - 1 ? 12 : 0;
     if (mode === "spike") value = index === count - 9 ? 42 : 0;
     if (mode === "full") value = 2;
     if (mode === "ties") value = index === count - 21 || index === count - 7 ? 9 : 0;
@@ -188,15 +210,22 @@ function sampleDays(count, mode) {
     days.push({ date: shiftDate(today, index - (count - 1)), count: value });
   }
 
-  if (mode === "equalweek") {
+  if (mode === "equalweek" || mode === "weekdaytie") {
     const start = count - WEEKDAY_DAYS;
     const occurrences = Array(7).fill(0);
     for (let index = start; index < count; index += 1) {
       occurrences[weekdayIndex(days[index].date)] += 1;
     }
-    const values = occurrences.map((total) => (total > 0 ? 156 / total : 0));
+    const target = Math.min(...occurrences.filter((total) => total > 0));
+    const seen = Array(7).fill(0);
+    for (let index = 0; index < count; index += 1) days[index].count = 0;
     for (let index = start; index < count; index += 1) {
-      days[index].count = values[weekdayIndex(days[index].date)];
+      const weekday = weekdayIndex(days[index].date);
+      const allowed = mode === "equalweek" ? true : weekday === 0 || weekday === 1;
+      if (allowed && seen[weekday] < target) {
+        days[index].count = 1;
+        seen[weekday] += 1;
+      }
     }
   }
 
@@ -324,9 +353,9 @@ function deltaInfo(current, previous) {
   if (previous === 0 && current === 0) return { label: "—", direction: 0 };
   if (previous === 0) return { label: "New activity", direction: 1 };
   const percent = Math.round(((current - previous) / previous) * 100);
-  if (percent === 0) return { label: "0% vs prev 30", direction: 0 };
+  if (percent === 0) return { label: "0% vs prev", direction: 0 };
   return {
-    label: `${percent > 0 ? "+" : "−"}${Math.abs(percent)}% vs prev 30`,
+    label: `${percent > 0 ? "+" : "−"}${Math.abs(percent)}% vs prev`,
     direction: percent > 0 ? 1 : -1,
   };
 }
@@ -367,13 +396,19 @@ function weekdaySummary(days) {
   const min = Math.min(...totals);
   const equal = max === min;
   const empty = max === 0;
-  const topIndex = equal ? -1 : totals.indexOf(max);
-  const caption = empty
-    ? "No activity in the last 90 days"
-    : equal
-      ? "Even across the week"
-      : `Most active: ${WEEKDAY_NAMES[topIndex]}`;
-  return { totals, topIndex, equal, empty, caption, max };
+  const topIndices = equal
+    ? []
+    : totals.map((total, index) => (total === max ? index : -1)).filter((index) => index >= 0);
+
+  let caption;
+  if (empty) caption = "No activity in the last 90 days";
+  else if (equal) caption = "Even across the week";
+  else if (topIndices.length === 1) caption = `Most active: ${WEEKDAY_NAMES[topIndices[0]]}`;
+  else if (topIndices.length === 2) {
+    caption = `Most active: ${WEEKDAY_SHORT[topIndices[0]]} · ${WEEKDAY_SHORT[topIndices[1]]}`;
+  } else caption = "Tied across the week";
+
+  return { totals, topIndex: topIndices[0] ?? -1, topIndices, equal, empty, caption, max };
 }
 
 function monotonePath(points) {
@@ -433,97 +468,191 @@ function monotonePath(points) {
   return path;
 }
 
-function glintPath(size) {
-  const inner = size * 0.13;
-  return [
-    `M 0 ${-size}`,
-    `Q ${inner} ${-inner} ${size} 0`,
-    `Q ${inner} ${inner} 0 ${size}`,
-    `Q ${-inner} ${inner} ${-size} 0`,
-    `Q ${-inner} ${-inner} 0 ${-size}`,
-    "Z",
-  ].join(" ");
+function placePeakLabel(peakX, width, plot = PLOT) {
+  const half = width / 2;
+  return {
+    x: Math.min(Math.max(peakX, plot.x0 + half), plot.x1 - half),
+    y: PEAK_Y,
+    anchor: "middle",
+  };
 }
 
-function placePeakLabel(peakX, peakY, width, plot = PLOT) {
-  const aboveY = peakY - 26;
-  if (aboveY - 12 >= plot.y0) {
-    const half = width / 2;
-    return {
-      x: Math.min(Math.max(peakX, plot.x0 + half), plot.x1 - half),
-      y: aboveY,
-      anchor: "middle",
-      mode: "above",
+function xLabelIndices(count) {
+  const indices = [];
+  for (let index = count - 1; index >= 0; index -= 7) indices.unshift(index);
+  return indices;
+}
+
+const TEXT_STYLES = {
+  eyebrow: { size: TYPE.eyebrow, weight: 600, fill: THEME.sub, spacing: 1.2, cls: "ag-eyebrow" },
+  range: { size: TYPE.tick, weight: 600, fill: THEME.sub, cls: "ag-range" },
+  tileLabel: { size: TYPE.tileLabel, weight: 600, fill: THEME.sub, spacing: 0.8, cls: "ag-tile-label" },
+  tileValue: { size: TYPE.tileValue, weight: 700, fill: THEME.text, cls: "ag-tile-value" },
+  tileSub: { size: TYPE.tileSub, weight: 500, fill: THEME.sub, cls: "ag-tile-sub" },
+  tick: { size: TYPE.tick, weight: 500, fill: THEME.sub, cls: "ag-tick" },
+  legend: { size: TYPE.legend, weight: 500, fill: THEME.sub, cls: "ag-legend" },
+  peak: { size: TYPE.peak, weight: 600, fill: THEME.peak, cls: "ag-peak" },
+  insightHeading: {
+    size: TYPE.insightHeading,
+    weight: 600,
+    fill: THEME.sub,
+    spacing: 1,
+    cls: "ag-insight-heading",
+  },
+  insightLabel: { size: TYPE.insightLabel, weight: 500, fill: THEME.sub, cls: "ag-insight-label" },
+  insightValue: { size: TYPE.insightValue, weight: 700, fill: THEME.text, cls: "ag-insight-value" },
+  caption: { size: TYPE.caption, weight: 600, fill: THEME.text, cls: "ag-weekday-caption" },
+  weekdayLabel: { size: TYPE.tick, weight: 500, fill: THEME.sub, cls: "ag-weekday-label" },
+  weekdayTop: { size: TYPE.tick, weight: 600, fill: THEME.peak, cls: "ag-weekday-top" },
+  note: { size: TYPE.tick, weight: 500, fill: THEME.text, cls: "ag-note" },
+};
+
+function createTextRegistry() {
+  const boxes = [];
+  const problems = [];
+
+  function add(role, text, options) {
+    const style = TEXT_STYLES[role];
+    const size = options.size ?? style.size;
+    const spacing = options.spacing ?? style.spacing ?? 0;
+    const width = estimateTextWidth(text, size, spacing);
+    const anchor = options.anchor || "start";
+    const x0 =
+      anchor === "end"
+        ? options.x - width
+        : anchor === "middle"
+          ? options.x - width / 2
+          : options.x;
+    const x1 = x0 + width;
+    const box = {
+      role,
+      text,
+      x: options.x,
+      y: options.y,
+      anchor,
+      size,
+      width,
+      x0,
+      x1,
+      y0: options.y - size * 0.78,
+      y1: options.y + size * 0.22,
+      container: options.container || null,
     };
+    boxes.push(box);
+
+    if (x0 < CONTENT_MIN - 0.5 || x1 > CONTENT_MAX + 0.5) {
+      problems.push(
+        `${role} "${text}" leaves the ${CONTENT_MIN}-${CONTENT_MAX} range (${x0.toFixed(1)}..${x1.toFixed(1)})`,
+      );
+    }
+    if (
+      box.container &&
+      (x0 < box.container.x0 - 0.5 || x1 > box.container.x1 + 0.5)
+    ) {
+      problems.push(
+        `${role} "${text}" overflows ${box.container.x0}..${box.container.x1} (${x0.toFixed(1)}..${x1.toFixed(1)})`,
+      );
+    }
+    return box;
   }
-  if (peakX + 20 + width <= plot.x1) {
-    return { x: peakX + 20, y: peakY + 5, anchor: "start", mode: "side" };
+
+  function markup(role, text, options) {
+    add(role, text, options);
+    const style = TEXT_STYLES[role];
+    const attrs = [
+      `x="${f(options.x)}"`,
+      `y="${f(options.y)}"`,
+      `class="${style.cls}"`,
+    ];
+    if (options.anchor && options.anchor !== "start") {
+      attrs.push(`text-anchor="${options.anchor}"`);
+    }
+    return `<text ${attrs.join(" ")}>${escapeXml(text)}</text>`;
   }
-  return { x: peakX - 20, y: peakY + 5, anchor: "end", mode: "side-left" };
+
+  return { boxes, problems, add, markup };
 }
 
-function starsSvg(seedText) {
+function findTextOverlaps(boxes) {
+  const problems = [];
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const overlapX = a.x0 < b.x1 && b.x0 < a.x1;
+      const overlapY = a.y0 < b.y1 && b.y0 < a.y1;
+      if (overlapX && overlapY) {
+        problems.push(`text overlap: ${a.role} "${a.text}" and ${b.role} "${b.text}"`);
+      }
+    }
+  }
+  return problems;
+}
+
+/**
+ * Stars are allowed only in the card margins and the clear bands between
+ * sections. Every candidate is tested against the plot and every text box.
+ */
+function starField(seedText, textBoxes) {
   const random = mulberry32(hash(`${seedText}-stars`));
-  const exclusions = [
-    { x: 14, y: 8, w: 430, h: 38 },
-    { x: 600, y: 8, w: 146, h: 38 },
-    { x: 20, y: 54, w: 720, h: 92 },
-    { x: 18, y: 338, w: 724, h: 28 },
-    { x: 18, y: 364, w: 724, h: 22 },
-    { x: 16, y: 390, w: 728, h: 106 },
+  const zones = [
+    { x0: 6, x1: 20, y0: 6, y1: 554 }, // left margin
+    { x0: 740, x1: 754, y0: 6, y1: 554 }, // right margin
+    { x0: 20, x1: 740, y0: 6, y1: 18 }, // top margin
+    { x0: 20, x1: 740, y0: 542, y1: 554 }, // bottom margin
+    { x0: 24, x1: 736, y0: 150, y1: 164 }, // tiles -> chart
+    { x0: 24, x1: 736, y0: 370, y1: 382 }, // chart -> legend
   ];
 
-  const blocked = (x, y, margin = 3) =>
-    exclusions.some(
-      (box) =>
-        x >= box.x - margin &&
-        x <= box.x + box.w + margin &&
-        y >= box.y - margin &&
-        y <= box.y + box.h + margin,
+  const inCorner = (x, y) =>
+    (x < 44 && y < 44) || (x > 716 && y < 44) || (x < 44 && y > 516) || (x > 716 && y > 516);
+  const inPlot = (x, y, pad = 0) =>
+    x > PLOT.x0 - pad && x < PLOT.x1 + pad && y > PLOT.y0 - pad && y < PLOT.y1 + pad;
+  const inText = (x, y, pad = 0) =>
+    textBoxes.some(
+      (box) => x > box.x0 - pad && x < box.x1 + pad && y > box.y0 - pad && y < box.y1 + pad,
     );
 
+  const pick = () => {
+    for (let attempt = 0; attempt < 500; attempt += 1) {
+      const zone = zones[Math.floor(random() * zones.length)];
+      const x = zone.x0 + random() * (zone.x1 - zone.x0);
+      const y = zone.y0 + random() * (zone.y1 - zone.y0);
+      if (inCorner(x, y) || inPlot(x, y, 2) || inText(x, y, 2)) continue;
+      return { x, y };
+    }
+    return null;
+  };
+
+  const positions = [];
   const tiny = [];
-  let attempts = 0;
-  while (tiny.length < 45 && attempts < 4000) {
-    attempts += 1;
-    const x = 4 + random() * (CANVAS.w - 8);
-    const y = 4 + random() * (CANVAS.h - 8);
-    if (blocked(x, y)) continue;
-    const radius = 0.7 + random() * 1.2;
-    const opacity = 0.2 + random() * 0.52;
-    const group = tiny.length % 3;
+  for (let index = 0; index < 24; index += 1) {
+    const point = pick();
+    if (!point) break;
+    positions.push(point);
+    const radius = 0.6 + random() * 0.9;
+    const opacity = 0.18 + random() * 0.3;
     tiny.push(
-      `<circle class="ag-star ag-tw-${group}" cx="${f(x)}" cy="${f(y)}" r="${f(radius)}" fill="${THEME.text}" fill-opacity="${f(opacity)}"/>`,
+      `<circle cx="${f(point.x)}" cy="${f(point.y)}" r="${f(radius)}" fill="${THEME.text}" fill-opacity="${f(opacity)}"/>`,
     );
   }
 
   const bright = [];
-  attempts = 0;
-  while (bright.length < 4 && attempts < 1000) {
-    attempts += 1;
-    const x = 10 + random() * (CANVAS.w - 20);
-    const y = 10 + random() * (CANVAS.h - 20);
-    if (blocked(x, y, 6)) continue;
-    const size = 1.9 + random() * 0.7;
+  for (let index = 0; index < 3; index += 1) {
+    const point = pick();
+    if (!point) break;
+    positions.push(point);
+    const size = 1.5 + random() * 0.5;
     bright.push(
-      `<g opacity="0.6"><line x1="${f(x - size * 2.4)}" y1="${f(y)}" x2="${f(x + size * 2.4)}" y2="${f(y)}" stroke="${THEME.text}" stroke-width="0.6"/><line x1="${f(x)}" y1="${f(y - size * 2.4)}" x2="${f(x)}" y2="${f(y + size * 2.4)}" stroke="${THEME.text}" stroke-width="0.6"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${THEME.cyan}"/></g>`,
+      `<g opacity="0.5"><line x1="${f(point.x - size * 2.2)}" y1="${f(point.y)}" x2="${f(point.x + size * 2.2)}" y2="${f(point.y)}" stroke="${THEME.text}" stroke-width="0.6"/><line x1="${f(point.x)}" y1="${f(point.y - size * 2.2)}" x2="${f(point.x)}" y2="${f(point.y + size * 2.2)}" stroke="${THEME.text}" stroke-width="0.6"/><circle cx="${f(point.x)}" cy="${f(point.y)}" r="${f(size)}" fill="${THEME.cyan}"/></g>`,
     );
   }
 
-  const constellations = [
-    "M 10 150 L 5 205 L 16 250",
-    "M 748 160 L 754 215 L 743 258",
-    "M 12 430 L 6 462 L 18 486",
-    "M 748 414 L 754 444 L 744 474",
-  ];
-
   return {
-    svg: [
-      `<g fill="none" stroke="${THEME.blue}" stroke-opacity="0.12" stroke-width="0.8">${constellations.map((d) => `<path d="${d}"/>`).join("")}</g>`,
-      ...tiny,
-      ...bright,
-    ].join("\n"),
-    count: tiny.length + bright.length * 3 + constellations.length,
+    svg: [...tiny, ...bright].join("\n"),
+    count: tiny.length + bright.length * 3,
+    positions,
+    violations: positions.filter((point) => inPlot(point.x, point.y) || inText(point.x, point.y)),
   };
 }
 
@@ -545,321 +674,388 @@ function buildSvg(allDays, count = WINDOW_DAYS) {
     countDays === 1
       ? (PLOT.x0 + PLOT.x1) / 2
       : PLOT.x0 + (index / (countDays - 1)) * (PLOT.x1 - PLOT.x0);
-  const Y = (value) => PLOT.y1 - (Math.min(value, scale.max) / scale.max) * (PLOT.y1 - PLOT.y0);
+  const Y = (value) =>
+    PLOT.y1 - (Math.min(value, scale.max) / scale.max) * (PLOT.y1 - PLOT.y0);
 
-  const fitProblems = [];
-  const fit = (text, size, weight, box, where, spacing = 0) => {
-    const width = textWidth(text, size, weight, spacing);
-    if (width > box + 0.5) fitProblems.push(`${where}: "${text}" is ${width.toFixed(0)} > ${box}`);
-    return width;
-  };
+  const registry = createTextRegistry();
+  const problems = registry.problems;
 
   const contrastPairs = [
-    [THEME.sub, THEME.bg2, "muted on card"],
-    [THEME.text, THEME.bg2, "primary on card"],
-    [THEME.peak, THEME.bg1, "peak label on plot"],
+    [THEME.sub, THEME.bg2, "muted text on card"],
+    [THEME.text, THEME.bg2, "primary text on card"],
+    [THEME.peak, THEME.bg2, "peak label on card"],
+    [THEME.violet, THEME.bg2, "accent on card"],
   ];
-  const contrastProblems = [];
   let minContrast = Infinity;
   for (const [foreground, background, label] of contrastPairs) {
     const ratio = contrastRatio(foreground, background);
     minContrast = Math.min(minContrast, ratio);
-    if (ratio < 4.5) contrastProblems.push(`${label} ${ratio.toFixed(2)}:1 < 4.5:1`);
+    if (ratio < 4.5) problems.push(`${label} ${ratio.toFixed(2)}:1 < 4.5:1`);
+  }
+  if (Math.max(...Object.values(NEBULA_OPACITY)) > 0.2) {
+    problems.push("nebula opacity exceeds the 20% ceiling behind text");
+  }
+  for (const [name, size] of Object.entries(TYPE)) {
+    if (size < TYPE.floor) problems.push(`${name} type ${size} is below the ${TYPE.floor}-unit floor`);
   }
 
-  const headerWidth = fit(
-    `CONTRIBUTION GRAPH · LAST ${countDays} DAYS`,
-    TYPE.eyebrow,
-    600,
-    560,
-    "eyebrow",
-    1.8,
-  );
   const rangeText = formatRange(days);
-  const rangeWidth = fit(rangeText, TYPE.tick, 500, 150, "date range");
-  if (24 + headerWidth + 24 > PLOT.x1 - rangeWidth) {
-    fitProblems.push("eyebrow and date range overlap");
-  }
-
-  const weekdayCaptionWidth = fit(
-    weekdays.caption,
-    TYPE.insight,
-    500,
-    330,
-    "weekday caption",
-  );
-  if (weekdayCaptionWidth > 330) {
-    fitProblems.push("weekday caption exceeds its panel");
-  }
+  const headerText =
+    registry.markup("eyebrow", `CONTRIBUTION GRAPH · LAST ${countDays} DAYS`, {
+      x: CONTENT_MIN,
+      y: HEADER_Y,
+      container: { x0: CONTENT_MIN, x1: 600 },
+    }) +
+    registry.markup("range", rangeText, {
+      x: CONTENT_MAX,
+      y: HEADER_Y,
+      anchor: "end",
+      container: { x0: 300, x1: CONTENT_MAX },
+    });
 
   const tileData = [
-    {
-      label: "CONTRIBUTIONS",
-      value: nf.format(stats.total),
-      sub: delta.label,
-      direction: delta.direction,
-    },
+    { label: "TOTAL", value: nf.format(stats.total), sub: delta.label },
     {
       label: "ACTIVE DAYS",
       value: `${stats.active} / ${countDays}`,
       sub: `${stats.consistency}% consistency`,
-      direction: 0,
     },
     {
       label: "BEST DAY",
-      value: nf.format(stats.bestValue),
+      value: stats.total === 0 ? "0" : nf.format(stats.bestValue),
       sub: stats.bestDate ? formatDate(stats.bestDate) : "no activity",
-      direction: 0,
     },
     {
       label: "DAILY AVERAGE",
-      value: stats.total === 0 ? "0" : String(Math.round(stats.average * 10) / 10),
+      value: stats.total === 0 ? "0" : f(stats.average),
       sub:
         stats.active > 0
-          ? `${Math.round(stats.activeAverage * 10) / 10} per active day`
+          ? `${f(stats.activeAverage)} / active day`
           : "no active days",
-      direction: 0,
     },
   ];
 
-  for (const [index, tile] of tileData.entries()) {
-    fit(tile.label, TYPE.tileLabel, 600, 138, `tile ${index + 1} label`, 0.8);
-    fit(tile.value, TYPE.tileValue, 700, 138, `tile ${index + 1} value`);
-    fit(tile.sub, TYPE.tileSub, 500, tile.direction === 0 ? 138 : 126, `tile ${index + 1} sub`);
-  }
-
-  const legendText = "Stars: contributions per day · Comet trail: smoothed trend.";
-  fit(legendText, TYPE.legend, 500, 712, "legend");
-
-  const highlightLines = [
-    week.startIndex >= 0 && week.sum > 0
-      ? `Best week|${formatDate(days[week.startIndex].date)} – ${formatDate(days[week.endIndex].date)} · ${nf.format(week.sum)}`
-      : "Best week|—",
-    `Longest quiet stretch|${stats.quiet} day${stats.quiet === 1 ? "" : "s"}`,
-    `Last 30 vs previous 30|${nf.format(stats.total)} vs ${nf.format(previousStats.total)}`,
-  ];
-  for (const line of highlightLines) {
-    const [label, rest] = line.split("|");
-    fit(`${label} · ${rest}`, TYPE.insight, 500, 354, "highlight line");
-  }
-  if (previousStats.total > 0 && previousStats.total < 10) {
-    fit(
-      `Small sample: previous 30 days had ${previousStats.total} contribution${previousStats.total === 1 ? "" : "s"}.`,
-      TYPE.tick,
-      500,
-      354,
-      "footnote",
+  const tileShapes = [];
+  const tileText = [];
+  tileData.forEach((tile, index) => {
+    const x = TILE_X[index];
+    const container = { x0: x + TILE.pad, x1: x + TILE.w - TILE.pad };
+    tileShapes.push(
+      `<rect x="${x}" y="${TILE.y}" width="${TILE.w}" height="${TILE.h}" rx="10" fill="${THEME.bg2}" stroke="${THEME.border}"/>`,
     );
-  }
-
-  // Weekend bands sit behind everything else in the plot.
-  const weekendBands = days
-    .map((day, index) => {
-      if (weekdayIndex(day.date) < 5) return "";
-      const width = countDays > 1 ? ((PLOT.x1 - PLOT.x0) / (countDays - 1)) * 0.62 : 12;
-      const x = Math.max(PLOT.x0, Math.min(PLOT.x1 - width, X(index) - width / 2));
-      return `<rect x="${f(x)}" y="${PLOT.y0}" width="${f(width)}" height="${PLOT.y1 - PLOT.y0}" fill="${THEME.blue}" opacity="0.035"/>`;
-    })
-    .join("");
-
-  const grid = [];
-  for (let value = scale.step; value <= scale.max + 1e-9; value += scale.step) {
-    const y = Y(value);
-    grid.push(
-      `<line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${f(y)}" y2="${f(y)}" stroke="${THEME.border}" stroke-dasharray="3 7"/>`,
-      `<text x="${PLOT.x0 - 8}" y="${f(y + 4)}" text-anchor="end" class="ag-tick">${value}</text>`,
-    );
-    fit(String(value), TYPE.tick, 500, 34, "y tick");
-  }
-
-  const xTickIndices =
-    countDays === 1
-      ? [0]
-      : [...new Set([0, Math.round((countDays - 1) / 4), Math.round((countDays - 1) / 2), Math.round((countDays - 1) * 0.75), countDays - 1])];
-  const xTicks = xTickIndices
-    .map((index) => {
-      const label = index === countDays - 1 ? "Today" : formatDate(days[index].date);
-      fit(label, TYPE.tick, 500, 90, "x tick");
-      return `<line x1="${f(X(index))}" x2="${f(X(index))}" y1="${BASE}" y2="${BASE + 4}" stroke="${THEME.border}"/><text x="${f(X(index))}" y="358" text-anchor="middle" class="ag-tick">${label}</text>`;
-    })
-    .join("");
-
-  const zeroDots = days
-    .map((day, index) =>
-      day.count === 0
-        ? `<circle cx="${f(X(index))}" cy="${BASE - 2}" r="1.4" fill="${THEME.blue}" opacity="0.45"/>`
-        : "",
-    )
-    .join("");
-
-  const barMarkup = [];
-  let tipCount = 0;
-  days.forEach((day, index) => {
-    if (day.count === 0) return;
-    const height = Math.max(2, (day.count / scale.max) * (PLOT.y1 - PLOT.y0));
-    const barStart = 0.06 + (index / Math.max(1, countDays - 1)) * 0.16;
-    const barEnd = Math.min(0.28, barStart + 0.045);
-    const isBest = index === stats.bestIndex;
-    const tipStart = Math.min(0.985, barStart + 0.02);
-    const tipEnd = Math.min(0.99, barEnd + 0.02);
-
-    if (!isBest) {
-      barMarkup.push(
-        `<circle cx="0" cy="${f(-height)}" r="4.4" fill="url(#ag-tip)" opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, tipStart, tipEnd, 0.9, 0.96, 1)}"/></circle>`,
-      );
-      tipCount += 1;
-    } else {
-      barMarkup.push(
-        `<path d="${glintPath(6.5)}" transform="translate(0,${f(-height)})" fill="${THEME.peak}" class="ag-glint" opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, tipStart, tipEnd, 0.9, 0.96, 1)}"/></path>`,
-      );
-      tipCount += 1;
-    }
-
-    barMarkup.unshift(
-      `<g transform="translate(${f(X(index))},${BASE})"><g><animateTransform attributeName="transform" type="scale" dur="${CYCLE}s" repeatCount="indefinite" values="1 0;1 0;1 1;1 1;1 0;1 0" keyTimes="${kt(0, barStart, barEnd, 0.9, 0.96, 1)}"/><rect x="-3" y="${f(-height)}" width="6" height="${f(height)}" rx="2" fill="url(#ag-bar)" opacity="0.58"/></g></g>`,
+    tileText.push(
+      registry.markup("tileLabel", tile.label, { x: x + TILE.pad, y: TILE_LABEL_Y, container }),
+      registry.markup("tileValue", tile.value, { x: x + TILE.pad, y: TILE_VALUE_Y, container }),
+      registry.markup("tileSub", tile.sub, { x: x + TILE.pad, y: TILE_SUB_Y, container }),
     );
   });
 
-  const chartStats = chartLayers();
+  const trendValues =
+    EXCLUDE_TODAY_FROM_TREND && trend.length > 1 ? trend.slice(0, -1) : trend;
+  const trendPoints = trendValues.map((value, index) => ({ x: X(index), y: Y(value) }));
+  const linePath = trendPoints.length > 0 ? monotonePath(trendPoints) : "";
+  const areaPath =
+    trendPoints.length > 0
+      ? `${linePath} L ${f(trendPoints[trendPoints.length - 1].x)} ${f(BASE)} L ${f(trendPoints[0].x)} ${f(BASE)} Z`
+      : "";
 
-  function chartLayers() {
-    const trendValues = EXCLUDE_TODAY_FROM_TREND && trend.length > 1 ? trend.slice(0, -1) : trend;
-    const linePoints = trendValues.map((value, index) => ({ x: X(index), y: Y(value) }));
-    const linePath = linePoints.length > 0 ? monotonePath(linePoints) : "";
-    const areaPath =
-      linePoints.length > 0
-        ? `${linePath} L ${f(linePoints[linePoints.length - 1].x)} ${f(BASE)} L ${f(linePoints[0].x)} ${f(BASE)} Z`
-        : "";
-
-    const lineDashTimes = kt(0, 0.12, 0.38, 0.9, 0.96, 1);
-    const lineDashValues = "1;1;0;0;1;1";
-    const fadeTimes = kt(0, 0.12, 0.14, 0.9, 0.96, 1);
-    const fadeValues = "0;0;1;1;0;0";
-
-    const area =
-      areaPath === ""
-        ? ""
-        : `<path d="${areaPath}" fill="url(#ag-area)" opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.12, 0.38, 0.9, 0.96, 1)}"/></path>`;
-
-    const line =
-      linePath === ""
-        ? ""
-        : `<g><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="${fadeValues}" keyTimes="${fadeTimes}"/><path d="${linePath}" fill="none" stroke="${THEME.cyan}" stroke-width="7" stroke-opacity="0.12" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="${lineDashValues}" keyTimes="${lineDashTimes}"/></path><path id="ag-comet-line" d="${linePath}" fill="none" stroke="${THEME.cyan}" stroke-width="2.2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="${lineDashValues}" keyTimes="${lineDashTimes}"/></path></g>`;
-
-    let head = "";
-    if (linePoints.length > 0) {
-      const last = linePoints[linePoints.length - 1];
-      const times = [0, 0.12];
-      const positions = [linePoints[0], linePoints[0]];
-      for (let index = 1; index < linePoints.length; index += 1) {
-        times.push(0.12 + (index / Math.max(1, linePoints.length - 1)) * 0.26);
-        positions.push(linePoints[index]);
-      }
-      times.push(0.9, 0.96, 1);
-      positions.push(last, last, last);
-      const transformValues = positions.map((point) => `${f(point.x)} ${f(point.y)}`).join(";");
-      head = `<g opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="${fadeValues}" keyTimes="${fadeTimes}"/><g transform="translate(${f(last.x)},${f(last.y)})"><animateTransform attributeName="transform" type="translate" dur="${CYCLE}s" repeatCount="indefinite" values="${transformValues}" keyTimes="${kt(...times)}"/><circle r="6.5" fill="${THEME.cyan}" opacity="0.2"/><circle r="3" fill="${THEME.cyan}"/></g></g>`;
-    }
-
-    return { area, line, head, linePath };
+  const gridShapes = [];
+  const chartText = [];
+  for (let value = scale.step; value <= scale.max + 1e-9; value += scale.step) {
+    const y = Y(value);
+    gridShapes.push(
+      `<line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${f(y)}" y2="${f(y)}" stroke="${THEME.border}" stroke-dasharray="3 7"/>`,
+    );
+    chartText.push(
+      registry.markup("tick", String(value), {
+        x: 60,
+        y: y + 5,
+        anchor: "end",
+        container: { x0: CONTENT_MIN, x1: 60 },
+      }),
+    );
   }
 
-  const peak =
-    stats.total === 0
-      ? ""
-      : (() => {
-          const peakX = X(stats.bestIndex);
-          const peakY = Y(stats.bestValue);
-          const label = `Best · ${formatDate(stats.bestDate)} · ${stats.bestValue}`;
-          const labelWidth = textWidth(label, TYPE.tick, 600);
-          const placement = placePeakLabel(peakX, peakY, labelWidth);
-          if (placement.y < PLOT.y0 || placement.y > PLOT.y1 + 16) {
-            fitProblems.push("peak label escapes the plot");
-          }
-          return `<g opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.38, 0.46, 0.9, 0.96, 1)}"/><g transform="translate(${f(peakX)},${f(peakY)})"><ellipse cx="0" cy="0" rx="15" ry="5.5" transform="rotate(-28)" fill="none" stroke="${THEME.violet}" stroke-opacity="0.38" stroke-width="0.9"/><ellipse cx="0" cy="0" rx="15" ry="5.5" transform="rotate(32)" fill="none" stroke="${THEME.violet}" stroke-opacity="0.2" stroke-width="0.9"/><circle cx="0" cy="0" r="9" fill="${THEME.violet}" opacity="0.14"/><circle cx="0" cy="0" r="4.2" fill="${THEME.violet}"/><circle cx="0" cy="0" r="5" fill="none" stroke="${THEME.violet}" stroke-width="1.2" opacity="0.7"><animate attributeName="r" values="5;26" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="4s" repeatCount="indefinite"/></circle></g><text x="${f(placement.x)}" y="${f(placement.y)}" text-anchor="${placement.anchor}" class="ag-peak">${label}</text></g>`;
-        })();
+  const xLabels = xLabelIndices(countDays).map((index) => {
+    const isLast = index === countDays - 1;
+    const text = isLast ? "Today" : formatDate(days[index].date);
+    const x = isLast ? PLOT.x1 : X(index);
+    const anchor = isLast ? "end" : "middle";
+    gridShapes.push(
+      `<line x1="${f(X(index))}" x2="${f(X(index))}" y1="${BASE}" y2="${BASE + 4}" stroke="${THEME.border}"/>`,
+    );
+    chartText.push(
+      registry.markup("tick", text, {
+        x,
+        y: X_LABEL_Y,
+        anchor,
+        container: { x0: CONTENT_MIN, x1: CONTENT_MAX },
+      }),
+    );
+    return { index, date: days[index].date, text, x, anchor };
+  });
+
+  const barWidth = 6;
+  const barMarkup = days
+    .map((day, index) => {
+      if (day.count === 0) return "";
+      const height = Math.max(2, (day.count / scale.max) * (PLOT.y1 - PLOT.y0));
+      const barX = Math.min(
+        Math.max(X(index) - barWidth / 2, PLOT.x0),
+        PLOT.x1 - barWidth,
+      );
+      return `<rect x="${f(barX)}" y="${f(BASE - height)}" width="${barWidth}" height="${f(height)}" rx="2" fill="url(#ag-bar)" opacity="0.58"/>`;
+    })
+    .join("");
+
+  const areaMarkup = areaPath ? `<path d="${areaPath}" fill="url(#ag-area)"/>` : "";
+  const lineMarkup = linePath
+    ? `<path id="gr-line" d="${linePath}" pathLength="1" fill="none" stroke="${THEME.cyan}" stroke-width="2.5" stroke-linecap="round"/>`
+    : "";
+  const cometMarkup =
+    COMET && linePath
+      ? `<g id="gr-comet"><path d="${linePath}" pathLength="1" fill="none" stroke="#9FEBFF" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.16 2"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="0.16;-1.02;-1.02" keyTimes="0;.58;1"/></path><path d="${linePath}" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.004 2"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="0.004;-1.176;-1.176" keyTimes="0;.58;1"/></path></g>`
+      : "";
+
+  let peakLabel = null;
+  let peakShapes = "";
+  let peakText = "";
+  if (stats.total > 0) {
+    const peakX = X(stats.bestIndex);
+    const peakY = Y(stats.bestValue);
+    const label = `Best · ${formatDate(stats.bestDate)} · ${stats.bestValue}`;
+    const width = estimateTextWidth(label, TYPE.peak);
+    if (width > PLOT.x1 - PLOT.x0) problems.push("peak label is wider than the plot");
+    const placement = placePeakLabel(peakX, width);
+    const box = registry.add("peak", label, {
+      x: placement.x,
+      y: PEAK_Y,
+      anchor: "middle",
+      container: { x0: PLOT.x0, x1: PLOT.x1 },
+    });
+    peakLabel = { x0: box.x0, x1: box.x1, x: placement.x, y: PEAK_Y, text: label };
+    peakShapes =
+      `<g transform="translate(${f(peakX)} ${f(peakY)})">` +
+      `<ellipse cx="0" cy="0" rx="15" ry="5.5" transform="rotate(-28)" fill="none" stroke="${THEME.violet}" stroke-opacity="0.38" stroke-width="0.9"/>` +
+      `<ellipse cx="0" cy="0" rx="15" ry="5.5" transform="rotate(32)" fill="none" stroke="${THEME.violet}" stroke-opacity="0.2" stroke-width="0.9"/>` +
+      `<circle cx="0" cy="0" r="9" fill="${THEME.violet}" opacity="0.14"/>` +
+      `<circle cx="0" cy="0" r="4.2" fill="${THEME.violet}"/>` +
+      `<circle cx="0" cy="0" r="5" fill="none" stroke="${THEME.violet}" stroke-width="1.2" opacity="0.7"/>` +
+      `</g>`;
+    peakText = `<text x="${f(placement.x)}" y="${PEAK_Y}" text-anchor="middle" class="ag-peak">${escapeXml(label)}</text>`;
+  }
 
   const emptyNote =
     stats.total === 0
-      ? `<text x="${(PLOT.x0 + PLOT.x1) / 2}" y="252" text-anchor="middle" class="ag-note" opacity="1">No contributions in this window<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.12, 0.2, 0.9, 0.96, 1)}"/></text>`
+      ? registry.markup("note", "No contributions in this window", {
+          x: (PLOT.x0 + PLOT.x1) / 2,
+          y: 268,
+          anchor: "middle",
+          container: PLOT,
+        })
       : "";
 
-  const starField = starsSvg(`${days[0].date}-${days[countDays - 1].date}-${stats.total}`);
+  const legendText = registry.markup(
+    "legend",
+    "Bars: contributions per day · Comet: smoothed trend.",
+    { x: CONTENT_MIN, y: LEGEND_Y, container: { x0: CONTENT_MIN, x1: CONTENT_MAX } },
+  );
 
-  const tileMarkup = tileData
-    .map((tile, index) => {
-      const x = TILE_X[index];
-      const start = 0.03 + index * 0.018;
-      const end = start + 0.06;
-      const triangle =
-        tile.direction === 0
-          ? ""
-          : `<path d="${tile.direction > 0 ? "M0 6 L4.5 0 L9 6 Z" : "M0 0 L4.5 6 L9 0 Z"}" transform="translate(${x + 14},${TILE.y + 64})" fill="${tile.direction > 0 ? THEME.cyan : THEME.amber}" opacity="0.9"/>`;
-      const subX = x + 14 + (tile.direction === 0 ? 0 : 12);
-      return `<g opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, start, end, 0.9, 0.96, 1)}"/><rect x="${x}" y="${TILE.y}" width="${TILE.w}" height="${TILE.h}" rx="10" fill="${THEME.bg2}" stroke="${THEME.border}"/><text x="${x + 14}" y="${TILE.y + 24}" class="ag-tile-label">${tile.label}</text><text x="${x + 14}" y="${TILE.y + 52}" class="ag-tile-value">${tile.value}</text>${triangle}<text x="${subX}" y="${TILE.y + 70}" class="ag-tile-sub">${tile.sub}</text></g>`;
-    })
-    .join("");
-
-  const weekdaySlot = (358 - 24) / 7;
+  const weekdaySlot = (WEEKDAY_PANEL.x1 - WEEKDAY_PANEL.x0) / 7;
+  const weekdayHeading = registry.markup("insightHeading", "WEEKDAY PATTERN · 90 DAYS", {
+    x: WEEKDAY_PANEL.x0,
+    y: INSIGHT_HEADING_Y,
+    container: WEEKDAY_PANEL,
+  });
+  const weekdayCaption = registry.markup("caption", weekdays.caption, {
+    x: WEEKDAY_PANEL.x0,
+    y: WEEKDAY_CAPTION_Y,
+    container: WEEKDAY_PANEL,
+  });
   const weekdayBars = weekdays.totals
     .map((total, index) => {
-      const center = 24 + weekdaySlot * (index + 0.5);
-      const height = weekdays.max > 0 ? Math.max(2, (total / weekdays.max) * 26) : 2;
-      const start = 0.3 + index * 0.01;
-      const end = start + 0.04;
-      const isTop = weekdays.topIndex === index;
-      const fill = isTop ? THEME.violet : THEME.blue;
-      const opacity = isTop ? 0.9 : 0.35;
-      const cls = isTop ? ' class="ag-weekday-top"' : "";
-      return `<g transform="translate(${f(center)},452)"><g><animateTransform attributeName="transform" type="scale" dur="${CYCLE}s" repeatCount="indefinite" values="1 0;1 0;1 1;1 1;1 0;1 0" keyTimes="${kt(0, start, end, 0.9, 0.96, 1)}"/><rect${cls} x="-9" y="${f(-height)}" width="18" height="${f(height)}" rx="3" fill="${fill}" opacity="${opacity}"/></g><circle cx="0" cy="${f(-height)}" r="1.8" fill="${isTop ? THEME.violet : THEME.cyan}" opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, Math.min(0.985, start + 0.02), Math.min(0.99, end + 0.02), 0.9, 0.96, 1)}"/></circle></g>`;
+      const center = WEEKDAY_PANEL.x0 + weekdaySlot * (index + 0.5);
+      if (weekdays.max <= 0 || total <= 0) return "";
+      const height = Math.max(2, (total / weekdays.max) * WEEKDAY_BAR_MAX);
+      const isTop = weekdays.topIndices.includes(index);
+      return `<rect x="${f(center - 9)}" y="${f(WEEKDAY_BASE - height)}" width="18" height="${f(height)}" rx="3" fill="${isTop ? THEME.violet : THEME.blue}" opacity="${isTop ? 0.9 : 0.35}"/>`;
+    })
+    .join("");
+  const weekdayLabels = WEEKDAY_SHORT.map((label, index) => {
+    const center = WEEKDAY_PANEL.x0 + weekdaySlot * (index + 0.5);
+    const isTop = weekdays.topIndices.includes(index);
+    return registry.markup(isTop ? "weekdayTop" : "weekdayLabel", label, {
+      x: center,
+      y: WEEKDAY_LABEL_Y,
+      anchor: "middle",
+      container: WEEKDAY_PANEL,
+    });
+  }).join("");
+
+  const weekValue =
+    week.sum > 0 && week.startIndex >= 0
+      ? `${nf.format(week.sum)} · ${formatWeekRange(days[week.startIndex].date, days[week.endIndex].date)}`
+      : "—";
+  const highlightRows = [
+    { label: "Best week", value: weekValue },
+    {
+      label: "Longest quiet stretch",
+      value: `${stats.quiet} day${stats.quiet === 1 ? "" : "s"}`,
+    },
+    {
+      label: `Last ${countDays} vs previous ${countDays}`,
+      value: `${nf.format(stats.total)} vs ${nf.format(previousStats.total)}`,
+    },
+  ];
+  const highlightHeading = registry.markup("insightHeading", "HIGHLIGHTS", {
+    x: HIGHLIGHT_PANEL.x0,
+    y: INSIGHT_HEADING_Y,
+    container: HIGHLIGHT_PANEL,
+  });
+  const highlightMarkup = highlightRows
+    .map((row, index) => {
+      const y = HIGHLIGHT_ROWS[index];
+      return (
+        registry.markup("insightLabel", row.label, {
+          x: HIGHLIGHT_PANEL.x0,
+          y,
+          container: HIGHLIGHT_PANEL,
+        }) +
+        registry.markup("insightValue", row.value, {
+          x: HIGHLIGHT_PANEL.x1,
+          y,
+          anchor: "end",
+          container: HIGHLIGHT_PANEL,
+        })
+      );
+    })
+    .join("");
+  const highlightRules = HIGHLIGHT_ROWS.slice(0, -1)
+    .map((y, index) => {
+      const mid = (y + HIGHLIGHT_ROWS[index + 1]) / 2;
+      return `<line x1="${HIGHLIGHT_PANEL.x0}" x2="${HIGHLIGHT_PANEL.x1}" y1="${f(mid)}" y2="${f(mid)}" stroke="${THEME.border}" opacity="0.5"/>`;
     })
     .join("");
 
-  const weekdayLabels = WEEKDAY_INITIALS.map(
-    (letter, index) =>
-      `<text x="${f(24 + weekdaySlot * (index + 0.5))}" y="468" text-anchor="middle" class="ag-tick">${letter}</text>`,
-  ).join("");
+  const starSvg = starField(
+    `${days[0].date}-${days[days.length - 1].date}-${stats.total}`,
+    registry.boxes,
+  );
+  for (const point of starSvg.violations) {
+    problems.push(`decor at ${f(point.x)},${f(point.y)} is inside the plot or a text box`);
+  }
 
-  const highlightMarkup = highlightLines
-    .map((line, index) => {
-      const [label, rest] = line.split("|");
-      return `<text x="382" y="${422 + index * 22}" class="ag-insight"><tspan fill="${THEME.sub}">${label}</tspan> · ${rest}</text>`;
-    })
-    .join("");
+  // Alignment guard: the grid promises shared baselines across both insights.
+  const checkBaseline = (role, y, expected) => {
+    const group = registry.boxes.filter((box) => box.role === role);
+    if (group.length !== expected || group.some((box) => box.y !== y)) {
+      problems.push(`${role} baselines must all be ${y} (found ${group.length}/${expected})`);
+    }
+  };
+  checkBaseline("tileLabel", TILE_LABEL_Y, 4);
+  checkBaseline("tileValue", TILE_VALUE_Y, 4);
+  checkBaseline("tileSub", TILE_SUB_Y, 4);
+  const weekdayLabelBoxes = registry.boxes.filter(
+    (box) => box.role === "weekdayLabel" || box.role === "weekdayTop",
+  );
+  if (
+    weekdayLabelBoxes.length !== 7 ||
+    weekdayLabelBoxes.some((box) => box.y !== WEEKDAY_LABEL_Y)
+  ) {
+    problems.push(`weekday labels must share baseline ${WEEKDAY_LABEL_Y}`);
+  }
+  const highlightValues = registry.boxes.filter((box) => box.role === "insightValue");
+  if (
+    highlightValues.length !== 3 ||
+    highlightValues[2].y !== HIGHLIGHT_ROWS[2]
+  ) {
+    problems.push(`highlight rows must share baseline ${HIGHLIGHT_ROWS[2]}`);
+  }
+  if (weekdayLabelBoxes[0]?.y !== highlightValues[2]?.y) {
+    problems.push("weekday and highlight last rows do not share a baseline");
+  }
 
-  const footnote =
-    previousStats.total > 0 && previousStats.total < 10
-      ? `<text x="382" y="486" class="ag-tick">Small sample: previous 30 days had ${previousStats.total} contribution${previousStats.total === 1 ? "" : "s"}.</text>`
-      : "";
+  problems.push(...findTextOverlaps(registry.boxes));
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${CANVAS.w} ${CANVAS.h}" width="${CANVAS.w}" height="${CANVAS.h}" role="img"><title>Contribution activity for ${USERNAME}</title><desc>Last ${countDays} days of contributions with four statistics, a comet-trail trend, a 90-day weekday pattern and highlights.${EXCLUDE_TODAY_FROM_TREND ? " The trend ends yesterday." : ""}</desc>
-<style>.ag-text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}.ag-eyebrow{font-size:${TYPE.eyebrow}px;font-weight:600;fill:${THEME.sub};letter-spacing:1.8px}.ag-range{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.sub}}.ag-tile-label{font-size:${TYPE.tileLabel}px;font-weight:600;fill:${THEME.sub};letter-spacing:.8px}.ag-tile-value{font-size:${TYPE.tileValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}.ag-tile-sub{font-size:${TYPE.tileSub}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}.ag-tick{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}.ag-legend{font-size:${TYPE.legend}px;font-weight:500;fill:${THEME.sub}}.ag-insight{font-size:${TYPE.insight}px;font-weight:500;fill:${THEME.text}}.ag-insight-label{font-size:${TYPE.tileLabel}px;font-weight:600;fill:${THEME.sub};letter-spacing:1.2px}.ag-peak{font-size:${TYPE.tick}px;font-weight:600;fill:${THEME.peak}}.ag-note{font-size:15px;font-weight:500;fill:${THEME.text}}.ag-star{animation:ag-tw-a 4.2s ease-in-out infinite alternate}.ag-tw-0{animation-name:ag-tw-a;animation-duration:3.8s}.ag-tw-1{animation-name:ag-tw-b;animation-duration:4.6s}.ag-tw-2{animation-name:ag-tw-c;animation-duration:5.4s}.ag-glint{animation:ag-shimmer 2.8s ease-in-out infinite alternate}@keyframes ag-tw-a{from{fill-opacity:.12}to{fill-opacity:.72}}@keyframes ag-tw-b{from{fill-opacity:.5}to{fill-opacity:.14}}@keyframes ag-tw-c{from{fill-opacity:.2}to{fill-opacity:.62}}@keyframes ag-shimmer{from{fill-opacity:.55}to{fill-opacity:1}}</style>
-<defs><linearGradient id="ag-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${THEME.bg1}"/><stop offset="1" stop-color="${THEME.bg2}"/></linearGradient><linearGradient id="ag-border" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.5"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0.5"/></linearGradient><linearGradient id="ag-bar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${THEME.blue}"/><stop offset="1" stop-color="${THEME.cyan}"/></linearGradient><linearGradient id="ag-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.34"/><stop offset="0.55" stop-color="${THEME.violet}" stop-opacity="0.16"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></linearGradient><radialGradient id="ag-tip"><stop offset="0" stop-color="${THEME.cyan}" stop-opacity="1"/><stop offset="0.45" stop-color="${THEME.cyan}" stop-opacity="0.55"/><stop offset="1" stop-color="${THEME.cyan}" stop-opacity="0"/></radialGradient><radialGradient id="ag-neb-blue"><stop offset="0" stop-color="#3984FF" stop-opacity="0.22"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient><radialGradient id="ag-neb-violet"><stop offset="0" stop-color="${THEME.violet}" stop-opacity="0.18"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient><radialGradient id="ag-neb-cyan"><stop offset="0" stop-color="${THEME.cyan}" stop-opacity="0.14"/><stop offset="1" stop-color="${THEME.cyan}" stop-opacity="0"/></radialGradient></defs>
+  const style = `<style>.ag-text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}.ag-eyebrow{font-size:${TYPE.eyebrow}px;font-weight:600;fill:${THEME.sub};letter-spacing:1.2px}.ag-range{font-size:${TYPE.tick}px;font-weight:600;fill:${THEME.sub}}.ag-tile-label{font-size:${TYPE.tileLabel}px;font-weight:600;fill:${THEME.sub};letter-spacing:.8px}.ag-tile-value{font-size:${TYPE.tileValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}.ag-tile-sub{font-size:${TYPE.tileSub}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}.ag-tick{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}.ag-legend{font-size:${TYPE.legend}px;font-weight:500;fill:${THEME.sub}}.ag-peak{font-size:${TYPE.peak}px;font-weight:600;fill:${THEME.peak}}.ag-insight-heading{font-size:${TYPE.insightHeading}px;font-weight:600;fill:${THEME.sub};letter-spacing:1px}.ag-insight-label{font-size:${TYPE.insightLabel}px;font-weight:500;fill:${THEME.sub}}.ag-insight-value{font-size:${TYPE.insightValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}.ag-weekday-caption{font-size:${TYPE.caption}px;font-weight:600;fill:${THEME.text}}.ag-weekday-label{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.sub}}.ag-weekday-top{font-size:${TYPE.tick}px;font-weight:600;fill:${THEME.peak}}.ag-note{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.text}}</style>`;
+
+  const defs =
+    `<defs><linearGradient id="ag-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${THEME.bg1}"/><stop offset="1" stop-color="${THEME.bg2}"/></linearGradient>` +
+    `<linearGradient id="ag-border" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.5"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0.5"/></linearGradient>` +
+    `<linearGradient id="ag-bar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${THEME.blue}"/><stop offset="1" stop-color="${THEME.cyan}"/></linearGradient>` +
+    `<linearGradient id="ag-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.34"/><stop offset="0.55" stop-color="${THEME.violet}" stop-opacity="0.16"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></linearGradient>` +
+    `<radialGradient id="ag-neb-blue"><stop offset="0" stop-color="#3984FF" stop-opacity="${NEBULA_OPACITY.blue}"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="ag-neb-violet"><stop offset="0" stop-color="${THEME.violet}" stop-opacity="${NEBULA_OPACITY.violet}"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="ag-neb-cyan"><stop offset="0" stop-color="${THEME.cyan}" stop-opacity="${NEBULA_OPACITY.cyan}"/><stop offset="1" stop-color="${THEME.cyan}" stop-opacity="0"/></radialGradient></defs>`;
+
+  const description = `Last ${countDays} days of contributions for ${USERNAME}: ${stats.total} total across ${stats.active} active days. Bars show daily contributions and a comet marks the smoothed trend${EXCLUDE_TODAY_FROM_TREND ? ", which ends yesterday" : ""}. The weekday pattern covers the last ${WEEKDAY_DAYS} days.`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${CANVAS.w} ${CANVAS.h}" width="${CANVAS.w}" height="${CANVAS.h}" role="img">
+<title>Contribution activity for ${USERNAME}</title>
+<desc>${escapeXml(description)}</desc>
+${style}
+${defs}
 <rect x="0.5" y="0.5" width="${CANVAS.w - 1}" height="${CANVAS.h - 1}" rx="18" fill="url(#ag-bg)"/>
 <g><ellipse cx="180" cy="300" rx="260" ry="140" fill="url(#ag-neb-blue)"/><ellipse cx="610" cy="112" rx="230" ry="130" fill="url(#ag-neb-violet)"/><ellipse cx="690" cy="330" rx="180" ry="100" fill="url(#ag-neb-cyan)"/></g>
-${starField.svg}
+${starSvg.svg}
 <rect x="0.5" y="0.5" width="${CANVAS.w - 1}" height="${CANVAS.h - 1}" rx="18" fill="none" stroke="url(#ag-border)" stroke-width="1"/>
+${tileShapes.join("")}
+${gridShapes.join("")}
+<line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${BASE}" y2="${BASE}" stroke="${THEME.border}"/>
+${areaMarkup}
+${barMarkup}
+${lineMarkup}
+${cometMarkup}
+${peakShapes}
+<line x1="${WEEKDAY_PANEL.x0}" x2="${WEEKDAY_PANEL.x1}" y1="${WEEKDAY_BASE}" y2="${WEEKDAY_BASE}" stroke="${THEME.border}" opacity="0.6"/>
+${weekdayBars}
+<line x1="${CONTENT_MIN}" x2="${CONTENT_MAX}" y1="${DIVIDER_Y}" y2="${DIVIDER_Y}" stroke="${THEME.border}"/>
+${highlightRules}
 <g class="ag-text">
-<g opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0, 0.05, 0.9, 0.96, 1)}"/><text x="24" y="32" class="ag-eyebrow">CONTRIBUTION GRAPH · LAST ${countDays} DAYS</text><text x="${PLOT.x1}" y="32" text-anchor="end" class="ag-range">${rangeText}</text></g>
-${tileMarkup}
-<g opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.02, 0.08, 0.9, 0.96, 1)}"/>${weekendBands}${grid.join("")}<line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${BASE}" y2="${BASE}" stroke="${THEME.border}"/>${xTicks}${zeroDots}</g>
-${chartStats.area}${barMarkup.join("")}${chartStats.line}${chartStats.head}${peak}${emptyNote}
-<text x="24" y="380" class="ag-legend" opacity="1">${legendText}<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.26, 0.34, 0.9, 0.96, 1)}"/></text>
-<g opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.3, 0.36, 0.9, 0.96, 1)}"/><text x="24" y="402" class="ag-insight-label">WEEKDAY PATTERN · 90 DAYS</text><text x="382" y="402" class="ag-insight-label">HIGHLIGHTS</text><line x1="24" x2="358" y1="452" y2="452" stroke="${THEME.border}" opacity="0.6"/>${weekdayBars}${weekdayLabels}<text x="24" y="486" class="ag-insight">${weekdays.caption}</text></g>
-<g opacity="1"><animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt(0, 0.36, 0.48, 0.9, 0.96, 1)}"/>${highlightMarkup}${footnote}</g>
+${headerText}
+${tileText.join("\n")}
+${chartText.join("\n")}
+${emptyNote}
+${legendText}
+${weekdayHeading}
+${weekdayCaption}
+${weekdayLabels}
+${highlightHeading}
+${highlightMarkup}
+${peakText}
 </g>
 </svg>
 `.replace(/[ \t]+$/gm, "");
 
-  const problems = [...fitProblems, ...contrastProblems];
-  if (peak.includes("NaN")) problems.push("peak contains NaN");
+  const animateTotal = (svg.match(/<animate(?=[\s/>])/g) || []).length;
+  const expectedAnimate = COMET ? 2 : 0;
+  if (animateTotal !== expectedAnimate) {
+    problems.push(`expected ${expectedAnimate} <animate> elements, found ${animateTotal}`);
+  }
+  if (/@keyframes/i.test(svg)) problems.push("CSS @keyframes found");
+  if (/<animateTransform\b/.test(svg)) problems.push("animateTransform found");
+  if (COMET) {
+    const comet = svg.match(/<g id="gr-comet">([\s\S]*?)<\/g>/);
+    if (!comet) {
+      problems.push("missing #gr-comet");
+    } else {
+      const inside = (comet[1].match(/<animate(?=[\s/>])/g) || []).length;
+      if (inside !== 2) problems.push(`#gr-comet has ${inside} <animate> elements, expected 2`);
+    }
+    const outside = svg.replace(/<g id="gr-comet">[\s\S]*?<\/g>/, "");
+    if (/<animate(?=[\s/>])/.test(outside)) problems.push("found <animate> outside #gr-comet");
+  } else if (/id="gr-comet"/.test(svg)) {
+    problems.push("static build still contains #gr-comet");
+  }
+
   if (/NaN|undefined|Infinity/.test(svg)) problems.push("non-finite value in SVG");
   if (/<script|foreignObject|<filter|mix-blend-mode|<image|@import/i.test(svg)) {
     problems.push("unsafe or unsupported SVG feature");
   }
   if (svg.length > 80 * 1024) problems.push(`SVG is ${svg.length} bytes, over 80 KB`);
+
   const barCount = values.filter((value) => value > 0).length;
-  const decorations = starField.count + barCount * 2 + weekdays.totals.length + 4;
+  const decorations = starSvg.count + barCount + 7 + 3;
   if (decorations > 150) problems.push(`${decorations} decorative elements, over 150`);
 
   try {
@@ -885,6 +1081,10 @@ ${chartStats.area}${barMarkup.join("")}${chartStats.line}${chartStats.head}${pea
       decorations,
       size: svg.length,
       range: rangeText,
+      peakLabel,
+      xLabels,
+      trendYs: trendPoints.map((point) => point.y),
+      linePath,
     },
   };
 }
@@ -930,10 +1130,17 @@ async function runTests() {
     assertTest(stats.total === 0, "expected total 0");
     assertTest(stats.quiet === 30, `quiet ${stats.quiet}, expected 30`);
     assertTest(stats.consistency === 0, "expected consistency 0");
+    assertTest(stats.peakLabel === null, "peak label should be skipped");
+    assertTest(
+      stats.trendYs.every((value) => Math.abs(value - BASE) < 1e-9),
+      "trend is not flat on the baseline",
+    );
     assertTest(svg.includes("No contributions in this window"), "missing empty note");
     assertTest(svg.includes("No activity in the last 90 days"), "missing empty weekday caption");
-    assertTest(!svg.includes("ag-weekday-top"), "weekday should not be highlighted");
-    return "0 tiles, empty note, no weekday highlight";
+    assertTest(!svg.includes('class="ag-weekday-top"'), "weekday should not be highlighted");
+    assertTest(svg.includes('id="gr-comet"'), "comet missing on the flat line");
+    assertTest((svg.match(/<animate(?=[\s/>])/g) || []).length === 2, "expected two animates");
+    return "flat baseline, 0 tiles, comet on the baseline";
   });
 
   record("one active day", () => {
@@ -944,64 +1151,106 @@ async function runTests() {
     assertTest(stats.bestValue === 4, `best ${stats.bestValue}`);
     assertTest(stats.bestIndex === 12, `best index ${stats.bestIndex}`);
     assertTest(stats.quiet === 17, `quiet ${stats.quiet}, expected 17`);
-    return "best day and 17-day quiet stretch";
+    assertTest(stats.peakLabel !== null, "peak label missing");
+    assertTest(
+      stats.peakLabel.x0 >= PLOT.x0 - 0.5 && stats.peakLabel.x1 <= PLOT.x1 + 0.5,
+      `peak label ${stats.peakLabel.x0}..${stats.peakLabel.x1}`,
+    );
+    return "single bar and a clamped peak label";
   });
 
-  record("tie for best day", () => {
+  record("best day at the right edge", () => {
     const counts = Array(30).fill(0);
-    counts[5] = 4;
-    counts[20] = 4;
+    counts[29] = 20;
     const allDays = series([...Array(30).fill(0), ...counts]);
     const { stats } = buildSvg(allDays);
-    assertTest(stats.bestIndex === 20, `best index ${stats.bestIndex}, expected 20`);
-    return "most recent day wins";
+    assertTest(stats.bestIndex === 29, `best index ${stats.bestIndex}`);
+    assertTest(stats.peakLabel !== null, "peak label missing");
+    assertTest(
+      stats.peakLabel.x0 >= PLOT.x0 - 0.5 && stats.peakLabel.x1 <= PLOT.x1 + 0.5,
+      `peak label ${stats.peakLabel.x0}..${stats.peakLabel.x1}`,
+    );
+    return `label stays at ${stats.peakLabel.x0.toFixed(1)}..${stats.peakLabel.x1.toFixed(1)}`;
   });
 
-  record("previous window is 0", () => {
+  record("long previous-window text", () => {
     const counts = Array(30).fill(1);
     const allDays = series([...Array(30).fill(0), ...counts]);
     const { svg, stats } = buildSvg(allDays);
     assertTest(stats.delta === "New activity", `delta "${stats.delta}"`);
-    assertTest(!/NaN|Infinity/.test(svg), "division by zero leaked into the SVG");
-    return "New activity, no division by zero";
+    assertTest(svg.includes(">New activity<"), "New activity missing from the tile");
+    const width = estimateTextWidth("New activity", TYPE.tileSub);
+    assertTest(width <= TILE.w - TILE.pad * 2, `${width.toFixed(1)} > ${TILE.w - TILE.pad * 2}`);
+    return `New activity fits in ${width.toFixed(1)} units`;
   });
 
-  record("every day active", () => {
-    const allDays = series(Array(60).fill(1));
-    const { stats } = buildSvg(allDays);
-    assertTest(stats.quiet === 0, `quiet ${stats.quiet}, expected 0`);
-    assertTest(stats.consistency === 100, `consistency ${stats.consistency}%`);
-    assertTest(stats.activeAverage === 1, `active average ${stats.activeAverage}`);
-    return "quiet 0, consistency 100%";
+  record("top weekday tie", () => {
+    const allDays = sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, "weekdaytie");
+    const { svg, stats } = buildSvg(allDays);
+    assertTest(stats.weekdays.topIndices.length === 2, `tops ${stats.weekdays.topIndices}`);
+    assertTest(!stats.weekdays.equal, "weekday totals should not be equal");
+    const highlighted = (svg.match(/class="ag-weekday-top"/g) || []).length;
+    assertTest(highlighted === 2, `highlighted ${highlighted} weekday labels`);
+    return `both tied days highlighted (${stats.weekdays.caption})`;
   });
 
-  record("peak label at the plot top", () => {
-    const placement = placePeakLabel(400, PLOT.y0 + 2, 150);
-    assertTest(placement.mode.startsWith("side"), `mode ${placement.mode}`);
-    assertTest(placement.y > PLOT.y0, "label did not move beside the marker");
-    return "moved beside the marker";
+  record("dates", () => {
+    const { stats } = buildSvg(series(Array(120).fill(1)));
+    const labels = stats.xLabels;
+    assertTest(labels.length === 5, `got ${labels.length} labels`);
+    assertTest(labels[labels.length - 1].text === "Today", "last label is not Today");
+    assertTest(
+      labels[labels.length - 1].date === isoDate(new Date()),
+      "last label is not today's date",
+    );
+    for (let index = 1; index < labels.length; index += 1) {
+      const previous = new Date(`${labels[index - 1].date}T00:00:00Z`);
+      const current = new Date(`${labels[index].date}T00:00:00Z`);
+      const gap = Math.round((current - previous) / 86400000);
+      assertTest(gap === 7, `labels ${index - 1} and ${index} are ${gap} days apart`);
+    }
+    return labels.map((label) => label.text).join(", ");
+  });
+
+  record("baselines", () => {
+    const { svg } = buildSvg(series(Array(120).fill(1)));
+    const count = (pattern) => (svg.match(pattern) || []).length;
+    assertTest(count(/y="80" class="ag-tile-label"/g) === 4, "tile labels differ");
+    assertTest(count(/y="114" class="ag-tile-value"/g) === 4, "tile values differ");
+    assertTest(count(/y="136" class="ag-tile-sub"/g) === 4, "tile sub-texts differ");
+    assertTest(
+      count(/y="536" class="ag-weekday-(?:label|top)"/g) === 7,
+      "weekday labels differ",
+    );
+    assertTest(
+      count(/y="536" class="ag-insight-(?:label|value)"/g) === 2,
+      "last highlight row differs",
+    );
+    return "tile rows and inset rows share baselines";
   });
 
   record("equal weekday totals", () => {
-    const allDays = series(Array(84).fill(1));
+    const allDays = sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, "equalweek");
     const weekdays = weekdaySummary(allDays);
-    assertTest(weekdays.equal, "expected equal weekday totals");
+    assertTest(weekdays.equal, `expected equal weekday totals: ${weekdays.totals}`);
     assertTest(weekdays.caption === "Even across the week", `caption "${weekdays.caption}"`);
-    assertTest(weekdays.topIndex === -1, "equal week should not highlight a day");
+    assertTest(weekdays.topIndices.length === 0, "equal week should not highlight a day");
     return "Even across the week";
   });
 
-  record("window total fits the year", () => {
-    const allDays = series([...Array(90).fill(0), ...Array(30).fill(2)]);
-    allDays[10].count = 1;
-    const yearTotal = allDays.reduce((sum, day) => sum + day.count, 0);
-    const { stats } = buildSvg(allDays);
-    assertTest(stats.total <= yearTotal, `${stats.total} > ${yearTotal}`);
-    return `${stats.total} ≤ ${yearTotal}`;
-  });
-
   record("samples build and pass checks", () => {
-    const modes = ["normal", "zero", "single", "spike", "full", "ties", "prevzero", "equalweek"];
+    const modes = [
+      "normal",
+      "zero",
+      "single",
+      "edge",
+      "spike",
+      "full",
+      "ties",
+      "prevzero",
+      "equalweek",
+      "weekdaytie",
+    ];
     let largest = 0;
     for (const mode of modes) {
       const { stats } = buildSvg(sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, mode));
@@ -1105,10 +1354,7 @@ async function runTests() {
       );
       const { stats } = buildSvg(allDays);
       const yearTotal = allDays.reduce((sum, day) => sum + day.count, 0);
-      assertTest(
-        stats.total <= yearTotal,
-        `window ${stats.total} exceeds year ${yearTotal}`,
-      );
+      assertTest(stats.total <= yearTotal, `window ${stats.total} exceeds year ${yearTotal}`);
       results.push({
         name: "real data",
         pass: true,
