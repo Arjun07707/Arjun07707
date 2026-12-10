@@ -53,10 +53,10 @@
   <circle cx="872" cy="208" r="7" fill="#F5F7FF"/>
   <text class="tag" x="872" y="242" text-anchor="middle" style="font-size:9px;letter-spacing:1.6px;fill:#9BA8BD">SUBHAMITA ADHIKARI</text>
   <g opacity="0.45">
-      <circle class="p1" cx="969.9" cy="162.5" r="14.7" fill="url(#glow0)"/>
+      <circle class="p1" cx="969.9" cy="162.5" r="14.4" fill="url(#glow0)"/>
       
-      <circle cx="969.9" cy="162.5" r="4.3" fill="#3984FF"/>
-      <circle cx="969.9" cy="162.5" r="1.5" fill="#F5F7FF" opacity="0.85"/>
+      <circle cx="969.9" cy="162.5" r="4.2" fill="#3984FF"/>
+      <circle cx="969.9" cy="162.5" r="1.4" fill="#F5F7FF" opacity="0.85"/>
       <text class="lbl" x="985.9" y="166.5" text-anchor="start">InsurEase</text>
       <text class="meta" x="985.9" y="178.5" text-anchor="start">TypeScript · 212 KB</text>
     </g>
@@ -69,10 +69,10 @@
       <text class="meta" x="984.2" y="273.1" text-anchor="start">TypeScript · 205 KB</text>
     </g>
   <g opacity="0.95">
-      <circle class="p3" cx="884.5" cy="357.7" r="27.1" fill="url(#glow0)"/>
+      <circle class="p3" cx="884.5" cy="357.7" r="26.0" fill="url(#glow0)"/>
       
-      <circle cx="884.5" cy="357.7" r="8.0" fill="#3984FF"/>
-      <circle cx="884.5" cy="357.7" r="2.7" fill="#F5F7FF" opacity="0.85"/>
+      <circle cx="884.5" cy="357.7" r="7.7" fill="#3984FF"/>
+      <circle cx="884.5" cy="357.7" r="2.6" fill="#F5F7FF" opacity="0.85"/>
       <text class="lbl" x="900.5" y="361.7" text-anchor="start">employee_management</text>
       <text class="meta" x="900.5" y="373.7" text-anchor="start">TypeScript · 475 KB</text>
     </g>
@@ -82,7 +82,7 @@
       <circle cx="870.5" cy="55.5" r="8.6" fill="#F5F7FF"/>
       <circle cx="870.5" cy="55.5" r="2.9" fill="#F5F7FF" opacity="0.85"/>
       <text class="lbl" x="886.5" y="59.5" text-anchor="start">Arjun07707</text>
-      <text class="meta" x="886.5" y="71.5" text-anchor="start">JavaScript · 606 KB</text>
+      <text class="meta" x="886.5" y="71.5" text-anchor="start">JavaScript · 719 KB</text>
     </g>
   <text class="tag" x="64" y="96">PORTFOLIO / 2026</text>
   <text class="h1" x="64" y="170">SUBHAMITA</text>
