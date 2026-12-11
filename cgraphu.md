@@ -1,152 +1,126 @@
-Plan: Static text, only the trend line animates, with cleaner alignment and larger type
+Plan: Make the best-day marker shine and spin, with everything else still
 
-You're right. In my last plan a single 12-second loop faded and replayed the whole card, text included. The fix is to make everything static and animate only the curved trend line.
+I read "static animate" as: the best-day stem and the atom on top come alive, while the text, tiles, bars, axes and trend line behave exactly as they do now. Only that one marker group moves. It's a small, slow effect, about 40 units across and well clear of every text box, so it won't pull attention from reading.
 
-Better approach: a comet on a line that never disappears
+Everything changes in scripts/build-activity-graph.mjs, which regenerates assets/activity-graph.svg. The workflow, README and other cards stay as they are.
 
-Your idea (animate only the curve) is the core of the plan. I'd change one detail: the line shouldn't redraw from nothing. Drawing it on and retracting it makes the chart blank for part of every loop, which is its own distraction. Instead:
+Step 1: Design
 
-The full trend line is always visible, static, from the first frame.
-A short bright comet glides along it, then rests, on a 12-second loop.
-Text, tiles, bars, peak marker, axes, nebula and stars are fully static, with no fades, slides or twinkle.
+Two pieces sharing one story: energy climbs the stem, and the atom flares when it arrives.
 
-The first frame is the finished card, so screenshots, link previews and apps that don't run SVG animation all look right.
+Piece	Motion	Cycle
+Energy pulse	A short bright dash travels up the best-day bar from the baseline to the atom, then rests	7 s (about 4 s climbing, 3 s resting)
+Nucleus halo	Soft violet glow breathes, then swells as the pulse arrives	7 s, synced to the pulse
+Star flare	A four-point glint at the nucleus grows about 1.7× and brightens as the pulse arrives, then settles	7 s, synced
+Orbit rings	Three tilted rings (0°, 60°, 120°) narrow and widen in turn, like a slowly turning gyroscope	9 s, phases 3 s apart
+Electrons	Two small bright dots circle the nucleus on opposite sides	8 s
 
-Step 1: What your screenshot shows
+Nothing blinks or goes fully dark. The nucleus never drops below about 55% brightness, and the flare is a smooth 1.5-second swell, so it's well inside safe flicker limits.
 
-Besides the animation, I found these alignment and legibility problems:
+Alternative look. Set BEST_STYLE = 'star' for a bright eight-ray star instead of the atom. Its rays rotate once per 30 seconds, the halo breathes, and it uses the same stem pulse and flare. The default is 'atom', since your current marker is an atom.
 
-Issue	Where
-X-axis dates are unevenly spaced (Nov 10, 17, 25, Dec 2, Today: gaps of 7, 8, 7 and 7 days), and Today runs to within about 5px of the card edge	Chart
-A star glint sits on top of the 30 tick label, and others float inside the plot	Chart
-The legend, WEEKDAY PATTERN heading and bars are packed together, and Most active: Thursday sits right on the card's bottom edge	Insights
-Weekday letters M T W T F S S are ambiguous (two T's, two S's)	Weekday panel
-Highlights are sentences with mixed colours and a ragged right edge	Highlights
-CONTRIBUTIONS nearly touches its tile edge, and small text is about 14 units	Tiles
-Step 2: Animation spec
+Step 2: Geometry
 
-Delete the master loop (keyTimes, reach(), per-bar transforms, fades, twinkle CSS). Keep only this:
+All of this is relative to the marker centre (the top of the best-day bar), so the script just translates one group:
+
+Element	Spec
+Halo	r=22 circle, violet radial gradient (#9270FF fading to transparent)
+Rings	Ellipses rx=16, ry=6, stroke #B8A2FF at 1px, 75% opacity, rotated 0°, 60°, 120°
+Electrons	r=1.8, #EAF8FF, on a circle of radius 15
+Flare	Four-point glint, 28 units tall, white
+Nucleus	r=5.5 #9270FF with a r=2 highlight #E6DCFF
+Stem pulse	A 3px line along the bar's centre, #BFE9FF, from the baseline to the marker
+Footprint	Radius 22, which the clearance rules below use
+Step 3: Markup and CSS
+
+CSS animations are the right tool here: they let prefers-reduced-motion turn the marker static (Step 6 checks it works on your phone and PC). Illustrative numbers below are made up, and the script computes the real ones:
 
 xml
-<path id="gr-line" d="…" pathLength="1" fill="none" stroke="#42D9FF"
-      stroke-width="2.5" stroke-linecap="round"/>
-
-<g id="gr-comet">
-  <!-- tail -->
-  <path d="…" pathLength="1" fill="none" stroke="#9FEBFF" stroke-opacity=".55"
-        stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.16 2">
-    <animate attributeName="stroke-dashoffset" dur="12s" repeatCount="indefinite"
-      values="0.16;-1.02;-1.02" keyTimes="0;.58;1"/>
-  </path>
-  <!-- head -->
-  <path d="…" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="4.5"
-        stroke-linecap="round" stroke-dasharray="0.004 2">
-    <animate attributeName="stroke-dashoffset" dur="12s" repeatCount="indefinite"
-      values="0.004;-1.176;-1.176" keyTimes="0;.58;1"/>
-  </path>
+<g id="gr-best" transform="translate(425,312)">
+  <circle class="gr-best-halo" r="22" fill="url(#gr-halo)"/>
+  <g transform="rotate(0)"><ellipse class="gr-best-ring" rx="16" ry="6" fill="none" stroke="#B8A2FF" stroke-opacity=".75"/></g>
+  <g transform="rotate(60)"><ellipse class="gr-best-ring r2" rx="16" ry="6" fill="none" stroke="#B8A2FF" stroke-opacity=".75"/></g>
+  <g transform="rotate(120)"><ellipse class="gr-best-ring r3" rx="16" ry="6" fill="none" stroke="#B8A2FF" stroke-opacity=".75"/></g>
+  <g class="gr-best-orbit"><circle r="18" fill="none"/><circle cx="15" r="1.8" fill="#EAF8FF"/><circle cx="-15" r="1.8" fill="#EAF8FF"/></g>
+  <path class="gr-best-flare" fill="#fff" d="M0,-14 Q1,-1 14,0 Q1,1 0,14 Q-1,1 -14,0 Q-1,-1 0,-14Z"/>
+  <circle r="5.5" fill="#9270FF"/><circle r="2" fill="#E6DCFF"/>
 </g>
-Timing: about 7 seconds of travel, then 5 seconds of rest.
-Alignment of head and tail: the head's offset is the tail's minus 0.156 (the tail length minus the head length), so the head leads the tail at every moment. The d is the same trend path in all three.
-No flashing: the comet is a gentle brightening over a line that's already visible.
-Kill switch: a COMET constant. Set it to false and the card is fully static.
+css
+.gr-best-halo, .gr-best-flare, .gr-best-ring, .gr-best-orbit { transform-box: fill-box; transform-origin: center; }
+.gr-best-halo  { animation: gr-best-halo 7s ease-in-out infinite; }
+.gr-best-flare { animation: gr-best-flare 7s ease-in-out infinite; }
+.gr-best-climb { animation: gr-best-climb 7s linear infinite; }
+.gr-best-ring  { animation: gr-best-ring 9s ease-in-out infinite; }
+.gr-best-ring.r2 { animation-delay: -3s; }
+.gr-best-ring.r3 { animation-delay: -6s; }
+.gr-best-orbit { animation: gr-best-spin 8s linear infinite; }
+@keyframes gr-best-halo  { 0%,38%,70%,100% { opacity: .45; transform: scale(1) } 46% { opacity: .9;  transform: scale(1.35) } }
+@keyframes gr-best-flare { 0%,40%,64%,100% { opacity: .75; transform: scale(1) } 46% { opacity: 1;   transform: scale(1.7) } }
+@keyframes gr-best-climb { 0% { stroke-dashoffset: .2 } 55% { stroke-dashoffset: -1 } 100% { stroke-dashoffset: -1 } }
+@keyframes gr-best-ring  { 0%,100% { transform: scaleX(1) } 50% { transform: scaleX(.35) } }
+@keyframes gr-best-spin  { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .gr-best-halo, .gr-best-flare, .gr-best-climb, .gr-best-ring, .gr-best-orbit { animation: none; }
+}
+xml
+<!-- the pulse: drawn from the baseline up to the marker, so offset 0.2 to -1 sweeps it upward -->
+<line class="gr-best-climb" x1="425" y1="420" x2="425" y2="312" pathLength="1"
+      stroke="#BFE9FF" stroke-width="3" stroke-linecap="butt"
+      stroke-dasharray=".2 2" stroke-dashoffset=".2"/>
 
-Reduced motion: SVG animation ignores that setting, so the comet stays slow and subtle.
+Two gotchas I'd design around:
 
-Step 3: Layout grid (canvas 760×560, 4px grid, 24px padding)
-Zone	y range	Spec
-Header	0 to 56	Eyebrow at x=24, baseline 36. Date range right-aligned at x=736, baseline 36
-Tiles	56 to 144	Four tiles, 169 wide, 12 gap, at x = 24, 205, 386, 567. Label baseline 80, value 114, sub-text 136
-Chart headroom	168 to 200	Peak label at baseline about 192, centred on the marker and clamped inside x 72 to 736
-Plot	x 72 to 736, y 200 to 336	Gridlines, bars, trend
-Y ticks	x=60, right-aligned	Baseline at gridline + 5
-X labels	baseline 364	Placed every 7 days counting back from today: Nov 11, Nov 18, Nov 25, Dec 2, Today. The last label is end-anchored at x=736
-Legend	baseline 396, x=24	One line, 15 units
-Divider	y=412	Hairline #202C40
-Insights	412 to 560	Both headings at baseline 438, last rows share baseline 536
+A CSS transform replaces a transform="" attribute on the same element. That's why the ring tilts live on wrapper groups, and only the inner ellipse animates.
+The flare timing. The pulse's front reaches the top at about 46% of the cycle with these numbers, which is where the halo and flare peak. The script derives that fraction from the stem height, so it stays synced if the height changes.
 
-Weekday panel (x 24 to 348)
+The base styles (full-width rings, nucleus, glint at rest) are the complete static marker. With reduced motion on, or in an app that doesn't run CSS animation, viewers see a finished atom, as in your screenshot.
 
-Heading WEEKDAY PATTERN · 90 DAYS at baseline 438.
-Caption Most active: Thursday at baseline 464 (16 units, white), directly under the heading, not at the bottom.
-Bars on a baseline at y=514, maximum height 36, in seven equal columns. Labels are Mon Tue Wed Thu Fri Sat Sun at baseline 536, and the top day is violet.
-
-Highlights panel (x 388 to 736)
-Turn the sentences into an aligned table, with labels left in #9BA8BD and values right-aligned at x=736 in white bold:
-
-Label	Value
-Best week	65 · Nov 24–30
-Longest quiet stretch	9 days
-Last 30 vs previous 30	96 vs 0
-
-Rows sit at baselines 472, 504, 536, with hairlines between them. Numbers use font-variant-numeric: tabular-nums.
-
-Tile text: rename the first tile label from CONTRIBUTIONS to TOTAL, which fits comfortably at the new size. Shorten sub-texts so they fit: 5.3 / active day, 60% consistency, New activity.
-
-Step 4: Type scale
-
-Nothing is below 14 units, and every text colour is #9BA8BD or brighter, never #68758A.
-
-Role	Now	New	Weight	Colour
-Eyebrow and date range	14	15	600	#9BA8BD
-Tile label	14	14, caps, 0.8 spacing	600	#9BA8BD
-Tile value	30	32	700	#F5F7FF
-Tile sub-text	14	15	500	#9BA8BD
-Axis ticks and dates	14	15	500	#9BA8BD
-Legend	14	15	500	#9BA8BD
-Peak label	14	15	600	#B8A2FF
-Insight headings	14	14, caps	600	#9BA8BD
-Insight rows	15	15 label / 16 value	500 / 700	#9BA8BD / #F5F7FF
-
-System fonts only, no outlines on text. At 760 units wide, the card renders about 9% larger than 1:1 on desktop. On a 390px phone it scales to about 0.5, so the 32-unit numbers stay clear and the 14 to 15 unit text is small but present.
-
-Step 5: Galaxy theme, calmer
-Keep the base gradient, border gradient, nebula and bar and area gradients.
-Remove star dots and glints from inside the plot, and from behind any text box. Stars may appear only in the card margins and the band between sections, and the script's exclusion list enforces it.
-Keep the peak's violet marker with its two rings, now static.
-Nebula opacity directly behind text stays at 20% or lower.
-Step 6: Script changes
-Remove: all fades, the master loop and its timing code, per-bar animation, and any twinkle @keyframes.
-Add: the comet group and COMET flag.
-Rebuild layout from the grid above as constants. Compute x labels backward from today.
-Add guards that fail the build:
-Animation guard: the SVG may contain exactly two <animate elements (tail and head), both inside #gr-comet, and no @keyframes. This stops any future change from animating text.
-Fit and overlap: estimate text widths (chars × size × 0.55), and fail if any text overflows its container, leaves the 24 to 736 range, or overlaps another text box.
-Decor guard: no star or glint inside any text box or the plot.
-Alignment: tile baselines match across tiles, and the last rows in both insight panels share baseline 536.
-Contrast at 4.5:1 minimum, xmllint --noout, and file size under 80 KB.
-Keep --sample and --test modes.
-Step 7: Tests
+Step 4: Keep it from interfering with reading
+Clearance. The marker's footprint circle (r=22) must not touch any text box (the Best · Nov 26 · 29 label, tiles, ticks), the card edge, or the legend. Keep at least 8 units of space.
+Peak label. Keep the existing rule (move beside the marker if it would collide), now using the 22-unit footprint.
+Edges. Clamp the marker's x position so the footprint stays inside the plot (x from 94 to 714).
+Static things. Text, tiles, ticks, legend, bars (except the pulse), trend line colour, nebula and stars are untouched. The comet stays as it is.
+Kill switch. BEST_FX = false leaves the marker fully static.
+Step 5: Script changes
+Add drawBestMarker(cx, cy, style), which returns the group, defs (halo gradient) and CSS, and a bestPulse(baseY, cy) for the stem line.
+Update the guards from the last plan:
+Animation guard. The comet's two SMIL elements stay. CSS @keyframes are allowed only if their names start with gr-best-, and only the classes listed above may carry an animation.
+Footprint guard. The marker footprint must not intersect any text box, the tiles, the card edge, or another bar's label.
+Contrast and size. Contrast at 4.5:1 minimum for all text, xmllint --noout, and file size under 80 KB.
+Keep --sample and --test, with these cases:
 Case	Expected
-All zeros	Flat baseline, 0 tiles, comet runs along the flat line or is skipped
-Single active day	Layout holds, with the peak label clamped inside the plot
-Best day at the right edge	Peak label stays within x 72 to 736
-Long previous-window text (New activity)	Fits its tile
-Top weekday tie	Tied days highlighted, or Even across the week if all are equal
-Dates	X labels are exactly 7 days apart, ending in Today
-
-Then compare before and after in a browser at 1000px, 700px and 390px, on GitHub's light and dark page themes.
-
-Step 8: Ship and verify
+Best day at the far left or right	Marker stays inside the plot
+Best day at the top of the scale	Label moves beside the marker, with no overlap
+Best day with 1 contribution (all else 0)	Marker sits low, and the stem pulse is short but still reads
+All zeros	No best marker is drawn
+Tied best days	Marker on the most recent, as before
+Step 6: Ship and verify
 Commit the script change and run Activity Graph from the Actions tab. The existing steps commit the new SVG.
 Hard-refresh your profile (Ctrl+Shift+R). GitHub may cache the old image for a few minutes.
-To roll back, revert the commit and rerun the workflow. The README doesn't change.
+To roll back, revert the commit and rerun the workflow.
 
 Checklist:
 
-[ ] Screen-record 30 seconds: text, tiles, bars, axes and the peak never change opacity or position, and only the comet moves
-[ ] The trend line is visible in full at every moment
-[ ] Text is aligned as specified: tile baselines, right-aligned numbers, and Today fully inside the card
-[ ] Weekday labels read Mon to Sun, and the caption sits under its heading
-[ ] Numbers match your calendar (spot-check three dates)
-[ ] The card reads correctly on light and dark GitHub pages
+[ ] Screen-record 30 seconds: only the comet and the best-day marker move, and text and tiles never change
+[ ] The pulse climbs the stem, and the halo and flare peak just as it arrives
+[ ] The rings narrow and widen in turn, and the electrons circle smoothly
+[ ] Turn on your OS's reduced-motion setting and reload: the marker is a still, complete atom
+[ ] Nothing flashes, and the effect doesn't draw your eye away from the text while you read
+[ ] The peak label stays clear of the marker, and the marker stays inside the plot
+[ ] It looks right on GitHub's light and dark page themes and at phone width
 [ ] The README diff is empty
 Tuning
 If you see	Change
-Comet still draws attention	Lengthen the loop to 20s, or set COMET false
-Text still too small on desktop	Canvas width 700 (about 9% larger), and shorten tile sub-texts further
-Chart feels bare without the stars	Add a few more in the margins only
+Still too attention-grabbing	Lengthen the cycle to 10s, or reduce flare scale to 1.4
+Too subtle	Increase the halo's peak opacity to 1
+Atom looks busy at phone size	Set BEST_STYLE = 'star'
+Rings look odd mid-flip	Raise the minimum width to scaleX(.5)
+Optional: one setting for all motion
+
+The comet currently uses SMIL, which ignores the reduced-motion setting, so reduced-motion users would still see the comet while the marker stays still. I'd recommend converting it to the same CSS technique (dash offset animated with @keyframes, plus the media query), so one setting covers everything. It's a small change, but it touches the comet, so I haven't included it unless you want it.
+
 Effort
-Remove animation, add comet (20 min)
-Layout grid and highlights table (50 min)
-Type scale and guards (40 min)
-Tests and cross-width check (30 min)
+Marker markup and CSS (30 min)
+Stem pulse and sync (20 min)
+Guards, edge cases and tests (30 min)
+Browser, phone and reduced-motion checks (20 min)
