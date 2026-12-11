@@ -1,95 +1,167 @@
-<svg width="1200" height="220" viewBox="0 0 1200 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="footerTitle footerDesc">
-  <title id="footerTitle">Cosmic footer for Subhamita Adhikari</title>
-  <desc id="footerDesc">A sparse star field above a dark planet horizon, with a faint shooting star and the words AD ASTRA.</desc>
+<svg width="960" height="192" viewBox="0 0 960 192" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ftTitle ftDesc">
+  <title id="ftTitle">Night-sky footer banner for Subhamita Adhikari</title>
+  <desc id="ftDesc">A sparse star field above a dark planet horizon with a blue atmosphere rim, a guide line from Kolkata up to a cyan star over the words AD ASTRA, and two slow shooting stars.</desc>
   <defs>
-    <linearGradient id="footerBg" x1="0" y1="0" x2="1200" y2="220" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#05070D"/>
-      <stop offset="1" stop-color="#0A0F1C"/>
-    </linearGradient>
-    <radialGradient id="footerGlow" cx="600" cy="90" r="260" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#3984FF" stop-opacity="0.1"/>
+    <radialGradient id="ft-haze" cx="480" cy="92" r="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3984FF" stop-opacity=".16"/>
       <stop offset="1" stop-color="#3984FF" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="footerPlanet" cx="600" cy="130" r="300" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#101827"/>
-      <stop offset="0.45" stop-color="#0A0F1C"/>
-      <stop offset="1" stop-color="#05070D"/>
+    <radialGradient id="ft-planet" cx="480" cy="140" r="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0E1A33"/>
+      <stop offset="1" stop-color="#060912"/>
     </radialGradient>
-    <linearGradient id="footerAtmo" x1="300" y1="130" x2="900" y2="130" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#42D9FF" stop-opacity="0.15"/>
-      <stop offset="0.5" stop-color="#3984FF" stop-opacity="0.8"/>
-      <stop offset="1" stop-color="#9270FF" stop-opacity="0.2"/>
+    <path id="ft-rim" d="M317,192 A208,208 0 0 1 643,192" fill="none" pathLength="1"/>
+    <linearGradient id="ft-tail1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="66" y2="-24">
+      <stop stop-color="#fff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="shootTrail" x1="1070" y1="64" x2="970" y2="114" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#42D9FF" stop-opacity="0"/>
-      <stop offset="1" stop-color="#F5F7FF" stop-opacity="0.9"/>
+    <linearGradient id="ft-tail2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-68" y2="-28">
+      <stop stop-color="#fff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <filter id="footerGlowFilter" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="5"/>
-    </filter>
-    <clipPath id="footerClip">
-      <rect width="1200" height="220" rx="20"/>
+    <clipPath id="ft-clip">
+      <rect width="960" height="192" rx="14"/>
     </clipPath>
   </defs>
   <style>
-    @keyframes twinkleSoft { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.65; } }
-    @keyframes shoot {
-      0%, 72% { opacity: 0; transform: translate(0, 0); }
-      76% { opacity: 0.85; }
-      84% { opacity: 0.15; transform: translate(-110px, 58px); }
-      86%, 100% { opacity: 0; transform: translate(-150px, 80px); }
-    }
-    .ftw { animation: twinkleSoft 11s ease-in-out infinite; }
-    .shoot { animation: shoot 16s ease-out infinite; }
+    @keyframes ft-tw { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
+    .ft-t1 { animation: ft-tw 5s ease-in-out infinite; }
+    .ft-t2 { animation: ft-tw 7s ease-in-out -2s infinite; }
+    .ft-t3 { animation: ft-tw 11s ease-in-out -5s infinite; }
     @media (prefers-reduced-motion: reduce) {
-      .ftw { animation: none; opacity: 0.45; }
-      .shoot { animation: none; opacity: 0.3; }
+      .ft-t1, .ft-t2, .ft-t3 { animation: none }
     }
   </style>
-  <g clip-path="url(#footerClip)">
-    <rect width="1200" height="220" fill="url(#footerBg)"/>
-    <circle cx="600" cy="90" r="260" fill="url(#footerGlow)"/>
-    <g fill="#F5F7FF">
-      <circle cx="82" cy="42" r="0.8" opacity="0.4" class="ftw" style="animation-delay:-2.1s"/>
-      <circle cx="168" cy="78" r="0.7" opacity="0.3" class="ftw" style="animation-delay:-7.4s"/>
-      <circle cx="254" cy="36" r="1" opacity="0.5" class="ftw" style="animation-delay:-4.6s"/>
-      <circle cx="338" cy="94" r="0.6" opacity="0.25"/>
-      <circle cx="412" cy="52" r="0.8" opacity="0.35" class="ftw" style="animation-delay:-9.2s"/>
-      <circle cx="486" cy="110" r="0.6" opacity="0.25"/>
-      <circle cx="548" cy="42" r="0.9" opacity="0.4" class="ftw" style="animation-delay:-6.3s"/>
-      <circle cx="624" cy="118" r="0.6" opacity="0.25"/>
-      <circle cx="702" cy="54" r="0.8" opacity="0.35" class="ftw" style="animation-delay:-1.7s"/>
-      <circle cx="778" cy="96" r="0.6" opacity="0.25"/>
-      <circle cx="846" cy="38" r="0.9" opacity="0.4" class="ftw" style="animation-delay:-8.1s"/>
-      <circle cx="912" cy="82" r="0.7" opacity="0.3" class="ftw" style="animation-delay:-3.4s"/>
-      <circle cx="982" cy="34" r="0.8" opacity="0.35"/>
-      <circle cx="1046" cy="104" r="0.6" opacity="0.25"/>
-      <circle cx="1122" cy="58" r="0.9" opacity="0.4" class="ftw" style="animation-delay:-5.8s"/>
-      <circle cx="1168" cy="128" r="0.6" opacity="0.25"/>
-      <circle cx="120" cy="118" r="0.6" opacity="0.25"/>
-      <circle cx="230" cy="126" r="0.5" opacity="0.2"/>
-      <circle cx="360" cy="118" r="0.5" opacity="0.2"/>
-      <circle cx="760" cy="124" r="0.5" opacity="0.2"/>
-      <circle cx="870" cy="118" r="0.5" opacity="0.2"/>
-      <circle cx="1000" cy="126" r="0.5" opacity="0.2"/>
-      <circle cx="1090" cy="116" r="0.5" opacity="0.2"/>
+  <g clip-path="url(#ft-clip)">
+    <rect width="960" height="192" fill="#05070D"/>
+    <circle cx="480" cy="92" r="300" fill="url(#ft-haze)"/>
+
+    <g fill="#F5F7FF" class="ft-t1">
+      <circle cx="174" cy="71" r="1.2" opacity="0.92"/>
+      <circle cx="100" cy="81" r="0.9" opacity="0.72"/>
+      <circle cx="575" cy="91" r="0.6" opacity="0.55"/>
+      <circle cx="739" cy="69" r="1.2" opacity="0.92"/>
+      <circle cx="373" cy="55" r="0.9" opacity="0.72"/>
+      <circle cx="767" cy="66" r="0.9" opacity="0.72"/>
+      <circle cx="265" cy="93" r="0.6" opacity="0.55"/>
+      <circle cx="107" cy="97" r="0.6" opacity="0.55"/>
+      <circle cx="228" cy="59" r="1.2" opacity="0.92"/>
+      <circle cx="625" cy="73" r="0.6" opacity="0.55"/>
+      <circle cx="889" cy="78" r="0.6" opacity="0.55"/>
+      <circle cx="411" cy="28" r="0.9" opacity="0.72"/>
+      <circle cx="791" cy="97" r="0.6" opacity="0.55"/>
+      <circle cx="549" cy="33" r="0.6" opacity="0.55"/>
+      <circle cx="132" cy="100" r="0.6" opacity="0.55"/>
+      <circle cx="338" cy="16" r="1.2" opacity="0.92"/>
+      <circle cx="32" cy="22" r="1.2" opacity="0.92"/>
+      <circle cx="98" cy="68" r="0.6" opacity="0.55"/>
+      <circle cx="386" cy="67" r="0.6" opacity="0.55"/>
+      <circle cx="54" cy="68" r="1.2" opacity="0.92"/>
     </g>
-    <g fill="#F5F7FF">
-      <path d="M262 24 L263.5 29.5 L269 31 L263.5 32.5 L262 38 L260.5 32.5 L255 31 L260.5 29.5 Z" opacity="0.55"/>
-      <path d="M1032 22 L1033.5 27.5 L1039 29 L1033.5 30.5 L1032 36 L1030.5 30.5 L1025 29 L1030.5 27.5 Z" opacity="0.5"/>
+    <g fill="#F5F7FF" class="ft-t2">
+      <circle cx="545" cy="15" r="0.6" opacity="0.55"/>
+      <circle cx="382" cy="94" r="0.6" opacity="0.55"/>
+      <circle cx="826" cy="66" r="1.2" opacity="0.92"/>
+      <circle cx="253" cy="83" r="1.2" opacity="0.92"/>
+      <circle cx="351" cy="41" r="0.9" opacity="0.72"/>
+      <circle cx="781" cy="63" r="0.6" opacity="0.55"/>
+      <circle cx="610" cy="77" r="0.9" opacity="0.72"/>
+      <circle cx="319" cy="85" r="0.6" opacity="0.55"/>
+      <circle cx="650" cy="75" r="0.6" opacity="0.55"/>
+      <circle cx="917" cy="55" r="1.2" opacity="0.92"/>
+      <circle cx="688" cy="86" r="1.2" opacity="0.92"/>
+      <circle cx="703" cy="81" r="0.6" opacity="0.55"/>
+      <circle cx="120" cy="91" r="0.9" opacity="0.72"/>
+      <circle cx="324" cy="16" r="1.2" opacity="0.92"/>
+      <circle cx="654" cy="92" r="0.9" opacity="0.72"/>
+      <circle cx="673" cy="64" r="0.6" opacity="0.55"/>
+      <circle cx="394" cy="47" r="1.2" opacity="0.92"/>
+      <circle cx="606" cy="99" r="0.6" opacity="0.55"/>
+      <circle cx="853" cy="100" r="1.2" opacity="0.92"/>
+      <circle cx="639" cy="67" r="0.9" opacity="0.72"/>
     </g>
-    <g class="shoot">
-      <path d="M1070 64 L970 114" stroke="url(#shootTrail)" stroke-width="1.2" stroke-linecap="round"/>
-      <circle cx="970" cy="114" r="4" fill="#42D9FF" opacity="0.18" filter="url(#footerGlowFilter)"/>
-      <circle cx="970" cy="114" r="1.8" fill="#F5F7FF"/>
+    <g fill="#F5F7FF" class="ft-t3">
+      <circle cx="497" cy="15" r="0.6" opacity="0.55"/>
+      <circle cx="861" cy="77" r="0.9" opacity="0.72"/>
+      <circle cx="51" cy="83" r="1.2" opacity="0.92"/>
+      <circle cx="209" cy="70" r="1.2" opacity="0.92"/>
+      <circle cx="795" cy="74" r="1.2" opacity="0.92"/>
+      <circle cx="627" cy="86" r="0.9" opacity="0.72"/>
+      <circle cx="31" cy="69" r="1.2" opacity="0.92"/>
+      <circle cx="222" cy="84" r="0.6" opacity="0.55"/>
+      <circle cx="297" cy="84" r="1.2" opacity="0.92"/>
+      <circle cx="342" cy="99" r="0.6" opacity="0.55"/>
+      <circle cx="922" cy="93" r="0.6" opacity="0.55"/>
+      <circle cx="761" cy="80" r="0.9" opacity="0.72"/>
+      <circle cx="435" cy="42" r="1.2" opacity="0.92"/>
+      <circle cx="318" cy="65" r="1.2" opacity="0.92"/>
+      <circle cx="372" cy="27" r="1.2" opacity="0.92"/>
+      <circle cx="354" cy="13" r="1.2" opacity="0.92"/>
+      <circle cx="44" cy="15" r="0.9" opacity="0.72"/>
+      <circle cx="281" cy="60" r="0.9" opacity="0.72"/>
+      <circle cx="782" cy="83" r="1.2" opacity="0.92"/>
+      <circle cx="286" cy="100" r="0.9" opacity="0.72"/>
     </g>
-    <circle cx="600" cy="430" r="306" stroke="#3984FF" stroke-width="8" opacity="0.06" filter="url(#footerGlowFilter)"/>
-    <circle cx="600" cy="430" r="300" fill="url(#footerPlanet)"/>
-    <circle cx="600" cy="430" r="300" stroke="url(#footerAtmo)" stroke-width="1.2" opacity="0.55"/>
-    <text x="56" y="48" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, monospace" font-size="9.5" letter-spacing="2.6" fill="#68758A">SUBHAMITA ADHIKARI</text>
-    <text x="1144" y="48" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, monospace" font-size="8.5" letter-spacing="1.4" fill="#68758A">KOLKATA · 22.57° N / 88.36° E</text>
-    <path d="M600 58 L601.5 64 L607 66 L601.5 68 L600 74 L598.5 68 L593 66 L598.5 64 Z" fill="#42D9FF" opacity="0.7"/>
-    <text x="600" y="96" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, monospace" font-size="11" letter-spacing="5" fill="#9BA8BD">AD ASTRA</text>
+
+    <g fill="#D7E3F5">
+      <path d="M150 54 L151.5 58.5 L158 60 L151.5 61.5 L150 66 L148.5 61.5 L142 60 L148.5 58.5 Z" opacity=".5"/>
+      <path d="M700 96 L701.5 100.5 L708 102 L701.5 103.5 L700 108 L698.5 103.5 L692 102 L698.5 100.5 Z" opacity=".44"/>
+      <path d="M64 99 L65.5 103.5 L72 105 L65.5 106.5 L64 111 L62.5 106.5 L56 105 L62.5 103.5 Z" opacity=".4"/>
+    </g>
+
+    <circle cx="480" cy="321" r="208" fill="url(#ft-planet)"/>
+
+    <use href="#ft-rim" stroke="#3984FF" stroke-width="34" stroke-opacity=".05">
+      <animate attributeName="stroke-opacity" values=".05;.09;.05" dur="9s" repeatCount="indefinite"/>
+    </use>
+    <use href="#ft-rim" stroke="#3984FF" stroke-width="16" stroke-opacity=".1">
+      <animate attributeName="stroke-opacity" values=".05;.09;.05" dur="9s" begin="-3s" repeatCount="indefinite"/>
+    </use>
+    <use href="#ft-rim" stroke="#3984FF" stroke-width="6" stroke-opacity=".25"/>
+    <use href="#ft-rim" stroke="#5B9BFF" stroke-width="1.5" stroke-opacity=".9"/>
+    <use href="#ft-rim" stroke="#BFE9FF" stroke-width="3" stroke-linecap="round" stroke-dasharray=".14 2" stroke-dashoffset=".14">
+      <animate attributeName="stroke-dashoffset" dur="20s" repeatCount="indefinite" values=".14;-1;-1" keyTimes="0;.7;1"/>
+    </use>
+
+    <g transform="translate(840,78)">
+      <g opacity="0">
+        <animateMotion dur="24s" repeatCount="indefinite" path="M0,0 L-228,82" keyPoints="0;0;1;1" keyTimes="0;.06;.12;1" calcMode="linear"/>
+        <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.06;.07;.11;.12;1"/>
+        <line x1="0" y1="0" x2="66" y2="-24" stroke="url(#ft-tail1)" stroke-width="2" stroke-linecap="round"/>
+        <circle r="2.2" fill="#fff"/>
+      </g>
+    </g>
+
+    <g transform="translate(90,70)">
+      <g opacity="0">
+        <animateMotion dur="37s" repeatCount="indefinite" path="M0,0 L170,70" keyPoints="0;0;.5;.5" keyTimes="0;.34;.38;1" calcMode="linear"/>
+        <animate attributeName="opacity" dur="37s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.34;.35;.375;.38;1"/>
+        <line x1="0" y1="0" x2="-68" y2="-28" stroke="url(#ft-tail2)" stroke-width="2" stroke-linecap="round"/>
+        <circle r="2.2" fill="#fff"/>
+      </g>
+    </g>
+
+    <line x1="480" y1="108" x2="480" y2="96" stroke="#42D9FF" stroke-opacity=".22" stroke-width="1" stroke-dasharray="1 2.5"/>
+    <circle cx="480" cy="113" r="2.5" fill="#42D9FF"/>
+    <circle cx="480" cy="113" r="2.5" fill="none" stroke="#42D9FF" stroke-width="1.2">
+      <animate attributeName="r" values="2.5;16" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".7;0" dur="5s" repeatCount="indefinite"/>
+    </circle>
+
+    <g transform="translate(480,52)">
+      <circle r="16" fill="none" stroke="#42D9FF" stroke-width="1">
+        <animate attributeName="r" values="10;28" dur="6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".45;0" dur="6s" repeatCount="indefinite"/>
+      </circle>
+      <g>
+        <animateTransform attributeName="transform" type="scale" dur="6s" repeatCount="indefinite" values="1;1.12;1" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"/>
+        <path d="M0,-18 Q2,-2 18,0 Q2,2 0,18 Q-2,2 -18,0 Q-2,-2 0,-18Z" fill="#42D9FF"/>
+      </g>
+    </g>
+
+    <text x="61" y="40" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, monospace" font-size="15" font-weight="600" letter-spacing="2.5" fill="#9BA8BD">SUBHAMITA ADHIKARI</text>
+    <text x="900" y="40" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, monospace" font-size="14" font-weight="600" letter-spacing="2.5" fill="#9BA8BD">KOLKATA · 22.57° N / 88.36° E</text>
+    <text x="480" y="92" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, monospace" font-size="20" font-weight="600" letter-spacing="5" fill="#F5F7FF">AD ASTRA</text>
   </g>
-  <rect x="0.5" y="0.5" width="1199" height="219" rx="19.5" stroke="#202C40" stroke-opacity="0.7"/>
+  <rect x="0.5" y="0.5" width="959" height="191" rx="13.5" stroke="#202C40"/>
 </svg>

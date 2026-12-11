@@ -333,7 +333,7 @@ Astronomy taught me to think in scales I cannot see. Stars are fusion engines wi
 <sub>I am the Sun; my languages orbit as planets, my repositories drift as moons, and my latest commits blaze across the cosmos like comets.</sub>
 <!-- SOLAR-SYSTEM:END -->
 
-<img src="assets/cosmic-footer.svg" width="100%" alt="A sparse star field above a dark planet horizon, with a faint shooting star." />
+<img src="assets/cosmic-footer.svg" width="100%" alt="Night-sky banner over Kolkata, 22.57° N 88.36° E: Ad astra" />
 
 <p align="center">
   <strong>Thanks for exploring my corner of the universe.</strong><br/>
