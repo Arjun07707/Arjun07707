@@ -138,7 +138,7 @@
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.11;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <line x1="24" x2="216" y1="126" y2="126" stroke="#202C40" opacity="0.55"/>
         <text class="st-row-label" x="24" y="144">Commits last year</text>
-        <text class="st-row-value" x="216" y="144" text-anchor="end">96</text>
+        <text class="st-row-value" x="216" y="144" text-anchor="end">99</text>
       </g>
       <g class="st-row" opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.13;0.9;0.96;1" values="0;0;1;1;0;0"/>
@@ -172,19 +172,19 @@
       <line x1="243" y1="176" x2="240" y2="176" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
       <line x1="249.56" y1="151.5" x2="246.97" y2="150" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
       <line x1="267.5" y1="133.56" x2="266" y2="130.97" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
-      <circle cx="292" cy="176" r="44" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.95" transform="rotate(-90 292 176)">
-        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.28;0.9;0.96;1" values="1;1;0.95;0.95;1;1"/>
+      <circle cx="292" cy="176" r="44" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.94" transform="rotate(-90 292 176)">
+        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.28;0.9;0.96;1" values="1;1;0.94;0.94;1;1"/>
       </circle>
       <g opacity="1">
         <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.28;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <circle cx="306.14" cy="134.33" r="8" fill="#42D9FF" fill-opacity="0.18"/>
-        <circle cx="306.14" cy="134.33" r="3.4" fill="#42D9FF"/>
+        <circle cx="307.56" cy="134.84" r="8" fill="#42D9FF" fill-opacity="0.18"/>
+        <circle cx="307.56" cy="134.84" r="3.4" fill="#42D9FF"/>
       </g>
       
       <circle cx="292" cy="120" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 292 176;360 292 176" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-      <text class="st-ring-value" x="292" y="188" text-anchor="middle">19</text>
+      <text class="st-ring-value" x="292" y="188" text-anchor="middle">21</text>
       <text class="st-ring-label" x="292" y="238" text-anchor="middle">active days</text>
     </g>
     <rect x="0.5" y="0.5" width="371" height="275" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
