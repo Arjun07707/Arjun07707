@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="238" height="32" viewBox="0 0 238 32" role="img" aria-labelledby="pb-title pb-desc">
-<title id="pb-title">Profile views: 23</title>
-<desc id="pb-desc">Approximate profile views: 23.</desc>
+<title id="pb-title">Profile views: 33</title>
+<desc id="pb-desc">Approximate profile views: 33.</desc>
 <defs>
   <linearGradient id="pb-value-grad" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="#42D9FF"/>
@@ -36,12 +36,12 @@
       <rect x="190" y="-12" width="22" height="56" fill="url(#pb-shine)" transform="rotate(18 190 16)"/>
     </g>
   </g>
-  <circle class="pb-star pb-twinkle-0" cx="5.98" cy="6.44" r="0.74" fill="#F5F7FF" fill-opacity="0.21"/>
-      <circle class="pb-star pb-twinkle-1" cx="8.48" cy="24.7" r="0.72" fill="#F5F7FF" fill-opacity="0.37"/>
-      <circle class="pb-star pb-twinkle-2" cx="182.83" cy="6.06" r="0.38" fill="#F5F7FF" fill-opacity="0.35"/>
-      <circle class="pb-star pb-twinkle-0" cx="180.3" cy="25.38" r="0.64" fill="#F5F7FF" fill-opacity="0.34"/>
-      <circle class="pb-star pb-twinkle-1" cx="68.88" cy="3.39" r="0.76" fill="#F5F7FF" fill-opacity="0.18"/>
-      <circle class="pb-star pb-twinkle-2" cx="134.9" cy="28.44" r="0.52" fill="#F5F7FF" fill-opacity="0.23"/>
+  <circle class="pb-star pb-twinkle-0" cx="5.37" cy="6.45" r="0.57" fill="#F5F7FF" fill-opacity="0.58"/>
+      <circle class="pb-star pb-twinkle-1" cx="8.31" cy="24.41" r="0.79" fill="#F5F7FF" fill-opacity="0.33"/>
+      <circle class="pb-star pb-twinkle-2" cx="181.82" cy="7.08" r="0.38" fill="#F5F7FF" fill-opacity="0.2"/>
+      <circle class="pb-star pb-twinkle-0" cx="181.64" cy="24.23" r="0.56" fill="#F5F7FF" fill-opacity="0.6"/>
+      <circle class="pb-star pb-twinkle-1" cx="68.63" cy="3.24" r="0.38" fill="#F5F7FF" fill-opacity="0.31"/>
+      <circle class="pb-star pb-twinkle-2" cx="136.18" cy="27.89" r="0.79" fill="#F5F7FF" fill-opacity="0.52"/>
   <g class="pb-icon">
         <circle cx="21" cy="16" r="5.5" fill="none" stroke="#42D9FF" stroke-width="1" opacity="0.55"/>
         <g>
@@ -50,7 +50,7 @@
         </g>
       </g>
   <text class="pb-label" x="34" y="21" textLength="141.8" lengthAdjust="spacing">PROFILE VIEWS</text>
-  <text class="pb-value" x="204" y="21" textLength="19.6" lengthAdjust="spacing">23</text>
+  <text class="pb-value" x="204" y="21" textLength="19.6" lengthAdjust="spacing">33</text>
 </g>
 <rect x="0.5" y="0.5" width="237" height="31" rx="5.5" fill="none" stroke="#202C40" stroke-width="1"/>
 <line x1="190" y1="0" x2="190" y2="32" stroke="#202C40" stroke-width="1"/>
