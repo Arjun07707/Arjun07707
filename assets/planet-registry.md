@@ -1,11 +1,12 @@
 # Planet Registry
 
-Every planet is a day with contributions: **22 planets** across **104 contributions**.
+Every planet is a day with contributions: **23 planets** across **105 contributions**.
 
 | Planet | Date | Contributions | Level |
 | --- | --- | ---: | :---: |
 | Felual | 2026-11-13 | 4 | 3 |
-| Nepoon | 2026-11-24 | 13 | 4 |
+| Nalaal | 2026-11-23 | 1 | 1 |
+| Nepoon | 2026-11-24 | 12 | 4 |
 | Lavoin | 2026-11-25 | 3 | 2 |
 | Leroov | 2026-11-26 | 29 | 4 |
 | Huteyn | 2026-11-27 | 6 | 4 |
@@ -25,6 +26,6 @@ Every planet is a day with contributions: **22 planets** across **104 contributi
 | Merous | 2026-12-11 | 1 | 1 |
 | Kateos | 2026-12-12 | 2 | 2 |
 | Keluun | 2026-12-13 | 1 | 1 |
-| Gotath | 2026-12-14 | 2 | 2 |
+| Gotath | 2026-12-14 | 3 | 2 |
 
 [Back to the profile](../README.md)
