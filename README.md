@@ -264,15 +264,9 @@ Selected work across product engineering, applied AI, and insurance workflows.
 
 An animated view of the contribution graph, generated daily by GitHub Actions.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Arjun07707/Arjun07707/output/github-contribution-grid-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Arjun07707/Arjun07707/output/github-contribution-grid-snake.svg" />
-    <img src="https://raw.githubusercontent.com/Arjun07707/Arjun07707/output/github-contribution-grid-snake.svg" width="100%" alt="Animated snake moving through Subhamita's GitHub contribution graph" />
-  </picture>
-</p>
-
-<p align="center"><sub>If the graphic is missing, the workflow has not produced the output branch yet — run it once from the Actions tab.</sub></p>
+<div align="center">
+  <img src="./assets/contribution-snake.svg" alt="Animated galaxy contribution snake: a comet serpent flies across a 3D board of contribution stars and absorbs each one" width="100%">
+</div>
 
 <!-- 3D-CONTRIBUTION-CITY:START -->
 <div align="center">
