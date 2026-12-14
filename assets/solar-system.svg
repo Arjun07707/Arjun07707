@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-labelledby="solar-title solar-desc">
-<title id="solar-title">Solar system — 2 languages, 3 repositories, 1 recent push</title>
-<desc id="solar-desc">Subhamita Adhikari&#39;s avatar is the sun. TypeScript 97%, CSS 1.5% orbit as planets. 3 public repositories orbit as moons, and 1 recent push crosses as a comet.</desc>
+<title id="solar-title">Solar system — 2 languages, 3 repositories, 0 recent pushes</title>
+<desc id="solar-desc">Subhamita Adhikari&#39;s avatar is the sun. TypeScript 97%, CSS 1.5% orbit as planets. 3 public repositories orbit as moons, and 0 recent pushes cross as comets.</desc>
 <defs>
   <radialGradient id="solar-bg" cx="50%" cy="50%" r="76%">
     <stop offset="0" stop-color="#101A2E"/>
@@ -26,11 +26,7 @@
     <stop offset="0.55" stop-color="#9270FF"/>
     <stop offset="1" stop-color="#5634C3"/>
   </radialGradient>
-  <linearGradient id="comet-tail-0" x1="0" y1="0" x2="-42.4" y2="-16.1" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#FFE3A3" stop-opacity="0.95"/>
-    <stop offset="0.55" stop-color="#F5C46B" stop-opacity="0.4"/>
-    <stop offset="1" stop-color="#F5C46B" stop-opacity="0"/>
-  </linearGradient>
+  
   <clipPath id="icon-clip-0"><circle cx="0" cy="0" r="27.2"/></clipPath>
   <clipPath id="icon-clip-1"><circle cx="0" cy="0" r="17.4"/></clipPath>
   <g id="planet-visual-0">
@@ -225,13 +221,7 @@
     <use href="#planet-visual-1"/>
   </g>
   </g>
-<g class="comet" style="--delay:-26.7s">
-    <animateMotion dur="28s" begin="-26.7s" repeatCount="indefinite" path="M 520,40 L 940,140"/>
-    <path d="M 0 0 C -14.4 -9.3, -30.5 -14.4, -42.4 -16.1 C -25.4 -6.8, -10.2 0.8, 0 0 Z" fill="url(#comet-tail-0)"/>
-    <circle r="5.5" fill="url(#comet-glow)" opacity="0.7"/>
-    <circle r="2.5" fill="#FFE3A3"/>
-    <text class="comet-label" x="10" y="4">employee_management</text>
-  </g>
+
   <text class="eyebrow" x="28" y="34">SOLAR SYSTEM · @Arjun07707</text>
   <g class="legend" text-anchor="end">
     <text x="932" y="334">planets = languages · moons = repos</text>
