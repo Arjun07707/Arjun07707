@@ -1,18 +1,15 @@
 name: Generate Contribution Snake
 
+# Legacy fallback. The README now uses assets/contribution-snake.svg, built by
+# contribution-snake.yml. This workflow is manual-only until it is removed.
 on:
-  schedule:
-    - cron: "0 0 * * *"
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
 
 concurrency:
-  group: contribution-snake
+  group: contribution-snake-legacy
   cancel-in-progress: true
 
 jobs:
