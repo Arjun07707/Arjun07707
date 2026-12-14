@@ -260,12 +260,14 @@ Selected work across product engineering, applied AI, and insurance workflows.
 
 <img src="assets/cosmic-divider.svg" width="100%" alt="" />
 
-## Contribution Snake
+## Planet Harvest
 
-An animated view of the contribution graph, generated daily by GitHub Actions.
+Every planet is a day with contributions. The asteroid devours them one by one.
 
 <div align="center">
-  <img src="./assets/contribution-snake.svg" alt="Animated galaxy contribution snake: a comet serpent flies across a 3D board of contribution stars and absorbs each one" width="100%">
+  <img src="./assets/contribution-snake.svg" alt="Animated galaxy map: an asteroid flies across a star field and devours a named planet for every day with contributions" width="100%">
+  <br/>
+  <sub><a href="./assets/planet-registry.md">Full planet registry</a></sub>
 </div>
 
 <!-- 3D-CONTRIBUTION-CITY:START -->
