@@ -1,6 +1,6 @@
 # Planet Registry
 
-Every planet is a day with contributions: **23 planets** across **105 contributions**.
+Every planet is a day with contributions: **24 planets** across **106 contributions**.
 
 | Planet | Date | Contributions | Level |
 | --- | --- | ---: | :---: |
@@ -27,5 +27,6 @@ Every planet is a day with contributions: **23 planets** across **105 contributi
 | Kateos | 2026-12-12 | 2 | 2 |
 | Keluun | 2026-12-13 | 1 | 1 |
 | Gotath | 2026-12-14 | 3 | 2 |
+| Felian | 2026-12-15 | 1 | 1 |
 
 [Back to the profile](../README.md)
