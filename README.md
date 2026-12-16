@@ -62,39 +62,9 @@ I like problems that need both structure and imagination: modelling data, shapin
 
 A living list of fields I'm spending time with — interests, not a claim of active projects.
 
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top">
-      <sub><code>01</code></sub><br/>
-      <strong>AI / ML</strong><br/>
-      <sub>Model building, evaluation, and applied experiments.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <sub><code>02</code></sub><br/>
-      <strong>Full-Stack Development</strong><br/>
-      <sub>Product flows, APIs, and interfaces that hold together.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <sub><code>03</code></sub><br/>
-      <strong>Data Science</strong><br/>
-      <sub>EDA, feature work, and the stories hidden in datasets.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <sub><code>04</code></sub><br/>
-      <strong>Software Engineering</strong><br/>
-      <sub>Architecture, clean boundaries, and maintainable systems.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <sub><code>05</code></sub><br/>
-      <strong>Astronomy &amp; Space Science</strong><br/>
-      <sub>Astrophysics, exoplanets, and the search for life beyond Earth.</sub>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="./assets/currently-exploring.svg" alt="Currently exploring: 01 AI / ML, model building, evaluation, and applied experiments. 02 Full-Stack Development, product flows, APIs, and interfaces that hold together. 03 Data Science, EDA, feature work, and the stories hidden in datasets. 04 Software Engineering, architecture, clean boundaries, and maintainable systems. 05 Astronomy and Space Science, astrophysics, exoplanets, and the search for life beyond Earth." width="100%">
+</div>
 
 <img src="assets/cosmic-divider.svg" width="100%" alt="" />
 

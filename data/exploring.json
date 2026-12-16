@@ -1,0 +1,40 @@
+{
+  "links": false,
+  "items": [
+    {
+      "n": "01",
+      "title": "AI / ML",
+      "desc": "Model building, evaluation, and applied experiments.",
+      "accent": "#3984FF",
+      "motif": "ai"
+    },
+    {
+      "n": "02",
+      "title": "Full-Stack Development",
+      "desc": "Product flows, APIs, and interfaces that hold together.",
+      "accent": "#42D9FF",
+      "motif": "stack"
+    },
+    {
+      "n": "03",
+      "title": "Data Science",
+      "desc": "EDA, feature work, and the stories hidden in datasets.",
+      "accent": "#9270FF",
+      "motif": "data"
+    },
+    {
+      "n": "04",
+      "title": "Software Engineering",
+      "desc": "Architecture, clean boundaries, and maintainable systems.",
+      "accent": "#B8A2FF",
+      "motif": "engineering"
+    },
+    {
+      "n": "05",
+      "title": "Astronomy & Space Science",
+      "desc": "Astrophysics, exoplanets, and the search for life beyond Earth.",
+      "accent": "#FFC857",
+      "motif": "astronomy"
+    }
+  ]
+}
