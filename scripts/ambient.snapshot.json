@@ -1,0 +1,115 @@
+{
+  "stats-overview.svg": {
+    "smil": [
+      {
+        "tag": "animate",
+        "target": "<g opacity=\"0\">",
+        "attributeName": "opacity",
+        "type": "",
+        "dur": "25s",
+        "keyTimes": "0;0.56;0.6;0.64;1",
+        "values": "0;0;0.85;0;0"
+      },
+      {
+        "tag": "animateTransform",
+        "target": "<circle cx=\"292\" cy=\"120\" fill=\"#42D9FF\" fill-opacity=\"0.9\" r=\"2.6\">",
+        "attributeName": "transform",
+        "type": "rotate",
+        "dur": "20s",
+        "keyTimes": "0;1",
+        "values": "0 292 176;360 292 176"
+      },
+      {
+        "tag": "animate",
+        "target": "<g opacity=\"0\">",
+        "attributeName": "opacity",
+        "type": "",
+        "dur": "25s",
+        "keyTimes": "0;0.56;0.6;0.64;1",
+        "values": "0;0;0.85;0;0"
+      },
+      {
+        "tag": "animateTransform",
+        "target": "<g>",
+        "attributeName": "transform",
+        "type": "rotate",
+        "dur": "180s",
+        "keyTimes": "0;1",
+        "values": "0 680 180;360 680 180"
+      },
+      {
+        "tag": "animateTransform",
+        "target": "<circle cx=\"680\" cy=\"116\" fill=\"#42D9FF\" fill-opacity=\"0.9\" r=\"2.6\">",
+        "attributeName": "transform",
+        "type": "rotate",
+        "dur": "20s",
+        "keyTimes": "0;1",
+        "values": "0 680 180;360 680 180"
+      }
+    ],
+    "css": {
+      "rules": [
+        ".st-twinkle-0 { animation: st-twinkle-a 7s ease-in-out infinite alternate; }",
+        ".st-twinkle-1 { animation: st-twinkle-b 8.5s ease-in-out infinite alternate; }",
+        ".st-twinkle-2 { animation: st-twinkle-c 10s ease-in-out infinite alternate; }"
+      ],
+      "keyframes": [
+        "@keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }",
+        "@keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }",
+        "@keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }"
+      ]
+    }
+  },
+  "streak-card.svg": {
+    "smil": [
+      {
+        "tag": "animate",
+        "target": "<g opacity=\"0\">",
+        "attributeName": "opacity",
+        "type": "",
+        "dur": "25s",
+        "keyTimes": "0;0.56;0.6;0.64;1",
+        "values": "0;0;0.85;0;0"
+      },
+      {
+        "tag": "animateTransform",
+        "target": "<circle cx=\"143\" cy=\"42\" fill=\"#42D9FF\" fill-opacity=\"0.9\" r=\"2.6\">",
+        "attributeName": "transform",
+        "type": "rotate",
+        "dur": "20s",
+        "keyTimes": "0;1",
+        "values": "0 143 96;360 143 96"
+      },
+      {
+        "tag": "animateTransform",
+        "target": "<circle cx=\"380\" cy=\"44\" fill=\"#42D9FF\" fill-opacity=\"0.9\" r=\"2.6\">",
+        "attributeName": "transform",
+        "type": "rotate",
+        "dur": "20s",
+        "keyTimes": "0;1",
+        "values": "0 380 96;360 380 96"
+      },
+      {
+        "tag": "animateTransform",
+        "target": "<circle cx=\"617\" cy=\"44\" fill=\"#42D9FF\" fill-opacity=\"0.9\" r=\"2.6\">",
+        "attributeName": "transform",
+        "type": "rotate",
+        "dur": "20s",
+        "keyTimes": "0;1",
+        "values": "0 617 96;360 617 96"
+      }
+    ],
+    "css": {
+      "rules": [
+        ".st-twinkle-0 { animation: st-twinkle-a 7s ease-in-out infinite alternate; }",
+        ".st-twinkle-1 { animation: st-twinkle-b 8.5s ease-in-out infinite alternate; }",
+        ".st-twinkle-2 { animation: st-twinkle-c 10s ease-in-out infinite alternate; }"
+      ],
+      "keyframes": [
+        "@keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }",
+        "@keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }",
+        "@keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }"
+      ]
+    }
+  }
+}

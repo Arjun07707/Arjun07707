@@ -8,9 +8,12 @@
  *   node scripts/build-stats-cards.mjs
  *   node scripts/build-stats-cards.mjs --sample[=normal|empty|active-today|active-yesterday|gap|tie|one-language|repo-heavy]
  *   node scripts/build-stats-cards.mjs --test
+ *   node scripts/build-stats-cards.mjs --anims [--out-dir assets] [--snapshot scripts/ambient.snapshot.json]
  *
  * --sample uses deterministic fake data and writes preview SVGs. Add
  * --out-dir <dir> to keep previews out of assets/.
+ * --anims inventories every animation in the SVGs, classifies each one and
+ * writes the ambient allowlist that the build guards check against.
  *
  * Public data only. Every number comes from the GitHub GraphQL API. If any
  * request fails the script exits before writing, so the last good SVGs stay
@@ -19,6 +22,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const USERNAME =
   process.env.STATS_USERNAME ||
@@ -36,6 +40,10 @@ const CARD_W = (W - CANVAS.gap) / 2;
 const CARD_GAP = CANVAS.gap;
 const PAD = CANVAS.pad;
 const CYCLE = 14;
+const LOOP_FX = false; // false = finished card from the first frame
+const DRAW_ONCE = false; // optional: draw rings and language bar once at load, then hold
+const DRAW_DURATION = 1.5;
+const SNAPSHOT_FILE = join(dirname(fileURLToPath(import.meta.url)), "ambient.snapshot.json");
 const MIN_SEGMENT = 3;
 const DAY = 86400000;
 const NEBULA = process.env.NEBULA !== "false";
@@ -107,6 +115,14 @@ const esc = (value) =>
     .replace(/"/g, "&quot;");
 
 const FONT_STACK = "-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+
+function resolveFx(options = {}) {
+  const loopFx = options.loopFx ?? LOOP_FX;
+  return {
+    loopFx,
+    drawOnce: loopFx ? false : (options.drawOnce ?? DRAW_ONCE),
+  };
+}
 
 const TEXT_STYLES = {
   eyebrow: {
@@ -642,6 +658,7 @@ function gauge(cx, cy, radius, fraction, options = {}) {
     star = false,
     satellite = true,
     stroke = 8,
+    fx = resolveFx(),
   } = options;
   const safe = clamp(fraction, 0, 1);
   const offset = 1 - safe;
@@ -661,17 +678,22 @@ function gauge(cx, cy, radius, fraction, options = {}) {
       }).join("\n      ")
     : "";
 
+  const arcAnim = fx.loopFx
+    ? `<animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${times}" values="1;1;${f(offset)};${f(offset)};1;1"/>`
+    : fx.drawOnce
+      ? `<animate attributeName="stroke-dashoffset" dur="${DRAW_DURATION}s" fill="freeze" keyTimes="0;1" values="1;${f(offset)}"/>`
+      : "";
   const arc =
     safe > 0
-      ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="none" stroke="url(#st-grad)" stroke-width="${stroke}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(offset)}" transform="rotate(-90 ${f(cx)} ${f(cy)})">
-        <animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${times}" values="1;1;${f(offset)};${f(offset)};1;1"/>
-      </circle>`
+      ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="none" stroke="url(#st-grad)" stroke-width="${stroke}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(offset)}" transform="rotate(-90 ${f(cx)} ${f(cy)})">${arcAnim}</circle>`
       : "";
 
+  const headAnim = fx.loopFx
+    ? `<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${times}" values="0;0;1;1;0;0"/>`
+    : "";
   const head =
     safe > 0 && !star
-      ? `<g opacity="1">
-        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${times}" values="0;0;1;1;0;0"/>
+      ? `<g opacity="1">${headAnim}
         <circle cx="${f(headX)}" cy="${f(headY)}" r="8" fill="${COLORS.cyan}" fill-opacity="0.18"/>
         <circle cx="${f(headX)}" cy="${f(headY)}" r="3.4" fill="${COLORS.cyan}"/>
       </g>`
@@ -796,6 +818,9 @@ function styleBlock() {
     @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+    @media (prefers-reduced-motion: reduce) {
+      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2 { animation: none; }
+    }
   </style>`;
 }
 
@@ -859,7 +884,8 @@ function nebulaEllipse(cx, cy, rx, ry, id) {
     : "";
 }
 
-function buildOverview(data) {
+function buildOverview(data, options = {}) {
+  const fx = resolveFx(options);
   const name = data.name || data.login;
   const rightX = CARD_W + CARD_GAP;
   const leftTexts = [];
@@ -903,8 +929,10 @@ function buildOverview(data) {
           : "";
       const labelSvg = addText(leftTexts, "rowLabel", label, 24, y);
       const valueSvg = addText(leftTexts, "rowValue", compactNumber(value), 216, y, "end");
-      return `<g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
+      const rowAnim = fx.loopFx
+        ? `<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>`
+        : "";
+      return `<g class="st-row" opacity="1">${rowAnim}
         ${divider}
         ${labelSvg}
         ${valueSvg}
@@ -921,9 +949,12 @@ function buildOverview(data) {
       const x = rightX + barX + widths.slice(0, index).reduce((sum, value) => sum + value, 0);
       const start = 0.08 + index * 0.015;
       const end = start + 0.04;
-      return `<rect class="st-bar-seg" x="${f(x)}" y="${barY}" width="${f(width)}" height="${barH}" fill="${languageColor(item.name, index)}">
-          <animate attributeName="width" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.96, 1)}" values="0;0;${f(width)};${f(width)};${f(width)}"/>
-        </rect>`;
+      const segAnim = fx.loopFx
+        ? `<animate attributeName="width" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.96, 1)}" values="0;0;${f(width)};${f(width)};${f(width)}"/>`
+        : fx.drawOnce
+          ? `<animate attributeName="width" dur="${DRAW_DURATION}s" fill="freeze" keyTimes="0;1" values="0;${f(width)}"/>`
+          : "";
+      return `<rect class="st-bar-seg" x="${f(x)}" y="${barY}" width="${f(width)}" height="${barH}" fill="${languageColor(item.name, index)}">${segAnim}</rect>`;
     })
     .join("\n        ");
 
@@ -935,8 +966,10 @@ function buildOverview(data) {
       const dot = `<circle class="st-legend-dot" cx="${f(rightX + barX + 6)}" cy="${f(y - 4)}" r="3.2" fill="${languageColor(item.name, index)}"/>`;
       const label = addText(rightTexts, "legend", truncate(item.name, 12), rightX + barX + 20, y);
       const percent = addText(rightTexts, "legendPct", `${item.percent.toFixed(1)}%`, rightX + barX + 176, y, "end");
-      return `<g class="st-legend-row" opacity="1">
-        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
+      const legendAnim = fx.loopFx
+        ? `<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>`
+        : "";
+      return `<g class="st-legend-row" opacity="1">${legendAnim}
         ${dot}
         ${label}
         ${percent}
@@ -985,6 +1018,9 @@ function buildOverview(data) {
     `Two animated cards for @${data.login}. Total stars, commits in the last year, ` +
     `pull requests, issues, followers and active days, followed by the most used public languages. ` +
     `Public data only.`;
+  const rootAnim = fx.loopFx
+    ? `<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.04, 0.9, 0.96, 1)}" values="0;1;1;0;0"/>`
+    : "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${OVERVIEW_H}" viewBox="0 0 ${W} ${OVERVIEW_H}" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">${esc(titleText)}</title>
@@ -996,8 +1032,7 @@ function buildOverview(data) {
   <clipPath id="st-bar-clip"><rect x="${f(rightX + barX)}" y="${barY}" width="${f(barW)}" height="${barH}" rx="6"/></clipPath>
   ${styleBlock()}
 </defs>
-<g class="st-text st-root" opacity="1">
-  <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.04, 0.9, 0.96, 1)}" values="0;1;1;0;0"/>
+<g class="st-text st-root" opacity="1">${rootAnim}
 
   <g class="st-card">
     <g clip-path="url(#st-clip-left)">
@@ -1008,7 +1043,7 @@ function buildOverview(data) {
       ${eyebrow}
       ${title}
       ${rowSvg}
-      ${gauge(ring.cx, ring.cy, ring.r, activeFraction, { ticks: true, start: 0.08, end: 0.28 })}
+      ${gauge(ring.cx, ring.cy, ring.r, activeFraction, { ticks: true, start: 0.08, end: 0.28, fx })}
       ${ringNumber}
       ${ringCaption}
     </g>
@@ -1038,7 +1073,8 @@ function buildOverview(data) {
 `;
 }
 
-function buildStreak(data) {
+function buildStreak(data, options = {}) {
+  const fx = resolveFx(options);
   const current = data.currentStreak;
   const longest = data.longestStreak;
   const currentFraction = longest.length > 0 ? clamp(current.length / longest.length, 0, 1) : 0;
@@ -1099,17 +1135,20 @@ function buildStreak(data) {
 
   const column = (start, content) => {
     const end = start + 0.06;
-    return `<g opacity="1">
-        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
+    const anim = fx.loopFx
+      ? `<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>`
+      : "";
+    return `<g opacity="1">${anim}
         ${content}
       </g>`;
   };
 
   const divider = (x, start) => {
     const end = start + 0.06;
-    return `<line x1="${x}" x2="${x}" y1="44" y2="178" stroke="url(#st-divider)" stroke-width="1">
-        <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>
-      </line>`;
+    const anim = fx.loopFx
+      ? `<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, start, end, 0.9, 0.96, 1)}" values="0;0;1;1;0;0"/>`
+      : "";
+    return `<line x1="${x}" x2="${x}" y1="44" y2="178" stroke="url(#st-divider)" stroke-width="1">${anim}</line>`;
   };
 
   const nebula = [
@@ -1126,6 +1165,9 @@ function buildStreak(data) {
       box(center - 110, 178, 220, 18),
     ]),
   ]);
+  const rootAnim = fx.loopFx
+    ? `<animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.04, 0.9, 0.96, 1)}" values="0;1;1;0;0"/>`
+    : "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${STREAK_H}" viewBox="0 0 ${W} ${STREAK_H}" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">${esc(title)}</title>
@@ -1135,8 +1177,7 @@ function buildStreak(data) {
   <clipPath id="st-clip-streak"><rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12"/></clipPath>
   ${styleBlock()}
 </defs>
-<g class="st-text st-root" opacity="1">
-  <animate attributeName="opacity" dur="${CYCLE}s" repeatCount="indefinite" keyTimes="${keyTimes(0, 0.04, 0.9, 0.96, 1)}" values="0;1;1;0;0"/>
+<g class="st-text st-root" opacity="1">${rootAnim}
   <g class="st-card">
     <g clip-path="url(#st-clip-streak)">
       <rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12" fill="url(#st-bg)"/>
@@ -1157,7 +1198,7 @@ function buildStreak(data) {
 
       ${column(
         0.14,
-        `${gauge(centers[1], medallionY, medallionR, currentFraction, { start: 0.14, end: 0.34 })}
+        `${gauge(centers[1], medallionY, medallionR, currentFraction, { start: 0.14, end: 0.34, fx })}
         ${currentNumber}
         ${currentLabelText}
         ${currentDate}`,
@@ -1169,6 +1210,7 @@ function buildStreak(data) {
           start: 0.18,
           end: 0.38,
           star: longest.length > 0,
+          fx,
         })}
         ${longestNumber}
         ${longestLabelText}
@@ -1236,6 +1278,360 @@ function validateSvg(svg) {
     throw new Error(`invalid SVG: ${[...new Set(problems)].join(", ")}`);
   }
   return true;
+}
+
+const ANIMATION_TAGS = new Set(["animate", "animateTransform", "animateMotion", "set"]);
+const STATIC_VISIBLE_CLASSES = new Set([
+  "st-card",
+  "st-root",
+  "st-row",
+  "st-legend-row",
+  "st-bar-seg",
+]);
+
+function parseSvgTree(svg) {
+  const root = { tag: "#root", attrs: {}, children: [], parent: null };
+  let current = root;
+  const tagPattern = /<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>/g;
+  for (const match of svg.matchAll(tagPattern)) {
+    const [, closing, tag, attrText, selfClose] = match;
+    if (closing) {
+      if (current.tag !== tag) {
+        throw new Error(`invalid XML nesting: </${tag}> closes <${current.tag}>`);
+      }
+      current = current.parent;
+      continue;
+    }
+    const attrs = {};
+    for (const attr of attrText.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)) {
+      attrs[attr[1]] = attr[2];
+    }
+    const node = { tag, attrs, children: [], parent: current };
+    current.children.push(node);
+    if (!selfClose) current = node;
+  }
+  if (current !== root) {
+    throw new Error(`invalid XML nesting: <${current.tag}> left open`);
+  }
+  return root;
+}
+
+function walkSvg(node, visit) {
+  visit(node);
+  for (const child of node.children) walkSvg(child, visit);
+}
+
+function canonicalOpenTag(node) {
+  if (!node || node.tag === "#root") return "#root";
+  const attrs = Object.keys(node.attrs)
+    .sort()
+    .map((key) => `${key}="${node.attrs[key]}"`)
+    .join(" ");
+  return attrs ? `<${node.tag} ${attrs}>` : `<${node.tag}>`;
+}
+
+function hasHoldFadePattern(keyTimesValue) {
+  if (!keyTimesValue) return false;
+  const times = keyTimesValue.split(";").map(Number);
+  return times[times.length - 1] === 1 && times.some((value) => value === 0.96);
+}
+
+function isAmbientAnimation(node) {
+  const attrs = node.attrs;
+  const seconds = Number.parseFloat(attrs.dur || "");
+  return (
+    (node.tag === "animateTransform" &&
+      attrs.type === "rotate" &&
+      (seconds === 20 || seconds === 180)) ||
+    (node.tag === "animate" && attrs.attributeName === "opacity" && seconds === 25)
+  );
+}
+
+function collectAnimations(svg) {
+  const root = parseSvgTree(svg);
+  const animations = [];
+  walkSvg(root, (node) => {
+    if (!ANIMATION_TAGS.has(node.tag)) return;
+    const attrs = node.attrs;
+    const dur = attrs.dur || "";
+    const seconds = Number.parseFloat(dur);
+    const keyTimesValue = attrs.keyTimes || "";
+    const loop = seconds === CYCLE || hasHoldFadePattern(keyTimesValue);
+    const drawOnce =
+      attrs.fill === "freeze" &&
+      seconds === DRAW_DURATION &&
+      (attrs.attributeName === "stroke-dashoffset" || attrs.attributeName === "width");
+    const ambient = !loop && !drawOnce && isAmbientAnimation(node);
+    animations.push({
+      tag: node.tag,
+      target: canonicalOpenTag(node.parent),
+      attributeName: attrs.attributeName || "",
+      type: attrs.type || "",
+      dur,
+      keyTimes: keyTimesValue,
+      values: attrs.values || "",
+      loop,
+      drawOnce,
+      ambient,
+    });
+  });
+  return animations;
+}
+
+function extractCss(svg) {
+  const styleMatch = svg.match(/<style>([\s\S]*?)<\/style>/);
+  if (!styleMatch) return { rules: [], keyframes: [] };
+  const css = styleMatch[1];
+  const keyframes = [];
+  let remaining = "";
+  let cursor = 0;
+  while (cursor < css.length) {
+    const rest = css.slice(cursor);
+    const found = rest.match(/@keyframes\s+([\w-]+)\s*\{/);
+    if (!found) {
+      remaining += rest;
+      break;
+    }
+    const start = cursor + found.index;
+    const name = found[1];
+    const open = cursor + found.index + found[0].length - 1;
+    let depth = 0;
+    let end = open;
+    for (; end < css.length; end += 1) {
+      if (css[end] === "{") depth += 1;
+      else if (css[end] === "}") {
+        depth -= 1;
+        if (depth === 0) break;
+      }
+    }
+    const body = css.slice(open + 1, end).replace(/\s+/g, " ").trim();
+    keyframes.push({ name, text: `@keyframes ${name} { ${body} }` });
+    remaining += css.slice(cursor, start);
+    cursor = end + 1;
+  }
+
+  const rules = [];
+  for (const rule of remaining.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = rule[1].replace(/\s+/g, " ").trim();
+    const body = rule[2].replace(/\s+/g, " ").trim();
+    const declaration = body.match(/(?:^|;)\s*animation\s*:\s*([^;]+)/i);
+    if (!declaration) continue;
+    const value = declaration[1].trim();
+    if (value === "none") continue;
+    rules.push({ selector, animation: value, text: `${selector} { animation: ${value}; }` });
+  }
+  return { rules, keyframes };
+}
+
+function ambientSnapshotFor(svg) {
+  const smil = collectAnimations(svg)
+    .filter((item) => item.ambient)
+    .map((item) => ({
+      tag: item.tag,
+      target: item.target,
+      attributeName: item.attributeName,
+      type: item.type,
+      dur: item.dur,
+      keyTimes: item.keyTimes,
+      values: item.values,
+    }));
+  const css = extractCss(svg);
+  return {
+    smil,
+    css: {
+      rules: css.rules.map((rule) => rule.text),
+      keyframes: css.keyframes.map((keyframe) => keyframe.text),
+    },
+  };
+}
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function loadSnapshot() {
+  if (!existsSync(SNAPSHOT_FILE)) {
+    throw new Error(`missing ${SNAPSHOT_FILE}; run --anims against the before copies first`);
+  }
+  return JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8"));
+}
+
+function guardAnimationAllowlist(svg, file, snapshot) {
+  const actual = ambientSnapshotFor(svg);
+  const expected = snapshot?.[file];
+  if (!expected || canonicalJson(actual) !== canonicalJson(expected)) {
+    throw new Error(`${file}: ambient animations do not match ambient.snapshot.json`);
+  }
+  const extra = collectAnimations(svg).find((item) => !item.ambient && !item.drawOnce);
+  if (extra) {
+    throw new Error(
+      `${file}: animation not in allowlist (${extra.tag} ${extra.attributeName} dur=${extra.dur})`,
+    );
+  }
+  const css = extractCss(svg);
+  for (const rule of css.rules) {
+    if (!/^\.st-twinkle-[012]$/.test(rule.selector)) {
+      throw new Error(`${file}: CSS animation on ${rule.selector}`);
+    }
+  }
+  for (const keyframe of css.keyframes) {
+    if (!/^st-twinkle-[abc]$/.test(keyframe.name)) {
+      throw new Error(`${file}: CSS keyframes ${keyframe.name}`);
+    }
+  }
+}
+
+function guardNoLoop(svg, file) {
+  for (const item of collectAnimations(svg)) {
+    if (Number.parseFloat(item.dur) === CYCLE || hasHoldFadePattern(item.keyTimes)) {
+      throw new Error(`${file}: loop animation ${item.tag} attr=${item.attributeName} dur=${item.dur}`);
+    }
+  }
+  for (const rule of extractCss(svg).rules) {
+    if (/(^|\s)14s(\s|$)/.test(rule.animation)) {
+      throw new Error(`${file}: 14s CSS animation on ${rule.selector}`);
+    }
+  }
+}
+
+function guardFirstFrameVisible(svg, file) {
+  const root = parseSvgTree(svg);
+  walkSvg(root, (node) => {
+    const classes = (node.attrs.class || "").split(/\s+/).filter(Boolean);
+    const isRing =
+      node.attrs["stroke-dashoffset"] !== undefined ||
+      (node.tag === "circle" && node.attrs.stroke === "url(#st-grad)");
+    const isTarget =
+      node.tag === "text" || isRing || classes.some((name) => STATIC_VISIBLE_CLASSES.has(name));
+    if (!isTarget) return;
+    let current = node;
+    while (current && current.tag !== "#root") {
+      if (current.attrs.opacity !== undefined && Number(current.attrs.opacity) < 1) {
+        throw new Error(
+          `${file}: ${node.tag}${node.attrs.class ? ` .${node.attrs.class}` : ""} is hidden at the first frame ` +
+            `(opacity=${current.attrs.opacity} on <${current.tag}>)`,
+        );
+      }
+      current = current.parent;
+    }
+  });
+}
+
+function guardBaseState(svg, file) {
+  const root = parseSvgTree(svg);
+  walkSvg(root, (node) => {
+    if (node.attrs["stroke-dashoffset"] !== undefined) {
+      const offset = Number(node.attrs["stroke-dashoffset"]);
+      if (!Number.isFinite(offset) || offset < 0 || offset >= 1) {
+        throw new Error(`${file}: ring has bad stroke-dashoffset=${node.attrs["stroke-dashoffset"]}`);
+      }
+    }
+    const transform = node.attrs.transform || "";
+    if (/scale\(\s*(?:0|1[\s,]+0|0[\s,]+1|0[\s,]+0)\s*\)/.test(transform)) {
+      throw new Error(`${file}: empty scale transform on <${node.tag}>`);
+    }
+    const classes = (node.attrs.class || "").split(/\s+/);
+    if (classes.includes("st-bar-seg") && !(Number(node.attrs.width) > 0)) {
+      throw new Error(`${file}: bar segment has empty width ${node.attrs.width}`);
+    }
+  });
+}
+
+function nodeContainsText(node) {
+  if (node.tag === "text") return true;
+  return node.children.some(nodeContainsText);
+}
+
+function guardNoTextAnimation(svg, file) {
+  const root = parseSvgTree(svg);
+  let problem = null;
+  walkSvg(root, (node) => {
+    if (problem || !ANIMATION_TAGS.has(node.tag)) return;
+    const target = node.parent;
+    if (target && (target.tag === "text" || nodeContainsText(target))) {
+      problem = `${node.tag} animates <${target.tag}> which contains text`;
+    }
+  });
+  if (problem) throw new Error(`${file}: ${problem}`);
+  for (const rule of extractCss(svg).rules) {
+    if (!/^\.st-twinkle-[012]$/.test(rule.selector)) {
+      throw new Error(`${file}: CSS animation targets ${rule.selector}`);
+    }
+  }
+}
+
+function guardInvisibleAllowlist(svg, file) {
+  const root = parseSvgTree(svg);
+  walkSvg(root, (node) => {
+    if (node.attrs.opacity === undefined || Number(node.attrs.opacity) !== 0) return;
+    const ambientChild = node.children.some(
+      (child) => ANIMATION_TAGS.has(child.tag) && isAmbientAnimation(child),
+    );
+    if (!ambientChild) {
+      throw new Error(`${file}: <${node.tag}> starts at opacity 0 without an ambient animation`);
+    }
+  });
+}
+
+function guardReducedMotion(svg, file) {
+  const styleMatch = svg.match(/<style>([\s\S]*?)<\/style>/);
+  const css = styleMatch ? styleMatch[1] : "";
+  if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?animation:\s*none/.test(css)) {
+    throw new Error(`${file}: missing prefers-reduced-motion rule`);
+  }
+}
+
+function guardSvg(svg, file, snapshot) {
+  guardAnimationAllowlist(svg, file, snapshot);
+  guardNoLoop(svg, file);
+  guardFirstFrameVisible(svg, file);
+  guardBaseState(svg, file);
+  guardNoTextAnimation(svg, file);
+  guardInvisibleAllowlist(svg, file);
+  guardReducedMotion(svg, file);
+}
+
+function runAnims() {
+  const files = ["stats-overview.svg", "streak-card.svg"];
+  const snapshot = {};
+  let unclear = 0;
+  for (const file of files) {
+    const path = join(OUT_DIR, file);
+    if (!existsSync(path)) throw new Error(`missing ${path}; build the cards first`);
+    const svg = readFileSync(path, "utf8");
+    console.log(`\n${file}`);
+    for (const item of collectAnimations(svg)) {
+      const kind = item.ambient ? "ambient" : item.loop ? "loop" : item.drawOnce ? "draw-once" : "UNCLEAR";
+      if (kind === "UNCLEAR") unclear += 1;
+      console.log(
+        `  ${kind.padEnd(9)} ${item.tag} target=${item.target} ` +
+          `attribute=${item.attributeName}${item.type ? ` type=${item.type}` : ""} ` +
+          `dur=${item.dur} keyTimes=${item.keyTimes} values=${item.values}`,
+      );
+    }
+    const css = extractCss(svg);
+    for (const rule of css.rules) {
+      console.log(`  ambient   css ${rule.text}`);
+    }
+    for (const keyframe of css.keyframes) {
+      console.log(`  ambient   css ${keyframe.text}`);
+    }
+    snapshot[file] = ambientSnapshotFor(svg);
+  }
+  const snapshotPath = flag("--snapshot", SNAPSHOT_FILE);
+  mkdirSync(dirname(snapshotPath), { recursive: true });
+  writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
+  console.log(
+    `\nanimations: ${unclear === 0 ? "all classified" : `${unclear} unclear`}; ambient snapshot -> ${snapshotPath}`,
+  );
+  if (unclear > 0) process.exitCode = 1;
 }
 
 function activeDaysInRange(calendar, start, end) {
@@ -1323,6 +1719,16 @@ function makeSample(mode = "normal", today = todayIso()) {
 
 function assertTest(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+function assertThrows(fn, message) {
+  let threw = false;
+  try {
+    fn();
+  } catch {
+    threw = true;
+  }
+  assertTest(threw, message);
 }
 
 function runTests() {
@@ -1452,6 +1858,165 @@ function runTests() {
     return `${(overviewBytes / 1024).toFixed(1)} KB + ${(streakBytes / 1024).toFixed(1)} KB, legend sums to 100.0%`;
   });
 
+  record("ambient animation allowlist matches snapshot", () => {
+    const snapshot = loadSnapshot();
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    guardAnimationAllowlist(overview, "stats-overview.svg", snapshot);
+    guardAnimationAllowlist(streak, "streak-card.svg", snapshot);
+    const smil = snapshot["stats-overview.svg"].smil.length + snapshot["streak-card.svg"].smil.length;
+    const cssCount = snapshot["stats-overview.svg"].css.rules.length;
+    return `${smil} SMIL + ${cssCount} CSS ambient animations match`;
+  });
+
+  record("no loop or hold-and-fade keyTimes", () => {
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    guardNoLoop(overview, "stats-overview.svg");
+    guardNoLoop(streak, "streak-card.svg");
+    assertThrows(
+      () => guardNoLoop(buildOverview(data, { loopFx: true }), "loop"),
+      "loop guard did not catch the LOOP_FX=true output",
+    );
+    return "no 14s animation, no hold-and-fade keyTimes";
+  });
+
+  record("visible at first frame", () => {
+    const snapshot = loadSnapshot();
+    for (const mode of ["normal", "empty"]) {
+      const data = makeSample(mode, today);
+      const { overview, streak } = buildBoth(data);
+      guardFirstFrameVisible(overview, "stats-overview.svg");
+      guardFirstFrameVisible(streak, "streak-card.svg");
+      guardSvg(overview, "stats-overview.svg", snapshot);
+      guardSvg(streak, "streak-card.svg", snapshot);
+    }
+    const data = makeSample("normal", today);
+    const hidden = buildOverview(data).replace(
+      '<g class="st-text st-root" opacity="1">',
+      '<g class="st-text st-root" opacity="0">',
+    );
+    assertThrows(
+      () => guardFirstFrameVisible(hidden, "hidden"),
+      "visibility guard did not catch a hidden card ancestor",
+    );
+    return "rows, legends, cards, rings, bars and text are visible in normal and empty data";
+  });
+
+  record("base-state sanity", () => {
+    const snapshot = loadSnapshot();
+    for (const mode of ["normal", "empty"]) {
+      const data = makeSample(mode, today);
+      const { overview, streak } = buildBoth(data);
+      guardBaseState(overview, "stats-overview.svg");
+      guardBaseState(streak, "streak-card.svg");
+      guardSvg(overview, "stats-overview.svg", snapshot);
+      guardSvg(streak, "streak-card.svg", snapshot);
+    }
+    const data = makeSample("normal", today);
+    const emptyRing = buildOverview(data).replace(/stroke-dashoffset="[\d.]+"/, 'stroke-dashoffset="1"');
+    assertThrows(
+      () => guardBaseState(emptyRing, "empty-ring"),
+      "base-state guard did not catch stroke-dashoffset=1",
+    );
+    return "rings hold their fill fraction and bar segments have positive width";
+  });
+
+  record("no text animates", () => {
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    guardNoTextAnimation(overview, "stats-overview.svg");
+    guardNoTextAnimation(streak, "streak-card.svg");
+    return "text and its ancestors carry no animation";
+  });
+
+  record("invisible-by-design allowlist", () => {
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    guardInvisibleAllowlist(overview, "stats-overview.svg");
+    guardInvisibleAllowlist(streak, "streak-card.svg");
+    const zeroOpacities = (overview + streak).match(/\sopacity="0"/g) || [];
+    assertTest(zeroOpacities.length === 3, `opacity=0 count ${zeroOpacities.length}, expected 3 shooting stars`);
+    return "only the 3 shooting-star groups start at opacity 0";
+  });
+
+  record("structure invariance and smaller files", () => {
+    const data = makeSample("normal", today);
+    const strip = (svg) =>
+      svg.replace(/<(?:animate|animateTransform|animateMotion|set)\b[^>]*\/>/g, "");
+    const cases = [
+      ["stats-overview.svg", buildOverview(data), buildOverview(data, { loopFx: true })],
+      ["streak-card.svg", buildStreak(data), buildStreak(data, { loopFx: true })],
+    ];
+    let saved = 0;
+    for (const [file, staticSvg, loopSvg] of cases) {
+      assertTest(
+        strip(staticSvg) === strip(loopSvg),
+        `${file}: structure differs after removing animations`,
+      );
+      const staticBytes = Buffer.byteLength(staticSvg, "utf8");
+      const loopBytes = Buffer.byteLength(loopSvg, "utf8");
+      assertTest(staticBytes < loopBytes, `${file}: ${staticBytes} is not smaller than ${loopBytes}`);
+      saved += loopBytes - staticBytes;
+    }
+    return `layout, text, colours and ambient animations unchanged; ${saved} bytes smaller`;
+  });
+
+  record("ring fills match the data", () => {
+    const base = makeSample("normal", today);
+    const data = {
+      ...base,
+      activeDays: 25,
+      currentStreak: { length: 12, start: shiftDate(today, -11), end: today },
+      longestStreak: { length: 24, start: shiftDate(today, -50), end: shiftDate(today, -27) },
+    };
+    const overview = buildOverview(data);
+    const streak = buildStreak(data);
+    validateSvg(overview);
+    validateSvg(streak);
+    const activeOffset = f(1 - 25 / 365);
+    const currentOffset = f(1 - 12 / 24);
+    assertTest(
+      overview.includes(`stroke-dashoffset="${activeOffset}"`),
+      `active-days ring should use offset ${activeOffset}`,
+    );
+    assertTest(
+      streak.includes(`stroke-dashoffset="${currentOffset}"`),
+      `current-streak ring should use offset ${currentOffset}`,
+    );
+    assertTest(streak.includes('stroke-dashoffset="0"'), "longest-streak ring should be full");
+    const widths = [...overview.matchAll(/class="st-bar-seg"[^>]*width="([\d.]+)"/g)].map((match) =>
+      Number(match[1]),
+    );
+    assertTest(widths.length > 0, "language bar has no segments");
+    const total = widths.reduce((sum, value) => sum + value, 0);
+    const barW = CARD_W - PAD * 2;
+    assertTest(Math.abs(total - barW) < 0.01, `bar segments sum to ${total}, expected ${barW}`);
+    return `25/365 -> offset ${activeOffset}, 12/24 -> offset ${currentOffset}, longest full, bar filled`;
+  });
+
+  record("zero values stay visible", () => {
+    const snapshot = loadSnapshot();
+    const data = makeSample("empty", today);
+    const { overview, streak } = buildBoth(data);
+    guardSvg(overview, "stats-overview.svg", snapshot);
+    guardSvg(streak, "streak-card.svg", snapshot);
+    assertTest(streak.includes("No active streak"), "missing No active streak");
+    assertTest(streak.includes("No streak yet"), "missing No streak yet");
+    assertTest(overview.includes("No language data yet"), "missing empty language note");
+    assertTest(!overview.includes("stroke-dashoffset"), "empty active-days ring should have no arc");
+    assertTest(!streak.includes("stroke-dashoffset"), "empty streak rings should have no arcs");
+    return "empty rings and No active streak render with nothing hidden";
+  });
+
+  record("reduced motion stops CSS ambient animation", () => {
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    guardReducedMotion(overview, "stats-overview.svg");
+    guardReducedMotion(streak, "streak-card.svg");
+    return "prefers-reduced-motion: reduce sets twinkle animations to none";
+  });
+
   for (const result of results) {
     console.log(
       `${result.pass ? "PASS" : "FAIL"}  ${result.name}${result.detail ? ` \u2014 ${result.detail}` : ""}`,
@@ -1480,6 +2045,11 @@ async function main() {
     return;
   }
 
+  if (process.argv.includes("--anims")) {
+    runAnims();
+    return;
+  }
+
   const sampleArg = process.argv.find((arg) => arg === "--sample" || arg.startsWith("--sample="));
   const sampleMode = sampleArg
     ? sampleArg.includes("=")
@@ -1492,6 +2062,11 @@ async function main() {
   const streak = buildStreak(data);
   validateSvg(overview);
   validateSvg(streak);
+  if (!LOOP_FX) {
+    const snapshot = loadSnapshot();
+    guardSvg(overview, "stats-overview.svg", snapshot);
+    guardSvg(streak, "streak-card.svg", snapshot);
+  }
 
   writeIfChanged(join(OUT_DIR, "stats-overview.svg"), overview);
   writeIfChanged(join(OUT_DIR, "streak-card.svg"), streak);
