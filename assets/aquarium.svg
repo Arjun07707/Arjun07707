@@ -119,7 +119,7 @@
 <path class="aq-weed" style="--dur:4.4s;--delay:-1.4s" d="M 658.9 341 C 655.9 314.4, 663.9 287.8, 661.1 265.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
 <path class="aq-weed" style="--dur:5.5s;--delay:-1.5s" d="M 677.6 342 C 674.6 323.9, 682.6 305.7, 679.0 290.2" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
 <path class="aq-weed" style="--dur:4s;--delay:-3s" d="M 686.3 343 C 683.3 326.1, 691.3 309.3, 687.3 294.8" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.1s;--delay:-6.1s" d="M 697.0 346 C 694.0 333.7, 702.0 321.4, 698.0 310.9" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.1s;--delay:-6.1s" d="M 697.0 346 C 694.0 331.8, 702.0 317.5, 698.0 305.3" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
   <path d="M 0 344 C 110 334, 210 350, 330 343 C 450 336, 540 352, 660 344 C 770 336, 870 350, 960 340 L 960 400 L 0 400 Z" fill="url(#aq-sand)"/>
   <path d="M 0 344 C 110 334, 210 350, 330 343 C 450 336, 540 352, 660 344 C 770 336, 870 350, 960 340" fill="none" stroke="#2BC9B0" stroke-opacity="0.16"/>
   <ellipse cx="128" cy="365" rx="20" ry="5" fill="#1B3A3C" opacity="0.85"/>
@@ -211,7 +211,7 @@
 <circle class="aq-bubble" style="--dur:11s;--delay:-10.3s" cx="803" cy="308" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
 <circle class="aq-bubble" style="--dur:9s;--delay:-1.9s" cx="509" cy="337" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
 <circle class="aq-bubble" style="--dur:9s;--delay:-0.1s" cx="491" cy="304" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-4.3s" cx="773" cy="329" r="2.4" fill="none" stroke="#6FE3D2" stroke-width="1.09" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:11s;--delay:-4.3s" cx="773" cy="329" r="4.7" fill="none" stroke="#6FE3D2" stroke-width="1.36" opacity="0.5"/>
   <g class="aq-legend" text-anchor="end">
     <text x="928" y="368">fish = repos, by stars · seaweed = contributions</text>
     <text x="928" y="388">bubbles = the last 30 days</text>
