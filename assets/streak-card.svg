@@ -137,7 +137,7 @@
       <circle cx="143" cy="42" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 143 96;360 143 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="143" y="108" text-anchor="middle">114</text>
+        <text class="st-streak-number" x="143" y="108" text-anchor="middle">117</text>
         <text class="st-streak-label" x="143" y="168" text-anchor="middle">Total contributions</text>
         <text class="st-streak-range" x="143" y="192" text-anchor="middle">Nov 2025 – Present</text>
       </g>
