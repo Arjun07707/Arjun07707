@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="208" viewBox="0 0 760 208" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">Contribution streak for Subhamita Adhikari</title>
-<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 16, 2026), and the longest daily streak (Nov 23, 2026 – Dec 16, 2026). Public data only.</desc>
+<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 17, 2026), and the longest daily streak (Nov 23, 2026 – Dec 17, 2026). Public data only.</desc>
 <defs>
   <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#05070D"/>
@@ -59,10 +59,12 @@
     @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+    @media (prefers-reduced-motion: reduce) {
+      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2 { animation: none; }
+    }
   </style>
 </defs>
 <g class="st-text st-root" opacity="1">
-  <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.9;0.96;1" values="0;1;1;0;0"/>
   <g class="st-card">
     <g clip-path="url(#st-clip-streak)">
       <rect x="0.5" y="0.5" width="759" height="207" rx="12" fill="url(#st-bg)"/>
@@ -124,15 +126,10 @@
         <line x1="240" y1="36" x2="290" y2="68" stroke="#F5F7FF" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
       </g>
       <text class="st-eyebrow" x="24" y="34" letter-spacing="1.6">CONTRIBUTION STREAK</text>
-      <line x1="262" x2="262" y1="44" y2="178" stroke="url(#st-divider)" stroke-width="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.16;0.9;0.96;1" values="0;0;1;1;0;0"/>
-      </line>
-      <line x1="499" x2="499" y1="44" y2="178" stroke="url(#st-divider)" stroke-width="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.16;0.9;0.96;1" values="0;0;1;1;0;0"/>
-      </line>
+      <line x1="262" x2="262" y1="44" y2="178" stroke="url(#st-divider)" stroke-width="1"></line>
+      <line x1="499" x2="499" y1="44" y2="178" stroke="url(#st-divider)" stroke-width="1"></line>
 
       <g opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.16;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle cx="143" cy="96" r="54" fill="none" stroke="#202C40" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
       <ellipse cx="143" cy="96" rx="50" ry="13" transform="rotate(-18 143 96)" fill="none" stroke="#9BA8BD" stroke-width="1.8" opacity="0.45"/>
       <circle cx="143" cy="96" r="40" fill="url(#st-planet)" stroke="#202C40" stroke-width="1.5"/>
@@ -140,21 +137,17 @@
       <circle cx="143" cy="42" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 143 96;360 143 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="143" y="108" text-anchor="middle">113</text>
+        <text class="st-streak-number" x="143" y="108" text-anchor="middle">114</text>
         <text class="st-streak-label" x="143" y="168" text-anchor="middle">Total contributions</text>
         <text class="st-streak-range" x="143" y="192" text-anchor="middle">Nov 2025 – Present</text>
       </g>
 
       <g opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.2;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle cx="380" cy="96" r="52" fill="none" stroke="#202C40" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
       <circle cx="380" cy="96" r="40" fill="none" stroke="#202C40" stroke-width="8"/>
       
-      <circle cx="380" cy="96" r="40" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" transform="rotate(-90 380 96)">
-        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.34;0.9;0.96;1" values="1;1;0;0;1;1"/>
-      </circle>
+      <circle cx="380" cy="96" r="40" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" transform="rotate(-90 380 96)"></circle>
       <g opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.34;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle cx="380" cy="56" r="8" fill="#42D9FF" fill-opacity="0.18"/>
         <circle cx="380" cy="56" r="3.4" fill="#42D9FF"/>
       </g>
@@ -162,27 +155,24 @@
       <circle cx="380" cy="44" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 380 96;360 380 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="380" y="108" text-anchor="middle">24</text>
+        <text class="st-streak-number" x="380" y="108" text-anchor="middle">25</text>
         <text class="st-streak-label" x="380" y="168" text-anchor="middle">Current streak</text>
-        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 16, 2026</text>
+        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 17, 2026</text>
       </g>
 
       <g opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.18;0.24;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle cx="617" cy="96" r="52" fill="none" stroke="#202C40" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.8"/>
       <circle cx="617" cy="96" r="40" fill="none" stroke="#202C40" stroke-width="8"/>
       
-      <circle cx="617" cy="96" r="40" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" transform="rotate(-90 617 96)">
-        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.18;0.38;0.9;0.96;1" values="1;1;0;0;1;1"/>
-      </circle>
+      <circle cx="617" cy="96" r="40" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" transform="rotate(-90 617 96)"></circle>
       
       <path d="M617,51.5 L618,55 L621.5,56 L618,57 L617,60.5 L616,57 L612.5,56 L616,55 Z" fill="#F5F7FF" fill-opacity="0.95"/>
       <circle cx="617" cy="44" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 617 96;360 617 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="617" y="108" text-anchor="middle">24</text>
+        <text class="st-streak-number" x="617" y="108" text-anchor="middle">25</text>
         <text class="st-streak-label" x="617" y="168" text-anchor="middle">Longest streak</text>
-        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 16, 2026</text>
+        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 17, 2026</text>
       </g>
     </g>
     <rect x="0.5" y="0.5" width="759" height="207" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>

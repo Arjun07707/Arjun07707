@@ -61,10 +61,12 @@
     @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+    @media (prefers-reduced-motion: reduce) {
+      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2 { animation: none; }
+    }
   </style>
 </defs>
 <g class="st-text st-root" opacity="1">
-  <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.04;0.9;0.96;1" values="0;1;1;0;0"/>
 
   <g class="st-card">
     <g clip-path="url(#st-clip-left)">
@@ -129,31 +131,26 @@
       <text class="st-eyebrow" x="24" y="34" letter-spacing="1.6">SUBHAMITA ADHIKARI</text>
       <text class="st-title" x="24" y="60">GitHub statistics</text>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.06;0.09;0.9;0.96;1" values="0;0;1;1;0;0"/>
         
         <text class="st-row-label" x="24" y="108">Total stars</text>
         <text class="st-row-value" x="216" y="108" text-anchor="end">0</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.11;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <line x1="24" x2="216" y1="126" y2="126" stroke="#202C40" opacity="0.55"/>
         <text class="st-row-label" x="24" y="144">Commits last year</text>
-        <text class="st-row-value" x="216" y="144" text-anchor="end">105</text>
+        <text class="st-row-value" x="216" y="144" text-anchor="end">106</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.1;0.13;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <line x1="24" x2="216" y1="162" y2="162" stroke="#202C40" opacity="0.55"/>
         <text class="st-row-label" x="24" y="180">Pull requests</text>
         <text class="st-row-value" x="216" y="180" text-anchor="end">0</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.12;0.15;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <line x1="24" x2="216" y1="198" y2="198" stroke="#202C40" opacity="0.55"/>
         <text class="st-row-label" x="24" y="216">Issues</text>
         <text class="st-row-value" x="216" y="216" text-anchor="end">0</text>
       </g>
       <g class="st-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.17;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <line x1="24" x2="216" y1="234" y2="234" stroke="#202C40" opacity="0.55"/>
         <text class="st-row-label" x="24" y="252">Followers</text>
         <text class="st-row-value" x="216" y="252" text-anchor="end">1</text>
@@ -172,19 +169,16 @@
       <line x1="243" y1="176" x2="240" y2="176" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
       <line x1="249.56" y1="151.5" x2="246.97" y2="150" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
       <line x1="267.5" y1="133.56" x2="266" y2="130.97" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
-      <circle cx="292" cy="176" r="44" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.93" transform="rotate(-90 292 176)">
-        <animate attributeName="stroke-dashoffset" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.28;0.9;0.96;1" values="1;1;0.93;0.93;1;1"/>
-      </circle>
+      <circle cx="292" cy="176" r="44" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.93" transform="rotate(-90 292 176)"></circle>
       <g opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.28;0.9;0.96;1" values="0;0;1;1;0;0"/>
-        <circle cx="310.36" cy="136.01" r="8" fill="#42D9FF" fill-opacity="0.18"/>
-        <circle cx="310.36" cy="136.01" r="3.4" fill="#42D9FF"/>
+        <circle cx="311.04" cy="136.33" r="8" fill="#42D9FF" fill-opacity="0.18"/>
+        <circle cx="311.04" cy="136.33" r="3.4" fill="#42D9FF"/>
       </g>
       
       <circle cx="292" cy="120" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 292 176;360 292 176" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-      <text class="st-ring-value" x="292" y="188" text-anchor="middle">25</text>
+      <text class="st-ring-value" x="292" y="188" text-anchor="middle">26</text>
       <text class="st-ring-label" x="292" y="238" text-anchor="middle">active days</text>
     </g>
     <rect x="0.5" y="0.5" width="371" height="275" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
@@ -254,49 +248,34 @@
       <text class="st-title" x="412" y="60">Most used languages</text>
       <rect x="412" y="82" width="324" height="12" rx="6" fill="#202C40" opacity="0.55"/>
       <g clip-path="url(#st-bar-clip)">
-        <rect class="st-bar-seg" x="412" y="82" width="305.51" height="12" fill="#3984FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.08;0.12;0.96;1" values="0;0;305.51;305.51;305.51"/>
-        </rect>
-        <rect class="st-bar-seg" x="717.51" y="82" width="7.63" height="12" fill="#9270FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.095;0.135;0.96;1" values="0;0;7.63;7.63;7.63"/>
-        </rect>
-        <rect class="st-bar-seg" x="725.15" y="82" width="3.93" height="12" fill="#9270FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.11;0.15;0.96;1" values="0;0;3.93;3.93;3.93"/>
-        </rect>
-        <rect class="st-bar-seg" x="729.07" y="82" width="3.62" height="12" fill="#42D9FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.125;0.165;0.96;1" values="0;0;3.62;3.62;3.62"/>
-        </rect>
-        <rect class="st-bar-seg" x="732.69" y="82" width="3.31" height="12" fill="#F5F7FF">
-          <animate attributeName="width" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.18;0.96;1" values="0;0;3.31;3.31;3.31"/>
-        </rect>
+        <rect class="st-bar-seg" x="412" y="82" width="305.51" height="12" fill="#3984FF"></rect>
+        <rect class="st-bar-seg" x="717.51" y="82" width="7.63" height="12" fill="#9270FF"></rect>
+        <rect class="st-bar-seg" x="725.15" y="82" width="3.93" height="12" fill="#9270FF"></rect>
+        <rect class="st-bar-seg" x="729.07" y="82" width="3.62" height="12" fill="#42D9FF"></rect>
+        <rect class="st-bar-seg" x="732.69" y="82" width="3.31" height="12" fill="#F5F7FF"></rect>
       </g>
       
       <g class="st-legend-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.14;0.17;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle class="st-legend-dot" cx="418" cy="124" r="3.2" fill="#3984FF"/>
         <text class="st-lang-name" x="432" y="128">TypeScript</text>
         <text class="st-lang-pct" x="588" y="128" text-anchor="end">97.9%</text>
       </g>
       <g class="st-legend-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.158;0.188;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle class="st-legend-dot" cx="418" cy="154" r="3.2" fill="#9270FF"/>
         <text class="st-lang-name" x="432" y="158">CSS</text>
         <text class="st-lang-pct" x="588" y="158" text-anchor="end">1.5%</text>
       </g>
       <g class="st-legend-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.176;0.206;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle class="st-legend-dot" cx="418" cy="184" r="3.2" fill="#9270FF"/>
         <text class="st-lang-name" x="432" y="188">Nix</text>
         <text class="st-lang-pct" x="588" y="188" text-anchor="end">0.3%</text>
       </g>
       <g class="st-legend-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.194;0.224;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle class="st-legend-dot" cx="418" cy="214" r="3.2" fill="#42D9FF"/>
         <text class="st-lang-name" x="432" y="218">Dockerfile</text>
         <text class="st-lang-pct" x="588" y="218" text-anchor="end">0.2%</text>
       </g>
       <g class="st-legend-row" opacity="1">
-        <animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.212;0.242;0.9;0.96;1" values="0;0;1;1;0;0"/>
         <circle class="st-legend-dot" cx="418" cy="244" r="3.2" fill="#F5F7FF"/>
         <text class="st-lang-name" x="432" y="248">JavaScript</text>
         <text class="st-lang-pct" x="588" y="248" text-anchor="end">0.1%</text>
