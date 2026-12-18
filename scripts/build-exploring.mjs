@@ -6,11 +6,15 @@ import opentype from "opentype.js";
 import subsetFont from "subset-font";
 
 // ── Feature flags ───────────────────────────────────────────────────────────
-// Edit these three flags to turn one class of motion off at a time. The
-// static art stays complete when motion is off.
+// Edit these flags to turn one class of motion off at a time. The static
+// art stays complete when motion is off.
 const FX_GLYPH = true; // 01 signal, 02 orbit dots, 03 slow spiral, 04 ring runner
 const FX_STARS = true; // background star twinkle
 const FX_TRANSIT = true; // 05 light-curve marker and star dimming
+const FX_HEADER = true; // header ruler scan band
+const FX_RETICLE = true; // plate reticle tick breathing
+const FX_TRACE = true; // 01-04 telemetry trace markers
+const FX_NEXUS = true; // nexus constellation pulse
 // ────────────────────────────────────────────────────────────────────────────
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -26,11 +30,14 @@ const VIEW = { w: 410, h: 176 };
 const PANEL = { x: 5, y: 5, w: 400, h: 166, r: 10 };
 const GLYPH_ZONE = { x: 305, y: 9, w: 84, h: 80 };
 const GLYPH_CENTER = { x: GLYPH_ZONE.x + GLYPH_ZONE.w / 2, y: GLYPH_ZONE.y + GLYPH_ZONE.h / 2 };
+const HEADER_VIEW = { w: 846, h: 48 };
+const NEXUS_VIEW = { w: 846, h: 84 };
 const TEXT = {
   x: 24,
   index: { x: 38, baseline: 29, size: 11, weight: 500, tracking: 1.2 },
+  micro: { baseline: 103, size: 8, weight: 500, tracking: 0.35, right: 386 },
   title: { x: 24, baseline: 112, size: 22, weight: 600 },
-  desc: { x: 24, baselines: [138, 158], size: 14.5, weight: 400, maxWidth: 362, maxLines: 2 },
+  desc: { x: 24, baselines: [135, 155], size: 14.5, weight: 400, maxWidth: 362, maxLines: 2 },
 };
 const BRACKET = { x1: 16, y1: 30, x2: 16, y2: 16, x3: 30, y3: 16 };
 const STARS = { count: 12, minR: 0.6, maxR: 1.4, clearance: 6 };
@@ -48,6 +55,20 @@ const COLORS = {
 };
 
 const GLYPHS = new Set(["network", "orbits", "spiral", "boundary", "transit"]);
+const TRACES = new Set(["pulse", "wave", "ripple", "step", "transit"]);
+const GROUPS = {
+  intelligence: { color: "#9270FF" },
+  engineering: { color: "#42D9FF" },
+  cosmos: { color: "#FFC15E" },
+};
+const EXPECTED_GROUPS = {
+  "01-ai-ml": "intelligence",
+  "02-full-stack": "engineering",
+  "03-data-science": "intelligence",
+  "04-software-engineering": "engineering",
+  "05-astronomy": "cosmos",
+};
+const BANNED_CLAIMS = /active|expedition|status|mission complete/i;
 
 // Card 01 uses the 4 / 5.3 / 7 s periods from the plan; the other plates shift
 // them slightly so the five grids never pulse in unison.
@@ -65,6 +86,7 @@ const STAR_DELAYS = [
   ["0.6s", "1.7s", "3.1s"],
   ["0.8s", "2s", "3.5s"],
 ];
+const RETICLE_DELAYS = ["0s", "-1.1s", "-2.2s", "-3.3s", "-4.4s"];
 
 const ARGS = process.argv.slice(2).filter((arg) => arg !== "--");
 const TEST_MODE = ARGS.includes("--test");
@@ -174,6 +196,18 @@ function validateData(data) {
     if (!GLYPHS.has(item.glyph)) {
       throw new Error(`${label}: glyph must be one of ${[...GLYPHS].join(", ")}`);
     }
+    if (!Object.hasOwn(GROUPS, item.group || "")) {
+      throw new Error(`${label}: group must be one of ${Object.keys(GROUPS).join(", ")}`);
+    }
+    if (
+      typeof item.microLabel !== "string" ||
+      !/^[A-Za-z0-9][A-Za-z0-9 .+·-]{1,23}$/.test(item.microLabel)
+    ) {
+      throw new Error(`${label}: microLabel must be a short catalogue designation`);
+    }
+    if (!TRACES.has(item.trace)) {
+      throw new Error(`${label}: trace must be one of ${[...TRACES].join(", ")}`);
+    }
   });
 }
 
@@ -203,14 +237,15 @@ async function metricsFont(kind, weight) {
 
 async function embeddedFonts(item) {
   const spaceText = [...new Set(`${item.title} ${item.desc}`)].join("");
-  const indexText = `${item.id.slice(0, 2)} / ${String(5).padStart(2, "0")}`;
+  const indexText = `CH ${item.id.slice(0, 2)} / 05`;
+  const monoText = [...new Set(`${indexText}${item.microLabel}`)].join("");
   const [spaceSubset, monoSubset] = await Promise.all([
     subsetFont(fontBuffers.space, spaceText, {
       targetFormat: "woff2",
       variationAxes: { wght: { min: 400, max: 600, default: 400 } },
       noHinting: true,
     }),
-    subsetFont(fontBuffers.mono, indexText, {
+    subsetFont(fontBuffers.mono, monoText, {
       targetFormat: "woff2",
       variationAxes: { wght: 500 },
       noHinting: true,
@@ -222,6 +257,16 @@ async function embeddedFonts(item) {
     spaceBytes: spaceSubset.length,
     monoBytes: monoSubset.length,
   };
+}
+
+async function embeddedMonoFont(text) {
+  const uniqueText = [...new Set(text)].join("");
+  const monoSubset = await subsetFont(fontBuffers.mono, uniqueText, {
+    targetFormat: "woff2",
+    variationAxes: { wght: 500 },
+    noHinting: true,
+  });
+  return { mono: monoSubset.toString("base64"), monoBytes: monoSubset.length };
 }
 
 function balancedWrap(text, font, size, maxWidth, maxLines, context) {
@@ -595,6 +640,120 @@ ${marker}
   };
 }
 
+// ── Mission Control instruments ─────────────────────────────────────────────
+
+const RETICLE_BOUNDS = { x: 297.6, y: 8.6, w: 99, h: 79.8 };
+
+const TRACE_SPECS = {
+  pulse: {
+    d: "M24 167.2 H138 L143 166.6 L148 167.2 L154 168.3 L160 165.4 L166 168.8 L172 167.2 H386",
+    bounds: { x: 22.8, y: 164.2, w: 364.4, h: 5.8 },
+    period: "11s",
+    delay: "-1.4s",
+  },
+  wave: {
+    d: "M24 167.2 Q69.25 164 114.5 167.2 T205 167.2 T295.5 167.2 T386 167.2",
+    bounds: { x: 22.8, y: 164.4, w: 364.4, h: 5.6 },
+    period: "12.5s",
+    delay: "-3.7s",
+  },
+  ripple: {
+    d: "M24 167.2 Q44 165.8 64 167.2 Q78 168.4 92 167.2 Q112 165.5 132 167.2 Q154 169 176 167.2 Q206 165.2 236 167.2 Q264 168.9 292 167.2 Q320 165.9 348 167.2 Q366 168 386 167.2",
+    bounds: { x: 22.8, y: 164.7, w: 364.4, h: 5.2 },
+    period: "14s",
+    delay: "-6.1s",
+  },
+  step: {
+    d: "M24 168 H128 V166 H288 V168 H386",
+    bounds: { x: 22.8, y: 164.8, w: 364.4, h: 5.2 },
+    period: "15.5s",
+    delay: "-8.6s",
+  },
+};
+
+function drawReticle() {
+  return {
+    html: `<g class="ce-reticle" aria-hidden="true">
+<path class="ce-reticle-cross" d="M298 49 H396 M347 9 V88" fill="none" stroke="#7A8AA6" stroke-width=".75" stroke-opacity=".22"/>
+<path class="ce-reticle-ticks" d="M341 13 H353 M341 84 H353 M303 43 V55 M391 43 V55" fill="none" stroke="#7A8AA6" stroke-width="1.1" stroke-linecap="round" stroke-opacity=".65"/>
+</g>`,
+    bounds: RETICLE_BOUNDS,
+  };
+}
+
+function drawTrace(type) {
+  const spec = TRACE_SPECS[type];
+  if (!spec) return null;
+  return {
+    html: `<g class="ce-trace ce-trace-${type}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="ce-trace-line" d="${spec.d}" stroke-width=".9" stroke-opacity=".45"/>
+<path class="ce-run ce-trace-marker" d="${spec.d}" pathLength="1" stroke-width="2.2"/>
+</g>`,
+    bounds: spec.bounds,
+    period: spec.period,
+    delay: spec.delay,
+  };
+}
+
+function drawGlassEdge() {
+  return `<rect class="ce-glass-top" x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.w}" height="${PANEL.h}" rx="${PANEL.r}" fill="url(#ce-glass-top)"/>
+<rect class="ce-glass-edge" x="${PANEL.x + 1}" y="${PANEL.y + 1}" width="${PANEL.w - 2}" height="${PANEL.h - 2}" rx="${PANEL.r - 1}" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>`;
+}
+
+function drawBusTag(group) {
+  const info = GROUPS[group];
+  if (!info) throw new Error(`unknown group ${group}`);
+  return `<rect class="ce-bus-tag" x="${PANEL.x}" y="18" width="3" height="140" rx="1.5" fill="${info.color}"/>`;
+}
+
+function drawHeader() {
+  const minor = [];
+  const major = [];
+  for (let x = 18; x <= 834; x += 12) {
+    if ((x - 18) % 60 === 0) major.push(`M${x} 38.5 V30.5`);
+    else minor.push(`M${x} 38.5 V34.5`);
+  }
+  return `<g class="ce-header" aria-hidden="true">
+<rect class="ce-header-panel" x="1" y="1" width="844" height="46" rx="8" fill="${COLORS.panel}" stroke="${COLORS.border}" stroke-width="1"/>
+<line class="ce-header-rule" x1="18" y1="38.5" x2="834" y2="38.5" stroke="${COLORS.border}" stroke-width="1"/>
+<path class="ce-ruler-minor" d="${minor.join(" ")}" fill="none" stroke="#263753" stroke-width="1"/>
+<path class="ce-ruler-major" d="${major.join(" ")}" fill="none" stroke="#3C4A66" stroke-width="1"/>
+<rect class="ce-header-scan" x="16" y="37.2" width="84" height="2.6" rx="1.3" fill="url(#ce-header-scan-grad)"/>
+<text class="ce-header-label" x="20" y="23">MISSION CONTROL</text>
+<text class="ce-header-label" x="826" y="23" text-anchor="end">5 CHANNELS</text>
+</g>`;
+}
+
+function drawNexus(items) {
+  const nodes = [
+    [102, 38],
+    [262.5, 27.5],
+    [423, 24],
+    [583.5, 27.5],
+    [744, 38],
+  ];
+  const arc = "M102 38 Q423 10 744 38";
+  const nodeMarkup = items
+    .map((item, index) => {
+      const [x, y] = nodes[index];
+      const accent = item.accent.toUpperCase();
+      const number = String(index + 1).padStart(2, "0");
+      return `<g class="ce-nexus-node-group">
+<circle class="ce-nexus-ring" cx="${f(x)}" cy="${f(y)}" r="8" fill="none" stroke="${accent}" stroke-width=".8" stroke-opacity=".32"/>
+<circle class="ce-nexus-dot" cx="${f(x)}" cy="${f(y)}" r="4.5" fill="${accent}"/>
+<text class="ce-nexus-node" x="${f(x)}" y="${f(y + 27)}" text-anchor="middle" fill="${accent}">${number}</text>
+</g>`;
+    })
+    .join("\n");
+  return `<g class="ce-nexus" aria-hidden="true">
+<rect class="ce-nexus-panel" x="1" y="1" width="844" height="82" rx="8" fill="${COLORS.panel}" stroke="${COLORS.border}" stroke-width="1"/>
+<path class="ce-nexus-arc" d="${arc}" fill="none" stroke="#7A8AA6" stroke-width="1" stroke-opacity=".35"/>
+${nodeMarkup}
+<path class="ce-run ce-nexus-pulse" d="${arc}" pathLength="1" fill="none" stroke="#E8EDF7" stroke-width="2.6" stroke-linecap="round"/>
+<text class="ce-nexus-caption" x="423" y="76" text-anchor="middle">FIVE FIELDS · ONE SKY</text>
+</g>`;
+}
+
 // ── Stars ───────────────────────────────────────────────────────────────────
 
 const rectIntersects = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -668,6 +827,10 @@ function resolveFx(options = {}) {
     glyph: options.fxGlyph ?? FX_GLYPH,
     stars: options.fxStars ?? FX_STARS,
     transit: options.fxTransit ?? FX_TRANSIT,
+    header: options.fxHeader ?? FX_HEADER,
+    reticle: options.fxReticle ?? FX_RETICLE,
+    trace: options.fxTrace ?? FX_TRACE,
+    nexus: options.fxNexus ?? FX_NEXUS,
   };
 }
 
@@ -699,6 +862,9 @@ function renderStyle(card, fx) {
   rules.push(
     `.ce-desc { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: ${TEXT.desc.size}px; font-weight: ${TEXT.desc.weight}; fill: ${COLORS.desc}; }`,
   );
+  rules.push(
+    `.ce-micro { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: ${TEXT.micro.size}px; font-weight: ${TEXT.micro.weight}; letter-spacing: ${TEXT.micro.tracking}px; fill: ${COLORS.indexTotal}; }`,
+  );
   rules.push(`.ce-run { stroke-dasharray: .002 .998; stroke-linecap: round; }`);
 
   if (fx.stars) {
@@ -712,6 +878,14 @@ function renderStyle(card, fx) {
   }
 
   let needsRun = false;
+  if (fx.reticle) {
+    addKeyframe("ce-reticle-breathe", "0%, 100% { opacity: 1; } 50% { opacity: .6; }");
+    addAnimation(
+      ".ce-reticle-ticks",
+      `ce-reticle-breathe 6s ease-in-out ${RETICLE_DELAYS[card.index]} infinite`,
+    );
+  }
+
   if (card.item.glyph === "network" && fx.glyph) {
     needsRun = true;
     addAnimation(".ce-signal-a", "ce-run 7s linear infinite");
@@ -739,6 +913,14 @@ function renderStyle(card, fx) {
     addKeyframe(
       "ce-dim",
       `0%, ${transit.startPct} { opacity: 1; } ${transit.peakPct} { opacity: .55; } ${transit.endPct}, 100% { opacity: 1; }`,
+    );
+  }
+
+  if (fx.trace && card.item.trace !== "transit") {
+    needsRun = true;
+    addAnimation(
+      ".ce-trace-marker",
+      `ce-run ${card.traceMeta.period} linear ${card.traceMeta.delay} infinite`,
     );
   }
 
@@ -772,6 +954,11 @@ function renderDefs() {
 <stop offset="0.55" stop-color="#101A2E" stop-opacity="0.25"/>
 <stop offset="1" stop-color="${COLORS.panel}" stop-opacity="0"/>
 </radialGradient>
+<linearGradient id="ce-glass-top" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.06"/>
+<stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</linearGradient>
 </defs>`;
 }
 
@@ -793,16 +980,23 @@ function renderCardSvg(card, fx) {
   lines.push(
     `<rect class="ce-panel-lift" x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.w}" height="${PANEL.h}" rx="${PANEL.r}" fill="url(#ce-lift)"/>`,
   );
+  lines.push(drawGlassEdge());
   lines.push(
     `<rect class="ce-panel-border" x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.w}" height="${PANEL.h}" rx="${PANEL.r}" fill="none" stroke="${COLORS.border}" stroke-width="1"/>`,
   );
+  lines.push(drawBusTag(item.group));
+  lines.push(card.reticleMeta.html);
   lines.push(renderStars(card, fx));
   lines.push(card.glyph.html);
+  if (card.traceMeta && card.traceMeta.html) lines.push(card.traceMeta.html);
   lines.push(
     `<path class="ce-bracket" d="M${BRACKET.x1} ${BRACKET.y1} V${BRACKET.y2} H${BRACKET.x3}" fill="none" stroke="${item.accent}" stroke-width="1.2"/>`,
   );
   lines.push(
-    `<text class="ce-index" x="${TEXT.index.x}" y="${TEXT.index.baseline}"><tspan class="ce-index-num">${indexNumber}</tspan><tspan class="ce-index-total"> / 05</tspan></text>`,
+    `<text class="ce-index" x="${TEXT.index.x}" y="${TEXT.index.baseline}"><tspan class="ce-index-num">CH ${indexNumber} / 05</tspan></text>`,
+  );
+  lines.push(
+    `<text class="ce-micro" x="${f(card.microX)}" y="${TEXT.micro.baseline}">${esc(item.microLabel)}</text>`,
   );
   lines.push(
     `<text class="ce-title" x="${TEXT.title.x}" y="${TEXT.title.baseline}">${esc(item.title)}</text>`,
@@ -814,6 +1008,69 @@ function renderCardSvg(card, fx) {
   });
   lines.push(`</svg>`);
   return lines.join("\n");
+}
+
+function renderHeaderStyle(fonts, fx) {
+  const rules = [
+    `@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,${fonts.mono}") format("woff2"); }`,
+    `.ce-header-label { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 22px; font-weight: 500; letter-spacing: 2.4px; fill: ${COLORS.indexTotal}; }`,
+  ];
+  if (fx.header) {
+    rules.push(
+      `.ce-header-scan { animation: ce-header-scan 10s linear infinite; }`,
+      `@keyframes ce-header-scan { 0% { transform: translateX(0); } 40%, 100% { transform: translateX(744px); } }`,
+      `@media (prefers-reduced-motion: reduce) { .ce-header-scan { animation: none; } }`,
+    );
+  }
+  return `<style>\n${rules.join("\n")}\n</style>`;
+}
+
+function renderNexusStyle(fonts, fx) {
+  const rules = [
+    `@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,${fonts.mono}") format("woff2"); }`,
+    `.ce-nexus-caption { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 22px; font-weight: 500; letter-spacing: 1.2px; fill: ${COLORS.title}; }`,
+    `.ce-nexus-node { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 22px; font-weight: 500; }`,
+    `.ce-run { stroke-dasharray: .002 .998; stroke-linecap: round; }`,
+  ];
+  if (fx.nexus) {
+    rules.push(
+      `.ce-nexus-pulse { animation: ce-run 14s linear -2.8s infinite; }`,
+      `@keyframes ce-run { to { stroke-dashoffset: -1; } }`,
+      `@media (prefers-reduced-motion: reduce) { .ce-nexus-pulse { animation: none; } }`,
+    );
+  }
+  return `<style>\n${rules.join("\n")}\n</style>`;
+}
+
+async function buildHeader(fx) {
+  const fonts = await embeddedMonoFont("MISSION CONTROL5 CHANNELS");
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${HEADER_VIEW.w}" height="${HEADER_VIEW.h}" viewBox="0 0 ${HEADER_VIEW.w} ${HEADER_VIEW.h}" role="img" aria-labelledby="ce-header-title">
+<title id="ce-header-title">Mission control. 5 channels.</title>
+<defs>
+<linearGradient id="ce-header-scan-grad" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#B7C5DE" stop-opacity="0"/>
+<stop offset="0.5" stop-color="#B7C5DE" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#B7C5DE" stop-opacity="0"/>
+</linearGradient>
+</defs>
+${renderHeaderStyle(fonts, fx)}
+${drawHeader()}
+</svg>`;
+  return { item: { id: "header" }, svg, fonts, fx };
+}
+
+async function buildNexus(items, fx) {
+  const caption = "FIVE FIELDS · ONE SKY";
+  const numbers = items.map((_, index) => String(index + 1).padStart(2, "0")).join("");
+  const fonts = await embeddedMonoFont(`${caption}${numbers}`);
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${NEXUS_VIEW.w}" height="${NEXUS_VIEW.h}" viewBox="0 0 ${NEXUS_VIEW.w} ${NEXUS_VIEW.h}" role="img" aria-labelledby="ce-nexus-title">
+<title id="ce-nexus-title">Five fields, one sky.</title>
+${renderNexusStyle(fonts, fx)}
+${drawNexus(items)}
+</svg>`;
+  return { item: { id: "nexus" }, svg, fonts, fx, items };
 }
 
 async function buildRaw(data, options = {}) {
@@ -840,11 +1097,23 @@ async function buildRaw(data, options = {}) {
       throw new Error(`item ${item.id} "${item.title}": too many description lines`);
     }
 
-    const indexText = `${item.id.slice(0, 2)} / 05`;
+    const indexText = `CH ${item.id.slice(0, 2)} / 05`;
     const indexBox = textBox(monoIndex, indexText, TEXT.index.x, TEXT.index.baseline, TEXT.index.size, TEXT.index.tracking);
     const titleBox = textBox(spaceTitle, item.title, TEXT.title.x, TEXT.title.baseline, TEXT.title.size);
     const descBoxes = descLines.map((line, lineIndex) =>
       textBox(spaceDesc, line, TEXT.desc.x, TEXT.desc.baselines[lineIndex], TEXT.desc.size),
+    );
+    const microAdvance =
+      monoIndex.getAdvanceWidth(item.microLabel, TEXT.micro.size, { kerning: true }) +
+      TEXT.micro.tracking * [...item.microLabel].length;
+    const microX = TEXT.micro.right - microAdvance;
+    const microBox = textBox(
+      monoIndex,
+      item.microLabel,
+      microX,
+      TEXT.micro.baseline,
+      TEXT.micro.size,
+      TEXT.micro.tracking,
     );
 
     const card = {
@@ -852,10 +1121,12 @@ async function buildRaw(data, options = {}) {
       item,
       fonts,
       descLines,
+      microX,
       indexBox,
+      microBox,
       titleBox,
       descBoxes,
-      textBoxes: [indexBox, titleBox, ...descBoxes],
+      textBoxes: [indexBox, titleBox, ...descBoxes, microBox],
       fx,
       starPeriods: STAR_PERIODS[index],
       starDelays: STAR_DELAYS[index],
@@ -885,6 +1156,20 @@ async function buildRaw(data, options = {}) {
     }
     card.glyphMeta = glyph.meta;
     card.glyph = { html: glyph.body, meta: glyph.meta };
+    card.reticleMeta = drawReticle();
+    if (item.trace === "transit") {
+      const c = card.glyphMeta.curveBounds;
+      if (!c) throw new Error(`item ${item.id}: transit trace needs a light curve`);
+      card.traceMeta = {
+        html: "",
+        bounds: { x: c.x - 1.3, y: c.y - 1.3, w: c.w + 2.6, h: c.h + 2.6 },
+        period: "8s",
+        delay: "0s",
+      };
+    } else {
+      card.traceMeta = drawTrace(item.trace);
+      if (!card.traceMeta) throw new Error(`item ${item.id}: unknown trace ${item.trace}`);
+    }
 
     const field = makeStars(item, index, card.textBoxes, card.glyphMeta);
     card.stars = field.stars;
@@ -894,7 +1179,9 @@ async function buildRaw(data, options = {}) {
     cards.push(card);
   }
 
-  return { cards, fx };
+  const header = await buildHeader(fx);
+  const nexus = await buildNexus(cards.map((card) => card.item), fx);
+  return { cards, header, nexus, fx };
 }
 
 // ── Guards ──────────────────────────────────────────────────────────────────
@@ -1055,7 +1342,7 @@ function guardNoTextAnimation(card) {
 
 function guardClearance(card) {
   const boxes = card.textBoxes.map((box, index) => ({
-    label: ["index", "title", ...card.descLines.map((_, line) => `description line ${line + 1}`)][index],
+    label: ["index", "title", ...card.descLines.map((_, line) => `description line ${line + 1}`), "micro-label"][index],
     ...box,
   }));
   for (const box of boxes) {
@@ -1084,20 +1371,28 @@ function guardClearance(card) {
       `${card.item.id}: a star leaves the panel`,
     );
   }
-  if (card.item.glyph === "transit") {
-    const lastDesc = card.descBoxes[card.descBoxes.length - 1];
-    const curve = card.glyphMeta.curveBounds;
-    const gap = curve.y - (lastDesc.y + lastDesc.h);
-    assert(gap >= 1.5, `${card.item.id}: light curve is only ${gap.toFixed(2)}px under the description`);
+  for (const box of boxes) {
+    const reticleGap = distanceRectRect(box, card.reticleMeta.bounds);
     assert(
-      curve.y + curve.h <= PANEL.y + PANEL.h - 0.5,
-      `${card.item.id}: light curve sits too close to the panel bottom`,
+      reticleGap >= STARS.clearance - 0.001,
+      `${card.item.id}: reticle is ${reticleGap.toFixed(2)}px from ${box.label}`,
+    );
+    const traceGap = distanceRectRect(box, card.traceMeta.bounds);
+    assert(
+      traceGap >= STARS.clearance - 0.001,
+      `${card.item.id}: trace is ${traceGap.toFixed(2)}px from ${box.label}`,
     );
   }
-  return `${boxes.length} text boxes clear of the glyph zone and ${card.stars.length} stars by ≥${STARS.clearance}px`;
+  const traceBounds = card.traceMeta.bounds;
+  assert(
+    traceBounds.x >= PANEL.x && traceBounds.x + traceBounds.w <= PANEL.x + PANEL.w &&
+      traceBounds.y >= PANEL.y && traceBounds.y + traceBounds.h <= PANEL.y + PANEL.h,
+    `${card.item.id}: telemetry trace leaves the panel`,
+  );
+  return `${boxes.length} text boxes clear of glyph, reticle, trace and ${card.stars.length} stars by ≥${STARS.clearance}px`;
 }
 
-function guardFirstFrame(card) {
+function guardFirstFrame(card, minText = 3) {
   const svg = card.svg;
   for (const match of svg.matchAll(/\s(?:opacity|fill-opacity|stroke-opacity)="([^"]+)"/g)) {
     const value = Number.parseFloat(match[1]);
@@ -1119,7 +1414,7 @@ function guardFirstFrame(card) {
     }
   }
   const visibleText = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)];
-  assert(visibleText.length >= 3, `${card.item.id}: expected visible text elements`);
+  assert(visibleText.length >= minText, `${card.item.id}: expected visible text elements`);
   return "no hidden shape or zero-opacity first frame";
 }
 
@@ -1166,15 +1461,18 @@ function guardAccent(card) {
     );
     if (paintsAccent && name !== "style") {
       const insideGlyph = stack.some((entry) => entry.classes.includes("ce-glyph")) || classes.includes("ce-glyph");
+      const insideTrace = stack.some((entry) => entry.classes.includes("ce-trace")) || classes.includes("ce-trace");
       const allowed =
         insideGlyph ||
+        insideTrace ||
+        classes.includes("ce-bus-tag") ||
         classes.includes("ce-bracket") ||
         classes.includes("ce-index-num");
-      assert(allowed, `${card.item.id}: accent used outside index/glyph/bracket on <${rawName}>`);
+      assert(allowed, `${card.item.id}: accent used outside index/glyph/bracket/trace/bus tag on <${rawName}>`);
     }
     if (!selfClose) stack.push({ name, classes });
   }
-  return "accent appears only in the index, corner bracket and glyph";
+  return "accent appears only in the index, corner bracket, glyph, trace and bus tag";
 }
 
 function xmlProblems(svg) {
@@ -1226,8 +1524,110 @@ function guardCopy(card) {
   const descs = texts.filter((entry) => /class="ce-desc"/.test(entry.attrs)).map((entry) => entry.value);
   assert(descs.join(" ") === card.item.desc, `${card.item.id}: description lines do not rebuild the verbatim copy`);
   const index = texts.find((entry) => /class="ce-index"/.test(entry.attrs));
-  assert(index && index.value === `${card.item.id.slice(0, 2)} / 05`, `${card.item.id}: index text mismatch`);
-  return "title, description and index match the copy verbatim";
+  assert(index && index.value === `CH ${card.item.id.slice(0, 2)} / 05`, `${card.item.id}: channel code mismatch`);
+  const micro = texts.find((entry) => /class="ce-micro"/.test(entry.attrs));
+  assert(micro && micro.value === card.item.microLabel, `${card.item.id}: micro-label mismatch`);
+  return "title, description, channel code and micro-label match verbatim";
+}
+
+function svgVisibleText(svg) {
+  const chunks = [];
+  for (const match of svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)) {
+    chunks.push(unesc(match[1].replace(/<[^>]+>/g, "")));
+  }
+  for (const match of svg.matchAll(/<(title|desc)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    chunks.push(unesc(match[2].replace(/<[^>]+>/g, "")));
+  }
+  for (const match of svg.matchAll(/\s(?:aria-label|alt)="([^"]*)"/g)) chunks.push(unesc(match[1]));
+  return chunks;
+}
+
+function guardNoClaims(asset) {
+  const hit = svgVisibleText(asset.svg).find((text) => BANNED_CLAIMS.test(text));
+  assert(!hit, `${asset.item.id}: banned claim wording in "${hit}"`);
+  return "no active, expedition, status or mission complete wording";
+}
+
+function minEffectiveTextSize(svg, viewport = 390) {
+  const sizes = [];
+  const css = extractStyle(svg);
+  for (const match of css.matchAll(/font-size\s*:\s*([\d.]+)px/g)) {
+    sizes.push(Number.parseFloat(match[1]));
+  }
+  assert(sizes.length > 0, "no CSS font-size declarations found");
+  return Math.min(...sizes) * (viewport / 846);
+}
+
+function guardHeader(asset) {
+  const svg = asset.svg;
+  assert(svg.includes('width="846" height="48" viewBox="0 0 846 48"'), "header must be 846×48");
+  const text = svgVisibleText(svg);
+  assert(text.includes("MISSION CONTROL"), "missing MISSION CONTROL label");
+  assert(text.includes("5 CHANNELS"), "missing 5 CHANNELS label");
+  const css = extractStyle(svg);
+  assert(/\.ce-header-label\s*\{[^}]*font-size:\s*22px/.test(css), "header label must be 22px");
+  assert(/\.ce-header-label\s*\{[^}]*fill:\s*#7A8AA6/i.test(css), "header label must be #7A8AA6");
+  assert(/\.ce-header-label\s*\{[^}]*letter-spacing:\s*[\d.]+px/.test(css), "header label must be letter-spaced");
+  assert(/\.ce-header-label\s*\{[^}]*JetBrains Mono/.test(css), "header label must be mono");
+  const minorD = /class="ce-ruler-minor" d="([^"]+)"/.exec(svg)?.[1] || "";
+  const majorD = /class="ce-ruler-major" d="([^"]+)"/.exec(svg)?.[1] || "";
+  const parseTicks = (d) =>
+    [...d.matchAll(/M(\d+(?:\.\d+)?) 38\.5 V([\d.]+)/g)].map((m) => ({
+      x: Number.parseFloat(m[1]),
+      top: Number.parseFloat(m[2]),
+    }));
+  const minor = parseTicks(minorD);
+  const major = parseTicks(majorD);
+  const allX = [...minor, ...major].map((t) => t.x).sort((a, b) => a - b);
+  assert(allX.length > 2, "header ruler has no ticks");
+  for (let i = 1; i < allX.length; i += 1) {
+    assert(Math.abs(allX[i] - allX[i - 1] - 12) < 1e-6, "ruler ticks must be spaced every 12px");
+  }
+  assert(major.length > 1, "header ruler needs taller ticks");
+  for (let i = 1; i < major.length; i += 1) {
+    assert(Math.abs(major[i].x - major[i - 1].x - 60) < 1e-6, "taller ticks must be spaced every 60px");
+  }
+  assert(major.every((t) => t.top === 30.5) && minor.every((t) => t.top === 34.5), "tick heights");
+  if (asset.fx.header) {
+    assert(/ce-header-scan 10s linear infinite/.test(css), "header scan 10s animation missing");
+    assert(/@keyframes ce-header-scan/.test(css), "header scan keyframes missing");
+  } else {
+    assert(!/animation\s*:/.test(css) && !/@keyframes/.test(css), "FX_HEADER=false still animates");
+  }
+  const effective = minEffectiveTextSize(svg);
+  assert(effective >= 9, `header labels only ${effective.toFixed(2)}px effective at 390px`);
+  assert(minEffectiveTextSize(svg, 358) >= 9, "header labels too small with 16px mobile gutters");
+  return `846×48 ruler, ${allX.length} ticks, ${effective.toFixed(2)}px effective on phone`;
+}
+
+function guardNexus(asset) {
+  const svg = asset.svg;
+  assert(svg.includes('width="846" height="84" viewBox="0 0 846 84"'), "nexus must be 846×84");
+  const css = extractStyle(svg);
+  assert((svg.match(/class="ce-nexus-node-group"/g) || []).length === 5, "nexus needs 5 nodes");
+  const text = svgVisibleText(svg);
+  assert(text.includes("FIVE FIELDS · ONE SKY"), "nexus caption missing");
+  for (let i = 1; i <= 5; i += 1) {
+    assert(text.includes(String(i).padStart(2, "0")), `nexus node ${i} missing number`);
+  }
+  assert(/\.ce-nexus-caption\s*\{[^}]*font-size:\s*22px/.test(css), "nexus caption size");
+  assert(/\.ce-nexus-node\s*\{[^}]*font-size:\s*22px/.test(css), "nexus node label size");
+  assert(/class="ce-nexus-arc" d="M102 38 Q423 10 744 38"/.test(svg), "nexus arc hairline missing");
+  assert(/class="ce-run ce-nexus-pulse"[^>]*pathLength="1"/.test(svg), "nexus round-cap pulse missing");
+  asset.items.forEach((item, index) => {
+    const accent = item.accent.toUpperCase();
+    assert(svg.includes(`class="ce-nexus-dot" cx="${[102, 262.5, 423, 583.5, 744][index]}" cy="${[38, 27.5, 24, 27.5, 38][index]}" r="4.5" fill="${accent}"`), `nexus node ${index + 1} accent`);
+  });
+  if (asset.fx.nexus) {
+    assert(/ce-nexus-pulse\s*\{\s*animation:\s*ce-run 14s linear/.test(css), "nexus pulse 14s missing");
+    assert(/@keyframes ce-run/.test(css), "nexus pulse keyframes missing");
+  } else {
+    assert(!/animation\s*:/.test(css) && !/@keyframes/.test(css), "FX_NEXUS=false still animates");
+  }
+  const effective = minEffectiveTextSize(svg);
+  assert(effective >= 9, `nexus labels only ${effective.toFixed(2)}px effective at 390px`);
+  assert(minEffectiveTextSize(svg, 358) >= 9, "nexus labels too small with 16px mobile gutters");
+  return `846×84, 5 accent nodes, ${effective.toFixed(2)}px effective on phone`;
 }
 
 function guardContrast(card) {
@@ -1243,6 +1643,7 @@ function guardCard(card) {
   const checks = [
     ["allowlist", () => guardAllowlist(card)],
     ["no text animation", () => guardNoTextAnimation(card)],
+    ["no claims", () => guardNoClaims(card)],
     ["clearance", () => guardClearance(card)],
     ["first frame", () => guardFirstFrame(card)],
     ["reduced motion", () => guardReducedMotion(card)],
@@ -1256,21 +1657,43 @@ function guardCard(card) {
   return results;
 }
 
+function guardStandalone(asset, minText) {
+  const checks = [
+    ["allowlist", () => guardAllowlist(asset)],
+    ["no text animation", () => guardNoTextAnimation(asset)],
+    ["no claims", () => guardNoClaims(asset)],
+    ["first frame", () => guardFirstFrame(asset, minText)],
+    ["reduced motion", () => guardReducedMotion(asset)],
+    ["validity", () => guardValidity(asset)],
+  ];
+  const results = {};
+  for (const [name, fn] of checks) results[name] = fn();
+  return results;
+}
+
 async function build(data, options = {}) {
   const built = await buildRaw(data, options);
   for (const card of built.cards) guardCard(card);
+  guardStandalone(built.header, 2);
+  guardHeader(built.header);
+  guardStandalone(built.nexus, 6);
+  guardNexus(built.nexus);
   return built;
 }
 
 // ── Preview page ────────────────────────────────────────────────────────────
 
-function renderPreview(cards) {
-  const images = cards
-    .map(
-      (card) =>
-        `<img src="./assets/exploring/${card.item.id}.svg" width="410" height="176" alt="${esc(`${card.item.id.slice(0, 2)}. ${card.item.title}. ${card.item.desc}`)}">`,
-    )
-    .join("\n");
+function renderPreview(built) {
+  const { cards, header, nexus } = built;
+  const tag = (id, width, height, alt) =>
+    `<img src="./assets/exploring/${id}.svg" width="${width}" height="${height}" alt="${esc(alt)}">`;
+  const images = [
+    tag("header", 846, 48, "Mission control. 5 channels."),
+    ...cards.map((card) =>
+      tag(card.item.id, 410, 176, `${card.item.id.slice(0, 2)}. ${card.item.title}. ${card.item.desc}`),
+    ),
+    tag("nexus", 846, 84, "Five fields, one sky."),
+  ].join("\n");
   const widths = PREVIEW_WIDTHS.map(
     (width) => `<section class="preview">
   <h2>${width}px</h2>
@@ -1284,23 +1707,23 @@ ${images}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Currently Exploring — preview</title>
+<title>Currently Exploring — Mission Control preview</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; padding: 24px; background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; }
   h1 { font-size: 18px; }
   h2 { font-size: 13px; color: #8b949e; margin: 24px 0 8px; }
-  .frames { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto; }
+  .frames { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 0 auto; }
   .frames img { display: block; max-width: 100%; height: auto; }
   .light { margin-top: 32px; background: #ffffff; color: #1f2328; padding: 20px; border-radius: 8px; }
   .light h2 { color: #57606a; }
 </style>
 </head>
 <body>
-<h1>Currently Exploring — observation plates</h1>
+<h1>Currently Exploring — Mission Control observation plates</h1>
 ${widths}
 <div class="light">
-<h2>Light page wrapper checks (cards keep their own dark surfaces)</h2>
+<h2>Light page wrapper checks (strips and plates keep their own dark surfaces)</h2>
 <div class="frames" style="width:1000px;max-width:100%">${images}</div>
 </div>
 </body>
@@ -1318,11 +1741,17 @@ const EXPECTED_COPY = [
 ];
 
 const EXPECTED_README_BLOCK = `<p align="center">
+  <img src="./assets/exploring/header.svg" width="846" alt="Mission control. 5 channels.">
+</p>
+<p align="center">
   <img src="./assets/exploring/01-ai-ml.svg" width="410" alt="01. AI / ML. Model building, evaluation, and applied experiments.">
   <img src="./assets/exploring/02-full-stack.svg" width="410" alt="02. Full-Stack Development. Product flows, APIs, and interfaces that hold together.">
   <img src="./assets/exploring/03-data-science.svg" width="410" alt="03. Data Science. EDA, feature work, and the stories hidden in datasets.">
   <img src="./assets/exploring/04-software-engineering.svg" width="410" alt="04. Software Engineering. Architecture, clean boundaries, and maintainable systems.">
   <img src="./assets/exploring/05-astronomy.svg" width="410" alt="05. Astronomy & Space Science. Astrophysics, exoplanets, and the search for life beyond Earth.">
+</p>
+<p align="center">
+  <img src="./assets/exploring/nexus.svg" width="846" alt="Five fields, one sky.">
 </p>`;
 
 async function runTests() {
@@ -1377,19 +1806,21 @@ async function runTests() {
     return "all five titles and descriptions equal the current copy word for word";
   });
 
-  await check("README block matches the five-image 2-2-1 layout", () => {
+  await check("README block matches the Mission Control layout", () => {
     const readme = readFileSync(join(ROOT, "README.md"), "utf8").replace(/\r\n/g, "\n");
     assertTest(readme.includes("## Currently Exploring"), "heading missing");
     assertTest(readme.includes("A living list of fields I'm spending time with — interests, not a claim of active projects."), "intro missing");
     assertTest(readme.includes(EXPECTED_README_BLOCK), "README exploring block does not match the planned block");
     assertTest(!readme.includes("currently-exploring.svg"), "old single-card image still referenced");
+    const afterBlock = readme.slice(readme.indexOf(EXPECTED_README_BLOCK) + EXPECTED_README_BLOCK.length);
+    assertTest(afterBlock.trimStart().startsWith("## Featured Projects"), "Nexus should replace the trailing orbit ornament");
     const divider = readFileSync(join(ROOT, "assets", "cosmic-divider.svg"), "utf8");
     assertTest(divider.includes("#202C40"), "orbit divider should use #202C40");
-    return "heading, intro, five alt-carrying images and orbit divider in place";
+    return "heading, intro, header, five plates and Nexus in place; trailing divider replaced";
   });
 
   await check("allowlist — only ce- classes animate, CSS only", async () => {
-    for (const card of built.cards) guardAllowlist(card);
+    for (const asset of [...built.cards, built.header, built.nexus]) guardAllowlist(asset);
     const base = built.cards[0];
     const rogueSelector = base.svg.replace(
       ".ce-tw-1 {",
@@ -1416,7 +1847,7 @@ async function runTests() {
   });
 
   await check("no text animates — no text or ancestor carries animation", async () => {
-    for (const card of built.cards) guardNoTextAnimation(card);
+    for (const asset of [...built.cards, built.header, built.nexus]) guardNoTextAnimation(asset);
     const base = built.cards[0];
     const wrapped = base.svg.replace(
       /(<text class="ce-title"[^>]*>)/,
@@ -1430,7 +1861,7 @@ async function runTests() {
     return "every title, description and index text is motionless";
   });
 
-  await check("clearance — text clear of glyph zone and stars by ≥6px", async () => {
+  await check("clearance — text clear of reticles, traces and stars by ≥6px", async () => {
     for (const card of built.cards) guardClearance(card);
     const base = built.cards[0];
     const blocked = structuredClone(base);
@@ -1448,11 +1879,37 @@ async function runTests() {
       /glyph zone/,
       "clearance guard did not catch text near the glyph zone",
     );
-    return "all text boxes stay ≥6px from the glyph zone and every star";
+    const nearReticle = structuredClone(base);
+    nearReticle.reticleMeta.bounds = {
+      x: base.microBox.x - 10,
+      y: base.microBox.y + base.microBox.h + 1,
+      w: 40,
+      h: 10,
+    };
+    await throwsTest(
+      async () => guardClearance(nearReticle),
+      /reticle is/,
+      "clearance guard did not catch a reticle near text",
+    );
+    const nearTrace = structuredClone(base);
+    nearTrace.traceMeta.bounds = {
+      x: base.microBox.x,
+      y: base.microBox.y + base.microBox.h + 2,
+      w: 40,
+      h: 5,
+    };
+    await throwsTest(
+      async () => guardClearance(nearTrace),
+      /trace is/,
+      "clearance guard did not catch a trace near text",
+    );
+    return "all text boxes stay ≥6px from glyph, reticle, trace and every star";
   });
 
   await check("first frame — all text and shapes visible at time zero", async () => {
     for (const card of built.cards) guardFirstFrame(card);
+    guardFirstFrame(built.header, 2);
+    guardFirstFrame(built.nexus, 6);
     const base = built.cards[0];
     const hidden = base.svg.replace(/(<circle class="ce-star[^>]*?)"\/>/, '$1" opacity="0"/>');
     await throwsTest(
@@ -1470,7 +1927,7 @@ async function runTests() {
   });
 
   await check("reduced motion — every CSS animation stops", async () => {
-    for (const card of built.cards) guardReducedMotion(card);
+    for (const asset of [...built.cards, built.header, built.nexus]) guardReducedMotion(asset);
     const base = built.cards[0];
     const reducedBlock = /@media \(prefers-reduced-motion: reduce\) \{[^}]+\}/.exec(base.svg)?.[0] || "";
     const missing = base.svg.replace(reducedBlock, reducedBlock.replace(".ce-tw-1", ".ce-missing"));
@@ -1488,14 +1945,17 @@ async function runTests() {
     built.cards.forEach((card, index) => {
       assertTest(card.svg === again.cards[index].svg, `${card.item.id}: rebuild differed`);
     });
-    return "all five SVGs are byte-identical across two builds";
+    assertTest(built.header.svg === again.header.svg, "header.svg rebuild differed");
+    assertTest(built.nexus.svg === again.nexus.svg, "nexus.svg rebuild differed");
+    return "all seven SVGs are byte-identical across two builds";
   });
 
   await check("validity and size — well-formed XML under 20 KB", async () => {
     let total = 0;
-    for (const card of built.cards) {
-      guardValidity(card);
-      total += Buffer.byteLength(card.svg, "utf8");
+    const assets = [...built.cards, built.header, built.nexus];
+    for (const asset of assets) {
+      guardValidity(asset);
+      total += Buffer.byteLength(asset.svg, "utf8");
     }
     const broken = built.cards[0].svg.replace("</svg>", "");
     await throwsTest(
@@ -1503,7 +1963,7 @@ async function runTests() {
       /unclosed/,
       "validity guard did not catch unclosed XML",
     );
-    return `5 well-formed files, ${(total / 1024).toFixed(1)} KB total`;
+    return `${assets.length} well-formed files under 20 KB each, ${(total / 1024).toFixed(1)} KB total`;
   });
 
   await check("long text — a third description line fails clearly", async () => {
@@ -1585,11 +2045,132 @@ async function runTests() {
     return "7-node net 7s, 3 orbits 9/12/16s, 70-point spiral 120s, boundary ring 15s, transit synced";
   });
 
-  await check("flags — FX_GLYPH, FX_STARS and FX_TRANSIT switch off independently", async () => {
+  await check("data — groups, micro-labels and trace types", () => {
+    const micro = {
+      "01-ai-ml": "PSR B1919+21",
+      "02-full-stack": "M31 · NGC 224",
+      "03-data-science": "M51 · NGC 5194",
+      "04-software-engineering": "M57 · NGC 6720",
+      "05-astronomy": "HD 209458",
+    };
+    const traces = {
+      "01-ai-ml": "pulse",
+      "02-full-stack": "wave",
+      "03-data-science": "ripple",
+      "04-software-engineering": "step",
+      "05-astronomy": "transit",
+    };
+    for (const item of real.items) {
+      assertTest(item.group === EXPECTED_GROUPS[item.id], `${item.id}: group mapping`);
+      assertTest(item.microLabel === micro[item.id], `${item.id}: micro-label`);
+      assertTest(item.trace === traces[item.id], `${item.id}: trace type`);
+    }
+    const counts = Object.values(EXPECTED_GROUPS).reduce((acc, group) => {
+      acc[group] = (acc[group] || 0) + 1;
+      return acc;
+    }, {});
+    assertTest(counts.intelligence === 2 && counts.engineering === 2 && counts.cosmos === 1, "2-2-1 group shape");
+    return "Intelligence 01+03, Engineering 02+04, Cosmos 05; five real catalogue labels and traces";
+  });
+
+  await check("plates — channel code, bus, reticle, trace, glass and micro-label", () => {
+    const tracePeriods = new Set();
+    const traceDelays = new Set();
+    const reticleDelays = new Set();
+    for (const card of built.cards) {
+      const num = card.item.id.slice(0, 2);
+      const groupColor = GROUPS[card.item.group].color;
+      assertTest(card.svg.includes(`>CH ${num} / 05</tspan>`), `${card.item.id}: CH code`);
+      assertTest(card.svg.includes(`class="ce-bus-tag" x="5" y="18" width="3"`) && card.svg.includes(`fill="${groupColor}"`), `${card.item.id}: bus tag`);
+      assertTest(card.svg.includes('class="ce-reticle-cross"') && card.svg.includes('class="ce-reticle-ticks"'), `${card.item.id}: reticle`);
+      assertTest(/\.ce-reticle-ticks\s*\{\s*animation:\s*ce-reticle-breathe 6s/.test(card.svg), `${card.item.id}: reticle 6s`);
+      reticleDelays.add(/\.ce-reticle-ticks\s*\{\s*animation:\s*ce-reticle-breathe 6s ease-in-out ([^ ]+)/.exec(card.svg)?.[1]);
+      assertTest(card.svg.includes('class="ce-glass-top"') && card.svg.includes('id="ce-glass-top"'), `${card.item.id}: glass top`);
+      assertTest(card.svg.includes('stop-opacity="0.06"'), `${card.item.id}: 6% top gradient`);
+      assertTest(/class="ce-glass-edge"[^>]*stroke="#FFFFFF"[^>]*stroke-opacity="\.08"[^>]*stroke-width="1"/.test(card.svg), `${card.item.id}: 1px inner stroke`);
+      assertTest(card.svg.includes(`<text class="ce-micro"`) && card.svg.includes(`>${card.item.microLabel}</text>`), `${card.item.id}: micro-label`);
+      assertTest(card.microBox.x > GLYPH_ZONE.x && card.microBox.x + card.microBox.w <= TEXT.micro.right + 1, `${card.item.id}: micro-label corner`);
+      if (card.item.trace === "transit") {
+        assertTest(card.svg.includes('class="ce-transit-curve"'), "05 keeps its transit trace");
+        assertTest(!/\.ce-trace-marker\s*\{/.test(card.svg), "05 should not duplicate its trace");
+      } else {
+        assertTest(card.svg.includes(`class="ce-trace ce-trace-${card.item.trace}"`), `${card.item.id}: trace type ${card.item.trace}`);
+        assertTest(/class="ce-run ce-trace-marker"[^>]*pathLength="1"/.test(card.svg), `${card.item.id}: trace marker`);
+        const period = new RegExp(`\\.ce-trace-marker\\s*\\{\\s*animation:\\s*ce-run ([^ ]+) linear ([^ ]+)`).exec(card.svg);
+        assertTest(period, `${card.item.id}: trace animation missing`);
+        tracePeriods.add(period[1]);
+        traceDelays.add(period[2]);
+        const seconds = Number.parseFloat(period[1]);
+        assertTest(seconds >= 11 && seconds <= 16, `${card.item.id}: trace period ${period[1]} outside 11–16s`);
+      }
+    }
+    assertTest(tracePeriods.size === 4, "trace periods must differ per card");
+    assertTest(traceDelays.size === 4, "trace delays must be staggered");
+    assertTest(reticleDelays.size === 5, "reticle delays must be staggered");
+    return "CH codes, 3px group bus tags, 6s reticles, 4 traces 11–16s plus transit, glass edge and micro-labels";
+  });
+
+  await check("no invented claims — banned words fail case-insensitively", async () => {
+    for (const asset of [...built.cards, built.header, built.nexus]) guardNoClaims(asset);
+    for (const banned of ["Active", "EXPEDITION 004", "status", "Mission Complete"]) {
+      const bad = { ...built.cards[0], svg: built.cards[0].svg.replace(">AI / ML<", `>${banned}<`) };
+      const message = await throwsTest(
+        async () => guardNoClaims(bad),
+        /banned claim wording/,
+        `no-claims guard missed "${banned}"`,
+      );
+      assertTest(message.includes(banned), `message should echo ${banned}`);
+    }
+    const badLabel = { ...built.cards[2], svg: built.cards[2].svg.replace("M51 · NGC 5194", "ACTIVE TARGET") };
+    await throwsTest(
+      async () => guardNoClaims(badLabel),
+      /banned claim wording/,
+      "no-claims guard missed a micro-label",
+    );
+    return "active, expedition, status and mission complete all rejected in text and metadata";
+  });
+
+  await check("header strip — 846×48 ruler, two 22px labels, 10s scan", () => {
+    const detail = guardHeader(built.header);
+    assertTest(built.header.svg.includes("ce-header-scan"), "header scan band missing");
+    assertTest(/translateX\(744px\)/.test(built.header.svg), "scan band travel");
+    return detail;
+  });
+
+  await check("Nexus strip — 846×84 arc, five accent nodes, pulse every 14s", () => {
+    const detail = guardNexus(built.nexus);
+    assertTest(/ce-nexus-pulse\s*\{\s*animation:\s*ce-run 14s linear -[\d.]+s infinite/.test(built.nexus.svg), "pulse 14s timing");
+    assertTest(/\.ce-run\s*\{[^}]*stroke-dasharray:[^}]*stroke-linecap:\s*round/.test(built.nexus.svg), "round-cap dash");
+    return detail;
+  });
+
+  await check("phone — header and Nexus text at least 9px effective at 390px", () => {
+    const headerEffective = minEffectiveTextSize(built.header.svg);
+    const nexusEffective = minEffectiveTextSize(built.nexus.svg);
+    assertTest(headerEffective >= 9, `header ${headerEffective.toFixed(2)}px`);
+    assertTest(nexusEffective >= 9, `nexus ${nexusEffective.toFixed(2)}px`);
+    assertTest(minEffectiveTextSize(built.header.svg, 358) >= 9, "header with mobile gutters");
+    assertTest(minEffectiveTextSize(built.nexus.svg, 358) >= 9, "nexus with mobile gutters");
+    return `header ${headerEffective.toFixed(2)}px, Nexus ${nexusEffective.toFixed(2)}px at 390px (≥9px even at 358px)`;
+  });
+
+  await check("flags — seven motion flags switch off independently", async () => {
     const offGlyph = await buildRaw(real, { fxGlyph: false, fxStars: true, fxTransit: true });
     const offStars = await buildRaw(real, { fxGlyph: true, fxStars: false, fxTransit: true });
     const offTransit = await buildRaw(real, { fxGlyph: true, fxStars: true, fxTransit: false });
-    const allOff = await buildRaw(real, { fxGlyph: false, fxStars: false, fxTransit: false });
+    const offHeader = await buildRaw(real, { fxHeader: false });
+    const offReticle = await buildRaw(real, { fxReticle: false });
+    const offTrace = await buildRaw(real, { fxTrace: false });
+    const offNexus = await buildRaw(real, { fxNexus: false });
+    const allOff = await buildRaw(real, {
+      fxGlyph: false,
+      fxStars: false,
+      fxTransit: false,
+      fxHeader: false,
+      fxReticle: false,
+      fxTrace: false,
+      fxNexus: false,
+    });
     const styleOf = (result, id) => extractStyle(result.cards.find((card) => card.item.id === id).svg);
 
     const glyphStyle = styleOf(offGlyph, "01-ai-ml");
@@ -1607,14 +2188,35 @@ async function runTests() {
     assertTest(!/@keyframes ce-dim/.test(transitStyle), "FX_TRANSIT=false still dims the star");
     assertTest(/\.ce-tw-1\s*\{/.test(transitStyle), "FX_TRANSIT=false should keep stars");
 
-    for (const card of allOff.cards) {
-      assertTest(!/animation\s*:/.test(extractStyle(card.svg)), `${card.item.id}: animation remained with all flags off`);
-      assertTest(!/@keyframes/.test(card.svg), `${card.item.id}: keyframes remained with all flags off`);
-      guardNoTextAnimation(card);
-      guardFirstFrame(card);
-      guardAllowlist(card);
+    const headerStyle = extractStyle(offHeader.header.svg);
+    assertTest(!/animation\s*:/.test(headerStyle), "FX_HEADER=false still animates header");
+    assertTest(/\.ce-reticle-ticks\s*\{/.test(styleOf(offHeader, "01-ai-ml")), "FX_HEADER=false should keep reticle motion");
+    assertTest(/ce-nexus-pulse\s*\{/.test(extractStyle(offHeader.nexus.svg)), "FX_HEADER=false should keep nexus motion");
+
+    const reticleStyle = styleOf(offReticle, "01-ai-ml");
+    assertTest(!/\.ce-reticle-ticks\s*\{/.test(reticleStyle), "FX_RETICLE=false still animates reticle");
+    assertTest(/ce-header-scan\s*\{/.test(extractStyle(offReticle.header.svg)), "FX_RETICLE=false should keep header motion");
+    const reticleCard = offReticle.cards[0];
+    assertTest(reticleCard.svg.includes("ce-reticle-ticks") && reticleCard.svg.includes("ce-reticle-cross"), "static reticle missing when FX_RETICLE=false");
+
+    const traceStyle = styleOf(offTrace, "01-ai-ml");
+    assertTest(!/\.ce-trace-marker\s*\{/.test(traceStyle), "FX_TRACE=false still animates marker");
+    assertTest(/ce-trace-pulse/.test(offTrace.cards[0].svg), "static trace missing when FX_TRACE=false");
+    assertTest(/\.ce-tw-1\s*\{/.test(traceStyle), "FX_TRACE=false should keep stars");
+
+    const nexusStyle = extractStyle(offNexus.nexus.svg);
+    assertTest(!/animation\s*:/.test(nexusStyle), "FX_NEXUS=false still animates nexus");
+    assertTest(offNexus.nexus.svg.includes("ce-nexus-pulse"), "static nexus pulse missing when FX_NEXUS=false");
+    assertTest(/ce-header-scan\s*\{/.test(extractStyle(offNexus.header.svg)), "FX_NEXUS=false should keep header motion");
+
+    for (const asset of [...allOff.cards, allOff.header, allOff.nexus]) {
+      assertTest(!/animation\s*:/.test(extractStyle(asset.svg)), `${asset.item.id}: animation remained with all flags off`);
+      assertTest(!/@keyframes/.test(asset.svg), `${asset.item.id}: keyframes remained with all flags off`);
+      guardNoTextAnimation(asset);
+      guardFirstFrame(asset, asset.item.id === "header" ? 2 : asset.item.id === "nexus" ? 6 : 3);
+      guardAllowlist(asset);
     }
-    return "each class of motion toggles off on its own; static art stays complete";
+    return "each of the seven motion layers toggles off on its own; static art stays complete";
   });
 
   await check("font licenses and embedded subsets", () => {
@@ -1632,28 +2234,34 @@ async function runTests() {
       assertTest(card.svg.includes("data:font/woff2;base64,"), `${card.item.id}: fonts are not embedded`);
       assertTest(card.fonts.spaceBytes < 9000 && card.fonts.monoBytes < 5000, `${card.item.id}: font subsets too large`);
     }
-    return "OFL files kept; each plate embeds two small woff2 subsets with fallbacks";
+    for (const asset of [built.header, built.nexus]) {
+      assertTest((asset.svg.match(/@font-face/g) || []).length === 1, `${asset.item.id}: expected 1 embedded mono font`);
+      assertTest(asset.svg.includes('font-family: "JetBrains Mono"'), `${asset.item.id}: missing JetBrains Mono face`);
+      assertTest(asset.svg.includes("data:font/woff2;base64,"), `${asset.item.id}: font is not embedded`);
+      assertTest(asset.fonts.monoBytes < 4000, `${asset.item.id}: mono subset too large`);
+    }
+    return "OFL files kept; plates embed two small woff2 subsets, strips embed mono; fallbacks included";
   });
 
-  await check("accent scope — only index, bracket and glyph use the accent", () => {
+  await check("accent scope — only intended instrument layers use channel accents", () => {
     for (const card of built.cards) guardAccent(card);
     assertTest(byId["01-ai-ml"].item.accent === "#3984FF", "01 accent");
     assertTest(byId["02-full-stack"].item.accent === "#42D9FF", "02 accent");
     assertTest(byId["03-data-science"].item.accent === "#9270FF", "03 accent");
     assertTest(byId["04-software-engineering"].item.accent === "#B9A7FF", "04 accent");
     assertTest(byId["05-astronomy"].item.accent === "#FFC15E", "05 accent");
-    return "palette exact; stars, panel and text stay neutral";
+    return "palette exact; accents bounded to index, bracket, glyph, trace and bus tag";
   });
 
-  await check("preview — 1000, 700 and 390px views of all five plates", () => {
-    const html = renderPreview(built.cards);
+  await check("preview — 1000, 700 and 390px views of header, plates and Nexus", () => {
+    const html = renderPreview(built);
     for (const width of PREVIEW_WIDTHS) {
       assertTest(html.includes(`width:${width}px`), `missing ${width}px preview`);
     }
-    for (const card of built.cards) {
-      assertTest(html.includes(`./assets/exploring/${card.item.id}.svg`), `missing preview image ${card.item.id}`);
+    for (const id of ["header", ...built.cards.map((card) => card.item.id), "nexus"]) {
+      assertTest(html.includes(`./assets/exploring/${id}.svg`), `missing preview image ${id}`);
     }
-    return "preview HTML contains all five plates at 1000, 700 and 390px plus a light wrapper";
+    return "preview HTML contains header, five plates and Nexus at 1000, 700 and 390px plus a light wrapper";
   });
 
   if (failures.length > 0) {
@@ -1671,17 +2279,17 @@ if (TEST_MODE) {
     const data = JSON.parse(readFileSync(DATA_FILE, "utf8"));
     const built = await build(data);
     mkdirSync(OUT_DIR, { recursive: true });
-    for (const card of built.cards) {
-      const out = join(OUT_DIR, `${card.item.id}.svg`);
+    for (const asset of [built.header, ...built.cards, built.nexus]) {
+      const out = join(OUT_DIR, `${asset.item.id}.svg`);
       mkdirSync(dirname(out), { recursive: true });
-      writeFileSync(out, card.svg);
+      writeFileSync(out, asset.svg);
       console.log(
-        `exploring: wrote assets/exploring/${card.item.id}.svg ` +
-          `(${(Buffer.byteLength(card.svg, "utf8") / 1024).toFixed(1)} KB)`,
+        `exploring: wrote assets/exploring/${asset.item.id}.svg ` +
+          `(${(Buffer.byteLength(asset.svg, "utf8") / 1024).toFixed(1)} KB)`,
       );
     }
     if (PREVIEW_MODE) {
-      writeFileSync(PREVIEW_FILE, renderPreview(built.cards));
+      writeFileSync(PREVIEW_FILE, renderPreview(built));
       console.log(`exploring: wrote exploring-preview.html (${PREVIEW_WIDTHS.join(", ")}px)`);
     }
   } catch (error) {

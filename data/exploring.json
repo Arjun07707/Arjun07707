@@ -5,35 +5,50 @@
       "title": "AI / ML",
       "desc": "Model building, evaluation, and applied experiments.",
       "accent": "#3984FF",
-      "glyph": "network"
+      "glyph": "network",
+      "group": "intelligence",
+      "microLabel": "PSR B1919+21",
+      "trace": "pulse"
     },
     {
       "id": "02-full-stack",
       "title": "Full-Stack Development",
       "desc": "Product flows, APIs, and interfaces that hold together.",
       "accent": "#42D9FF",
-      "glyph": "orbits"
+      "glyph": "orbits",
+      "group": "engineering",
+      "microLabel": "M31 · NGC 224",
+      "trace": "wave"
     },
     {
       "id": "03-data-science",
       "title": "Data Science",
       "desc": "EDA, feature work, and the stories hidden in datasets.",
       "accent": "#9270FF",
-      "glyph": "spiral"
+      "glyph": "spiral",
+      "group": "intelligence",
+      "microLabel": "M51 · NGC 5194",
+      "trace": "ripple"
     },
     {
       "id": "04-software-engineering",
       "title": "Software Engineering",
       "desc": "Architecture, clean boundaries, and maintainable systems.",
       "accent": "#B9A7FF",
-      "glyph": "boundary"
+      "glyph": "boundary",
+      "group": "engineering",
+      "microLabel": "M57 · NGC 6720",
+      "trace": "step"
     },
     {
       "id": "05-astronomy",
       "title": "Astronomy & Space Science",
       "desc": "Astrophysics, exoplanets, and the search for life beyond Earth.",
       "accent": "#FFC15E",
-      "glyph": "transit"
+      "glyph": "transit",
+      "group": "cosmos",
+      "microLabel": "HD 209458",
+      "trace": "transit"
     }
   ]
 }

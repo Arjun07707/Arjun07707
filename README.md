@@ -63,14 +63,18 @@ I like problems that need both structure and imagination: modelling data, shapin
 A living list of fields I'm spending time with — interests, not a claim of active projects.
 
 <p align="center">
+  <img src="./assets/exploring/header.svg" width="846" alt="Mission control. 5 channels.">
+</p>
+<p align="center">
   <img src="./assets/exploring/01-ai-ml.svg" width="410" alt="01. AI / ML. Model building, evaluation, and applied experiments.">
   <img src="./assets/exploring/02-full-stack.svg" width="410" alt="02. Full-Stack Development. Product flows, APIs, and interfaces that hold together.">
   <img src="./assets/exploring/03-data-science.svg" width="410" alt="03. Data Science. EDA, feature work, and the stories hidden in datasets.">
   <img src="./assets/exploring/04-software-engineering.svg" width="410" alt="04. Software Engineering. Architecture, clean boundaries, and maintainable systems.">
   <img src="./assets/exploring/05-astronomy.svg" width="410" alt="05. Astronomy & Space Science. Astrophysics, exoplanets, and the search for life beyond Earth.">
 </p>
-
-<img src="assets/cosmic-divider.svg" width="100%" alt="" />
+<p align="center">
+  <img src="./assets/exploring/nexus.svg" width="846" alt="Five fields, one sky.">
+</p>
 
 ## Featured Projects
 
