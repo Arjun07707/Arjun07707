@@ -1,110 +1,40 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="410" height="176" viewBox="0 0 410 176" role="img" aria-labelledby="ce-title ce-desc">
-<title id="ce-title">04. Software Engineering</title>
-<desc id="ce-desc">Architecture, clean boundaries, and maintainable systems.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="360" viewBox="0 0 200 360" role="img" aria-label="04. Software Engineering. Architecture, clean boundaries, and maintainable systems.">
+<style>@font-face{font-family:'CE Grotesk';font-weight:400 600;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}@font-face{font-family:'CE Mono';font-weight:500;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAK8AA4AAAAABdAAAAJlAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGx4cKAZgP1NUQVRMADwRCAqBNIE1CwgAATYCJAMIBCAFhEoHIBvWBBHVm2PIvkjgDaV/9Ah2AIpo1BZH4irGucPyDz6C+rXPnrf7DynEqAhAJjYsEYQHFgrknQ1pVKmsDi8ONIYcI+oX2TasOVadxQXA0dwGNBIhXkQ8ssRIKnlyL3YT/Z+baWsI1sdEUsrGxsJlG4valmUZ9ALJ8wNaIPcO8fBcb2/as452jCJJTU12TCK6oUCV7rqL+QuXr1Ihh6IAgSoDDZSUd5sObT91RB3sHOVpXfxWIl2sCZbhSWwxNmaTqIQh4L9ZOhfvjDY++/cfsn8xvLe4fyYNTO30VhJChYQWCf2ls3v3nQrsP7X9UNQLLXKZkKIBBBJEKX4TH6R1ICFDi0ygRW4wyuRCMtr4ogDutfhUJAAhikI9yEAZckzGMkAOyERTXU3N9otSZBfs6kukdB5Yc8lDqLwIrLIvvrjwF5fX+Ve1URN7q3epjuo0rHLBrgmTts2ZOXfi1t0TFiwkpfhzZ84RSqzN3zR57rxJMydlZzI0JnXQr0f3vt3p5Xr0c/3Gokc154Y9H3QefBIgkCbm/58fW+un/6nIsh/o+PzsFnS0f/y5pPib6tIXyiQQvMVL6xTG0g2B9ZgiG3hLhMxw2UqAs2oXZSKvxKvIG4TufkBSpx0y092D3HAnoKSrdWKZoUZKghp90RLZhtaTcNWvNhqygmzojmVoZHzFRFb2j5KL8oRlkIfSFVdytHghr0yY/zAvJDnYLrebjd2FIAeqYVf+KfDd+910x/aB0i6/MYXtOgXwEQjOOflbeuSkMC5hX5WC8gLGoizTYrdacVmKKlrGZFcOS1f3fnYyAAVuvwwAAA==) format('woff2')}
+text{font-family:'CE Grotesk','Space Grotesk',-apple-system,'Segoe UI',Arial,sans-serif}
+.ce-idx{font-family:'CE Mono','JetBrains Mono',ui-monospace,Menlo,monospace}
+.ce-tw1{animation:ce-tw 4s ease-in-out -2.7s infinite}
+.ce-tw2{animation:ce-tw 5.3s ease-in-out -4.4s infinite}
+.ce-tw3{animation:ce-tw 7s ease-in-out -5.8s infinite}
+@keyframes ce-tw{0%,100%{opacity:.35}50%{opacity:1}}
+.ce-run{stroke-dasharray:.004 .996;stroke-linecap:round;animation:ce-run var(--d,16s) linear var(--o,0s) infinite}
+@keyframes ce-run{to{stroke-dashoffset:-1}}
+.ce-pulse{transform-box:fill-box;transform-origin:center;animation:ce-pulse 4.5s ease-out infinite}
+@keyframes ce-pulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ce-tw1,.ce-tw2,.ce-tw3,.ce-run,.ce-pulse{animation:none}}</style>
 <defs>
-<linearGradient id="ce-panel-grad" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#0D1424"/>
-<stop offset="1" stop-color="#070B14"/>
-</linearGradient>
-<linearGradient id="ce-glass-top" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
-<stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
-<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-</linearGradient>
-<radialGradient id="ce-bloom" gradientUnits="userSpaceOnUse" cx="314" cy="48" r="88">
-<stop offset="0" stop-color="#B9A7FF" stop-opacity="0.15"/>
-<stop offset="1" stop-color="#B9A7FF" stop-opacity="0"/>
-</radialGradient>
-<clipPath id="ce-bloom-clip"><rect x="224" y="6" width="180" height="82" rx="20"/></clipPath>
-<clipPath id="ce-tile-clip"><path d="M248 14 H380 A14 14 0 0 1 394 28 V65.5 H234 V28 A14 14 0 0 1 248 14 Z"/></clipPath>
-<clipPath id="ce-tile-full"><rect x="234" y="14" width="160" height="74" rx="14"/></clipPath>
-<linearGradient id="ce-grid-fade" gradientUnits="userSpaceOnUse" x1="234" y1="0" x2="394" y2="0">
-<stop offset="0" stop-color="#3984FF" stop-opacity="0.015"/>
-<stop offset="0.5" stop-color="#3984FF" stop-opacity="0.14"/>
-<stop offset="1" stop-color="#3984FF" stop-opacity="0.04"/>
-</linearGradient>
-<linearGradient id="ce-scan-grad" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#B7C5DE" stop-opacity="0"/>
-<stop offset="0.5" stop-color="#B7C5DE" stop-opacity="0.10"/>
-<stop offset="1" stop-color="#B7C5DE" stop-opacity="0"/>
-</linearGradient>
+  <linearGradient id="ce-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#16213B"/><stop offset=".55" stop-color="#0A0F1C"/><stop offset="1" stop-color="#05070D"/></linearGradient>
+  <radialGradient id="ce-bloom" cx="100" cy="112" r="90" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#B9A7FF" stop-opacity=".16"/><stop offset="1" stop-color="#B9A7FF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="ce-glow"><stop offset="0" stop-color="#9DB8FF" stop-opacity=".45"/><stop offset="1" stop-color="#9DB8FF" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ce-edge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient>
+  <linearGradient id="ce-line" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#B9A7FF" stop-opacity="0"/><stop offset=".5" stop-color="#B9A7FF" stop-opacity=".55"/><stop offset="1" stop-color="#B9A7FF" stop-opacity="0"/></linearGradient>
 </defs>
-<style>
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400 600; font-display: block; src: url("data:font/woff2;base64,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") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,d09GMgABAAAAAASYAA8AAAAACOwAAARBAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbHhwoBmA/U1RBVEwAcBEICoZMhT8LGgABNgIkAxoEIAWESgcgGzwHo6JmMEptZH9xYBvTDroIgYEQaUsNJTaRmPOKxtiUdyME+mPx9JuBYsvXY/N0JR6e1tL3Z/doZ5MCoW1UERyhQ6EI7J2LK7uqCFkCS+SqqskF5t/O+itxEAzCQQDujl4yEQ58vUuxu6uuU+1SbA8FdqvYMi4L1BK4uY1Cr7aqYNMNzRPce5XgNXFN/VjpwKpFRkOMTouijaqBRjDO1IFFA+4ebKATnOsG3U0M5FXXEagBSQhNIVCZbV7L1u3OIOhWwtgYGFEuNepW+O7o4RolMAhz+pXpcPzTQermEcAeNj1OQsdGINHh8Ye5uzcAnpkvtIZHA/MHY/V8LQ/+gbQ0/cB8HUJoS5isFYu1nj+TbbTg3OMKLeOEydoVQorxAAIJohH/gHhBOgwgocBkbQKTtTsOmGhYm2Q+mAqN5REQagzzQZRoLHf7U/qMfYqjZqMuMB5KrbSEmLjGOFCD6YIrOsRpSwmJzlaHiw8FGAPAjenU1cSJg6vA+rpeVOZG7qUb8amKt5kpDrYIiJtVCSDggIkn+D9LI6qCCnuGnbhdX6LIZXXyljZx3ar/Jr5OdR7sOQta1f1IrWPufCM3d96BgzXJRMuBajxy46w5cAPhtIxo5PKGGlHWNjYGARQYqXmoS3GT2bLtxuqLOs5kUW7JFwodzHffHqo4YZhMr471gTqYt2+6BsizH7ic2Z4K/US2KUTRXatjS9F7HNiFAqRenRQR09lknWR0GM4wZD1eVP9AkO+qEgj8FKusJgV2jiElWW094o61LK2ZI1laewx8P9vn8x2e1tDaabHc89OZdldrYP0i2MPyqPKYYmnlUaZiNcMRZaKUx8dljrDLOEtcwtS3CRa/Aw7ZZZiIG/KoCdeTFIbsfLyVmPVMhksurSomIKx4Kg/iBfgNpnp+2H/Y7eScZyJUduuIZAYFe+RqTRgsDGJlHLuIZQqhLuyZYxJV2DGlp9VHkspkdgSpg9ZTLUGWxSZxmsH0WKTDYQ72a35tYX513rzEwhq4fsPyaO7+qb0XW/+e5p+AHUfN405f3nJbQTzDLPgdYh1+nb+jHLzKL4tfs99DNtX6I3xBsHDNKmDuZDFUoQ3gL11loOxtDN07Grf2f7sofsPPDw9vA/z88e4PqsE5V6wHNCUQ/GpDOjyCo+uihaeM3q8RFxLg40XxsbNxYwGB2mptIMBNWVchyg4eRXtJDbP9pyb9flALa92jllarURtmilKaVjrkCmoLwQZ6KjgOXf1q4/Vir7IiTolNA6dAJnCRiGRNRRESWUZWg52kgVbDkZXUuZSVlB3wk2Q0FXBqwiQ1dbKykmWoQygEsl6/zHksF67oLQ07mub04lrlJ+YzyipOq71RdFc1HDqXBVugVMWdnV61NJojEdY6KU0YzSqrzVJv7+lsqNSGkCCQDNkock28Q4KyIuiETqH3IrujDRg7Bf1k") format("woff2"); }
-.ce-index { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.4px; fill: #7A8AA6; }
-.ce-index-num { fill: #B9A7FF; }
-.ce-caption { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 11px; font-weight: 500; fill: #7A8AA6; }
-.ce-title { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 22px; font-weight: 600; fill: #E8EDF7; }
-.ce-desc { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14.5px; font-weight: 400; fill: #8A97AD; }
-.ce-run { stroke-dasharray: .002 .998; stroke-linecap: round; }
-.ce-tw-1 { animation: ce-twinkle 4s ease-in-out 0.6s infinite; }
-.ce-tw-2 { animation: ce-twinkle 5.3s ease-in-out 1.7s infinite; }
-.ce-tw-3 { animation: ce-twinkle 7s ease-in-out 3.1s infinite; }
-.ce-ring-live { animation: ce-run 15s linear -2s infinite; }
-.ce-scan { transform: translateX(160px); }
-.ce-scan { animation: ce-scan 12s linear -6.7s infinite; }
-@keyframes ce-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@keyframes ce-scan { 0% { transform: translateX(0); } 38%, 100% { transform: translateX(160px); } }
-@keyframes ce-run { to { stroke-dashoffset: -1; } }
-@media (prefers-reduced-motion: reduce) { .ce-tw-1, .ce-tw-2, .ce-tw-3, .ce-ring-live, .ce-scan { animation: none; } }
-</style>
-<g class="ce-plate">
-<rect class="ce-panel" x="0" y="0" width="410" height="176" rx="20" fill="url(#ce-panel-grad)"/>
-<rect class="ce-glass" x="0" y="0" width="410" height="176" rx="20" fill="#FFFFFF" fill-opacity="0.04"/>
-<rect class="ce-highlight" x="0.5" y="0.5" width="409" height="175" rx="19.5" fill="none" stroke="url(#ce-glass-top)" stroke-width="1"/>
-<rect class="ce-inner-stroke" x="1.5" y="1.5" width="407" height="173" rx="18.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/>
-<rect class="ce-panel-border" x="0.5" y="0.5" width="409" height="175" rx="19.5" fill="none" stroke="#1B2740" stroke-width="1"/>
-</g>
-<g class="ce-bloom" clip-path="url(#ce-bloom-clip)"><rect x="224" y="6" width="180" height="82" rx="20" fill="url(#ce-bloom)"/></g>
-<g class="ce-stars" aria-hidden="true">
-<circle class="ce-star ce-tw-1" cx="195.17" cy="13.37" r="0.85" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-2" cx="191.85" cy="76.86" r="1.21" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-3" cx="244.28" cy="162.57" r="1.08" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-1" cx="220.9" cy="43.48" r="1.04" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-2" cx="75.61" cy="48.24" r="0.96" fill="#B7C5DE"/>
-<circle class="ce-star ce-tw-3" cx="109.29" cy="22.58" r="0.78" fill="#B7C5DE"/>
-<circle class="ce-star ce-tw-1" cx="189.66" cy="59.14" r="0.97" fill="#B7C5DE"/>
-<circle class="ce-star ce-tw-2" cx="71.23" cy="69.99" r="0.96" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-3" cx="239.33" cy="158.02" r="0.93" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-1" cx="204.71" cy="13.67" r="1.19" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-2" cx="288.04" cy="146.23" r="1.11" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-3" cx="114.98" cy="15.68" r="0.87" fill="#3C4A66"/>
-</g>
-<g class="ce-chip">
-<rect class="ce-chip-pill" x="22" y="14" width="56" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
-<text class="ce-index" x="50" y="27.9" text-anchor="middle"><tspan class="ce-index-num">04</tspan> / 05</text>
-</g>
-<text class="ce-title" x="24" y="114">Software Engineering</text>
-<text class="ce-desc" x="24" y="138">Architecture, clean boundaries,</text>
-<text class="ce-desc" x="24" y="158">and maintainable systems.</text>
-<g class="ce-tile">
-<rect class="ce-tile-base" x="234" y="14" width="160" height="74" rx="14" fill="#0A0F1C"/>
-<rect class="ce-tile-tint" x="234" y="14" width="160" height="74" rx="14" fill="#B9A7FF" fill-opacity="0.07"/>
-<g clip-path="url(#ce-tile-full)"><rect class="ce-caption-bg" x="234" y="70" width="160" height="18" fill="#070B14" fill-opacity="0.45"/></g>
-<path class="ce-grid" d="M240 14 V65.5 M252 14 V65.5 M264 14 V65.5 M276 14 V65.5 M288 14 V65.5 M300 14 V65.5 M312 14 V65.5 M324 14 V65.5 M336 14 V65.5 M348 14 V65.5 M360 14 V65.5 M372 14 V65.5 M384 14 V65.5 M234 18 H394 M234 30 H394 M234 42 H394 M234 54 H394" fill="none" stroke="url(#ce-grid-fade)" stroke-width="1" clip-path="url(#ce-tile-clip)"/>
-<g class="ce-glyph-frame" transform="translate(314 40) scale(0.8) translate(-314 -40)">
-<g class="ce-glyph" aria-hidden="true">
-<path class="ce-boundary-square" d="M286 12 H342 V68 H286 Z" fill="none" stroke="#B9A7FF" stroke-width="1" stroke-opacity="0.42"/>
-<path class="ce-boundary-ring" d="M286,40 A28,28 0 1,1 342,40 A28,28 0 1,1 286,40 Z" fill="none" stroke="#B9A7FF" stroke-width="1" stroke-opacity="0.58"/>
-<circle class="ce-boundary-node" cx="314" cy="12" r="1.9" fill="#B9A7FF"/>
-<circle class="ce-boundary-node" cx="342" cy="40" r="1.9" fill="#B9A7FF"/>
-<circle class="ce-boundary-node" cx="314" cy="68" r="1.9" fill="#B9A7FF"/>
-<circle class="ce-boundary-node" cx="286" cy="40" r="1.9" fill="#B9A7FF"/>
-<path class="ce-run ce-ring-run ce-ring-live" d="M286,40 A28,28 0 1,1 342,40 A28,28 0 1,1 286,40 Z" pathLength="1" fill="none" stroke="#B9A7FF" stroke-width="2.8"/>
-</g>
-</g>
-<g class="ce-scan-clip" clip-path="url(#ce-tile-clip)">
-<rect class="ce-scan" x="234" y="14" width="24" height="51.5" fill="url(#ce-scan-grad)"/>
-</g>
-<g class="ce-caption-strip">
-<path class="ce-ruler" d="M240 70.5 H388 M244 70.5 V67.2 M248 70.5 V69.1 M252 70.5 V69.1 M256 70.5 V69.1 M260 70.5 V69.1 M264 70.5 V69.1 M268 70.5 V67.2 M272 70.5 V69.1 M276 70.5 V69.1 M280 70.5 V69.1 M284 70.5 V69.1 M288 70.5 V69.1 M292 70.5 V67.2 M296 70.5 V69.1 M300 70.5 V69.1 M304 70.5 V69.1 M308 70.5 V69.1 M312 70.5 V69.1 M316 70.5 V67.2 M320 70.5 V69.1 M324 70.5 V69.1 M328 70.5 V69.1 M332 70.5 V69.1 M336 70.5 V69.1 M340 70.5 V67.2 M344 70.5 V69.1 M348 70.5 V69.1 M352 70.5 V69.1 M356 70.5 V69.1 M360 70.5 V69.1 M364 70.5 V67.2 M368 70.5 V69.1 M372 70.5 V69.1 M376 70.5 V69.1 M380 70.5 V69.1 M384 70.5 V69.1" fill="none" stroke="#7A8AA6" stroke-opacity="0.34" stroke-width="0.7"/>
-<g class="ce-caption-frame" transform="translate(314 82.5) scale(1 1)">
-<text class="ce-caption" x="0" y="0" text-anchor="middle">BOUNDS 04</text>
-</g>
-</g>
-<path class="ce-brackets" d="M239 25 V19 H245 M383 19 H389 V25 M239 77 V83 H245 M389 77 V83 H383" fill="none" stroke="#B9A7FF" stroke-opacity="0.5" stroke-width="1.2"/>
-<rect class="ce-tile-border" x="234.5" y="14.5" width="159" height="73" rx="13.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
-</g>
+<rect x=".5" y=".5" width="199" height="359" rx="18" fill="url(#ce-bg)"/>
+<rect x=".5" y=".5" width="199" height="359" rx="18" fill="url(#ce-bloom)"/>
+<g class="ce-tw1"><circle cx="174.6" cy="83.6" r="2.2" fill="url(#ce-glow)"/><circle cx="174.6" cy="83.6" r="0.7" fill="#D6E4FF"/></g><g class="ce-tw2"><circle cx="71.5" cy="168.8" r="3.3" fill="url(#ce-glow)"/><circle cx="71.5" cy="168.8" r="1.0" fill="#D6E4FF"/></g><g class="ce-tw3"><circle cx="48.3" cy="53.6" r="4.2" fill="url(#ce-glow)"/><circle cx="48.3" cy="53.6" r="1.2" fill="#D6E4FF"/></g><g class="ce-tw1"><circle cx="107.3" cy="45.9" r="3.2" fill="url(#ce-glow)"/><circle cx="107.3" cy="45.9" r="0.9" fill="#D6E4FF"/></g><g class="ce-tw2"><circle cx="16.8" cy="151.2" r="2.6" fill="url(#ce-glow)"/><circle cx="16.8" cy="151.2" r="0.8" fill="#D6E4FF"/></g><g class="ce-tw3"><circle cx="15.6" cy="120.1" r="3.5" fill="url(#ce-glow)"/><circle cx="15.6" cy="120.1" r="1.0" fill="#D6E4FF"/></g><g class="ce-tw1"><circle cx="138.4" cy="48.5" r="2.2" fill="url(#ce-glow)"/><circle cx="138.4" cy="48.5" r="0.6" fill="#D6E4FF"/></g>
+<g transform="translate(100 112)"><g fill="none" stroke="#B9A7FF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-40,-40 H40 Q50,-40 50,-30 V30 Q50,40 40,40 H-40 Q-50,40 -50,30 V-30 Q-50,-40 -40,-40Z" stroke-opacity=".3"/>
+    <path d="M-50,-24 H50" stroke-opacity=".3"/>
+    <g fill="#B9A7FF" stroke="none"><circle cx="-41" cy="-32" r="1.6"/><circle cx="-34" cy="-32" r="1.6" opacity=".6"/><circle cx="-27" cy="-32" r="1.6" opacity=".3"/></g>
+    <path d="M-16,-8 L-34,8 L-16,24 M16,-8 L34,8 L16,24 M6,-12 L-6,28" stroke-width="1.6"/>
+    <path class="ce-run" d="M-40,-40 H40 Q50,-40 50,-30 V30 Q50,40 40,40 H-40 Q-50,40 -50,30 V-30 Q-50,-40 -40,-40Z" pathLength="1" fill="none" stroke="#B9A7FF" stroke-width="2.6" style="--d:16s;--o:-0s"/></g></g>
+<text class="ce-idx" x="18" y="28" font-size="10" font-weight="500" letter-spacing="2" fill="#B9A7FF" fill-opacity=".7">04</text>
+<text x="18" y="212" font-size="18" font-weight="600" fill="#E8EDF7">Software</text><text x="18" y="234" font-size="18" font-weight="600" fill="#E8EDF7">Engineering</text><text x="18" y="262" font-size="12.2" fill="#8A97AD">Architecture, clean</text><text x="18" y="279" font-size="12.2" fill="#8A97AD">boundaries, and</text><text x="18" y="296" font-size="12.2" fill="#8A97AD">maintainable systems.</text>
+<path d="M18,328 H182" stroke="url(#ce-line)" stroke-width="1" fill="none"/>
+<circle cx="100" cy="328" r="1.6" fill="#B9A7FF"/>
+<path class="ce-run" d="M18,328 H182" pathLength="1" stroke="#B9A7FF" stroke-width="2" fill="none" style="--d:9s"/>
+<rect x=".5" y=".5" width="199" height="359" rx="18" fill="none" stroke="url(#ce-edge)"/>
 </svg>
