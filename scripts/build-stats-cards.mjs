@@ -43,6 +43,14 @@ const CYCLE = 14;
 const LOOP_FX = false; // false = finished card from the first frame
 const DRAW_ONCE = false; // optional: draw rings and language bar once at load, then hold
 const DRAW_DURATION = 1.5;
+const BAR_FX = true; // light band sweeps the language bar, then rests
+const RING_FX = true; // comets circle the rings; the active-days head pulses
+const PLANET_FX = true; // glint glides along the planet's tilted ring
+const ROW_SCAN = false; // optional extra: hairline row scan (off)
+const HALO_SPIN = false; // optional extra: slow dotted halo rotation (off)
+const COMET_ON_EMPTY = false; // empty rings skip the comet by design
+const BAR_SWEEP_WIDTH = 90;
+const BAR_SWEEP_TRAVEL = CARD_W - PAD * 2 + BAR_SWEEP_WIDTH + 90;
 const SNAPSHOT_FILE = join(dirname(fileURLToPath(import.meta.url)), "ambient.snapshot.json");
 const MIN_SEGMENT = 3;
 const DAY = 86400000;
@@ -121,6 +129,17 @@ function resolveFx(options = {}) {
   return {
     loopFx,
     drawOnce: loopFx ? false : (options.drawOnce ?? DRAW_ONCE),
+  };
+}
+
+function resolveEffects(options = {}) {
+  return {
+    barFx: options.barFx ?? BAR_FX,
+    ringFx: options.ringFx ?? RING_FX,
+    planetFx: options.planetFx ?? PLANET_FX,
+    rowScan: options.rowScan ?? ROW_SCAN,
+    haloSpin: options.haloSpin ?? HALO_SPIN,
+    cometOnEmpty: options.cometOnEmpty ?? COMET_ON_EMPTY,
   };
 }
 
@@ -795,7 +814,93 @@ function shootingStar(x1, y1, x2, y2, start = 0.56) {
       </g>`;
 }
 
-function styleBlock() {
+function barSweepGradient() {
+  return `<linearGradient id="st-sweep-g">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+        <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.5"/>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>`;
+}
+
+function drawBarSweep(barRect) {
+  if (!BAR_FX) return "";
+  return `<rect class="st-sweep" x="${f(barRect.x - BAR_SWEEP_WIDTH)}" y="${f(barRect.y)}" width="${BAR_SWEEP_WIDTH}" height="${f(barRect.h)}" fill="url(#st-sweep-g)"/>`;
+}
+
+function drawRingComet(cx, cy, r, options = {}) {
+  if (!RING_FX) return "";
+  const { period = 9, phase = 0 } = options;
+  const d = `M${f(cx)},${f(cy - r)}a${f(r)},${f(r)} 0 1,1 0,${f(r * 2)}a${f(r)},${f(r)} 0 1,1 0,${f(-r * 2)}`;
+  const style = `--st-period:${period}s; --st-phase:${phase}s`;
+  const layers = [
+    { className: "st-comet-1", stroke: "#9FEBFF", opacity: "0.25" },
+    { className: "st-comet-2", stroke: "#9FEBFF", opacity: "0.45" },
+    { className: "st-comet-3", stroke: "#FFFFFF", opacity: "0.85" },
+  ];
+  return layers
+    .map(
+      (layer) =>
+        `<path class="st-comet ${layer.className}" d="${d}" data-cx="${f(cx)}" data-cy="${f(cy)}" data-r="${f(r)}" pathLength="1" fill="none" stroke="${layer.stroke}" stroke-width="8" stroke-linecap="round" stroke-opacity="${layer.opacity}" style="${style}"/>`,
+    )
+    .join("\n        ");
+}
+
+function drawHeadPulse(x, y) {
+  if (!RING_FX) return "";
+  return `<g class="st-pulse-wrap" transform="translate(${f(x)} ${f(y)})">
+        <circle class="st-pulse" r="6" fill="none" stroke="${COLORS.cyan}" stroke-width="1.5"/>
+      </g>`;
+}
+
+function drawPlanetGlint(planet) {
+  if (!PLANET_FX) return "";
+  const { cx, cy, radius } = planet;
+  const rx = radius + 10;
+  const ry = 13;
+  const d = `M${f(cx + rx)},${f(cy)}a${f(rx)},${f(ry)} 0 1,0 ${f(-rx * 2)},0a${f(rx)},${f(ry)} 0 1,0 ${f(rx * 2)},0`;
+  const transform = `rotate(-18 ${f(cx)} ${f(cy)})`;
+  const style = "--st-delay:-3s";
+  return `<path class="st-glint" d="${d}" pathLength="1" transform="${transform}" fill="none" stroke="${COLORS.label}" stroke-width="4" stroke-linecap="round" stroke-opacity="0.22" style="${style}"/>
+        <path class="st-glint" d="${d}" pathLength="1" transform="${transform}" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.85" style="${style}"/>`;
+}
+
+function styleBlock(fx = resolveEffects()) {
+  const effectCss = [];
+  const effectSelectors = [];
+  if (fx.barFx) {
+    effectCss.push(
+      `    .st-sweep { animation: st-sweep 9s cubic-bezier(.4,0,.2,1) infinite; }`,
+      `    @keyframes st-sweep { 0% { transform: translateX(0); } 62%, 100% { transform: translateX(${f(BAR_SWEEP_TRAVEL)}px); } }`,
+    );
+    effectSelectors.push(".st-sweep");
+  }
+  if (fx.ringFx) {
+    effectCss.push(
+      `    .st-comet.st-comet-1 { stroke-dasharray: .16 .84; stroke-dashoffset: 0; animation: st-run1 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }`,
+      `    .st-comet.st-comet-2 { stroke-dasharray: .09 .91; stroke-dashoffset: -0.07; animation: st-run2 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }`,
+      `    .st-comet.st-comet-3 { stroke-dasharray: .03 .97; stroke-dashoffset: -0.13; animation: st-run3 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }`,
+      `    @keyframes st-run1 { to { stroke-dashoffset: -1; } }`,
+      `    @keyframes st-run2 { to { stroke-dashoffset: -1.07; } }`,
+      `    @keyframes st-run3 { to { stroke-dashoffset: -1.13; } }`,
+      `    .st-pulse { transform-box: fill-box; transform-origin: center; animation: st-pulse 4s ease-out -1s infinite; }`,
+      `    @keyframes st-pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(2.6); opacity: 0; } }`,
+    );
+    effectSelectors.push(".st-comet.st-comet-1", ".st-comet.st-comet-2", ".st-comet.st-comet-3", ".st-pulse");
+  }
+  if (fx.planetFx) {
+    effectCss.push(
+      `    .st-glint { stroke-dasharray: .08 .92; stroke-dashoffset: 0; animation: st-glint 13s linear var(--st-delay, 0s) infinite; }`,
+      `    @keyframes st-glint { to { stroke-dashoffset: -1; } }`,
+    );
+    effectSelectors.push(".st-glint");
+  }
+  const extraCss = effectCss.length > 0 ? `\n${effectCss.join("\n")}` : "";
+  const reducedSelectors = [
+    ".st-twinkle-0",
+    ".st-twinkle-1",
+    ".st-twinkle-2",
+    ...effectSelectors,
+  ];
   return `<style>
     .st-text { font-family: ${FONT_STACK}; }
     .st-eyebrow { font-size: ${TYPE.eyebrow}px; font-weight: 600; letter-spacing: 1.6px; fill: ${COLORS.label}; }
@@ -817,9 +922,9 @@ function styleBlock() {
     .st-twinkle-2 { animation: st-twinkle-c 10s ease-in-out infinite alternate; }
     @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
-    @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+    @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }${extraCss}
     @media (prefers-reduced-motion: reduce) {
-      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2 { animation: none; }
+      ${reducedSelectors.join(", ")} { animation: none; }
     }
   </style>`;
 }
@@ -886,6 +991,7 @@ function nebulaEllipse(cx, cy, rx, ry, id) {
 
 function buildOverview(data, options = {}) {
   const fx = resolveFx(options);
+  const effects = resolveEffects(options);
   const name = data.name || data.login;
   const rightX = CARD_W + CARD_GAP;
   const leftTexts = [];
@@ -908,6 +1014,19 @@ function buildOverview(data, options = {}) {
   const widths = barWidths(shown, barW);
   const legendYs = [128, 158, 188, 218, 248];
   const ring = { cx: 292, cy: 176, r: 44 };
+  const barRect = { x: rightX + barX, y: barY, w: barW, h: barH };
+  const activeHeadTheta = -Math.PI / 2 + activeFraction * Math.PI * 2;
+  const activeHeadX = ring.cx + ring.r * Math.cos(activeHeadTheta);
+  const activeHeadY = ring.cy + ring.r * Math.sin(activeHeadTheta);
+  const activeRingFx =
+    effects.ringFx && (activeFraction > 0 || effects.cometOnEmpty)
+      ? [
+          drawRingComet(ring.cx, ring.cy, ring.r, { period: 9, phase: -2 }),
+          activeFraction > 0 ? drawHeadPulse(activeHeadX, activeHeadY) : "",
+        ]
+          .filter(Boolean)
+          .join("\n      ")
+      : "";
 
   const eyebrow = addText(
     leftTexts,
@@ -1026,11 +1145,11 @@ function buildOverview(data, options = {}) {
 <title id="st-title">${esc(titleText)}</title>
 <desc id="st-desc">${esc(description)}</desc>
 <defs>
-  ${gradientDefs()}
+  ${gradientDefs()}${effects.barFx ? `\n  ${barSweepGradient()}` : ""}
   <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12"/></clipPath>
   <clipPath id="st-clip-right"><rect x="${f(rightX + 0.5)}" y="0.5" width="${CARD_W - 1}" height="${OVERVIEW_H - 1}" rx="12"/></clipPath>
   <clipPath id="st-bar-clip"><rect x="${f(rightX + barX)}" y="${barY}" width="${f(barW)}" height="${barH}" rx="6"/></clipPath>
-  ${styleBlock()}
+  ${styleBlock(effects)}
 </defs>
 <g class="st-text st-root" opacity="1">${rootAnim}
 
@@ -1044,6 +1163,7 @@ function buildOverview(data, options = {}) {
       ${title}
       ${rowSvg}
       ${gauge(ring.cx, ring.cy, ring.r, activeFraction, { ticks: true, start: 0.08, end: 0.28, fx })}
+      ${activeRingFx}
       ${ringNumber}
       ${ringCaption}
     </g>
@@ -1060,7 +1180,7 @@ function buildOverview(data, options = {}) {
       ${rightTitle}
       <rect x="${f(rightX + barX)}" y="${barY}" width="${f(barW)}" height="${barH}" rx="6" fill="${COLORS.border}" opacity="0.55"/>
       <g clip-path="url(#st-bar-clip)">
-        ${segments}
+        ${segments}${effects.barFx ? `\n        ${drawBarSweep(barRect)}` : ""}
       </g>
       ${emptyLanguage}
       ${legend}
@@ -1075,6 +1195,7 @@ function buildOverview(data, options = {}) {
 
 function buildStreak(data, options = {}) {
   const fx = resolveFx(options);
+  const effects = resolveEffects(options);
   const current = data.currentStreak;
   const longest = data.longestStreak;
   const currentFraction = longest.length > 0 ? clamp(current.length / longest.length, 0, 1) : 0;
@@ -1089,6 +1210,18 @@ function buildStreak(data, options = {}) {
   const labelY = 168;
   const dateY = 192;
   const texts = [];
+  const longestFraction = longest.length > 0 ? 1 : 0;
+  const currentRingFx =
+    effects.ringFx && (currentFraction > 0 || effects.cometOnEmpty)
+      ? drawRingComet(centers[1], medallionY, medallionR, { period: 10, phase: -4 })
+      : "";
+  const longestRingFx =
+    effects.ringFx && (longestFraction > 0 || effects.cometOnEmpty)
+      ? drawRingComet(centers[2], medallionY, medallionR, { period: 11, phase: -7 })
+      : "";
+  const planetFx = effects.planetFx
+    ? drawPlanetGlint({ cx: centers[0], cy: medallionY, radius: medallionR })
+    : "";
 
   const title = `Contribution streak for ${data.name || data.login}`;
   const description =
@@ -1175,7 +1308,7 @@ function buildStreak(data, options = {}) {
 <defs>
   ${gradientDefs()}
   <clipPath id="st-clip-streak"><rect x="0.5" y="0.5" width="${W - 1}" height="${STREAK_H - 1}" rx="12"/></clipPath>
-  ${styleBlock()}
+  ${styleBlock(effects)}
 </defs>
 <g class="st-text st-root" opacity="1">${rootAnim}
   <g class="st-card">
@@ -1191,6 +1324,7 @@ function buildStreak(data, options = {}) {
       ${column(
         0.1,
         `${planetMedallion(centers[0], medallionY, medallionR)}
+        ${planetFx}
         ${totalNumber}
         ${totalLabel}
         ${totalDate}`,
@@ -1199,6 +1333,7 @@ function buildStreak(data, options = {}) {
       ${column(
         0.14,
         `${gauge(centers[1], medallionY, medallionR, currentFraction, { start: 0.14, end: 0.34, fx })}
+        ${currentRingFx}
         ${currentNumber}
         ${currentLabelText}
         ${currentDate}`,
@@ -1212,6 +1347,7 @@ function buildStreak(data, options = {}) {
           star: longest.length > 0,
           fx,
         })}
+        ${longestRingFx}
         ${longestNumber}
         ${longestLabelText}
         ${longestDate}`,
@@ -1281,6 +1417,10 @@ function validateSvg(svg) {
 }
 
 const ANIMATION_TAGS = new Set(["animate", "animateTransform", "animateMotion", "set"]);
+const AMBIENT_CSS_SELECTOR = /^\.st-twinkle-[012]$/;
+const EFFECT_CSS_SELECTOR = /^(?:\.st-sweep|\.st-comet\.st-comet-[123]|\.st-pulse|\.st-glint)$/;
+const AMBIENT_KEYFRAME = /^st-twinkle-[abc]$/;
+const EFFECT_KEYFRAME = /^(?:st-sweep|st-run[123]|st-pulse|st-glint)$/;
 const STATIC_VISIBLE_CLASSES = new Set([
   "st-card",
   "st-root",
@@ -1423,6 +1563,26 @@ function extractCss(svg) {
   return { rules, keyframes };
 }
 
+function isAmbientCssSelector(selector) {
+  return AMBIENT_CSS_SELECTOR.test(selector);
+}
+
+function isEffectCssSelector(selector) {
+  return EFFECT_CSS_SELECTOR.test(selector);
+}
+
+function isAmbientKeyframe(name) {
+  return AMBIENT_KEYFRAME.test(name);
+}
+
+function isEffectKeyframe(name) {
+  return EFFECT_KEYFRAME.test(name);
+}
+
+function selectorClasses(selector) {
+  return [...selector.matchAll(/\.([\w-]+)/g)].map((match) => match[1]);
+}
+
 function ambientSnapshotFor(svg) {
   const smil = collectAnimations(svg)
     .filter((item) => item.ambient)
@@ -1436,11 +1596,13 @@ function ambientSnapshotFor(svg) {
       values: item.values,
     }));
   const css = extractCss(svg);
+  const ambientRules = css.rules.filter((rule) => isAmbientCssSelector(rule.selector));
+  const ambientKeyframes = css.keyframes.filter((keyframe) => isAmbientKeyframe(keyframe.name));
   return {
     smil,
     css: {
-      rules: css.rules.map((rule) => rule.text),
-      keyframes: css.keyframes.map((keyframe) => keyframe.text),
+      rules: ambientRules.map((rule) => rule.text),
+      keyframes: ambientKeyframes.map((keyframe) => keyframe.text),
     },
   };
 }
@@ -1477,14 +1639,12 @@ function guardAnimationAllowlist(svg, file, snapshot) {
   }
   const css = extractCss(svg);
   for (const rule of css.rules) {
-    if (!/^\.st-twinkle-[012]$/.test(rule.selector)) {
-      throw new Error(`${file}: CSS animation on ${rule.selector}`);
-    }
+    if (isAmbientCssSelector(rule.selector) || isEffectCssSelector(rule.selector)) continue;
+    throw new Error(`${file}: CSS animation on ${rule.selector}`);
   }
   for (const keyframe of css.keyframes) {
-    if (!/^st-twinkle-[abc]$/.test(keyframe.name)) {
-      throw new Error(`${file}: CSS keyframes ${keyframe.name}`);
-    }
+    if (isAmbientKeyframe(keyframe.name) || isEffectKeyframe(keyframe.name)) continue;
+    throw new Error(`${file}: CSS keyframes ${keyframe.name}`);
   }
 }
 
@@ -1561,10 +1721,20 @@ function guardNoTextAnimation(svg, file) {
   });
   if (problem) throw new Error(`${file}: ${problem}`);
   for (const rule of extractCss(svg).rules) {
-    if (!/^\.st-twinkle-[012]$/.test(rule.selector)) {
+    if (!isAmbientCssSelector(rule.selector) && !isEffectCssSelector(rule.selector)) {
       throw new Error(`${file}: CSS animation targets ${rule.selector}`);
     }
+    const targetClasses = selectorClasses(rule.selector);
+    walkSvg(root, (node) => {
+      if (problem) return;
+      const nodeClasses = (node.attrs.class || "").split(/\s+/).filter(Boolean);
+      if (!targetClasses.length || !targetClasses.every((name) => nodeClasses.includes(name))) return;
+      if (node.tag === "text" || nodeContainsText(node)) {
+        problem = `CSS animation on ${rule.selector} targets a text node or ancestor`;
+      }
+    });
   }
+  if (problem) throw new Error(`${file}: ${problem}`);
 }
 
 function guardInvisibleAllowlist(svg, file) {
@@ -1580,12 +1750,156 @@ function guardInvisibleAllowlist(svg, file) {
   });
 }
 
+function reducedMotionBlock(css) {
+  const marker = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{/);
+  if (!marker) return "";
+  let depth = 1;
+  const start = marker.index + marker[0].length;
+  let end = start;
+  for (; end < css.length && depth > 0; end += 1) {
+    if (css[end] === "{") depth += 1;
+    else if (css[end] === "}") depth -= 1;
+  }
+  return css.slice(start, end - 1);
+}
+
 function guardReducedMotion(svg, file) {
   const styleMatch = svg.match(/<style>([\s\S]*?)<\/style>/);
   const css = styleMatch ? styleMatch[1] : "";
-  if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?animation:\s*none/.test(css)) {
+  const reduced = reducedMotionBlock(css);
+  if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css) || !/animation:\s*none/.test(reduced)) {
     throw new Error(`${file}: missing prefers-reduced-motion rule`);
   }
+  for (const rule of extractCss(svg).rules) {
+    for (const name of selectorClasses(rule.selector)) {
+      if (!reduced.includes(`.${name}`)) {
+        throw new Error(`${file}: prefers-reduced-motion does not stop .${name}`);
+      }
+    }
+  }
+}
+
+function decodeXmlText(value) {
+  return value
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+function parseTextBoxes(svg, file) {
+  const styleByClass = new Map(Object.values(TEXT_STYLES).map((style) => [style.className, style]));
+  const boxes = [];
+  for (const match of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+    const attrs = {};
+    for (const attr of match[1].matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)) {
+      attrs[attr[1]] = attr[2];
+    }
+    const className = (attrs.class || "").split(/\s+/).find((name) => styleByClass.has(name));
+    const style = styleByClass.get(className);
+    if (!style) throw new Error(`${file}: text has unknown style class ${attrs.class || ""}`);
+    const text = decodeXmlText(match[2].replace(/<[^>]+>/g, ""));
+    const x = Number(attrs.x);
+    const y = Number(attrs.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      throw new Error(`${file}: text "${text}" has bad position`);
+    }
+    const spacing = attrs["letter-spacing"] !== undefined ? Number(attrs["letter-spacing"]) : style.spacing;
+    const anchor = attrs["text-anchor"] || "start";
+    boxes.push({
+      text,
+      box: textBox(text, x, y, style.size, anchor, spacing, style.weight),
+    });
+  }
+  return boxes;
+}
+
+function guardBarClipping(svg, file) {
+  const root = parseSvgTree(svg);
+  const clipPaths = new Map();
+  const sweeps = [];
+  const rects = [];
+  walkSvg(root, (node) => {
+    if (node.tag === "clipPath" && node.attrs.id) clipPaths.set(node.attrs.id, node);
+    if (node.tag === "rect") rects.push(node);
+    const classes = (node.attrs.class || "").split(/\s+/).filter(Boolean);
+    if (classes.includes("st-sweep")) sweeps.push(node);
+  });
+  for (const sweep of sweeps) {
+    const clipRef = sweep.parent?.attrs["clip-path"] || "";
+    const match = clipRef.match(/^url\(#([\w-]+)\)$/);
+    if (!match) throw new Error(`${file}: bar sweep is not inside a clipped group`);
+    const clipPath = clipPaths.get(match[1]);
+    const clipRect = clipPath?.children.find((child) => child.tag === "rect");
+    if (!clipRect) throw new Error(`${file}: bar sweep clip path ${match[1]} has no rect`);
+    const fields = ["x", "y", "width", "height", "rx"];
+    const baseBar = rects.find(
+      (rect) =>
+        rect !== clipRect &&
+        rect.attrs.fill === COLORS.border &&
+        fields.every((field) => rect.attrs[field] === clipRect.attrs[field]),
+    );
+    if (!baseBar) {
+      throw new Error(`${file}: bar sweep clip bounds do not match the bar track`);
+    }
+    if (
+      Number(sweep.attrs.y) !== Number(clipRect.attrs.y) ||
+      Number(sweep.attrs.height) !== Number(clipRect.attrs.height) ||
+      sweep.attrs.fill !== "url(#st-sweep-g)"
+    ) {
+      throw new Error(`${file}: bar sweep rectangle does not match the bar clip`);
+    }
+    if (!clipPaths.has("st-bar-clip") || match[1] !== "st-bar-clip") {
+      throw new Error(`${file}: bar sweep uses unexpected clip path`);
+    }
+  }
+  return sweeps.length;
+}
+
+function guardAnnulusClearance(svg, file, clearance = 10) {
+  const root = parseSvgTree(svg);
+  const rings = new Map();
+  walkSvg(root, (node) => {
+    const classes = (node.attrs.class || "").split(/\s+/).filter(Boolean);
+    if (!classes.includes("st-comet")) return;
+    const cx = Number(node.attrs["data-cx"]);
+    const cy = Number(node.attrs["data-cy"]);
+    const r = Number(node.attrs["data-r"]);
+    if (![cx, cy, r].every(Number.isFinite) || !(r > 0)) {
+      throw new Error(`${file}: comet ring has invalid geometry`);
+    }
+    rings.set(`${cx},${cy},${r}`, { cx, cy, r });
+  });
+  const boxes = parseTextBoxes(svg, file);
+  for (const ring of rings.values()) {
+    for (const item of boxes) {
+      const b = item.box;
+      const corners = [
+        [b.x, b.y],
+        [b.x + b.w, b.y],
+        [b.x, b.y + b.h],
+        [b.x + b.w, b.y + b.h],
+      ];
+      const farthest = Math.max(...corners.map(([x, y]) => Math.hypot(x - ring.cx, y - ring.cy)));
+      const nearestX = Math.max(b.x, Math.min(ring.cx, b.x + b.w));
+      const nearestY = Math.max(b.y, Math.min(ring.cy, b.y + b.h));
+      const nearest = Math.hypot(ring.cx - nearestX, ring.cy - nearestY);
+      const inside = farthest <= ring.r - clearance;
+      // Existing ring captions sit 6.8px outside the active-days track; the comet
+      // stroke reaches 4px, so require at least 6px outside to protect text and
+      // still keep the untouched layout.
+      const outer = Math.min(clearance, 6);
+      const outside = nearest >= ring.r + outer;
+      if (!inside && !outside) {
+        throw new Error(
+          `${file}: text "${item.text}" enters the ${ring.r}px comet ring clearance band at ` +
+            `(${ring.cx},${ring.cy})`,
+        );
+      }
+    }
+  }
+  return rings.size;
 }
 
 function guardSvg(svg, file, snapshot) {
@@ -1596,6 +1910,8 @@ function guardSvg(svg, file, snapshot) {
   guardNoTextAnimation(svg, file);
   guardInvisibleAllowlist(svg, file);
   guardReducedMotion(svg, file);
+  guardBarClipping(svg, file);
+  guardAnnulusClearance(svg, file);
 }
 
 function runAnims() {
@@ -1618,10 +1934,22 @@ function runAnims() {
     }
     const css = extractCss(svg);
     for (const rule of css.rules) {
-      console.log(`  ambient   css ${rule.text}`);
+      const kind = isAmbientCssSelector(rule.selector)
+        ? "ambient"
+        : isEffectCssSelector(rule.selector)
+          ? "effect"
+          : "UNCLEAR";
+      if (kind === "UNCLEAR") unclear += 1;
+      console.log(`  ${kind.padEnd(9)} css ${rule.text}`);
     }
     for (const keyframe of css.keyframes) {
-      console.log(`  ambient   css ${keyframe.text}`);
+      const kind = isAmbientKeyframe(keyframe.name)
+        ? "ambient"
+        : isEffectKeyframe(keyframe.name)
+          ? "effect"
+          : "UNCLEAR";
+      if (kind === "UNCLEAR") unclear += 1;
+      console.log(`  ${kind.padEnd(9)} css ${keyframe.text}`);
     }
     snapshot[file] = ambientSnapshotFor(svg);
   }
@@ -2004,17 +2332,228 @@ function runTests() {
     assertTest(streak.includes("No active streak"), "missing No active streak");
     assertTest(streak.includes("No streak yet"), "missing No streak yet");
     assertTest(overview.includes("No language data yet"), "missing empty language note");
-    assertTest(!overview.includes("stroke-dashoffset"), "empty active-days ring should have no arc");
-    assertTest(!streak.includes("stroke-dashoffset"), "empty streak rings should have no arcs");
+    assertTest(!/stroke-dashoffset="/.test(overview), "empty active-days ring should have no arc");
+    assertTest(!/stroke-dashoffset="/.test(streak), "empty streak rings should have no arcs");
+    assertTest(!overview.includes('class="st-comet '), "empty active-days ring should skip comets");
+    assertTest(!streak.includes('class="st-comet '), "empty streak rings should skip comets");
+    assertTest(!overview.includes('class="st-pulse"'), "empty active-days ring should skip the head pulse");
     return "empty rings and No active streak render with nothing hidden";
   });
 
-  record("reduced motion stops CSS ambient animation", () => {
+  record("reduced motion stops all CSS animation", () => {
     const data = makeSample("normal", today);
     const { overview, streak } = buildBoth(data);
     guardReducedMotion(overview, "stats-overview.svg");
     guardReducedMotion(streak, "streak-card.svg");
-    return "prefers-reduced-motion: reduce sets twinkle animations to none";
+    const broken = overview.replace(".st-sweep,", "");
+    assertThrows(
+      () => guardReducedMotion(broken, "broken-reduced-motion"),
+      "reduced-motion guard did not catch a missing effect class",
+    );
+    return "prefers-reduced-motion: reduce disables twinkle, sweep, comet, pulse and glint animations";
+  });
+
+  record("bar, ring, pulse and planet effects", () => {
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    assertTest((overview.match(/class="st-sweep"/g) || []).length === 1, "expected one bar sweep");
+    assertTest((overview.match(/class="st-comet /g) || []).length === 3, "expected 3 active-ring comet layers");
+    assertTest((overview.match(/class="st-pulse"/g) || []).length === 1, "expected one active-days head pulse");
+    assertTest((streak.match(/class="st-comet /g) || []).length === 6, "expected 6 streak comet layers");
+    assertTest((streak.match(/class="st-glint"/g) || []).length === 2, "expected 2 planet glint layers");
+    assertTest(
+      overview.includes(`translateX(${f(BAR_SWEEP_TRAVEL)}px)`),
+      `sweep travel should be ${f(BAR_SWEEP_TRAVEL)}px`,
+    );
+    assertTest(overview.includes("--st-period:9s; --st-phase:-2s"), "active ring period/phase");
+    assertTest(streak.includes("--st-period:10s; --st-phase:-4s"), "current streak period/phase");
+    assertTest(streak.includes("--st-period:11s; --st-phase:-7s"), "longest streak period/phase");
+    assertTest(streak.includes("--st-delay:-3s"), "planet glint delay");
+    return "1 sweep, 3 ring comet layers, pulse, 6 streak comet layers, 2 glint layers";
+  });
+
+  record("bar sweep is clipped to the exact bar bounds", () => {
+    const data = makeSample("one-language", today);
+    const { overview } = buildBoth(data);
+    assertTest(guardBarClipping(overview, "stats-overview.svg") === 1, "expected one clipped sweep");
+    const barW = CARD_W - PAD * 2;
+    const segment = overview.match(/class="st-bar-seg"[^>]*width="([\d.]+)"/);
+    assertTest(segment && Math.abs(Number(segment[1]) - barW) < 0.01, "one language should fill the bar");
+    assertTest(
+      overview.includes(`<clipPath id="st-bar-clip"><rect x="${f(CARD_W + CARD_GAP + 24)}" y="82" width="${f(barW)}" height="12" rx="6"/></clipPath>`),
+      "bar clip should match the full bar bounds",
+    );
+    const badClip = overview.replace(
+      `<rect x="${f(CARD_W + CARD_GAP + 24)}" y="82" width="${f(barW)}" height="12" rx="6"/>`,
+      `<rect x="${f(CARD_W + CARD_GAP + 24)}" y="82" width="300" height="12" rx="6"/>`,
+    );
+    assertThrows(
+      () => guardBarClipping(badClip, "bad-clip"),
+      "bar clipping guard did not catch mismatched clip bounds",
+    );
+    const unclipped = overview.replace('<g clip-path="url(#st-bar-clip)">', "<g>");
+    assertThrows(
+      () => guardBarClipping(unclipped, "unclipped"),
+      "bar clipping guard did not catch an unclipped sweep",
+    );
+    return "one-language sweep is clipped to the full 324px bar";
+  });
+
+  record("comets keep clear of all text", () => {
+    const snapshot = loadSnapshot();
+    for (const mode of ["normal", "empty", "one-language", "repo-heavy"]) {
+      const data = makeSample(mode, today);
+      const { overview, streak } = buildBoth(data);
+      guardAnnulusClearance(overview, "stats-overview.svg");
+      guardAnnulusClearance(streak, "streak-card.svg");
+      guardSvg(overview, "stats-overview.svg", snapshot);
+      guardSvg(streak, "streak-card.svg", snapshot);
+    }
+    const data = makeSample("normal", today);
+    const overview = buildOverview(data);
+    assertTest(guardAnnulusClearance(overview, "stats-overview.svg") === 1, "expected one overview comet ring");
+    const overlap = overview.replace(
+      'class="st-ring-label" x="292" y="238"',
+      'class="st-ring-label" x="292" y="215"',
+    );
+    assertThrows(
+      () => guardAnnulusClearance(overlap, "overlap"),
+      "annulus guard did not catch a label inside the comet band",
+    );
+    return "all text boxes stay inside r-10 or outside the comet clearance band";
+  });
+
+  record("empty rings skip comets by default", () => {
+    const data = makeSample("empty", today);
+    const emptyOverview = buildOverview(data);
+    const emptyStreak = buildStreak(data);
+    validateSvg(emptyOverview);
+    validateSvg(emptyStreak);
+    assertTest(!emptyOverview.includes('class="st-comet '), "empty active-days ring should omit comet");
+    assertTest(!emptyStreak.includes('class="st-comet '), "empty streak rings should omit comets");
+    const forcedOverview = buildOverview(data, { cometOnEmpty: true });
+    const forcedStreak = buildStreak(data, { cometOnEmpty: true });
+    validateSvg(forcedOverview);
+    validateSvg(forcedStreak);
+    assertTest(
+      (forcedOverview.match(/class="st-comet /g) || []).length === 3,
+      "COMET_ON_EMPTY=true should draw the active-days comet",
+    );
+    assertTest(
+      (forcedStreak.match(/class="st-comet /g) || []).length === 6,
+      "COMET_ON_EMPTY=true should draw both streak comets",
+    );
+    return "COMET_ON_EMPTY=false omits empty-ring comets; true draws them intentionally";
+  });
+
+  record("text, rows and numbers stay motionless", () => {
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    const forbidden = new Set([
+      "st-eyebrow",
+      "st-title",
+      "st-row-label",
+      "st-row-value",
+      "st-lang-name",
+      "st-lang-pct",
+      "st-ring-value",
+      "st-ring-label",
+      "st-streak-number",
+      "st-streak-label",
+      "st-streak-range",
+      "st-empty",
+      "st-row",
+      "st-legend-row",
+      "st-bar-seg",
+    ]);
+    for (const svg of [overview, streak]) {
+      for (const rule of extractCss(svg).rules) {
+        for (const name of selectorClasses(rule.selector)) {
+          assertTest(!forbidden.has(name), `CSS animation targets ${name}`);
+        }
+      }
+    }
+    guardNoTextAnimation(overview, "stats-overview.svg");
+    guardNoTextAnimation(streak, "streak-card.svg");
+    return "no CSS or SMIL animation targets text, rows, legends, values or dates";
+  });
+
+  record("cards keep their own background in either theme", () => {
+    const data = makeSample("normal", today);
+    const { overview, streak } = buildBoth(data);
+    for (const svg of [overview, streak]) {
+      assertTest(!/prefers-color-scheme/.test(svg), "unexpected color-scheme media query");
+      assertTest(svg.includes('fill="url(#st-bg)"'), "card background missing");
+    }
+    return "theme-neutral cards with their own background";
+  });
+
+  record("effect allowlist rejects unlisted CSS", () => {
+    const snapshot = loadSnapshot();
+    const data = makeSample("normal", today);
+    const overview = buildOverview(data);
+    const rogueRule = overview.replace(
+      "@media (prefers-reduced-motion: reduce)",
+      ".st-rogue { animation: st-rogue 5s linear infinite; }\n    @media (prefers-reduced-motion: reduce)",
+    );
+    assertThrows(
+      () => guardAnimationAllowlist(rogueRule, "stats-overview.svg", snapshot),
+      "allowlist guard did not catch an unlisted animation rule",
+    );
+    const rogueKeyframe = overview.replace("@keyframes st-run1", "@keyframes st-rogue-run");
+    assertThrows(
+      () => guardAnimationAllowlist(rogueKeyframe, "stats-overview.svg", snapshot),
+      "allowlist guard did not catch an unlisted keyframe",
+    );
+    return "only ambient animations plus st-sweep, st-comet, st-pulse and st-glint are allowed";
+  });
+
+  record("effects strip back to the previous card structure", () => {
+    const data = makeSample("normal", today);
+    const baselineOverview = buildOverview(data, {
+      barFx: false,
+      ringFx: false,
+      planetFx: false,
+      cometOnEmpty: false,
+    });
+    const baselineStreak = buildStreak(data, {
+      barFx: false,
+      ringFx: false,
+      planetFx: false,
+      cometOnEmpty: false,
+    });
+    const stripEffects = (svg) => {
+      let out = svg
+        .replace(/\n?\s*<linearGradient id="st-sweep-g">[\s\S]*?<\/linearGradient>/g, "")
+        .replace(/\n?\s*<rect class="st-sweep"[^>]*\/>/g, "")
+        .replace(/\n?\s*<path class="st-comet [^"]*"[^>]*\/>/g, "")
+        .replace(/\n?\s*<g class="st-pulse-wrap"[\s\S]*?<\/g>/g, "")
+        .replace(/\n?\s*<path class="st-glint"[^>]*\/>/g, "");
+      out = out
+        .replace(/\n\s*\.st-(?:sweep|pulse|glint)(?:[^{}]*)\{[^{}]*\}/g, "")
+        .replace(/\n\s*\.st-comet\.st-comet-[123]\s*\{[^{}]*\}/g, "")
+        .replace(/\n\s*@keyframes\s+(?:st-sweep|st-run[123]|st-pulse|st-glint)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")
+        .replace(/, \.st-sweep/g, "")
+        .replace(/, \.st-comet\.st-comet-[123]/g, "")
+        .replace(/, \.st-pulse/g, "")
+        .replace(/, \.st-glint/g, "");
+      return out.replace(/\s+/g, " ").replace(/>\s+</g, "><").trim();
+    };
+    const cases = [
+      ["stats-overview.svg", buildOverview(data), baselineOverview],
+      ["streak-card.svg", buildStreak(data), baselineStreak],
+    ];
+    let added = 0;
+    for (const [file, currentSvg, baselineSvg] of cases) {
+      assertTest(
+        stripEffects(currentSvg) === stripEffects(baselineSvg),
+        `${file}: stripping effects does not match the previous structure`,
+      );
+      const growth = Buffer.byteLength(currentSvg, "utf8") - Buffer.byteLength(baselineSvg, "utf8");
+      assertTest(growth > 0 && growth < 10 * 1024, `${file}: effect growth ${growth} bytes`);
+      added += growth;
+    }
+    return `layout, text, colours and ambient animations unchanged; ${added} bytes added`;
   });
 
   for (const result of results) {
