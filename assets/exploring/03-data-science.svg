@@ -1,157 +1,193 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="410" height="176" viewBox="0 0 410 176" role="img" aria-labelledby="ce-title ce-desc">
-<title id="ce-title">03-data-science. Data Science</title>
+<title id="ce-title">03. Data Science</title>
 <desc id="ce-desc">EDA, feature work, and the stories hidden in datasets.</desc>
 <defs>
-<radialGradient id="ce-lift" gradientUnits="userSpaceOnUse" cx="347" cy="49" r="210">
-<stop offset="0" stop-color="#13203A" stop-opacity="0.55"/>
-<stop offset="0.55" stop-color="#101A2E" stop-opacity="0.25"/>
-<stop offset="1" stop-color="#070B14" stop-opacity="0"/>
-</radialGradient>
+<linearGradient id="ce-panel-grad" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0D1424"/>
+<stop offset="1" stop-color="#070B14"/>
+</linearGradient>
 <linearGradient id="ce-glass-top" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.06"/>
-<stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+<stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
 <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="ce-bloom" gradientUnits="userSpaceOnUse" cx="314" cy="48" r="88">
+<stop offset="0" stop-color="#9270FF" stop-opacity="0.15"/>
+<stop offset="1" stop-color="#9270FF" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="ce-bloom-clip"><rect x="224" y="6" width="180" height="82" rx="20"/></clipPath>
+<clipPath id="ce-tile-clip"><path d="M248 14 H380 A14 14 0 0 1 394 28 V65.5 H234 V28 A14 14 0 0 1 248 14 Z"/></clipPath>
+<clipPath id="ce-tile-full"><rect x="234" y="14" width="160" height="74" rx="14"/></clipPath>
+<linearGradient id="ce-grid-fade" gradientUnits="userSpaceOnUse" x1="234" y1="0" x2="394" y2="0">
+<stop offset="0" stop-color="#3984FF" stop-opacity="0.015"/>
+<stop offset="0.5" stop-color="#3984FF" stop-opacity="0.14"/>
+<stop offset="1" stop-color="#3984FF" stop-opacity="0.04"/>
+</linearGradient>
+<linearGradient id="ce-scan-grad" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#B7C5DE" stop-opacity="0"/>
+<stop offset="0.5" stop-color="#B7C5DE" stop-opacity="0.10"/>
+<stop offset="1" stop-color="#B7C5DE" stop-opacity="0"/>
 </linearGradient>
 </defs>
 <style>
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400 600; font-display: block; src: url("data:font/woff2;base64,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") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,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") format("woff2"); }
-.ce-index { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 11px; font-weight: 500; letter-spacing: 1.2px; fill: #7A8AA6; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400 600; font-display: block; src: url("data:font/woff2;base64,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") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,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") format("woff2"); }
+.ce-index { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.4px; fill: #7A8AA6; }
 .ce-index-num { fill: #9270FF; }
+.ce-caption { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 11px; font-weight: 500; fill: #7A8AA6; }
 .ce-title { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 22px; font-weight: 600; fill: #E8EDF7; }
 .ce-desc { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14.5px; font-weight: 400; fill: #8A97AD; }
-.ce-micro { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 8px; font-weight: 500; letter-spacing: 0.35px; fill: #7A8AA6; }
 .ce-run { stroke-dasharray: .002 .998; stroke-linecap: round; }
-.ce-tw-1 { animation: ce-twinkle 4.4s ease-in-out 0.4s infinite; }
-.ce-tw-2 { animation: ce-twinkle 5.7s ease-in-out 1.4s infinite; }
-.ce-tw-3 { animation: ce-twinkle 7.6s ease-in-out 2.7s infinite; }
-.ce-reticle-ticks { animation: ce-reticle-breathe 6s ease-in-out -2.2s infinite; }
-.ce-spin { transform-box: view-box; transform-origin: 347px 49px; animation: ce-spin 120s linear infinite; }
+.ce-tw-1 { animation: ce-twinkle 4s ease-in-out 0.4s infinite; }
+.ce-tw-2 { animation: ce-twinkle 5.3s ease-in-out 1.4s infinite; }
+.ce-tw-3 { animation: ce-twinkle 7s ease-in-out 2.7s infinite; }
+.ce-spin { transform-box: view-box; transform-origin: 314px 40px; animation: ce-spin 120s linear infinite; }
 .ce-insight { animation: ce-twinkle 4.2s ease-in-out infinite; }
-.ce-trace-marker { animation: ce-run 14s linear -6.1s infinite; }
+.ce-scan { transform: translateX(160px); }
+.ce-scan { animation: ce-scan 11s linear -4.3s infinite; }
 @keyframes ce-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@keyframes ce-reticle-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
 @keyframes ce-spin { to { transform: rotate(360deg); } }
-@keyframes ce-run { to { stroke-dashoffset: -1; } }
-@media (prefers-reduced-motion: reduce) { .ce-tw-1, .ce-tw-2, .ce-tw-3, .ce-reticle-ticks, .ce-spin, .ce-insight, .ce-trace-marker { animation: none; } }
+@keyframes ce-scan { 0% { transform: translateX(0); } 38%, 100% { transform: translateX(160px); } }
+@media (prefers-reduced-motion: reduce) { .ce-tw-1, .ce-tw-2, .ce-tw-3, .ce-spin, .ce-insight, .ce-scan { animation: none; } }
 </style>
-<rect class="ce-panel" x="5" y="5" width="400" height="166" rx="10" fill="#070B14"/>
-<rect class="ce-panel-lift" x="5" y="5" width="400" height="166" rx="10" fill="url(#ce-lift)"/>
-<rect class="ce-glass-top" x="5" y="5" width="400" height="166" rx="10" fill="url(#ce-glass-top)"/>
-<rect class="ce-glass-edge" x="6" y="6" width="398" height="164" rx="9" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>
-<rect class="ce-panel-border" x="5" y="5" width="400" height="166" rx="10" fill="none" stroke="#1B2740" stroke-width="1"/>
-<rect class="ce-bus-tag" x="5" y="18" width="3" height="140" rx="1.5" fill="#9270FF"/>
-<g class="ce-reticle" aria-hidden="true">
-<path class="ce-reticle-cross" d="M298 49 H396 M347 9 V88" fill="none" stroke="#7A8AA6" stroke-width=".75" stroke-opacity=".22"/>
-<path class="ce-reticle-ticks" d="M341 13 H353 M341 84 H353 M303 43 V55 M391 43 V55" fill="none" stroke="#7A8AA6" stroke-width="1.1" stroke-linecap="round" stroke-opacity=".65"/>
+<g class="ce-plate">
+<rect class="ce-panel" x="0" y="0" width="410" height="176" rx="20" fill="url(#ce-panel-grad)"/>
+<rect class="ce-glass" x="0" y="0" width="410" height="176" rx="20" fill="#FFFFFF" fill-opacity="0.04"/>
+<rect class="ce-highlight" x="0.5" y="0.5" width="409" height="175" rx="19.5" fill="none" stroke="url(#ce-glass-top)" stroke-width="1"/>
+<rect class="ce-inner-stroke" x="1.5" y="1.5" width="407" height="173" rx="18.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/>
+<rect class="ce-panel-border" x="0.5" y="0.5" width="409" height="175" rx="19.5" fill="none" stroke="#1B2740" stroke-width="1"/>
 </g>
-<circle class="ce-star ce-tw-1" cx="351.24" cy="11.4" r="0.8" fill="#B7C5DE"/>
-<circle class="ce-star ce-tw-2" cx="384.96" cy="68.67" r="0.72" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-3" cx="355.6" cy="85.86" r="1.35" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-1" cx="297.88" cy="12.22" r="1.24" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-2" cx="311.43" cy="10.93" r="0.93" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-3" cx="323.19" cy="19.22" r="1.07" fill="#B7C5DE"/>
-<circle class="ce-star ce-tw-1" cx="399.73" cy="75.61" r="0.64" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-2" cx="378" cy="71.37" r="1.19" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-3" cx="312.06" cy="32.05" r="1.04" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-1" cx="306.4" cy="42.86" r="0.92" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-2" cx="400.37" cy="139.23" r="1.23" fill="#3C4A66"/>
-<circle class="ce-star ce-tw-3" cx="372.84" cy="21.87" r="1.32" fill="#B7C5DE"/>
+<g class="ce-bloom" clip-path="url(#ce-bloom-clip)"><rect x="224" y="6" width="180" height="82" rx="20" fill="url(#ce-bloom)"/></g>
+<g class="ce-stars" aria-hidden="true">
+<circle class="ce-star ce-tw-1" cx="353.09" cy="9.02" r="0.8" fill="#B7C5DE"/>
+<circle class="ce-star ce-tw-2" cx="198.55" cy="27.98" r="0.86" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-3" cx="101.98" cy="64.08" r="0.79" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-1" cx="106.56" cy="48.45" r="1.4" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-2" cx="312.78" cy="8.54" r="0.93" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-3" cx="78.08" cy="39.52" r="1.14" fill="#B7C5DE"/>
+<circle class="ce-star ce-tw-1" cx="274.03" cy="103.24" r="1.21" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-2" cx="215.63" cy="99.63" r="1.05" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-3" cx="203.78" cy="110.11" r="1.02" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-1" cx="402.2" cy="75.23" r="0.64" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-2" cx="135.74" cy="28.99" r="0.9" fill="#3C4A66"/>
+<circle class="ce-star ce-tw-3" cx="205.68" cy="54.4" r="1.03" fill="#B7C5DE"/>
+</g>
+<g class="ce-chip">
+<rect class="ce-chip-pill" x="22" y="14" width="56" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+<text class="ce-index" x="50" y="27.9" text-anchor="middle"><tspan class="ce-index-num">03</tspan> / 05</text>
+</g>
+<text class="ce-title" x="24" y="114">Data Science</text>
+<text class="ce-desc" x="24" y="138">EDA, feature work, and the</text>
+<text class="ce-desc" x="24" y="158">stories hidden in datasets.</text>
+<g class="ce-tile">
+<rect class="ce-tile-base" x="234" y="14" width="160" height="74" rx="14" fill="#0A0F1C"/>
+<rect class="ce-tile-tint" x="234" y="14" width="160" height="74" rx="14" fill="#9270FF" fill-opacity="0.07"/>
+<g clip-path="url(#ce-tile-full)"><rect class="ce-caption-bg" x="234" y="70" width="160" height="18" fill="#070B14" fill-opacity="0.45"/></g>
+<path class="ce-grid" d="M240 14 V65.5 M252 14 V65.5 M264 14 V65.5 M276 14 V65.5 M288 14 V65.5 M300 14 V65.5 M312 14 V65.5 M324 14 V65.5 M336 14 V65.5 M348 14 V65.5 M360 14 V65.5 M372 14 V65.5 M384 14 V65.5 M234 18 H394 M234 30 H394 M234 42 H394 M234 54 H394" fill="none" stroke="url(#ce-grid-fade)" stroke-width="1" clip-path="url(#ce-tile-clip)"/>
+<g class="ce-glyph-clip" clip-path="url(#ce-tile-clip)">
+<g class="ce-glyph-frame" transform="translate(314 40) scale(0.8) translate(-314 -40)">
 <g class="ce-glyph" aria-hidden="true">
 <g class="ce-spin">
-<g fill="#9270FF" fill-opacity="0.3">
-<circle class="ce-galaxy-point" cx="350.39" cy="50.48" r="1.24"/>
-<circle class="ce-galaxy-point" cx="344.02" cy="48.12" r="1.11"/>
-<circle class="ce-galaxy-point" cx="343.42" cy="47.17" r="1.08"/>
-<circle class="ce-galaxy-point" cx="343.67" cy="46.6" r="0.95"/>
+<g class="ce-galaxy-point" fill="#9270FF" fill-opacity="0.3">
+<circle cx="317.4" cy="41.5" r="1.2"/>
+<circle cx="311" cy="39.1" r="1.1"/>
+<circle cx="310.4" cy="38.2" r="1.1"/>
+<circle cx="310.7" cy="37.6" r="1"/>
 </g>
-<g fill="#9270FF" fill-opacity="0.4">
-<circle class="ce-galaxy-point" cx="349.4" cy="49.24" r="1.03"/>
-<circle class="ce-galaxy-point" cx="349.42" cy="49.52" r="1.1"/>
-<circle class="ce-galaxy-point" cx="350.87" cy="51.64" r="1.11"/>
-<circle class="ce-galaxy-point" cx="350.77" cy="52.7" r="1"/>
-<circle class="ce-galaxy-point" cx="349.03" cy="54.38" r="1.12"/>
-<circle class="ce-galaxy-point" cx="348.02" cy="55.4" r="1.14"/>
-<circle class="ce-galaxy-point" cx="342.04" cy="56.61" r="1.01"/>
-<circle class="ce-galaxy-point" cx="344.84" cy="48.83" r="1.26"/>
-<circle class="ce-galaxy-point" cx="343.53" cy="45.55" r="0.98"/>
-<circle class="ce-galaxy-point" cx="349.93" cy="41.11" r="1.01"/>
+<g class="ce-galaxy-point" fill="#9270FF" fill-opacity="0.4">
+<circle cx="316.4" cy="40.2" r="1"/>
+<circle cx="316.4" cy="40.5" r="1.1"/>
+<circle cx="317.9" cy="42.6" r="1.1"/>
+<circle cx="317.8" cy="43.7" r="1"/>
+<circle cx="316" cy="45.4" r="1.1"/>
+<circle cx="315" cy="46.4" r="1.1"/>
+<circle cx="309" cy="47.6" r="1"/>
+<circle cx="311.8" cy="39.8" r="1.3"/>
+<circle cx="310.5" cy="36.5" r="1"/>
+<circle cx="316.9" cy="32.1" r="1"/>
 </g>
-<g fill="#9270FF" fill-opacity="0.5">
-<circle class="ce-galaxy-point" cx="349.89" cy="53.58" r="0.99"/>
-<circle class="ce-galaxy-point" cx="346.79" cy="57.18" r="1"/>
-<circle class="ce-galaxy-point" cx="344.93" cy="56.72" r="0.92"/>
-<circle class="ce-galaxy-point" cx="340.69" cy="56.77" r="0.88"/>
-<circle class="ce-galaxy-point" cx="338.22" cy="56.3" r="0.93"/>
-<circle class="ce-galaxy-point" cx="335.22" cy="54.32" r="1.07"/>
-<circle class="ce-galaxy-point" cx="333.59" cy="52.85" r="0.93"/>
-<circle class="ce-galaxy-point" cx="331.4" cy="44.81" r="0.95"/>
-<circle class="ce-galaxy-point" cx="343.89" cy="43.71" r="0.97"/>
-<circle class="ce-galaxy-point" cx="344.42" cy="43.04" r="1.05"/>
-<circle class="ce-galaxy-point" cx="346.27" cy="41.99" r="1.13"/>
-<circle class="ce-galaxy-point" cx="348.1" cy="41.65" r="0.99"/>
-<circle class="ce-galaxy-point" cx="351.84" cy="41.24" r="1.11"/>
-<circle class="ce-galaxy-point" cx="353.9" cy="40.74" r="0.89"/>
-<circle class="ce-galaxy-point" cx="355.91" cy="42.59" r="0.9"/>
-<circle class="ce-galaxy-point" cx="357.85" cy="43.88" r="0.85"/>
-<circle class="ce-galaxy-point" cx="359.87" cy="45.87" r="0.83"/>
+<g class="ce-galaxy-point" fill="#9270FF" fill-opacity="0.5">
+<circle cx="316.9" cy="44.6" r="1"/>
+<circle cx="313.8" cy="48.2" r="1"/>
+<circle cx="311.9" cy="47.7" r="0.9"/>
+<circle cx="307.7" cy="47.8" r="0.9"/>
+<circle cx="305.2" cy="47.3" r="0.9"/>
+<circle cx="302.2" cy="45.3" r="1.1"/>
+<circle cx="300.6" cy="43.9" r="0.9"/>
+<circle cx="298.4" cy="35.8" r="1"/>
+<circle cx="310.9" cy="34.7" r="1"/>
+<circle cx="311.4" cy="34" r="1.1"/>
+<circle cx="313.3" cy="33" r="1.1"/>
+<circle cx="315.1" cy="32.7" r="1"/>
+<circle cx="318.8" cy="32.2" r="1.1"/>
+<circle cx="320.9" cy="31.7" r="0.9"/>
+<circle cx="322.9" cy="33.6" r="0.9"/>
+<circle cx="324.8" cy="34.9" r="0.8"/>
+<circle cx="326.9" cy="36.9" r="0.8"/>
 </g>
-<g fill="#9270FF" fill-opacity="0.6">
-<circle class="ce-galaxy-point" cx="332.48" cy="50.21" r="0.94"/>
-<circle class="ce-galaxy-point" cx="331.66" cy="47.95" r="0.78"/>
-<circle class="ce-galaxy-point" cx="332.17" cy="41.56" r="0.77"/>
-<circle class="ce-galaxy-point" cx="333.95" cy="38.72" r="0.75"/>
-<circle class="ce-galaxy-point" cx="335.59" cy="35.73" r="0.84"/>
-<circle class="ce-galaxy-point" cx="336.77" cy="33.68" r="0.77"/>
-<circle class="ce-galaxy-point" cx="340.76" cy="32.09" r="0.87"/>
-<circle class="ce-galaxy-point" cx="360.84" cy="47.26" r="1.03"/>
-<circle class="ce-galaxy-point" cx="362.11" cy="49.43" r="0.93"/>
-<circle class="ce-galaxy-point" cx="362.56" cy="52.6" r="0.74"/>
-<circle class="ce-galaxy-point" cx="362.81" cy="55.75" r="0.93"/>
-<circle class="ce-galaxy-point" cx="360.63" cy="59.42" r="0.75"/>
-<circle class="ce-galaxy-point" cx="359.22" cy="61.82" r="0.83"/>
-<circle class="ce-galaxy-point" cx="356.66" cy="63.9" r="0.85"/>
-<circle class="ce-galaxy-point" cx="349.53" cy="67.94" r="0.69"/>
+<g class="ce-galaxy-point" fill="#9270FF" fill-opacity="0.6">
+<circle cx="299.5" cy="41.2" r="0.9"/>
+<circle cx="298.7" cy="38.9" r="0.8"/>
+<circle cx="299.2" cy="32.6" r="0.8"/>
+<circle cx="301" cy="29.7" r="0.8"/>
+<circle cx="302.6" cy="26.7" r="0.8"/>
+<circle cx="303.8" cy="24.7" r="0.8"/>
+<circle cx="307.8" cy="23.1" r="0.9"/>
+<circle cx="327.8" cy="38.3" r="1"/>
+<circle cx="329.1" cy="40.4" r="0.9"/>
+<circle cx="329.6" cy="43.6" r="0.7"/>
+<circle cx="329.8" cy="46.7" r="0.9"/>
+<circle cx="327.6" cy="50.4" r="0.8"/>
+<circle cx="326.2" cy="52.8" r="0.8"/>
+<circle cx="323.7" cy="54.9" r="0.8"/>
+<circle cx="316.5" cy="58.9" r="0.7"/>
 </g>
-<g fill="#9270FF" fill-opacity="0.7">
-<circle class="ce-galaxy-point" cx="345.72" cy="30.54" r="0.9"/>
-<circle class="ce-galaxy-point" cx="348.25" cy="29.81" r="0.82"/>
-<circle class="ce-galaxy-point" cx="354.32" cy="29.45" r="0.8"/>
-<circle class="ce-galaxy-point" cx="357.51" cy="29.88" r="0.67"/>
-<circle class="ce-galaxy-point" cx="374.82" cy="47.79" r="0.72"/>
-<circle class="ce-galaxy-point" cx="353.17" cy="66.09" r="0.89"/>
-<circle class="ce-galaxy-point" cx="344.52" cy="68.95" r="0.72"/>
-<circle class="ce-galaxy-point" cx="339.44" cy="68.55" r="0.63"/>
-<circle class="ce-galaxy-point" cx="334.75" cy="67.24" r="0.8"/>
-<circle class="ce-galaxy-point" cx="331.87" cy="65.89" r="0.7"/>
-<circle class="ce-galaxy-point" cx="323.07" cy="58.86" r="0.6"/>
+<g class="ce-galaxy-point" fill="#9270FF" fill-opacity="0.7">
+<circle cx="312.7" cy="21.5" r="0.9"/>
+<circle cx="315.2" cy="20.8" r="0.8"/>
+<circle cx="321.3" cy="20.4" r="0.8"/>
+<circle cx="324.5" cy="20.9" r="0.7"/>
+<circle cx="341.8" cy="38.8" r="0.7"/>
+<circle cx="320.2" cy="57.1" r="0.9"/>
+<circle cx="311.5" cy="60" r="0.7"/>
+<circle cx="306.4" cy="59.6" r="0.6"/>
+<circle cx="301.8" cy="58.2" r="0.8"/>
+<circle cx="298.9" cy="56.9" r="0.7"/>
+<circle cx="290.1" cy="49.9" r="0.6"/>
 </g>
-<g fill="#9270FF" fill-opacity="0.8">
-<circle class="ce-galaxy-point" cx="362.76" cy="32.94" r="0.83"/>
-<circle class="ce-galaxy-point" cx="365.22" cy="33.97" r="0.6"/>
-<circle class="ce-galaxy-point" cx="370.11" cy="38.82" r="0.64"/>
-<circle class="ce-galaxy-point" cx="372.49" cy="41.35" r="0.7"/>
-<circle class="ce-galaxy-point" cx="375.45" cy="52.74" r="0.57"/>
-<circle class="ce-galaxy-point" cx="375.62" cy="56.87" r="0.64"/>
-<circle class="ce-galaxy-point" cx="327.83" cy="64.32" r="0.72"/>
-<circle class="ce-galaxy-point" cx="321.82" cy="56.01" r="0.54"/>
-<circle class="ce-galaxy-point" cx="319.17" cy="51.29" r="0.77"/>
-<circle class="ce-galaxy-point" cx="317.98" cy="46.11" r="0.51"/>
-<circle class="ce-galaxy-point" cx="319.21" cy="40.61" r="0.51"/>
-<circle class="ce-galaxy-point" cx="320.68" cy="36.35" r="0.6"/>
+<g class="ce-galaxy-point" fill="#9270FF" fill-opacity="0.8">
+<circle cx="329.8" cy="23.9" r="0.8"/>
+<circle cx="332.2" cy="25" r="0.6"/>
+<circle cx="337.1" cy="29.8" r="0.6"/>
+<circle cx="339.5" cy="32.4" r="0.7"/>
+<circle cx="342.4" cy="43.7" r="0.6"/>
+<circle cx="342.6" cy="47.9" r="0.6"/>
+<circle cx="294.8" cy="55.3" r="0.7"/>
+<circle cx="288.8" cy="47" r="0.5"/>
+<circle cx="286.2" cy="42.3" r="0.8"/>
+<circle cx="285" cy="37.1" r="0.5"/>
+<circle cx="286.2" cy="31.6" r="0.5"/>
+<circle cx="287.7" cy="27.3" r="0.6"/>
 </g>
-<circle class="ce-galaxy-point ce-insight" cx="373.42" cy="63.36" r="2.35" fill="#9270FF"/>
+<path class="ce-insight-cross" d="M336.42 54.36 H338.22 M342.62 54.36 H344.42 M340.42 50.36 V52.16 M340.42 56.56 V58.36" fill="none" stroke="#9270FF" stroke-width="0.8" stroke-opacity="0.85"/>
+<path class="ce-insight-leader" d="M343.02 52.26 L347.42 48.36 H355.42" fill="none" stroke="#9270FF" stroke-width="0.7" stroke-opacity="0.5"/>
+<circle class="ce-insight-target" cx="355.42" cy="48.36" r="0.9" fill="#9270FF" fill-opacity="0.7"/>
+<circle class="ce-insight" cx="340.42" cy="54.36" r="2.35" fill="#9270FF"/>
 </g>
 </g>
-<g class="ce-trace ce-trace-ripple" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path class="ce-trace-line" d="M24 167.2 Q44 165.8 64 167.2 Q78 168.4 92 167.2 Q112 165.5 132 167.2 Q154 169 176 167.2 Q206 165.2 236 167.2 Q264 168.9 292 167.2 Q320 165.9 348 167.2 Q366 168 386 167.2" stroke-width=".9" stroke-opacity=".45"/>
-<path class="ce-run ce-trace-marker" d="M24 167.2 Q44 165.8 64 167.2 Q78 168.4 92 167.2 Q112 165.5 132 167.2 Q154 169 176 167.2 Q206 165.2 236 167.2 Q264 168.9 292 167.2 Q320 165.9 348 167.2 Q366 168 386 167.2" pathLength="1" stroke-width="2.2"/>
 </g>
-<path class="ce-bracket" d="M16 30 V16 H30" fill="none" stroke="#9270FF" stroke-width="1.2"/>
-<text class="ce-index" x="38" y="29"><tspan class="ce-index-num">CH 03 / 05</tspan></text>
-<text class="ce-micro" x="313.9" y="103">M51 · NGC 5194</text>
-<text class="ce-title" x="24" y="112">Data Science</text>
-<text class="ce-desc" x="24" y="135">EDA, feature work, and the</text>
-<text class="ce-desc" x="24" y="155">stories hidden in datasets.</text>
+</g>
+<g class="ce-scan-clip" clip-path="url(#ce-tile-clip)">
+<rect class="ce-scan" x="234" y="14" width="24" height="51.5" fill="url(#ce-scan-grad)"/>
+</g>
+<g class="ce-caption-strip">
+<path class="ce-ruler" d="M240 70.5 H388 M244 70.5 V67.2 M248 70.5 V69.1 M252 70.5 V69.1 M256 70.5 V69.1 M260 70.5 V69.1 M264 70.5 V69.1 M268 70.5 V67.2 M272 70.5 V69.1 M276 70.5 V69.1 M280 70.5 V69.1 M284 70.5 V69.1 M288 70.5 V69.1 M292 70.5 V67.2 M296 70.5 V69.1 M300 70.5 V69.1 M304 70.5 V69.1 M308 70.5 V69.1 M312 70.5 V69.1 M316 70.5 V67.2 M320 70.5 V69.1 M324 70.5 V69.1 M328 70.5 V69.1 M332 70.5 V69.1 M336 70.5 V69.1 M340 70.5 V67.2 M344 70.5 V69.1 M348 70.5 V69.1 M352 70.5 V69.1 M356 70.5 V69.1 M360 70.5 V69.1 M364 70.5 V67.2 M368 70.5 V69.1 M372 70.5 V69.1 M376 70.5 V69.1 M380 70.5 V69.1 M384 70.5 V69.1" fill="none" stroke="#7A8AA6" stroke-opacity="0.34" stroke-width="0.7"/>
+<g class="ce-caption-frame" transform="translate(314 82.5) scale(0.84 1)">
+<text class="ce-caption" x="0" y="0" text-anchor="middle">REF M51 · 13h29m +47°11′</text>
+</g>
+</g>
+<path class="ce-brackets" d="M239 25 V19 H245 M383 19 H389 V25 M239 77 V83 H245 M389 77 V83 H383" fill="none" stroke="#9270FF" stroke-opacity="0.5" stroke-width="1.2"/>
+<rect class="ce-tile-border" x="234.5" y="14.5" width="159" height="73" rx="13.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+</g>
 </svg>

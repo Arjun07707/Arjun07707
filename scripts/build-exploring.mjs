@@ -6,15 +6,15 @@ import opentype from "opentype.js";
 import subsetFont from "subset-font";
 
 // ── Feature flags ───────────────────────────────────────────────────────────
-// Edit these flags to turn one class of motion off at a time. The static
-// art stays complete when motion is off.
+// Edit these flags to turn one layer or class of motion off at a time. The
+// static art stays complete when a motion flag is off.
 const FX_GLYPH = true; // 01 signal, 02 orbit dots, 03 slow spiral, 04 ring runner
 const FX_STARS = true; // background star twinkle
 const FX_TRANSIT = true; // 05 light-curve marker and star dimming
-const FX_HEADER = true; // header ruler scan band
-const FX_RETICLE = true; // plate reticle tick breathing
-const FX_TRACE = true; // 01-04 telemetry trace markers
-const FX_NEXUS = true; // nexus constellation pulse
+const FX_GLASS = true; // plate glass layer, top highlight and inner stroke
+const FX_GRID = true; // HUD tile 12px grid
+const FX_SWEEP = true; // 05 radar sweep rotation
+const FX_SCAN = true; // tile scan band
 // ────────────────────────────────────────────────────────────────────────────
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -27,58 +27,50 @@ const SPACE_FONT = join(FONT_DIR, "SpaceGrotesk-VF.ttf");
 const MONO_FONT = join(FONT_DIR, "JetBrainsMono-VF.ttf");
 
 const VIEW = { w: 410, h: 176 };
-const PANEL = { x: 5, y: 5, w: 400, h: 166, r: 10 };
-const GLYPH_ZONE = { x: 305, y: 9, w: 84, h: 80 };
-const GLYPH_CENTER = { x: GLYPH_ZONE.x + GLYPH_ZONE.w / 2, y: GLYPH_ZONE.y + GLYPH_ZONE.h / 2 };
-const HEADER_VIEW = { w: 846, h: 48 };
-const NEXUS_VIEW = { w: 846, h: 84 };
+const PLATE = { x: 0, y: 0, w: 410, h: 176, r: 20 };
+const CHIP = { x: 22, y: 14, w: 56, h: 20, r: 10 };
+const TILE = { x: 234, y: 14, w: 160, h: 74, r: 14 };
+// Top part of the tile (above the caption strip), used for grid, glyph and
+// scan band clipping so none of them touch the caption text.
+const TILE_CONTENT = { x: 234, y: 14, w: 160, h: 51.5, bottom: 65.5 };
+const TILE_CONTENT_PATH = "M248 14 H380 A14 14 0 0 1 394 28 V65.5 H234 V28 A14 14 0 0 1 248 14 Z";
+const CAPTION_STRIP = { x: 234, y: 70, w: 160, h: 18 };
+const BLOOM_BOUNDS = { x: 224, y: 6, w: 180, h: 82 };
+const GLYPH_CENTER = { x: 314, y: 40 };
+const GLYPH_SCALE = 0.8;
+const RADAR_CENTER = { x: 314, y: 38 };
+const RADAR_RADII = [20, 13.5, 7];
+
 const TEXT = {
   x: 24,
-  index: { x: 38, baseline: 29, size: 11, weight: 500, tracking: 1.2 },
-  micro: { baseline: 103, size: 8, weight: 500, tracking: 0.35, right: 386 },
-  title: { x: 24, baseline: 112, size: 22, weight: 600 },
-  desc: { x: 24, baselines: [135, 155], size: 14.5, weight: 400, maxWidth: 362, maxLines: 2 },
+  chip: { centerX: CHIP.x + CHIP.w / 2, baseline: 27.9, size: 11, weight: 500, tracking: 0.4 },
+  title: { x: 24, baseline: 114, size: 22, weight: 600 },
+  desc: { x: 24, baselines: [138, 158], size: 14.5, weight: 400, maxWidth: 362, maxLines: 2 },
+  caption: { centerX: TILE.x + TILE.w / 2, baseline: 82.5, size: 11, weight: 500, maxWidth: 134 },
 };
-const BRACKET = { x1: 16, y1: 30, x2: 16, y2: 16, x3: 30, y3: 16 };
-const STARS = { count: 12, minR: 0.6, maxR: 1.4, clearance: 6 };
+const STARS = { count: 12, minR: 0.6, maxR: 1.4, clearance: 8, tileMargin: 4, chipMargin: 4 };
 const SIZE_LIMIT = 20 * 1024;
 const PREVIEW_WIDTHS = [1000, 700, 390];
 
 const COLORS = {
-  panel: "#070B14",
+  panelTop: "#0D1424",
+  panelBottom: "#070B14",
   border: "#1B2740",
-  indexTotal: "#7A8AA6",
   title: "#E8EDF7",
   desc: "#8A97AD",
+  caption: "#7A8AA6",
+  grid: "#3984FF",
+  tileBase: "#0A0F1C",
   starDim: "#3C4A66",
   starBright: "#B7C5DE",
 };
+const GLASS = { layer: 0.04, highlight: 0.14, innerStroke: 0.03 };
+const TILE_STYLE = { tint: 0.07, border: 0.08, bracket: 0.5, bloom: 0.15 };
 
 const GLYPHS = new Set(["network", "orbits", "spiral", "boundary", "transit"]);
-const TRACES = new Set(["pulse", "wave", "ripple", "step", "transit"]);
-const GROUPS = {
-  intelligence: { color: "#9270FF" },
-  engineering: { color: "#42D9FF" },
-  cosmos: { color: "#FFC15E" },
-};
-const EXPECTED_GROUPS = {
-  "01-ai-ml": "intelligence",
-  "02-full-stack": "engineering",
-  "03-data-science": "intelligence",
-  "04-software-engineering": "engineering",
-  "05-astronomy": "cosmos",
-};
-const BANNED_CLAIMS = /active|expedition|status|mission complete/i;
+const BANNED_CLAIMS = /active|status|expedition|mission|channel/i;
 
-// Card 01 uses the 4 / 5.3 / 7 s periods from the plan; the other plates shift
-// them slightly so the five grids never pulse in unison.
-const STAR_PERIODS = [
-  ["4s", "5.3s", "7s"],
-  ["4.2s", "5.5s", "7.3s"],
-  ["4.4s", "5.7s", "7.6s"],
-  ["4.6s", "5.9s", "7.9s"],
-  ["4.8s", "6.1s", "8.2s"],
-];
+const STAR_PERIODS = ["4s", "5.3s", "7s"];
 const STAR_DELAYS = [
   ["0s", "0.8s", "1.9s"],
   ["0.2s", "1.1s", "2.3s"],
@@ -86,11 +78,19 @@ const STAR_DELAYS = [
   ["0.6s", "1.7s", "3.1s"],
   ["0.8s", "2s", "3.5s"],
 ];
-const RETICLE_DELAYS = ["0s", "-1.1s", "-2.2s", "-3.3s", "-4.4s"];
+const SCAN_SPECS = [
+  { period: "9s", delay: "0s" },
+  { period: "10s", delay: "-2.1s" },
+  { period: "11s", delay: "-4.3s" },
+  { period: "12s", delay: "-6.7s" },
+  { period: "13s", delay: "-8.9s" },
+];
 
 const ARGS = process.argv.slice(2).filter((arg) => arg !== "--");
 const TEST_MODE = ARGS.includes("--test");
 const PREVIEW_MODE = ARGS.includes("--preview");
+
+const pad2 = (value) => String(value).padStart(2, "0");
 
 const esc = (value) =>
   String(value).replace(/[&<>"']/g, (ch) => {
@@ -118,6 +118,10 @@ const unesc = (value) =>
 
 const f = (value) => {
   const rounded = Math.round(value * 100) / 100;
+  return Object.is(rounded, -0) ? "0" : String(rounded);
+};
+const f1 = (value) => {
+  const rounded = Math.round(value * 10) / 10;
   return Object.is(rounded, -0) ? "0" : String(rounded);
 };
 
@@ -178,7 +182,7 @@ function validateData(data) {
     if (typeof item.id !== "string" || !/^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)) {
       throw new Error(`${label}: id must look like "01-ai-ml"`);
     }
-    const prefix = String(index + 1).padStart(2, "0");
+    const prefix = pad2(index + 1);
     if (!item.id.startsWith(`${prefix}-`)) {
       throw new Error(`${label}: id "${item.id}" must start with "${prefix}-"`);
     }
@@ -196,17 +200,31 @@ function validateData(data) {
     if (!GLYPHS.has(item.glyph)) {
       throw new Error(`${label}: glyph must be one of ${[...GLYPHS].join(", ")}`);
     }
-    if (!Object.hasOwn(GROUPS, item.group || "")) {
-      throw new Error(`${label}: group must be one of ${Object.keys(GROUPS).join(", ")}`);
+    if (typeof item.caption !== "string" || item.caption.trim() === "") {
+      throw new Error(`${label}: caption must be "auto" or a short catalogue caption`);
     }
-    if (
-      typeof item.microLabel !== "string" ||
-      !/^[A-Za-z0-9][A-Za-z0-9 .+·-]{1,23}$/.test(item.microLabel)
-    ) {
-      throw new Error(`${label}: microLabel must be a short catalogue designation`);
+    if (item.caption !== "auto") {
+      if (!/^[A-Za-z0-9 ·+°′-]+$/.test(item.caption) || item.caption.length > 40) {
+        throw new Error(`${label}: caption uses unsupported characters or is too long`);
+      }
+      if (typeof item.captionSource !== "string" || item.captionSource.trim().length < 10) {
+        throw new Error(`${label}: catalogue caption requires a captionSource note`);
+      }
     }
-    if (!TRACES.has(item.trace)) {
-      throw new Error(`${label}: trace must be one of ${[...TRACES].join(", ")}`);
+    if (item.captionSource !== undefined) {
+      if (typeof item.captionSource !== "string" || item.captionSource.trim().length < 10) {
+        throw new Error(`${label}: captionSource must be a source note`);
+      }
+    }
+    for (const [field, value] of [
+      ["title", item.title],
+      ["desc", item.desc],
+      ["caption", item.caption],
+      ["captionSource", item.captionSource || ""],
+    ]) {
+      if (BANNED_CLAIMS.test(value)) {
+        throw new Error(`${label}: banned wording in ${field}: "${value}"`);
+      }
     }
   });
 }
@@ -235,19 +253,49 @@ async function metricsFont(kind, weight) {
   return parsed;
 }
 
-async function embeddedFonts(item) {
+function missingGlyphs(font, text) {
+  const missing = [];
+  for (const ch of new Set([...String(text)])) {
+    if (ch === "\n" || ch === "\r" || ch === "\t") continue;
+    const index =
+      typeof font.charToGlyphIndex === "function"
+        ? font.charToGlyphIndex(ch)
+        : font.charToGlyph
+          ? font.charToGlyph(ch).index
+          : 0;
+    if (!index) missing.push(ch);
+  }
+  return missing;
+}
+
+function assertFontCoverage(font, text, context) {
+  const missing = missingGlyphs(font, text);
+  if (missing.length > 0) {
+    const detail = missing
+      .map((ch) => `"${ch}" (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")})`)
+      .join(", ");
+    throw new Error(`${context}: font is missing glyph ${detail}`);
+  }
+}
+
+async function embeddedFonts(item, indexText, caption) {
   const spaceText = [...new Set(`${item.title} ${item.desc}`)].join("");
-  const indexText = `CH ${item.id.slice(0, 2)} / 05`;
-  const monoText = [...new Set(`${indexText}${item.microLabel}`)].join("");
+  const monoText = [...new Set(`${indexText}${caption}`)].join("");
+  const spaceBase = await metricsFont("space", TEXT.desc.weight);
+  const monoBase = await metricsFont("mono", TEXT.caption.weight);
+  assertFontCoverage(spaceBase, spaceText, `${item.id} title/description (Space Grotesk)`);
+  assertFontCoverage(monoBase, monoText, `${item.id} index/caption (JetBrains Mono)`);
   const [spaceSubset, monoSubset] = await Promise.all([
     subsetFont(fontBuffers.space, spaceText, {
       targetFormat: "woff2",
       variationAxes: { wght: { min: 400, max: 600, default: 400 } },
+      keepFeatures: [],
       noHinting: true,
     }),
     subsetFont(fontBuffers.mono, monoText, {
       targetFormat: "woff2",
       variationAxes: { wght: 500 },
+      keepFeatures: [],
       noHinting: true,
     }),
   ]);
@@ -259,22 +307,10 @@ async function embeddedFonts(item) {
   };
 }
 
-async function embeddedMonoFont(text) {
-  const uniqueText = [...new Set(text)].join("");
-  const monoSubset = await subsetFont(fontBuffers.mono, uniqueText, {
-    targetFormat: "woff2",
-    variationAxes: { wght: 500 },
-    noHinting: true,
-  });
-  return { mono: monoSubset.toString("base64"), monoBytes: monoSubset.length };
-}
-
 function balancedWrap(text, font, size, maxWidth, maxLines, context) {
   const words = text.trim().split(/\s+/);
   const widthOf = (value) => font.getAdvanceWidth(value, size, { kerning: true });
 
-  // First find the minimum line count with greedy wrapping. This makes the
-  // "needs a third line" error independent of how evenly a line could break.
   const minimumLines = [];
   let current = "";
   for (const word of words) {
@@ -284,16 +320,12 @@ function balancedWrap(text, font, size, maxWidth, maxLines, context) {
       continue;
     }
     if (!current) {
-      throw new Error(
-        `${context}: the word "${word}" is wider than ${maxWidth}px at ${size}px`,
-      );
+      throw new Error(`${context}: the word "${word}" is wider than ${maxWidth}px at ${size}px`);
     }
     minimumLines.push(current);
     current = word;
     if (widthOf(current) > maxWidth) {
-      throw new Error(
-        `${context}: the word "${word}" is wider than ${maxWidth}px at ${size}px`,
-      );
+      throw new Error(`${context}: the word "${word}" is wider than ${maxWidth}px at ${size}px`);
     }
   }
   if (current) minimumLines.push(current);
@@ -306,7 +338,6 @@ function balancedWrap(text, font, size, maxWidth, maxLines, context) {
   }
   if (minimumLines.length === 1) return minimumLines;
 
-  // For two lines, evaluate every legal break and pick the most even split.
   let best = null;
   for (let cut = 1; cut < words.length; cut += 1) {
     const first = words.slice(0, cut).join(" ");
@@ -317,7 +348,7 @@ function balancedWrap(text, font, size, maxWidth, maxLines, context) {
     const score = Math.max(w1, w2);
     const imbalance = Math.abs(w1 - w2);
     if (!best || score < best.score || (score === best.score && imbalance < best.imbalance)) {
-      best = { lines: [first, second], score, imbalance, widths: [w1, w2] };
+      best = { lines: [first, second], score, imbalance };
     }
   }
   if (!best) {
@@ -358,98 +389,90 @@ function cubicPoint(p0, p1, p2, p3, t) {
   ];
 }
 
+function viewBoundsAround(minX, minY, maxX, maxY, scale = GLYPH_SCALE) {
+  const c = GLYPH_CENTER;
+  const s = scale;
+  return {
+    x: c.x + (minX - c.x) * s,
+    y: c.y + (minY - c.y) * s,
+    w: (maxX - minX) * s,
+    h: (maxY - minY) * s,
+  };
+}
+
 function transitCurve() {
-  const high = 165.4;
-  const low = 169.4;
+  const high = 60.5;
+  const low = 63.3;
   const segments = [
-    { type: "line", from: [24, high], to: [212, high] },
-    {
-      type: "cubic",
-      p0: [212, high],
-      p1: [228, high],
-      p2: [240, low],
-      p3: [256, low],
-    },
-    { type: "line", from: [256, low], to: [270, low] },
-    {
-      type: "cubic",
-      p0: [270, low],
-      p1: [286, low],
-      p2: [298, high],
-      p3: [314, high],
-    },
-    { type: "line", from: [314, high], to: [386, high] },
+    { type: "line", from: [246, high], to: [296, high] },
+    { type: "cubic", p0: [296, high], p1: [302, high], p2: [304, low], p3: [308, low] },
+    { type: "line", from: [308, low], to: [320, low] },
+    { type: "cubic", p0: [320, low], p1: [324, low], p2: [326, high], p3: [332, high] },
+    { type: "line", from: [332, high], to: [382, high] },
   ];
 
-  const lengths = [];
-  const samples = [];
-  for (const segment of segments) {
-    let length = 0;
-    let previous = segment.type === "line" ? segment.from : cubicPoint(segment.p0, segment.p1, segment.p2, segment.p3, 0);
-    const count = segment.type === "line" ? 1 : 60;
-    for (let i = 1; i <= count; i += 1) {
-      const t = i / count;
-      const point =
-        segment.type === "line"
-          ? [
-              segment.from[0] + (segment.to[0] - segment.from[0]) * t,
-              segment.from[1] + (segment.to[1] - segment.from[1]) * t,
-            ]
-          : cubicPoint(segment.p0, segment.p1, segment.p2, segment.p3, t);
-      length += Math.hypot(point[0] - previous[0], point[1] - previous[1]);
-      if (segment.type === "cubic") samples.push({ length: length, x: point[0], y: point[1] });
-      previous = point;
-    }
-    lengths.push(length);
-  }
-
-  const total = lengths.reduce((sum, value) => sum + value, 0);
-  const cum = [0, ...lengths.map((_, index) => lengths.slice(0, index + 1).reduce((a, b) => a + b, 0))];
-  const atX = (x) => {
-    // Find the closest sampled position along the curve to the dip centre x.
+  let total = 0;
+  const walk = (x, lowY, spacing) => {
     let best = { length: 0, distance: Infinity };
-    // Walk a dense polyline by sampling each segment again.
     let walked = 0;
-    for (let s = 0; s < segments.length; s += 1) {
-      const segment = segments[s];
-      const count = segment.type === "line" ? 40 : 120;
-      let previous = segment.type === "line" ? segment.from : cubicPoint(segment.p0, segment.p1, segment.p2, segment.p3, 0);
+    for (const segment of segments) {
+      const count = segment.type === "line" ? spacing.line : spacing.cubic;
+      let previous =
+        segment.type === "line"
+          ? segment.from
+          : cubicPoint(segment.p0, segment.p1, segment.p2, segment.p3, 0);
       for (let i = 1; i <= count; i += 1) {
         const t = i / count;
         const point =
           segment.type === "line"
-            ? [segment.from[0] + (segment.to[0] - segment.from[0]) * t, segment.from[1] + (segment.to[1] - segment.from[1]) * t]
+            ? [
+                segment.from[0] + (segment.to[0] - segment.from[0]) * t,
+                segment.from[1] + (segment.to[1] - segment.from[1]) * t,
+              ]
             : cubicPoint(segment.p0, segment.p1, segment.p2, segment.p3, t);
         const step = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
         walked += step;
-        const distance = Math.hypot(point[0] - x, point[1] - low);
+        const distance = Math.hypot(point[0] - x, point[1] - lowY);
         if (distance < best.distance) best = { length: walked, distance };
         previous = point;
       }
     }
-    return best.length / total;
+    return { total: walked, length: best.length };
   };
-
-  const peak = atX(263);
+  const peakWalk = walk(314, low, { line: 40, cubic: 120 });
+  total = peakWalk.total;
+  const peak = peakWalk.length / total;
   const span = 0.055;
   const path =
-    `M24 ${f(high)} H212 ` +
-    `C228 ${f(high)} 240 ${f(low)} 256 ${f(low)} ` +
-    `H270 ` +
-    `C286 ${f(low)} 298 ${f(high)} 314 ${f(high)} ` +
-    `H386`;
+    `M246 ${f(high)} H296 ` +
+    `C302 ${f(high)} 304 ${f(low)} 308 ${f(low)} ` +
+    `H320 ` +
+    `C324 ${f(low)} 326 ${f(high)} 332 ${f(high)} ` +
+    `H382`;
   return {
     path,
-    curveBounds: { x: 24, y: high, w: 362, h: low - high },
+    curveBounds: { x: 246, y: high, w: 136, h: low - high },
     peakFraction: peak,
     startFraction: Math.max(0, peak - span),
     endFraction: Math.min(1, peak + span),
     totalLength: total,
-    cum,
   };
 }
 
-// ── The five glyphs (all coordinates are absolute inside the 410×176 plate) ─
+function sweepGeometry() {
+  const { x: cx, y: cy } = RADAR_CENTER;
+  const r = RADAR_RADII[0];
+  const tailAngle = (-55 * Math.PI) / 180;
+  const armX = cx + r;
+  const armY = cy;
+  const tx = cx + r * Math.cos(tailAngle);
+  const ty = cy + r * Math.sin(tailAngle);
+  const path = `M${f(cx)} ${f(cy)} L${f(armX)} ${f(armY)} A${f(r)} ${f(r)} 0 0 0 ${f(tx)} ${f(ty)} Z`;
+  return { cx, cy, r, armX, armY, tx, ty, path };
+}
+
+// ── The five glyphs (drawn in local glyph coordinates, then translated and
+// scaled into the tile content area) ────────────────────────────────────────
 
 function drawGlyphNetwork(fx) {
   const { x: cx, y: cy } = GLYPH_CENTER;
@@ -482,7 +505,10 @@ function drawGlyphNetwork(fx) {
     )
     .join("\n");
   const dots = nodes
-    .map(([x, y]) => `<circle class="ce-node" cx="${f(x)}" cy="${f(y)}" r="1.85" fill="${fx.accent}" fill-opacity="0.92"/>`)
+    .map(
+      ([x, y]) =>
+        `<circle class="ce-node" cx="${f(x)}" cy="${f(y)}" r="1.85" fill="${fx.accent}" fill-opacity="0.92"/>`,
+    )
     .join("\n");
   const signal = fx.glyph
     ? `\n<path class="ce-run ce-signal-a" d="M${f(nodes[0][0])} ${f(nodes[0][1])} L${f(nodes[1][0])} ${f(nodes[1][1])} L${f(nodes[2][0])} ${f(nodes[2][1])}" pathLength="1" fill="none" stroke="${fx.accent}" stroke-width="2.2" stroke-opacity="0.9"/>`
@@ -492,7 +518,13 @@ function drawGlyphNetwork(fx) {
 ${lines}
 ${dots}${signal}
 </g>`,
-    meta: { nodes: nodes.length, edges: edges.length, signals: fx.glyph ? 1 : 0 },
+    meta: {
+      nodes: nodes.length,
+      edges: edges.length,
+      signals: fx.glyph ? 1 : 0,
+      autoCaption: `NODES ${pad2(nodes.length)} · EDGES ${pad2(edges.length)}`,
+      bounds: viewBoundsAround(cx - 31.4, cy - 30.4, cx + 34.4, cy + 29.4),
+    },
   };
 }
 
@@ -522,7 +554,12 @@ ${rings}
 ${dots}
 </g>
 </g>`,
-    meta: { rings: orbits.length, dots: orbits.length },
+    meta: {
+      rings: orbits.length,
+      dots: orbits.length,
+      autoCaption: `LAYERS ${pad2(orbits.length)}`,
+      bounds: viewBoundsAround(cx - 34.3, cy - 17.6, cx + 34.3, cy + 17.6),
+    },
   };
 }
 
@@ -551,35 +588,70 @@ function drawGlyphSpiral(fx, seed) {
   const groups = new Map();
   let insight = null;
   for (const point of points) {
-    if (point.isInsight) {
-      insight = `<circle class="ce-galaxy-point ce-insight" cx="${f(point.x)}" cy="${f(point.y)}" r="${f(point.r)}" fill="${fx.accent}"/>`;
-      continue;
-    }
+    if (point.isInsight) continue;
     const opacity = Math.round(Math.min(0.9, Math.max(0.3, point.opacity)) * 10) / 10;
     if (!groups.has(opacity)) groups.set(opacity, []);
-    groups
-      .get(opacity)
-      .push(
-        `<circle class="ce-galaxy-point" cx="${f(point.x)}" cy="${f(point.y)}" r="${f(point.r)}"/>`,
-      );
+    groups.get(opacity).push(
+      `<circle cx="${f1(point.x)}" cy="${f1(point.y)}" r="${f1(point.r)}"/>`,
+    );
   }
+  const special = points.find((point) => point.isInsight);
+  const ix = special.x;
+  const iy = special.y;
+  const leaderEnd = { x: ix + 15, y: iy - 6 };
+  const crosshair = `M${f(ix - 4)} ${f(iy)} H${f(ix - 2.2)} M${f(ix + 2.2)} ${f(iy)} H${f(ix + 4)} M${f(ix)} ${f(iy - 4)} V${f(iy - 2.2)} M${f(ix)} ${f(iy + 2.2)} V${f(iy + 4)}`;
+  const leader = `M${f(ix + 2.6)} ${f(iy - 2.1)} L${f(ix + 7)} ${f(iy - 6)} H${f(leaderEnd.x)}`;
   const circles = [
     ...[...groups.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(
         ([opacity, dots]) =>
-          `<g fill="${fx.accent}" fill-opacity="${opacity.toFixed(1)}">\n${dots.join("\n")}\n</g>`,
+          `<g class="ce-galaxy-point" fill="${fx.accent}" fill-opacity="${opacity.toFixed(1)}">\n${dots.join("\n")}\n</g>`,
       ),
-    insight,
+    `<path class="ce-insight-cross" d="${crosshair}" fill="none" stroke="${fx.accent}" stroke-width="0.8" stroke-opacity="0.85"/>`,
+    `<path class="ce-insight-leader" d="${leader}" fill="none" stroke="${fx.accent}" stroke-width="0.7" stroke-opacity="0.5"/>`,
+    `<circle class="ce-insight-target" cx="${f(leaderEnd.x)}" cy="${f(leaderEnd.y)}" r="0.9" fill="${fx.accent}" fill-opacity="0.7"/>`,
+    `<circle class="ce-insight" cx="${f(ix)}" cy="${f(iy)}" r="${f(special.r)}" fill="${fx.accent}"/>`,
   ].join("\n");
   const spin = fx.glyph ? ' class="ce-spin"' : "";
+  let spinRadius = 0;
+  const reach = (x, y, pad = 0) => Math.hypot(x - cx, y - cy) + pad;
+  for (const point of points) {
+    spinRadius = Math.max(spinRadius, reach(point.x, point.y, point.r));
+  }
+  spinRadius = Math.max(
+    spinRadius,
+    reach(ix - 4, iy, 0.4),
+    reach(ix + 4, iy, 0.4),
+    reach(ix, iy - 4, 0.4),
+    reach(ix, iy + 4, 0.4),
+    reach(leaderEnd.x, leaderEnd.y, 1.25),
+    reach(ix + 7, iy - 6, 0.35),
+  );
+  // The spiral is clipped to the tile content area, so its clearance bounds
+  // are the intersection of its full-turn envelope with that area.
+  const envelope = spinRadius * GLYPH_SCALE;
+  const left = Math.max(TILE_CONTENT.x, cx - envelope);
+  const top = Math.max(TILE_CONTENT.y, cy - envelope);
+  const right = Math.min(TILE_CONTENT.x + TILE_CONTENT.w, cx + envelope);
+  const bottom = Math.min(TILE_CONTENT.bottom, cy + envelope);
   return {
     body: `<g class="ce-glyph" aria-hidden="true">
 <g${spin}>
 ${circles}
 </g>
 </g>`,
-    meta: { points: points.length, insight: 1 },
+    meta: {
+      points: points.length,
+      insight: { x: ix, y: iy, leaderEnd },
+      spinRadius,
+      bounds: {
+        x: left,
+        y: top,
+        w: right - left,
+        h: bottom - top,
+      },
+    },
   };
 }
 
@@ -595,7 +667,10 @@ function drawGlyphBoundaries(fx) {
     [cx - half, cy],
   ];
   const dots = nodes
-    .map(([x, y]) => `<circle class="ce-boundary-node" cx="${f(x)}" cy="${f(y)}" r="1.9" fill="${fx.accent}"/>`)
+    .map(
+      ([x, y]) =>
+        `<circle class="ce-boundary-node" cx="${f(x)}" cy="${f(y)}" r="1.9" fill="${fx.accent}"/>`,
+    )
     .join("\n");
   const runner = `<path class="ce-run ce-ring-run${fx.glyph ? " ce-ring-live" : ""}" d="${circle}" pathLength="1" fill="none" stroke="${fx.accent}" stroke-width="2.8"/>`;
   return {
@@ -605,29 +680,43 @@ function drawGlyphBoundaries(fx) {
 ${dots}
 ${runner}
 </g>`,
-    meta: { nodes: 4, square: 1, circle: 1 },
+    meta: {
+      nodes: nodes.length,
+      square: 1,
+      circle: 1,
+      autoCaption: `BOUNDS ${pad2(nodes.length)}`,
+      bounds: viewBoundsAround(cx - 30.4, cy - 30.4, cx + 30.4, cy + 30.4),
+    },
   };
 }
 
 function drawGlyphTransit(fx) {
-  const { x: cx, y: cy } = GLYPH_CENTER;
+  const { x: cx, y: cy } = RADAR_CENTER;
   const curve = transitCurve();
-  const starY = cy - 5;
+  const ringOpacity = ["0.32", "0.4", "0.5"];
+  const ringWidth = ["0.6", "0.7", "0.8"];
+  const rings = RADAR_RADII.map(
+    (radius, index) =>
+      `<circle class="ce-range-ring" cx="${cx}" cy="${cy}" r="${f(radius)}" fill="none" stroke="${fx.accent}" stroke-width="${ringWidth[index]}" stroke-opacity="${ringOpacity[index]}"/>`,
+  ).join("\n");
   const star = `<g class="ce-glyph-star${fx.transit ? " ce-transit-star" : ""}">
-<path d="M${f(cx)} ${f(starY - 23)} V${f(starY + 23)} M${f(cx - 23)} ${f(starY)} H${f(cx + 23)} M${f(cx - 12)} ${f(starY - 12)} L${f(cx + 12)} ${f(starY + 12)} M${f(cx - 12)} ${f(starY + 12)} L${f(cx + 12)} ${f(starY - 12)}" fill="none" stroke="${fx.accent}" stroke-width="1" stroke-opacity="0.72" stroke-linecap="round"/>
-<circle cx="${f(cx)}" cy="${f(starY)}" r="3.6" fill="${fx.accent}"/>
+<path d="M${cx} ${cy - 16} V${cy + 16} M${cx - 16} ${cy} H${cx + 16} M${cx - 8} ${cy - 8} L${cx + 8} ${cy + 8} M${cx - 8} ${cy + 8} L${cx + 8} ${cy - 8}" fill="none" stroke="${fx.accent}" stroke-width="1" stroke-opacity="0.72" stroke-linecap="round"/>
+<circle cx="${cx}" cy="${cy}" r="2.8" fill="${fx.accent}"/>
 </g>`;
-  const marker = `<path class="ce-run ce-transit-run${fx.transit ? " ce-transit-live" : ""}" d="${curve.path}" pathLength="1" fill="none" stroke="${fx.accent}" stroke-width="2.6"/>`;
+  const marker = `<path class="ce-run ce-transit-run${fx.transit ? " ce-transit-live" : ""}" d="${curve.path}" pathLength="1" fill="none" stroke="${fx.accent}" stroke-width="1.6"/>`;
   const body = `<g class="ce-glyph" aria-hidden="true">
+${rings}
 ${star}
-<path class="ce-transit-curve" d="${curve.path}" fill="none" stroke="${fx.accent}" stroke-width="1" stroke-opacity="0.48"/>
+<path class="ce-transit-curve" d="${curve.path}" fill="none" stroke="${fx.accent}" stroke-width="0.8" stroke-opacity="0.48"/>
 ${marker}
 </g>`;
   const pct = (value) => `${(value * 100).toFixed(1)}%`;
   return {
     body,
     meta: {
+      rings: RADAR_RADII.length,
       curveBounds: curve.curveBounds,
+      bounds: { x: 245, y: 17.5, w: 138, h: 46.8 },
       transit: {
         peakFraction: curve.peakFraction,
         startFraction: curve.startFraction,
@@ -640,118 +729,106 @@ ${marker}
   };
 }
 
-// ── Mission Control instruments ─────────────────────────────────────────────
-
-const RETICLE_BOUNDS = { x: 297.6, y: 8.6, w: 99, h: 79.8 };
-
-const TRACE_SPECS = {
-  pulse: {
-    d: "M24 167.2 H138 L143 166.6 L148 167.2 L154 168.3 L160 165.4 L166 168.8 L172 167.2 H386",
-    bounds: { x: 22.8, y: 164.2, w: 364.4, h: 5.8 },
-    period: "11s",
-    delay: "-1.4s",
-  },
-  wave: {
-    d: "M24 167.2 Q69.25 164 114.5 167.2 T205 167.2 T295.5 167.2 T386 167.2",
-    bounds: { x: 22.8, y: 164.4, w: 364.4, h: 5.6 },
-    period: "12.5s",
-    delay: "-3.7s",
-  },
-  ripple: {
-    d: "M24 167.2 Q44 165.8 64 167.2 Q78 168.4 92 167.2 Q112 165.5 132 167.2 Q154 169 176 167.2 Q206 165.2 236 167.2 Q264 168.9 292 167.2 Q320 165.9 348 167.2 Q366 168 386 167.2",
-    bounds: { x: 22.8, y: 164.7, w: 364.4, h: 5.2 },
-    period: "14s",
-    delay: "-6.1s",
-  },
-  step: {
-    d: "M24 168 H128 V166 H288 V168 H386",
-    bounds: { x: 22.8, y: 164.8, w: 364.4, h: 5.2 },
-    period: "15.5s",
-    delay: "-8.6s",
-  },
-};
-
-function drawReticle() {
-  return {
-    html: `<g class="ce-reticle" aria-hidden="true">
-<path class="ce-reticle-cross" d="M298 49 H396 M347 9 V88" fill="none" stroke="#7A8AA6" stroke-width=".75" stroke-opacity=".22"/>
-<path class="ce-reticle-ticks" d="M341 13 H353 M341 84 H353 M303 43 V55 M391 43 V55" fill="none" stroke="#7A8AA6" stroke-width="1.1" stroke-linecap="round" stroke-opacity=".65"/>
-</g>`,
-    bounds: RETICLE_BOUNDS,
-  };
-}
-
-function drawTrace(type) {
-  const spec = TRACE_SPECS[type];
-  if (!spec) return null;
-  return {
-    html: `<g class="ce-trace ce-trace-${type}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path class="ce-trace-line" d="${spec.d}" stroke-width=".9" stroke-opacity=".45"/>
-<path class="ce-run ce-trace-marker" d="${spec.d}" pathLength="1" stroke-width="2.2"/>
-</g>`,
-    bounds: spec.bounds,
-    period: spec.period,
-    delay: spec.delay,
-  };
-}
-
-function drawGlassEdge() {
-  return `<rect class="ce-glass-top" x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.w}" height="${PANEL.h}" rx="${PANEL.r}" fill="url(#ce-glass-top)"/>
-<rect class="ce-glass-edge" x="${PANEL.x + 1}" y="${PANEL.y + 1}" width="${PANEL.w - 2}" height="${PANEL.h - 2}" rx="${PANEL.r - 1}" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>`;
-}
-
-function drawBusTag(group) {
-  const info = GROUPS[group];
-  if (!info) throw new Error(`unknown group ${group}`);
-  return `<rect class="ce-bus-tag" x="${PANEL.x}" y="18" width="3" height="140" rx="1.5" fill="${info.color}"/>`;
-}
-
-function drawHeader() {
-  const minor = [];
-  const major = [];
-  for (let x = 18; x <= 834; x += 12) {
-    if ((x - 18) % 60 === 0) major.push(`M${x} 38.5 V30.5`);
-    else minor.push(`M${x} 38.5 V34.5`);
-  }
-  return `<g class="ce-header" aria-hidden="true">
-<rect class="ce-header-panel" x="1" y="1" width="844" height="46" rx="8" fill="${COLORS.panel}" stroke="${COLORS.border}" stroke-width="1"/>
-<line class="ce-header-rule" x1="18" y1="38.5" x2="834" y2="38.5" stroke="${COLORS.border}" stroke-width="1"/>
-<path class="ce-ruler-minor" d="${minor.join(" ")}" fill="none" stroke="#263753" stroke-width="1"/>
-<path class="ce-ruler-major" d="${major.join(" ")}" fill="none" stroke="#3C4A66" stroke-width="1"/>
-<rect class="ce-header-scan" x="16" y="37.2" width="84" height="2.6" rx="1.3" fill="url(#ce-header-scan-grad)"/>
-<text class="ce-header-label" x="20" y="23">MISSION CONTROL</text>
-<text class="ce-header-label" x="826" y="23" text-anchor="end">5 CHANNELS</text>
+function drawSweep(fx) {
+  const g = sweepGeometry();
+  return `<g class="ce-sweep">
+<g class="ce-sweep-rot">
+<circle class="ce-sweep-anchor" cx="${f(g.cx)}" cy="${f(g.cy)}" r="${f(g.r)}" fill="none" stroke="none"/>
+<path class="ce-sweep-wedge" d="${g.path}" fill="url(#ce-sweep-grad)"/>
+<path class="ce-sweep-arm" d="M${f(g.cx)} ${f(g.cy)} L${f(g.armX)} ${f(g.armY)}" fill="none" stroke="${fx.accent}" stroke-width="0.9" stroke-opacity="0.7" stroke-linecap="round"/>
+</g>
 </g>`;
 }
 
-function drawNexus(items) {
-  const nodes = [
-    [102, 38],
-    [262.5, 27.5],
-    [423, 24],
-    [583.5, 27.5],
-    [744, 38],
+// ── Plate, tile and captions ────────────────────────────────────────────────
+
+function drawGlassPlate(fx) {
+  const parts = [
+    `<g class="ce-plate">`,
+    `<rect class="ce-panel" x="${PLATE.x}" y="${PLATE.y}" width="${PLATE.w}" height="${PLATE.h}" rx="${PLATE.r}" fill="url(#ce-panel-grad)"/>`,
   ];
-  const arc = "M102 38 Q423 10 744 38";
-  const nodeMarkup = items
-    .map((item, index) => {
-      const [x, y] = nodes[index];
-      const accent = item.accent.toUpperCase();
-      const number = String(index + 1).padStart(2, "0");
-      return `<g class="ce-nexus-node-group">
-<circle class="ce-nexus-ring" cx="${f(x)}" cy="${f(y)}" r="8" fill="none" stroke="${accent}" stroke-width=".8" stroke-opacity=".32"/>
-<circle class="ce-nexus-dot" cx="${f(x)}" cy="${f(y)}" r="4.5" fill="${accent}"/>
-<text class="ce-nexus-node" x="${f(x)}" y="${f(y + 27)}" text-anchor="middle" fill="${accent}">${number}</text>
+  if (fx.glass) {
+    parts.push(
+      `<rect class="ce-glass" x="${PLATE.x}" y="${PLATE.y}" width="${PLATE.w}" height="${PLATE.h}" rx="${PLATE.r}" fill="#FFFFFF" fill-opacity="${GLASS.layer}"/>`,
+    );
+    parts.push(
+      `<rect class="ce-highlight" x="0.5" y="0.5" width="409" height="175" rx="19.5" fill="none" stroke="url(#ce-glass-top)" stroke-width="1"/>`,
+    );
+    parts.push(
+      `<rect class="ce-inner-stroke" x="1.5" y="1.5" width="407" height="173" rx="18.5" fill="none" stroke="#FFFFFF" stroke-opacity="${GLASS.innerStroke}" stroke-width="1"/>`,
+    );
+  }
+  parts.push(
+    `<rect class="ce-panel-border" x="0.5" y="0.5" width="409" height="175" rx="19.5" fill="none" stroke="${COLORS.border}" stroke-width="1"/>`,
+    `</g>`,
+  );
+  return parts.join("\n");
+}
+
+function drawChip(card) {
+  const number = card.item.id.slice(0, 2);
+  return `<g class="ce-chip">
+<rect class="ce-chip-pill" x="${CHIP.x}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="${CHIP.r}" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+<text class="ce-index" x="${f(TEXT.chip.centerX)}" y="${TEXT.chip.baseline}" text-anchor="middle"><tspan class="ce-index-num">${number}</tspan> / 05</text>
 </g>`;
-    })
-    .join("\n");
-  return `<g class="ce-nexus" aria-hidden="true">
-<rect class="ce-nexus-panel" x="1" y="1" width="844" height="82" rx="8" fill="${COLORS.panel}" stroke="${COLORS.border}" stroke-width="1"/>
-<path class="ce-nexus-arc" d="${arc}" fill="none" stroke="#7A8AA6" stroke-width="1" stroke-opacity=".35"/>
-${nodeMarkup}
-<path class="ce-run ce-nexus-pulse" d="${arc}" pathLength="1" fill="none" stroke="#E8EDF7" stroke-width="2.6" stroke-linecap="round"/>
-<text class="ce-nexus-caption" x="423" y="76" text-anchor="middle">FIVE FIELDS · ONE SKY</text>
+}
+
+function drawGrid(fx) {
+  if (!fx.grid) return "";
+  const parts = [];
+  for (let x = 240; x <= 384; x += 12) parts.push(`M${x} 14 V${f(TILE_CONTENT.bottom)}`);
+  for (let y = 18; y < TILE_CONTENT.bottom; y += 12) parts.push(`M234 ${y} H394`);
+  return `<path class="ce-grid" d="${parts.join(" ")}" fill="none" stroke="url(#ce-grid-fade)" stroke-width="1" clip-path="url(#ce-tile-clip)"/>`;
+}
+
+function drawBrackets(accent) {
+  const d = "M239 25 V19 H245 M383 19 H389 V25 M239 77 V83 H245 M389 77 V83 H383";
+  return `<path class="ce-brackets" d="${d}" fill="none" stroke="${accent}" stroke-opacity="${TILE_STYLE.bracket}" stroke-width="1.2"/>`;
+}
+
+function drawCaption(card) {
+  const tickBits = [];
+  for (let x = 244; x <= 384; x += 4) {
+    const major = (x - 244) % 24 === 0;
+    tickBits.push(`M${x} 70.5 V${major ? 67.2 : 69.1}`);
+  }
+  const ruler = `M240 70.5 H388 ${tickBits.join(" ")}`;
+  return `<g class="ce-caption-strip">
+<path class="ce-ruler" d="${ruler}" fill="none" stroke="${COLORS.caption}" stroke-opacity="0.34" stroke-width="0.7"/>
+<g class="ce-caption-frame" transform="translate(${f(TEXT.caption.centerX)} ${f(TEXT.caption.baseline)}) scale(${f(card.captionScale)} 1)">
+<text class="ce-caption" x="0" y="0" text-anchor="middle">${esc(card.caption)}</text>
+</g>
 </g>`;
+}
+
+function drawScanBand(card, fx) {
+  if (!fx.scan) return "";
+  return `<g class="ce-scan-clip" clip-path="url(#ce-tile-clip)">
+<rect class="ce-scan" x="${TILE.x}" y="${TILE.y}" width="24" height="${TILE_CONTENT.h}" fill="url(#ce-scan-grad)"/>
+</g>`;
+}
+
+function drawTile(card, fx) {
+  const { item } = card;
+  const parts = [
+    `<g class="ce-tile">`,
+    `<rect class="ce-tile-base" x="${TILE.x}" y="${TILE.y}" width="${TILE.w}" height="${TILE.h}" rx="${TILE.r}" fill="${COLORS.tileBase}"/>`,
+    `<rect class="ce-tile-tint" x="${TILE.x}" y="${TILE.y}" width="${TILE.w}" height="${TILE.h}" rx="${TILE.r}" fill="${item.accent}" fill-opacity="${TILE_STYLE.tint}"/>`,
+    `<g clip-path="url(#ce-tile-full)"><rect class="ce-caption-bg" x="${CAPTION_STRIP.x}" y="${CAPTION_STRIP.y}" width="${CAPTION_STRIP.w}" height="${CAPTION_STRIP.h}" fill="${COLORS.panelBottom}" fill-opacity="0.45"/></g>`,
+  ];
+  const grid = drawGrid(fx);
+  if (grid) parts.push(grid);
+  if (item.glyph === "transit") parts.push(drawSweep({ accent: item.accent, sweep: fx.sweep }));
+  parts.push(card.glyph.html);
+  const scan = drawScanBand(card, fx);
+  if (scan) parts.push(scan);
+  parts.push(drawCaption(card));
+  parts.push(drawBrackets(item.accent));
+  parts.push(
+    `<rect class="ce-tile-border" x="234.5" y="14.5" width="159" height="73" rx="13.5" fill="none" stroke="#FFFFFF" stroke-opacity="${TILE_STYLE.border}" stroke-width="1"/>`,
+  );
+  parts.push(`</g>`);
+  return parts.join("\n");
 }
 
 // ── Stars ───────────────────────────────────────────────────────────────────
@@ -768,7 +845,7 @@ const distanceRectRect = (a, b) => {
   return Math.hypot(dx, dy);
 };
 
-function makeStars(item, cardIndex, textBoxes, glyphMeta) {
+function makeStars(item, cardIndex, textBoxes) {
   const seed = hash(`${item.id}|${item.title}|${item.accent}`);
   const random = mulberry32(seed);
   const brightCount = 2 + (seed % 2);
@@ -776,37 +853,36 @@ function makeStars(item, cardIndex, textBoxes, glyphMeta) {
   while (brightIndices.size < brightCount) {
     brightIndices.add(Math.floor(random() * STARS.count));
   }
-  const cx = GLYPH_CENTER.x;
-  const cy = GLYPH_CENTER.y;
   const stars = [];
   let attempts = 0;
-  const insidePanel = PANEL;
-  const curveBounds = glyphMeta.curveBounds;
-
+  const area = { x: PLATE.x + 5, y: PLATE.y + 5, w: PLATE.w - 10, h: PLATE.h - 10 };
+  const avoidTile = {
+    x: TILE.x - STARS.tileMargin,
+    y: TILE.y - STARS.tileMargin,
+    w: TILE.w + STARS.tileMargin * 2,
+    h: TILE.h + STARS.tileMargin * 2,
+  };
+  const avoidChip = {
+    x: CHIP.x - STARS.chipMargin,
+    y: CHIP.y - STARS.chipMargin,
+    w: CHIP.w + STARS.chipMargin * 2,
+    h: CHIP.h + STARS.chipMargin * 2,
+  };
   while (stars.length < STARS.count) {
     attempts += 1;
-    if (attempts > 20000) {
+    if (attempts > 60000) {
       throw new Error(`${item.id} "${item.title}": could not place ${STARS.count} stars`);
     }
-    const edge = 2.5;
-    const x = insidePanel.x + edge + random() * (insidePanel.w - edge * 2);
-    const y = insidePanel.y + edge + random() * (insidePanel.h - edge * 2);
+    const x = area.x + random() * area.w;
+    const y = area.y + random() * area.h;
     const r = STARS.minR + random() * (STARS.maxR - STARS.minR);
-    const density = 0.005 + 0.995 * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * 48 * 48));
+    const density = 0.12 + 0.88 * Math.exp(-((x - 160) ** 2 + (y - 46) ** 2) / (2 * 78 * 78));
     if (random() > density) continue;
-
-    if (x - r < insidePanel.x + 2 || x + r > insidePanel.x + insidePanel.w - 2) continue;
-    if (y - r < insidePanel.y + 2 || y + r > insidePanel.y + insidePanel.h - 2) continue;
-    const coreRadius = item.glyph === "boundary" ? 41 : 36;
-    if (Math.hypot(x - cx, y - cy) < coreRadius + r) continue;
-    if (
-      curveBounds &&
-      y + r > curveBounds.y - 3 &&
-      y - r < curveBounds.y + curveBounds.h + 3
-    ) {
-      continue;
-    }
-    if (textBoxes.some((box) => distancePointRect(x, y, box) < STARS.clearance + r + 0.15)) continue;
+    if (x - r < area.x + 1 || x + r > area.x + area.w - 1) continue;
+    if (y - r < area.y + 1 || y + r > area.y + area.h - 1) continue;
+    if (rectIntersects({ x: x - r, y: y - r, w: r * 2, h: r * 2 }, avoidTile)) continue;
+    if (rectIntersects({ x: x - r, y: y - r, w: r * 2, h: r * 2 }, avoidChip)) continue;
+    if (textBoxes.some((box) => distancePointRect(x, y, box) < STARS.clearance + r + 0.2)) continue;
     if (stars.some((star) => Math.hypot(star.x - x, star.y - y) < 3.2)) continue;
 
     stars.push({
@@ -817,24 +893,37 @@ function makeStars(item, cardIndex, textBoxes, glyphMeta) {
       group: (stars.length % 3) + 1,
     });
   }
-  return { stars, periods: STAR_PERIODS[cardIndex], delays: STAR_DELAYS[cardIndex], seed };
+  return { stars, periods: STAR_PERIODS, delays: STAR_DELAYS[cardIndex], seed };
 }
 
-// ── Card layout, CSS and markup ─────────────────────────────────────────────
+// ── Layout, CSS and markup ──────────────────────────────────────────────────
 
 function resolveFx(options = {}) {
   return {
     glyph: options.fxGlyph ?? FX_GLYPH,
     stars: options.fxStars ?? FX_STARS,
     transit: options.fxTransit ?? FX_TRANSIT,
-    header: options.fxHeader ?? FX_HEADER,
-    reticle: options.fxReticle ?? FX_RETICLE,
-    trace: options.fxTrace ?? FX_TRACE,
-    nexus: options.fxNexus ?? FX_NEXUS,
+    glass: options.fxGlass ?? FX_GLASS,
+    grid: options.fxGrid ?? FX_GRID,
+    sweep: options.fxSweep ?? FX_SWEEP,
+    scan: options.fxScan ?? FX_SCAN,
   };
 }
 
+function resolveCaption(item, glyphMeta) {
+  if (item.caption === "auto") {
+    if (!glyphMeta.autoCaption) {
+      throw new Error(
+        `item ${item.id}: glyph "${item.glyph}" has no auto caption; give an explicit caption and captionSource`,
+      );
+    }
+    return glyphMeta.autoCaption;
+  }
+  return item.caption;
+}
+
 function renderStyle(card, fx) {
+  const { item } = card;
   const rules = [];
   const keyframes = [];
   const animated = [];
@@ -853,17 +942,17 @@ function renderStyle(card, fx) {
     `@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,${card.fonts.mono}") format("woff2"); }`,
   );
   rules.push(
-    `.ce-index { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: ${TEXT.index.size}px; font-weight: ${TEXT.index.weight}; letter-spacing: ${TEXT.index.tracking}px; fill: ${COLORS.indexTotal}; }`,
+    `.ce-index { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: ${TEXT.chip.size}px; font-weight: ${TEXT.chip.weight}; letter-spacing: ${TEXT.chip.tracking}px; fill: ${COLORS.caption}; }`,
   );
-  rules.push(`.ce-index-num { fill: ${card.item.accent}; }`);
+  rules.push(`.ce-index-num { fill: ${item.accent}; }`);
+  rules.push(
+    `.ce-caption { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: ${TEXT.caption.size}px; font-weight: ${TEXT.caption.weight}; fill: ${COLORS.caption}; }`,
+  );
   rules.push(
     `.ce-title { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: ${TEXT.title.size}px; font-weight: ${TEXT.title.weight}; fill: ${COLORS.title}; }`,
   );
   rules.push(
     `.ce-desc { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: ${TEXT.desc.size}px; font-weight: ${TEXT.desc.weight}; fill: ${COLORS.desc}; }`,
-  );
-  rules.push(
-    `.ce-micro { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: ${TEXT.micro.size}px; font-weight: ${TEXT.micro.weight}; letter-spacing: ${TEXT.micro.tracking}px; fill: ${COLORS.indexTotal}; }`,
   );
   rules.push(`.ce-run { stroke-dasharray: .002 .998; stroke-linecap: round; }`);
 
@@ -878,23 +967,15 @@ function renderStyle(card, fx) {
   }
 
   let needsRun = false;
-  if (fx.reticle) {
-    addKeyframe("ce-reticle-breathe", "0%, 100% { opacity: 1; } 50% { opacity: .6; }");
-    addAnimation(
-      ".ce-reticle-ticks",
-      `ce-reticle-breathe 6s ease-in-out ${RETICLE_DELAYS[card.index]} infinite`,
-    );
-  }
-
-  if (card.item.glyph === "network" && fx.glyph) {
+  if (item.glyph === "network" && fx.glyph) {
     needsRun = true;
     addAnimation(".ce-signal-a", "ce-run 7s linear infinite");
-  } else if (card.item.glyph === "orbits" && fx.glyph) {
+  } else if (item.glyph === "orbits" && fx.glyph) {
     needsRun = true;
     addAnimation(".ce-orbit-a", "ce-run 9s linear -1s infinite");
     addAnimation(".ce-orbit-b", "ce-run 12s linear -4s infinite");
     addAnimation(".ce-orbit-c", "ce-run 16s linear -7s infinite");
-  } else if (card.item.glyph === "spiral" && fx.glyph) {
+  } else if (item.glyph === "spiral" && fx.glyph) {
     rules.push(
       `.ce-spin { transform-box: view-box; transform-origin: ${f(GLYPH_CENTER.x)}px ${f(GLYPH_CENTER.y)}px; animation: ce-spin 120s linear infinite; }`,
     );
@@ -902,10 +983,11 @@ function renderStyle(card, fx) {
     addAnimation(".ce-insight", "ce-twinkle 4.2s ease-in-out infinite");
     addKeyframe("ce-spin", "to { transform: rotate(360deg); }");
     addKeyframe("ce-twinkle", "0%, 100% { opacity: 1; } 50% { opacity: .35; }");
-  } else if (card.item.glyph === "boundary" && fx.glyph) {
+  } else if (item.glyph === "boundary" && fx.glyph) {
     needsRun = true;
     addAnimation(".ce-ring-live", "ce-run 15s linear -2s infinite");
-  } else if (card.item.glyph === "transit" && fx.transit) {
+  }
+  if (item.glyph === "transit" && fx.transit) {
     needsRun = true;
     addAnimation(".ce-transit-live", "ce-run 8s linear infinite");
     const transit = card.glyphMeta.transit;
@@ -915,15 +997,19 @@ function renderStyle(card, fx) {
       `0%, ${transit.startPct} { opacity: 1; } ${transit.peakPct} { opacity: .55; } ${transit.endPct}, 100% { opacity: 1; }`,
     );
   }
-
-  if (fx.trace && card.item.trace !== "transit") {
-    needsRun = true;
-    addAnimation(
-      ".ce-trace-marker",
-      `ce-run ${card.traceMeta.period} linear ${card.traceMeta.delay} infinite`,
+  if (item.glyph === "transit" && fx.sweep) {
+    rules.push(`.ce-sweep-rot { transform-box: fill-box; transform-origin: center; }`);
+    addAnimation(".ce-sweep-rot", "ce-sweep 8s linear infinite");
+    addKeyframe("ce-sweep", "to { transform: rotate(360deg); }");
+  }
+  if (fx.scan) {
+    rules.push(`.ce-scan { transform: translateX(${TILE.w}px); }`);
+    addAnimation(".ce-scan", `ce-scan ${card.scan.period} linear ${card.scan.delay} infinite`);
+    addKeyframe(
+      "ce-scan",
+      `0% { transform: translateX(0); } 38%, 100% { transform: translateX(${TILE.w}px); }`,
     );
   }
-
   if (needsRun) addKeyframe("ce-run", "to { stroke-dashoffset: -1; }");
 
   for (const frame of keyframes) {
@@ -947,57 +1033,63 @@ function renderStars(card, fx) {
     .join("\n");
 }
 
-function renderDefs() {
-  return `<defs>
-<radialGradient id="ce-lift" gradientUnits="userSpaceOnUse" cx="${f(GLYPH_CENTER.x)}" cy="${f(GLYPH_CENTER.y)}" r="210">
-<stop offset="0" stop-color="#13203A" stop-opacity="0.55"/>
-<stop offset="0.55" stop-color="#101A2E" stop-opacity="0.25"/>
-<stop offset="1" stop-color="${COLORS.panel}" stop-opacity="0"/>
-</radialGradient>
-<linearGradient id="ce-glass-top" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.06"/>
-<stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
-<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-</linearGradient>
-</defs>`;
+function renderDefs(card, fx) {
+  const accent = card.item.accent;
+  const parts = [];
+  parts.push(
+    `<linearGradient id="ce-panel-grad" x1="0" y1="0" x2="0" y2="1">\n<stop offset="0" stop-color="${COLORS.panelTop}"/>\n<stop offset="1" stop-color="${COLORS.panelBottom}"/>\n</linearGradient>`,
+  );
+  if (fx.glass) {
+    parts.push(
+      `<linearGradient id="ce-glass-top" x1="0" y1="0" x2="0" y2="1">\n<stop offset="0" stop-color="#FFFFFF" stop-opacity="${GLASS.highlight}"/>\n<stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>\n<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>\n</linearGradient>`,
+    );
+  }
+  parts.push(
+    `<radialGradient id="ce-bloom" gradientUnits="userSpaceOnUse" cx="314" cy="48" r="88">\n<stop offset="0" stop-color="${accent}" stop-opacity="${TILE_STYLE.bloom}"/>\n<stop offset="1" stop-color="${accent}" stop-opacity="0"/>\n</radialGradient>`,
+  );
+  parts.push(
+    `<clipPath id="ce-bloom-clip"><rect x="${BLOOM_BOUNDS.x}" y="${BLOOM_BOUNDS.y}" width="${BLOOM_BOUNDS.w}" height="${BLOOM_BOUNDS.h}" rx="20"/></clipPath>`,
+  );
+  parts.push(`<clipPath id="ce-tile-clip"><path d="${TILE_CONTENT_PATH}"/></clipPath>`);
+  parts.push(
+    `<clipPath id="ce-tile-full"><rect x="${TILE.x}" y="${TILE.y}" width="${TILE.w}" height="${TILE.h}" rx="${TILE.r}"/></clipPath>`,
+  );
+  if (fx.grid) {
+    parts.push(
+      `<linearGradient id="ce-grid-fade" gradientUnits="userSpaceOnUse" x1="234" y1="0" x2="394" y2="0">\n<stop offset="0" stop-color="${COLORS.grid}" stop-opacity="0.015"/>\n<stop offset="0.5" stop-color="${COLORS.grid}" stop-opacity="0.14"/>\n<stop offset="1" stop-color="${COLORS.grid}" stop-opacity="0.04"/>\n</linearGradient>`,
+    );
+  }
+  if (fx.scan) {
+    parts.push(
+      `<linearGradient id="ce-scan-grad" x1="0" y1="0" x2="1" y2="0">\n<stop offset="0" stop-color="#B7C5DE" stop-opacity="0"/>\n<stop offset="0.5" stop-color="#B7C5DE" stop-opacity="0.10"/>\n<stop offset="1" stop-color="#B7C5DE" stop-opacity="0"/>\n</linearGradient>`,
+    );
+  }
+  if (card.item.glyph === "transit") {
+    const g = sweepGeometry();
+    parts.push(
+      `<linearGradient id="ce-sweep-grad" gradientUnits="userSpaceOnUse" x1="${f(g.armX)}" y1="${f(g.armY)}" x2="${f(g.tx)}" y2="${f(g.ty)}">\n<stop offset="0" stop-color="${accent}" stop-opacity="0.34"/>\n<stop offset="1" stop-color="${accent}" stop-opacity="0"/>\n</linearGradient>`,
+    );
+  }
+  return `<defs>\n${parts.join("\n")}\n</defs>`;
 }
 
 function renderCardSvg(card, fx) {
   const { item } = card;
-  const indexNumber = item.id.slice(0, 2);
   const lines = [];
   lines.push(`<?xml version="1.0" encoding="UTF-8"?>`);
   lines.push(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${VIEW.w}" height="${VIEW.h}" viewBox="0 0 ${VIEW.w} ${VIEW.h}" role="img" aria-labelledby="ce-title ce-desc">`,
   );
-  lines.push(`<title id="ce-title">${esc(item.id)}. ${esc(item.title)}</title>`);
+  lines.push(`<title id="ce-title">${esc(item.id.slice(0, 2))}. ${esc(item.title)}</title>`);
   lines.push(`<desc id="ce-desc">${esc(item.desc)}</desc>`);
-  lines.push(renderDefs());
+  lines.push(renderDefs(card, fx));
   lines.push(renderStyle(card, fx));
+  lines.push(drawGlassPlate(fx));
   lines.push(
-    `<rect class="ce-panel" x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.w}" height="${PANEL.h}" rx="${PANEL.r}" fill="${COLORS.panel}"/>`,
+    `<g class="ce-bloom" clip-path="url(#ce-bloom-clip)"><rect x="${BLOOM_BOUNDS.x}" y="${BLOOM_BOUNDS.y}" width="${BLOOM_BOUNDS.w}" height="${BLOOM_BOUNDS.h}" rx="20" fill="url(#ce-bloom)"/></g>`,
   );
-  lines.push(
-    `<rect class="ce-panel-lift" x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.w}" height="${PANEL.h}" rx="${PANEL.r}" fill="url(#ce-lift)"/>`,
-  );
-  lines.push(drawGlassEdge());
-  lines.push(
-    `<rect class="ce-panel-border" x="${PANEL.x}" y="${PANEL.y}" width="${PANEL.w}" height="${PANEL.h}" rx="${PANEL.r}" fill="none" stroke="${COLORS.border}" stroke-width="1"/>`,
-  );
-  lines.push(drawBusTag(item.group));
-  lines.push(card.reticleMeta.html);
-  lines.push(renderStars(card, fx));
-  lines.push(card.glyph.html);
-  if (card.traceMeta && card.traceMeta.html) lines.push(card.traceMeta.html);
-  lines.push(
-    `<path class="ce-bracket" d="M${BRACKET.x1} ${BRACKET.y1} V${BRACKET.y2} H${BRACKET.x3}" fill="none" stroke="${item.accent}" stroke-width="1.2"/>`,
-  );
-  lines.push(
-    `<text class="ce-index" x="${TEXT.index.x}" y="${TEXT.index.baseline}"><tspan class="ce-index-num">CH ${indexNumber} / 05</tspan></text>`,
-  );
-  lines.push(
-    `<text class="ce-micro" x="${f(card.microX)}" y="${TEXT.micro.baseline}">${esc(item.microLabel)}</text>`,
-  );
+  lines.push(`<g class="ce-stars" aria-hidden="true">\n${renderStars(card, fx)}\n</g>`);
+  lines.push(drawChip(card));
   lines.push(
     `<text class="ce-title" x="${TEXT.title.x}" y="${TEXT.title.baseline}">${esc(item.title)}</text>`,
   );
@@ -1006,71 +1098,9 @@ function renderCardSvg(card, fx) {
       `<text class="ce-desc" x="${TEXT.desc.x}" y="${TEXT.desc.baselines[lineIndex]}">${esc(line)}</text>`,
     );
   });
+  lines.push(drawTile(card, fx));
   lines.push(`</svg>`);
   return lines.join("\n");
-}
-
-function renderHeaderStyle(fonts, fx) {
-  const rules = [
-    `@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,${fonts.mono}") format("woff2"); }`,
-    `.ce-header-label { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 22px; font-weight: 500; letter-spacing: 2.4px; fill: ${COLORS.indexTotal}; }`,
-  ];
-  if (fx.header) {
-    rules.push(
-      `.ce-header-scan { animation: ce-header-scan 10s linear infinite; }`,
-      `@keyframes ce-header-scan { 0% { transform: translateX(0); } 40%, 100% { transform: translateX(744px); } }`,
-      `@media (prefers-reduced-motion: reduce) { .ce-header-scan { animation: none; } }`,
-    );
-  }
-  return `<style>\n${rules.join("\n")}\n</style>`;
-}
-
-function renderNexusStyle(fonts, fx) {
-  const rules = [
-    `@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("data:font/woff2;base64,${fonts.mono}") format("woff2"); }`,
-    `.ce-nexus-caption { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 22px; font-weight: 500; letter-spacing: 1.2px; fill: ${COLORS.title}; }`,
-    `.ce-nexus-node { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 22px; font-weight: 500; }`,
-    `.ce-run { stroke-dasharray: .002 .998; stroke-linecap: round; }`,
-  ];
-  if (fx.nexus) {
-    rules.push(
-      `.ce-nexus-pulse { animation: ce-run 14s linear -2.8s infinite; }`,
-      `@keyframes ce-run { to { stroke-dashoffset: -1; } }`,
-      `@media (prefers-reduced-motion: reduce) { .ce-nexus-pulse { animation: none; } }`,
-    );
-  }
-  return `<style>\n${rules.join("\n")}\n</style>`;
-}
-
-async function buildHeader(fx) {
-  const fonts = await embeddedMonoFont("MISSION CONTROL5 CHANNELS");
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${HEADER_VIEW.w}" height="${HEADER_VIEW.h}" viewBox="0 0 ${HEADER_VIEW.w} ${HEADER_VIEW.h}" role="img" aria-labelledby="ce-header-title">
-<title id="ce-header-title">Mission control. 5 channels.</title>
-<defs>
-<linearGradient id="ce-header-scan-grad" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#B7C5DE" stop-opacity="0"/>
-<stop offset="0.5" stop-color="#B7C5DE" stop-opacity="0.55"/>
-<stop offset="1" stop-color="#B7C5DE" stop-opacity="0"/>
-</linearGradient>
-</defs>
-${renderHeaderStyle(fonts, fx)}
-${drawHeader()}
-</svg>`;
-  return { item: { id: "header" }, svg, fonts, fx };
-}
-
-async function buildNexus(items, fx) {
-  const caption = "FIVE FIELDS · ONE SKY";
-  const numbers = items.map((_, index) => String(index + 1).padStart(2, "0")).join("");
-  const fonts = await embeddedMonoFont(`${caption}${numbers}`);
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${NEXUS_VIEW.w}" height="${NEXUS_VIEW.h}" viewBox="0 0 ${NEXUS_VIEW.w} ${NEXUS_VIEW.h}" role="img" aria-labelledby="ce-nexus-title">
-<title id="ce-nexus-title">Five fields, one sky.</title>
-${renderNexusStyle(fonts, fx)}
-${drawNexus(items)}
-</svg>`;
-  return { item: { id: "nexus" }, svg, fonts, fx, items };
 }
 
 async function buildRaw(data, options = {}) {
@@ -1080,60 +1110,8 @@ async function buildRaw(data, options = {}) {
 
   for (let index = 0; index < data.items.length; index += 1) {
     const item = { ...data.items[index], accent: data.items[index].accent.toUpperCase() };
-    const spaceTitle = await metricsFont("space", TEXT.title.weight);
-    const spaceDesc = await metricsFont("space", TEXT.desc.weight);
-    const monoIndex = await metricsFont("mono", TEXT.index.weight);
-    const fonts = await embeddedFonts(item);
-
-    const descLines = balancedWrap(
-      item.desc,
-      spaceDesc,
-      TEXT.desc.size,
-      TEXT.desc.maxWidth,
-      TEXT.desc.maxLines,
-      `item ${item.id} "${item.title}"`,
-    );
-    if (descLines.length > TEXT.desc.maxLines) {
-      throw new Error(`item ${item.id} "${item.title}": too many description lines`);
-    }
-
-    const indexText = `CH ${item.id.slice(0, 2)} / 05`;
-    const indexBox = textBox(monoIndex, indexText, TEXT.index.x, TEXT.index.baseline, TEXT.index.size, TEXT.index.tracking);
-    const titleBox = textBox(spaceTitle, item.title, TEXT.title.x, TEXT.title.baseline, TEXT.title.size);
-    const descBoxes = descLines.map((line, lineIndex) =>
-      textBox(spaceDesc, line, TEXT.desc.x, TEXT.desc.baselines[lineIndex], TEXT.desc.size),
-    );
-    const microAdvance =
-      monoIndex.getAdvanceWidth(item.microLabel, TEXT.micro.size, { kerning: true }) +
-      TEXT.micro.tracking * [...item.microLabel].length;
-    const microX = TEXT.micro.right - microAdvance;
-    const microBox = textBox(
-      monoIndex,
-      item.microLabel,
-      microX,
-      TEXT.micro.baseline,
-      TEXT.micro.size,
-      TEXT.micro.tracking,
-    );
-
-    const card = {
-      index,
-      item,
-      fonts,
-      descLines,
-      microX,
-      indexBox,
-      microBox,
-      titleBox,
-      descBoxes,
-      textBoxes: [indexBox, titleBox, ...descBoxes, microBox],
-      fx,
-      starPeriods: STAR_PERIODS[index],
-      starDelays: STAR_DELAYS[index],
-    };
-
+    const glyphSeed = hash(`${item.id}|${item.glyph}`);
     const glyphFx = { glyph: fx.glyph, transit: fx.transit, accent: item.accent };
-    const seed = hash(`${item.id}|${item.glyph}`);
     let glyph;
     switch (item.glyph) {
       case "network":
@@ -1143,7 +1121,7 @@ async function buildRaw(data, options = {}) {
         glyph = drawGlyphOrbits(glyphFx);
         break;
       case "spiral":
-        glyph = drawGlyphSpiral(glyphFx, seed);
+        glyph = drawGlyphSpiral(glyphFx, glyphSeed);
         break;
       case "boundary":
         glyph = drawGlyphBoundaries(glyphFx);
@@ -1154,34 +1132,105 @@ async function buildRaw(data, options = {}) {
       default:
         throw new Error(`unknown glyph ${item.glyph}`);
     }
-    card.glyphMeta = glyph.meta;
-    card.glyph = { html: glyph.body, meta: glyph.meta };
-    card.reticleMeta = drawReticle();
-    if (item.trace === "transit") {
-      const c = card.glyphMeta.curveBounds;
-      if (!c) throw new Error(`item ${item.id}: transit trace needs a light curve`);
-      card.traceMeta = {
-        html: "",
-        bounds: { x: c.x - 1.3, y: c.y - 1.3, w: c.w + 2.6, h: c.h + 2.6 },
-        period: "8s",
-        delay: "0s",
-      };
-    } else {
-      card.traceMeta = drawTrace(item.trace);
-      if (!card.traceMeta) throw new Error(`item ${item.id}: unknown trace ${item.trace}`);
-    }
+    const glyphFrame = `<g class="ce-glyph-frame" transform="translate(${f(GLYPH_CENTER.x)} ${f(GLYPH_CENTER.y)}) scale(${f(GLYPH_SCALE)}) translate(${f(-GLYPH_CENTER.x)} ${f(-GLYPH_CENTER.y)})">\n${glyph.body}\n</g>`;
+    const glyphHtml =
+      item.glyph === "transit"
+        ? glyph.body
+        : item.glyph === "spiral"
+          ? `<g class="ce-glyph-clip" clip-path="url(#ce-tile-clip)">\n${glyphFrame}\n</g>`
+          : glyphFrame;
 
-    const field = makeStars(item, index, card.textBoxes, card.glyphMeta);
+    const caption = resolveCaption(item, glyph.meta);
+    const indexText = `${pad2(index + 1)} / 05`;
+    const fonts = await embeddedFonts(item, indexText, caption);
+    const spaceTitle = await metricsFont("space", TEXT.title.weight);
+    const spaceDesc = await metricsFont("space", TEXT.desc.weight);
+    const monoIndex = await metricsFont("mono", TEXT.chip.weight);
+
+    const descLines = balancedWrap(
+      item.desc,
+      spaceDesc,
+      TEXT.desc.size,
+      TEXT.desc.maxWidth,
+      TEXT.desc.maxLines,
+      `item ${item.id} "${item.title}"`,
+    );
+    const chipRaw = textBox(
+      monoIndex,
+      indexText,
+      0,
+      TEXT.chip.baseline,
+      TEXT.chip.size,
+      TEXT.chip.tracking,
+    );
+    const chipBox = {
+      x: TEXT.chip.centerX - chipRaw.w / 2,
+      y: chipRaw.y,
+      w: chipRaw.w,
+      h: chipRaw.h,
+    };
+    const titleBox = textBox(
+      spaceTitle,
+      item.title,
+      TEXT.title.x,
+      TEXT.title.baseline,
+      TEXT.title.size,
+    );
+    const descBoxes = descLines.map((line, lineIndex) =>
+      textBox(spaceDesc, line, TEXT.desc.x, TEXT.desc.baselines[lineIndex], TEXT.desc.size),
+    );
+    const captionAdvance = monoIndex.getAdvanceWidth(caption, TEXT.caption.size, {
+      kerning: true,
+    });
+    const captionScale = Math.min(
+      1,
+      Math.floor((TEXT.caption.maxWidth / captionAdvance) * 100) / 100,
+    );
+    const captionPathBox = monoIndex
+      .getPath(caption, 0, 0, TEXT.caption.size, { kerning: true })
+      .getBoundingBox();
+    const captionBox = {
+      x: TEXT.caption.centerX - (captionAdvance * captionScale) / 2,
+      y: TEXT.caption.baseline + captionPathBox.y1,
+      w: captionAdvance * captionScale,
+      h: captionPathBox.y2 - captionPathBox.y1,
+    };
+
+    const card = {
+      index,
+      item,
+      fonts,
+      caption,
+      captionScale,
+      descLines,
+      chipBox,
+      titleBox,
+      descBoxes,
+      captionBox,
+      textBoxes: [chipBox, titleBox, ...descBoxes, captionBox],
+      fx,
+      glyph: { html: glyphHtml, meta: glyph.meta },
+      glyphMeta: glyph.meta,
+      glyphBounds: glyph.meta.bounds,
+      scan: SCAN_SPECS[index],
+      starPeriods: STAR_PERIODS,
+      starDelays: STAR_DELAYS[index],
+    };
+
+    const field = makeStars(item, index, card.textBoxes);
     card.stars = field.stars;
     card.starMeta = field;
-
     card.svg = renderCardSvg(card, fx);
     cards.push(card);
   }
 
-  const header = await buildHeader(fx);
-  const nexus = await buildNexus(cards.map((card) => card.item), fx);
-  return { cards, header, nexus, fx };
+  return { cards, fx };
+}
+
+async function build(data, options = {}) {
+  const built = await buildRaw(data, options);
+  for (const card of built.cards) guardCard(card);
+  return built;
 }
 
 // ── Guards ──────────────────────────────────────────────────────────────────
@@ -1300,6 +1349,7 @@ function guardAllowlist(card) {
       assert(name.startsWith("ce-"), `${card.item.id}: class ${name} must start with ce-`);
     }
   }
+  assert(!/\b(?:onload|onclick|onmouseover)\s*=/i.test(card.svg), `${card.item.id}: inline event handlers are not allowed`);
   return `${parsed.animations.length} animated selectors, all ce- classes, no SMIL`;
 }
 
@@ -1341,23 +1391,76 @@ function guardNoTextAnimation(card) {
 }
 
 function guardClearance(card) {
-  const boxes = card.textBoxes.map((box, index) => ({
-    label: ["index", "title", ...card.descLines.map((_, line) => `description line ${line + 1}`), "micro-label"][index],
+  const labelOf = (box) => box.label;
+  const outerBoxes = card.textBoxes.slice(0, -1).map((box, index) => ({
     ...box,
+    label: ["chip", "title", ...card.descLines.map((_, line) => `description line ${line + 1}`)][index],
   }));
+  const captionBox = { ...card.captionBox, label: "caption" };
+  const boxes = [...outerBoxes, captionBox];
+
   for (const box of boxes) {
     assert(
-      box.x >= PANEL.x && box.y >= PANEL.y && box.x + box.w <= PANEL.x + PANEL.w && box.y + box.h <= PANEL.y + PANEL.h,
-      `${card.item.id}: ${box.label} leaves the panel`,
+      box.x >= PLATE.x &&
+        box.y >= PLATE.y &&
+        box.x + box.w <= PLATE.x + PLATE.w &&
+        box.y + box.h <= PLATE.y + PLATE.h,
+      `${card.item.id}: ${box.label} leaves the plate`,
     );
-    const gap = distanceRectRect(box, GLYPH_ZONE);
-    assert(gap >= STARS.clearance - 0.001, `${card.item.id}: ${box.label} is only ${gap.toFixed(2)}px from the glyph zone`);
   }
   for (let i = 0; i < boxes.length; i += 1) {
     for (let j = i + 1; j < boxes.length; j += 1) {
-      assert(!rectIntersects(boxes[i], boxes[j]), `${card.item.id}: ${boxes[i].label} overlaps ${boxes[j].label}`);
+      assert(
+        !rectIntersects(boxes[i], boxes[j]),
+        `${card.item.id}: ${boxes[i].label} overlaps ${boxes[j].label}`,
+      );
     }
   }
+
+  const chip = outerBoxes.find((box) => box.label === "chip");
+  assert(
+    chip.x >= CHIP.x && chip.x + chip.w <= CHIP.x + CHIP.w && chip.y >= CHIP.y && chip.y + chip.h <= CHIP.y + CHIP.h,
+    `${card.item.id}: chip text leaves the glass pill`,
+  );
+  assert(
+    captionBox.x >= TILE.x &&
+      captionBox.x + captionBox.w <= TILE.x + TILE.w &&
+      captionBox.y >= CAPTION_STRIP.y &&
+      captionBox.y + captionBox.h <= TILE.y + TILE.h,
+    `${card.item.id}: caption leaves the caption strip`,
+  );
+
+  const tileRect = { x: TILE.x, y: TILE.y, w: TILE.w, h: TILE.h };
+  for (const box of outerBoxes) {
+    const tileGap = distanceRectRect(box, tileRect);
+    assert(tileGap >= STARS.clearance - 0.001, `${card.item.id}: tile is ${tileGap.toFixed(2)}px from ${box.label}`);
+    const bloomGap = distanceRectRect(box, BLOOM_BOUNDS);
+    assert(bloomGap >= STARS.clearance - 0.001, `${card.item.id}: bloom is ${bloomGap.toFixed(2)}px from ${box.label}`);
+  }
+  const chipPill = { x: CHIP.x, y: CHIP.y, w: CHIP.w, h: CHIP.h };
+  for (const box of outerBoxes.filter((entry) => entry.label !== "chip")) {
+    const pillGap = distanceRectRect(box, chipPill);
+    assert(pillGap >= STARS.clearance - 0.001, `${card.item.id}: chip pill is ${pillGap.toFixed(2)}px from ${box.label}`);
+  }
+
+  const glyphGap = distanceRectRect(card.glyphBounds, captionBox);
+  assert(glyphGap >= STARS.clearance - 0.001, `${card.item.id}: glyph is ${glyphGap.toFixed(2)}px from caption`);
+  if (card.item.glyph === "spiral") {
+    assert(
+      card.svg.includes('<g class="ce-glyph-clip" clip-path="url(#ce-tile-clip)">'),
+      `${card.item.id}: rotating spiral must be clipped to the tile content area`,
+    );
+  }
+  const contentGap = distanceRectRect(TILE_CONTENT, captionBox);
+  assert(contentGap >= STARS.clearance - 0.001, `${card.item.id}: tile content is ${contentGap.toFixed(2)}px from caption`);
+  assert(
+    card.glyphBounds.x >= TILE.x &&
+      card.glyphBounds.x + card.glyphBounds.w <= TILE.x + TILE.w &&
+      card.glyphBounds.y >= TILE.y &&
+      card.glyphBounds.y + card.glyphBounds.h <= TILE_CONTENT.bottom,
+    `${card.item.id}: glyph leaves the tile content area`,
+  );
+
   for (const star of card.stars) {
     for (const box of boxes) {
       const gap = distancePointRect(star.x, star.y, box) - star.r;
@@ -1367,32 +1470,15 @@ function guardClearance(card) {
       );
     }
     assert(
-      star.x - star.r >= PANEL.x && star.x + star.r <= PANEL.x + PANEL.w && star.y - star.r >= PANEL.y && star.y + star.r <= PANEL.y + PANEL.h,
-      `${card.item.id}: a star leaves the panel`,
+      star.x - star.r >= PLATE.x && star.x + star.r <= PLATE.x + PLATE.w &&
+        star.y - star.r >= PLATE.y && star.y + star.r <= PLATE.y + PLATE.h,
+      `${card.item.id}: a star leaves the plate`,
     );
   }
-  for (const box of boxes) {
-    const reticleGap = distanceRectRect(box, card.reticleMeta.bounds);
-    assert(
-      reticleGap >= STARS.clearance - 0.001,
-      `${card.item.id}: reticle is ${reticleGap.toFixed(2)}px from ${box.label}`,
-    );
-    const traceGap = distanceRectRect(box, card.traceMeta.bounds);
-    assert(
-      traceGap >= STARS.clearance - 0.001,
-      `${card.item.id}: trace is ${traceGap.toFixed(2)}px from ${box.label}`,
-    );
-  }
-  const traceBounds = card.traceMeta.bounds;
-  assert(
-    traceBounds.x >= PANEL.x && traceBounds.x + traceBounds.w <= PANEL.x + PANEL.w &&
-      traceBounds.y >= PANEL.y && traceBounds.y + traceBounds.h <= PANEL.y + PANEL.h,
-    `${card.item.id}: telemetry trace leaves the panel`,
-  );
-  return `${boxes.length} text boxes clear of glyph, reticle, trace and ${card.stars.length} stars by ≥${STARS.clearance}px`;
+  return `${boxes.length} text boxes clear of tile, bloom, glyph and ${card.stars.length} stars by ≥${STARS.clearance}px`;
 }
 
-function guardFirstFrame(card, minText = 3) {
+function guardFirstFrame(card, minText = 4) {
   const svg = card.svg;
   for (const match of svg.matchAll(/\s(?:opacity|fill-opacity|stroke-opacity)="([^"]+)"/g)) {
     const value = Number.parseFloat(match[1]);
@@ -1402,6 +1488,13 @@ function guardFirstFrame(card, minText = 3) {
   assert(!/\sdisplay="none"/i.test(svg), `${card.item.id}: found display="none"`);
   assert(!/style="[^"]*(?:opacity|visibility|display)\s*:\s*(?:0|hidden|none)/i.test(svg), `${card.item.id}: inline hidden style`);
   const parsed = activeAnimations(extractStyle(svg));
+  for (const rule of parsed.rules) {
+    if (rule.type !== "rule") continue;
+    assert(
+      !/(?:^|;)\s*opacity\s*:\s*0(?:\s*;|\s*$)/i.test(rule.body),
+      `${card.item.id}: CSS rule ${rule.selector} hides content at frame zero`,
+    );
+  }
   for (const keyframe of parsed.keyframes) {
     const steps = [...keyframe.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
     for (const [, stepName, declarations] of steps) {
@@ -1443,6 +1536,7 @@ function guardAccent(card) {
       }
     }
   }
+  const allowedGradientIds = new Set(["ce-bloom", "ce-sweep-grad", "ce-grid-fade"]);
   const tagRe = /<(\/?)([A-Za-z][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g;
   const stack = [];
   let match;
@@ -1456,23 +1550,22 @@ function guardAccent(card) {
     const attrs = attrText || "";
     const classMatch = /\sclass="([^"]*)"/.exec(attrs);
     const classes = classMatch ? classMatch[1].split(/\s+/).filter(Boolean) : [];
+    const idMatch = /\sid="([^"]*)"/.exec(attrs);
+    const id = idMatch ? idMatch[1] : "";
+    const current = { name, classes, id };
     const paintsAccent = [...attrs.matchAll(/\s(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{6})"/g)].some(
       (entry) => entry[1].toLowerCase() === accent,
     );
     if (paintsAccent && name !== "style") {
-      const insideGlyph = stack.some((entry) => entry.classes.includes("ce-glyph")) || classes.includes("ce-glyph");
-      const insideTrace = stack.some((entry) => entry.classes.includes("ce-trace")) || classes.includes("ce-trace");
-      const allowed =
-        insideGlyph ||
-        insideTrace ||
-        classes.includes("ce-bus-tag") ||
-        classes.includes("ce-bracket") ||
-        classes.includes("ce-index-num");
-      assert(allowed, `${card.item.id}: accent used outside index/glyph/bracket/trace/bus tag on <${rawName}>`);
+      const insideTile = [...stack, current].some((entry) => entry.classes.includes("ce-tile"));
+      const gradient = [...stack, current].reverse().find((entry) => /gradient$/i.test(entry.name));
+      const insideAllowedGradient = Boolean(gradient && allowedGradientIds.has(gradient.id));
+      const allowed = insideTile || insideAllowedGradient;
+      assert(allowed, `${card.item.id}: accent used outside chip/tile/bloom on <${rawName}>`);
     }
-    if (!selfClose) stack.push({ name, classes });
+    if (!selfClose) stack.push(current);
   }
-  return "accent appears only in the index, corner bracket, glyph, trace and bus tag";
+  return "accent appears only in the index chip, tile glyph/tint/bloom and brackets";
 }
 
 function xmlProblems(svg) {
@@ -1524,10 +1617,12 @@ function guardCopy(card) {
   const descs = texts.filter((entry) => /class="ce-desc"/.test(entry.attrs)).map((entry) => entry.value);
   assert(descs.join(" ") === card.item.desc, `${card.item.id}: description lines do not rebuild the verbatim copy`);
   const index = texts.find((entry) => /class="ce-index"/.test(entry.attrs));
-  assert(index && index.value === `CH ${card.item.id.slice(0, 2)} / 05`, `${card.item.id}: channel code mismatch`);
-  const micro = texts.find((entry) => /class="ce-micro"/.test(entry.attrs));
-  assert(micro && micro.value === card.item.microLabel, `${card.item.id}: micro-label mismatch`);
-  return "title, description, channel code and micro-label match verbatim";
+  assert(index && index.value === `${card.item.id.slice(0, 2)} / 05`, `${card.item.id}: index chip mismatch`);
+  assert(!/CH\s+\d/.test(index ? index.value : ""), `${card.item.id}: old channel code wording is forbidden`);
+  const caption = texts.find((entry) => /class="ce-caption"/.test(entry.attrs));
+  assert(caption && caption.value === card.caption, `${card.item.id}: caption mismatch`);
+  assert(card.item.id.slice(0, 2) === pad2(card.index + 1), `${card.item.id}: index number mismatch`);
+  return `title, description, index chip (${index.value}) and caption match`;
 }
 
 function svgVisibleText(svg) {
@@ -1545,98 +1640,60 @@ function svgVisibleText(svg) {
 function guardNoClaims(asset) {
   const hit = svgVisibleText(asset.svg).find((text) => BANNED_CLAIMS.test(text));
   assert(!hit, `${asset.item.id}: banned claim wording in "${hit}"`);
-  return "no active, expedition, status or mission complete wording";
+  assert(!/\bCH\s+0\d\s*\/\s*05\b/.test(asset.svg), `${asset.item.id}: old CH channel code remains`);
+  return "no active, status, expedition, mission or channel wording";
 }
 
-function minEffectiveTextSize(svg, viewport = 390) {
-  const sizes = [];
-  const css = extractStyle(svg);
-  for (const match of css.matchAll(/font-size\s*:\s*([\d.]+)px/g)) {
-    sizes.push(Number.parseFloat(match[1]));
+function guardCaptionHonesty(card) {
+  const { item, glyphMeta } = card;
+  if (item.caption === "auto") {
+    assert(glyphMeta.autoCaption, `${item.id}: auto caption requested without a computed count`);
+    assert(card.caption === glyphMeta.autoCaption, `${item.id}: auto caption does not match the computed count`);
+    if (item.glyph === "network") {
+      assert(
+        card.caption === `NODES ${pad2(glyphMeta.nodes)} · EDGES ${pad2(glyphMeta.edges)}`,
+        `${item.id}: network caption must be counted from nodes and edges`,
+      );
+      assert((card.svg.match(/class="ce-node"/g) || []).length === glyphMeta.nodes, `${item.id}: node count mismatch`);
+      assert((card.svg.match(/class="ce-edge"/g) || []).length === glyphMeta.edges, `${item.id}: edge count mismatch`);
+    } else if (item.glyph === "orbits") {
+      assert(card.caption === `LAYERS ${pad2(glyphMeta.rings)}`, `${item.id}: orbit caption must be counted from rings`);
+      assert((card.svg.match(/class="ce-orbit-ring"/g) || []).length === glyphMeta.rings, `${item.id}: ring count mismatch`);
+    } else if (item.glyph === "boundary") {
+      assert(card.caption === `BOUNDS ${pad2(glyphMeta.nodes)}`, `${item.id}: boundary caption must be counted from nodes`);
+      assert((card.svg.match(/class="ce-boundary-node"/g) || []).length === glyphMeta.nodes, `${item.id}: node count mismatch`);
+    } else {
+      throw new Error(`${item.id}: auto captions are only valid for counted glyphs`);
+    }
+    return `auto caption "${card.caption}" counted from the drawing`;
   }
-  assert(sizes.length > 0, "no CSS font-size declarations found");
-  return Math.min(...sizes) * (viewport / 846);
-}
-
-function guardHeader(asset) {
-  const svg = asset.svg;
-  assert(svg.includes('width="846" height="48" viewBox="0 0 846 48"'), "header must be 846×48");
-  const text = svgVisibleText(svg);
-  assert(text.includes("MISSION CONTROL"), "missing MISSION CONTROL label");
-  assert(text.includes("5 CHANNELS"), "missing 5 CHANNELS label");
-  const css = extractStyle(svg);
-  assert(/\.ce-header-label\s*\{[^}]*font-size:\s*22px/.test(css), "header label must be 22px");
-  assert(/\.ce-header-label\s*\{[^}]*fill:\s*#7A8AA6/i.test(css), "header label must be #7A8AA6");
-  assert(/\.ce-header-label\s*\{[^}]*letter-spacing:\s*[\d.]+px/.test(css), "header label must be letter-spaced");
-  assert(/\.ce-header-label\s*\{[^}]*JetBrains Mono/.test(css), "header label must be mono");
-  const minorD = /class="ce-ruler-minor" d="([^"]+)"/.exec(svg)?.[1] || "";
-  const majorD = /class="ce-ruler-major" d="([^"]+)"/.exec(svg)?.[1] || "";
-  const parseTicks = (d) =>
-    [...d.matchAll(/M(\d+(?:\.\d+)?) 38\.5 V([\d.]+)/g)].map((m) => ({
-      x: Number.parseFloat(m[1]),
-      top: Number.parseFloat(m[2]),
-    }));
-  const minor = parseTicks(minorD);
-  const major = parseTicks(majorD);
-  const allX = [...minor, ...major].map((t) => t.x).sort((a, b) => a - b);
-  assert(allX.length > 2, "header ruler has no ticks");
-  for (let i = 1; i < allX.length; i += 1) {
-    assert(Math.abs(allX[i] - allX[i - 1] - 12) < 1e-6, "ruler ticks must be spaced every 12px");
-  }
-  assert(major.length > 1, "header ruler needs taller ticks");
-  for (let i = 1; i < major.length; i += 1) {
-    assert(Math.abs(major[i].x - major[i - 1].x - 60) < 1e-6, "taller ticks must be spaced every 60px");
-  }
-  assert(major.every((t) => t.top === 30.5) && minor.every((t) => t.top === 34.5), "tick heights");
-  if (asset.fx.header) {
-    assert(/ce-header-scan 10s linear infinite/.test(css), "header scan 10s animation missing");
-    assert(/@keyframes ce-header-scan/.test(css), "header scan keyframes missing");
-  } else {
-    assert(!/animation\s*:/.test(css) && !/@keyframes/.test(css), "FX_HEADER=false still animates");
-  }
-  const effective = minEffectiveTextSize(svg);
-  assert(effective >= 9, `header labels only ${effective.toFixed(2)}px effective at 390px`);
-  assert(minEffectiveTextSize(svg, 358) >= 9, "header labels too small with 16px mobile gutters");
-  return `846×48 ruler, ${allX.length} ticks, ${effective.toFixed(2)}px effective on phone`;
-}
-
-function guardNexus(asset) {
-  const svg = asset.svg;
-  assert(svg.includes('width="846" height="84" viewBox="0 0 846 84"'), "nexus must be 846×84");
-  const css = extractStyle(svg);
-  assert((svg.match(/class="ce-nexus-node-group"/g) || []).length === 5, "nexus needs 5 nodes");
-  const text = svgVisibleText(svg);
-  assert(text.includes("FIVE FIELDS · ONE SKY"), "nexus caption missing");
-  for (let i = 1; i <= 5; i += 1) {
-    assert(text.includes(String(i).padStart(2, "0")), `nexus node ${i} missing number`);
-  }
-  assert(/\.ce-nexus-caption\s*\{[^}]*font-size:\s*22px/.test(css), "nexus caption size");
-  assert(/\.ce-nexus-node\s*\{[^}]*font-size:\s*22px/.test(css), "nexus node label size");
-  assert(/class="ce-nexus-arc" d="M102 38 Q423 10 744 38"/.test(svg), "nexus arc hairline missing");
-  assert(/class="ce-run ce-nexus-pulse"[^>]*pathLength="1"/.test(svg), "nexus round-cap pulse missing");
-  asset.items.forEach((item, index) => {
-    const accent = item.accent.toUpperCase();
-    assert(svg.includes(`class="ce-nexus-dot" cx="${[102, 262.5, 423, 583.5, 744][index]}" cy="${[38, 27.5, 24, 27.5, 38][index]}" r="4.5" fill="${accent}"`), `nexus node ${index + 1} accent`);
-  });
-  if (asset.fx.nexus) {
-    assert(/ce-nexus-pulse\s*\{\s*animation:\s*ce-run 14s linear/.test(css), "nexus pulse 14s missing");
-    assert(/@keyframes ce-run/.test(css), "nexus pulse keyframes missing");
-  } else {
-    assert(!/animation\s*:/.test(css) && !/@keyframes/.test(css), "FX_NEXUS=false still animates");
-  }
-  const effective = minEffectiveTextSize(svg);
-  assert(effective >= 9, `nexus labels only ${effective.toFixed(2)}px effective at 390px`);
-  assert(minEffectiveTextSize(svg, 358) >= 9, "nexus labels too small with 16px mobile gutters");
-  return `846×84, 5 accent nodes, ${effective.toFixed(2)}px effective on phone`;
+  assert(card.caption === item.caption, `${item.id}: catalogue caption mismatch`);
+  assert(
+    typeof item.captionSource === "string" && item.captionSource.trim().length >= 10,
+    `${item.id}: catalogue caption is missing its source note in data/exploring.json`,
+  );
+  return `catalogue caption "${card.caption}" with source note`;
 }
 
 function guardContrast(card) {
-  const lift = composite("#13203A", COLORS.panel, 0.55);
-  const descWorst = Math.min(contrastOf(COLORS.desc, COLORS.panel), contrastOf(COLORS.desc, lift));
-  const titleWorst = Math.min(contrastOf(COLORS.title, COLORS.panel), contrastOf(COLORS.title, lift));
-  assert(descWorst >= 5.8, `${card.item.id}: description contrast ${descWorst.toFixed(2)}:1 is under 6:1-ish`);
-  assert(titleWorst >= 12, `${card.item.id}: title contrast ${titleWorst.toFixed(2)}:1 is too low`);
-  return `description ${descWorst.toFixed(2)}:1, title ${titleWorst.toFixed(2)}:1`;
+  const descBg = composite("#FFFFFF", COLORS.panelTop, GLASS.layer);
+  const descRatio = contrastOf(COLORS.desc, descBg);
+  const titleRatio = contrastOf(COLORS.title, descBg);
+  const captionBg = composite(card.item.accent, COLORS.tileBase, TILE_STYLE.tint);
+  const captionRatio = contrastOf(COLORS.caption, captionBg);
+  assert(descRatio >= 4.5, `${card.item.id}: description contrast ${descRatio.toFixed(2)}:1 is under 4.5:1`);
+  assert(captionRatio >= 4.5, `${card.item.id}: caption contrast ${captionRatio.toFixed(2)}:1 is under 4.5:1`);
+  assert(titleRatio >= 12, `${card.item.id}: title contrast ${titleRatio.toFixed(2)}:1 is too low`);
+  return `description ${descRatio.toFixed(2)}:1, caption ${captionRatio.toFixed(2)}:1, title ${titleRatio.toFixed(2)}:1`;
+}
+
+function spiralPointCount(svg) {
+  let count = 0;
+  for (const group of svg.matchAll(/<g class="ce-galaxy-point"[^>]*>([\s\S]*?)<\/g>/g)) {
+    count += (group[1].match(/<circle\b/g) || []).length;
+  }
+  count += (svg.match(/<circle class="ce-insight"/g) || []).length;
+  return count;
 }
 
 function guardCard(card) {
@@ -1650,6 +1707,7 @@ function guardCard(card) {
     ["accent scope", () => guardAccent(card)],
     ["validity", () => guardValidity(card)],
     ["copy", () => guardCopy(card)],
+    ["caption honesty", () => guardCaptionHonesty(card)],
     ["contrast", () => guardContrast(card)],
   ];
   const results = {};
@@ -1657,43 +1715,16 @@ function guardCard(card) {
   return results;
 }
 
-function guardStandalone(asset, minText) {
-  const checks = [
-    ["allowlist", () => guardAllowlist(asset)],
-    ["no text animation", () => guardNoTextAnimation(asset)],
-    ["no claims", () => guardNoClaims(asset)],
-    ["first frame", () => guardFirstFrame(asset, minText)],
-    ["reduced motion", () => guardReducedMotion(asset)],
-    ["validity", () => guardValidity(asset)],
-  ];
-  const results = {};
-  for (const [name, fn] of checks) results[name] = fn();
-  return results;
-}
-
-async function build(data, options = {}) {
-  const built = await buildRaw(data, options);
-  for (const card of built.cards) guardCard(card);
-  guardStandalone(built.header, 2);
-  guardHeader(built.header);
-  guardStandalone(built.nexus, 6);
-  guardNexus(built.nexus);
-  return built;
-}
-
 // ── Preview page ────────────────────────────────────────────────────────────
 
 function renderPreview(built) {
-  const { cards, header, nexus } = built;
-  const tag = (id, width, height, alt) =>
-    `<img src="./assets/exploring/${id}.svg" width="${width}" height="${height}" alt="${esc(alt)}">`;
-  const images = [
-    tag("header", 846, 48, "Mission control. 5 channels."),
-    ...cards.map((card) =>
-      tag(card.item.id, 410, 176, `${card.item.id.slice(0, 2)}. ${card.item.title}. ${card.item.desc}`),
-    ),
-    tag("nexus", 846, 84, "Five fields, one sky."),
-  ].join("\n");
+  const { cards } = built;
+  const images = cards
+    .map(
+      (card) =>
+        `<img src="./assets/exploring/${card.item.id}.svg" width="410" height="176" alt="${esc(`${card.item.id.slice(0, 2)}. ${card.item.title}. ${card.item.desc}`)}">`,
+    )
+    .join("\n");
   const widths = PREVIEW_WIDTHS.map(
     (width) => `<section class="preview">
   <h2>${width}px</h2>
@@ -1707,7 +1738,7 @@ ${images}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Currently Exploring — Mission Control preview</title>
+<title>Currently Exploring — holographic cards preview</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; padding: 24px; background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; }
@@ -1720,10 +1751,10 @@ ${images}
 </style>
 </head>
 <body>
-<h1>Currently Exploring — Mission Control observation plates</h1>
+<h1>Currently Exploring — holographic instrument cards</h1>
 ${widths}
 <div class="light">
-<h2>Light page wrapper checks (strips and plates keep their own dark surfaces)</h2>
+<h2>Light page wrapper checks (cards keep their own dark surfaces)</h2>
 <div class="frames" style="width:1000px;max-width:100%">${images}</div>
 </div>
 </body>
@@ -1740,18 +1771,20 @@ const EXPECTED_COPY = [
   { id: "05-astronomy", title: "Astronomy & Space Science", desc: "Astrophysics, exoplanets, and the search for life beyond Earth." },
 ];
 
+const EXPECTED_CAPTIONS = {
+  "01-ai-ml": "NODES 07 · EDGES 11",
+  "02-full-stack": "LAYERS 03",
+  "03-data-science": "REF M51 · 13h29m +47°11′",
+  "04-software-engineering": "BOUNDS 04",
+  "05-astronomy": "HD 209458 · 22h03m +18°53′",
+};
+
 const EXPECTED_README_BLOCK = `<p align="center">
-  <img src="./assets/exploring/header.svg" width="846" alt="Mission control. 5 channels.">
-</p>
-<p align="center">
   <img src="./assets/exploring/01-ai-ml.svg" width="410" alt="01. AI / ML. Model building, evaluation, and applied experiments.">
   <img src="./assets/exploring/02-full-stack.svg" width="410" alt="02. Full-Stack Development. Product flows, APIs, and interfaces that hold together.">
   <img src="./assets/exploring/03-data-science.svg" width="410" alt="03. Data Science. EDA, feature work, and the stories hidden in datasets.">
   <img src="./assets/exploring/04-software-engineering.svg" width="410" alt="04. Software Engineering. Architecture, clean boundaries, and maintainable systems.">
   <img src="./assets/exploring/05-astronomy.svg" width="410" alt="05. Astronomy & Space Science. Astrophysics, exoplanets, and the search for life beyond Earth.">
-</p>
-<p align="center">
-  <img src="./assets/exploring/nexus.svg" width="846" alt="Five fields, one sky.">
 </p>`;
 
 async function runTests() {
@@ -1781,21 +1814,31 @@ async function runTests() {
   const real = JSON.parse(readFileSync(DATA_FILE, "utf8"));
   const built = await build(real);
   const byId = Object.fromEntries(built.cards.map((card) => [card.item.id, card]));
+  const styleOf = (result, id) => extractStyle(result.cards.find((card) => card.item.id === id).svg);
+  const svgOf = (result, id) => result.cards.find((card) => card.item.id === id).svg;
+  const scriptSource = readFileSync(fileURLToPath(import.meta.url), "utf8");
 
-  await check("five plates — 410×176 each, same neutral frame", () => {
+  await check("five plates — 410×176 glass plates with the new palette", () => {
     assertTest(built.cards.length === 5, `expected 5 cards, got ${built.cards.length}`);
     for (const card of built.cards) {
       assertTest(card.item.id === EXPECTED_COPY[card.index].id, `card ${card.index + 1} id`);
       assertTest(card.svg.includes('width="410" height="176" viewBox="0 0 410 176"'), `${card.item.id}: viewBox`);
-      assertTest(card.svg.includes('rx="10" fill="#070B14"'), `${card.item.id}: panel fill/radius`);
-      assertTest(card.svg.includes('stroke="#1B2740" stroke-width="1"'), `${card.item.id}: neutral border`);
-      assertTest(card.svg.includes('class="ce-bracket"'), `${card.item.id}: corner bracket`);
-      assertTest(card.svg.includes('height="166"'), `${card.item.id}: 5px transparent margins`);
+      assertTest(card.svg.includes('class="ce-panel" x="0" y="0" width="410" height="176" rx="20" fill="url(#ce-panel-grad)"'), `${card.item.id}: panel gradient/radius`);
+      assertTest(card.svg.includes('<stop offset="0" stop-color="#0D1424"/>') && card.svg.includes('<stop offset="1" stop-color="#070B14"/>'), `${card.item.id}: panel stops`);
+      assertTest(card.svg.includes('class="ce-panel-border"') && card.svg.includes('stroke="#1B2740" stroke-width="1"'), `${card.item.id}: #1B2740 border`);
+      assertTest(card.svg.includes('class="ce-glass"') && card.svg.includes('fill-opacity="0.04"'), `${card.item.id}: 4% glass layer`);
+      assertTest(card.svg.includes('id="ce-glass-top"') && card.svg.includes('stop-opacity="0.14"') && card.svg.includes('class="ce-highlight"'), `${card.item.id}: 14% top edge highlight`);
+      assertTest(card.svg.includes('class="ce-inner-stroke"') && card.svg.includes('stroke-opacity="0.03"'), `${card.item.id}: 3% inner stroke`);
+      assertTest(!/<text\b[^>]*>\s*CH\s+0/.test(card.svg), `${card.item.id}: CH wording`);
     }
-    return "5 equal plates with #070B14 panel, #1B2740 hairline and accent bracket";
+    assertTest(!existsSync(join(OUT_DIR, "header.svg")), "header.svg should be removed");
+    assertTest(!existsSync(join(OUT_DIR, "nexus.svg")), "nexus.svg should be removed");
+    assertTest(!new RegExp("draw" + "(?:Header|Nexus)\\b").test(scriptSource), "old header/nexus draw functions remain in script");
+    assertTest(!new RegExp("FX_" + "(?:HEADER|NEXUS)").test(scriptSource), "old header/nexus flags remain in script");
+    return "panel #0D1424→#070B14, 20px radius, #1B2740 border, glass 4%, highlight 14%, inner 3%; header/nexus removed";
   });
 
-  await check("copy match — titles and descriptions verbatim", () => {
+  await check("copy match — titles, descriptions and README block verbatim", () => {
     for (const card of built.cards) guardCopy(card);
     assertTest(real.items.length === EXPECTED_COPY.length, "data item count");
     real.items.forEach((item, index) => {
@@ -1803,190 +1846,136 @@ async function runTests() {
       assertTest(item.title === EXPECTED_COPY[index].title, `title ${index + 1}`);
       assertTest(item.desc === EXPECTED_COPY[index].desc, `description ${index + 1}`);
     });
-    return "all five titles and descriptions equal the current copy word for word";
-  });
-
-  await check("README block matches the Mission Control layout", () => {
     const readme = readFileSync(join(ROOT, "README.md"), "utf8").replace(/\r\n/g, "\n");
     assertTest(readme.includes("## Currently Exploring"), "heading missing");
     assertTest(readme.includes("A living list of fields I'm spending time with — interests, not a claim of active projects."), "intro missing");
-    assertTest(readme.includes(EXPECTED_README_BLOCK), "README exploring block does not match the planned block");
+    assertTest(readme.includes(EXPECTED_README_BLOCK), "README exploring block does not match the five-card block");
+    assertTest(!readme.includes("./assets/exploring/header.svg"), "header still referenced in README");
+    assertTest(!readme.includes("./assets/exploring/nexus.svg"), "nexus still referenced in README");
     assertTest(!readme.includes("currently-exploring.svg"), "old single-card image still referenced");
     const afterBlock = readme.slice(readme.indexOf(EXPECTED_README_BLOCK) + EXPECTED_README_BLOCK.length);
-    assertTest(afterBlock.trimStart().startsWith("## Featured Projects"), "Nexus should replace the trailing orbit ornament");
+    assertTest(afterBlock.trimStart().startsWith('<img src="assets/cosmic-divider.svg" width="100%" alt="" />'), "orbit divider should follow the cards");
+    const afterDivider = afterBlock.slice(afterBlock.indexOf('/>') + 2);
+    assertTest(afterDivider.trimStart().startsWith("## Featured Projects"), "Featured Projects should follow the divider");
     const divider = readFileSync(join(ROOT, "assets", "cosmic-divider.svg"), "utf8");
     assertTest(divider.includes("#202C40"), "orbit divider should use #202C40");
-    return "heading, intro, header, five plates and Nexus in place; trailing divider replaced";
+    return "five titles/descriptions verbatim; single five-card block, trailing orbit ornament restored";
   });
 
-  await check("allowlist — only ce- classes animate, CSS only", async () => {
-    for (const asset of [...built.cards, built.header, built.nexus]) guardAllowlist(asset);
-    const base = built.cards[0];
-    const rogueSelector = base.svg.replace(
-      ".ce-tw-1 {",
-      ".ex-rogue { animation: ce-twinkle 4s linear infinite; }\n.ce-tw-1 {",
-    );
-    await throwsTest(
-      async () => guardAllowlist({ ...base, svg: rogueSelector }),
-      /not a ce- class/,
-      "allowlist did not reject a non-ce selector",
-    );
-    const rogueKeyframe = base.svg.replace("@keyframes ce-run", "@keyframes ex-run");
-    await throwsTest(
-      async () => guardAllowlist({ ...base, svg: rogueKeyframe }),
-      /keyframes ex-run/,
-      "allowlist did not reject a non-ce keyframe",
-    );
-    const smil = base.svg.replace("</svg>", '<animate attributeName="opacity" dur="1s"/></svg>');
-    await throwsTest(
-      async () => guardAllowlist({ ...base, svg: smil }),
-      /SMIL/,
-      "allowlist did not reject SMIL",
-    );
-    return "ce- animation subset, ce- keyframes and no SMIL";
-  });
-
-  await check("no text animates — no text or ancestor carries animation", async () => {
-    for (const asset of [...built.cards, built.header, built.nexus]) guardNoTextAnimation(asset);
-    const base = built.cards[0];
-    const wrapped = base.svg.replace(
-      /(<text class="ce-title"[^>]*>)/,
-      '<g class="ce-tw-1">$1</g>',
-    );
-    await throwsTest(
-      async () => guardNoTextAnimation({ ...base, svg: wrapped }),
-      /text element or ancestor/,
-      "text guard did not catch an animated ancestor",
-    );
-    return "every title, description and index text is motionless";
-  });
-
-  await check("clearance — text clear of reticles, traces and stars by ≥6px", async () => {
-    for (const card of built.cards) guardClearance(card);
-    const base = built.cards[0];
-    const blocked = structuredClone(base);
-    blocked.stars[0] = { ...blocked.stars[0], x: blocked.titleBox.x + 10, y: blocked.titleBox.y + 6, r: 1 };
-    await throwsTest(
-      async () => guardClearance(blocked),
-      /from title/,
-      "clearance guard did not catch a star inside the title box",
-    );
-    const nearGlyph = structuredClone(base);
-    nearGlyph.titleBox.x = GLYPH_ZONE.x + 20;
-    nearGlyph.titleBox.y = GLYPH_ZONE.y + GLYPH_ZONE.h - 2;
-    await throwsTest(
-      async () => guardClearance(nearGlyph),
-      /glyph zone/,
-      "clearance guard did not catch text near the glyph zone",
-    );
-    const nearReticle = structuredClone(base);
-    nearReticle.reticleMeta.bounds = {
-      x: base.microBox.x - 10,
-      y: base.microBox.y + base.microBox.h + 1,
-      w: 40,
-      h: 10,
-    };
-    await throwsTest(
-      async () => guardClearance(nearReticle),
-      /reticle is/,
-      "clearance guard did not catch a reticle near text",
-    );
-    const nearTrace = structuredClone(base);
-    nearTrace.traceMeta.bounds = {
-      x: base.microBox.x,
-      y: base.microBox.y + base.microBox.h + 2,
-      w: 40,
-      h: 5,
-    };
-    await throwsTest(
-      async () => guardClearance(nearTrace),
-      /trace is/,
-      "clearance guard did not catch a trace near text",
-    );
-    return "all text boxes stay ≥6px from glyph, reticle, trace and every star";
-  });
-
-  await check("first frame — all text and shapes visible at time zero", async () => {
-    for (const card of built.cards) guardFirstFrame(card);
-    guardFirstFrame(built.header, 2);
-    guardFirstFrame(built.nexus, 6);
-    const base = built.cards[0];
-    const hidden = base.svg.replace(/(<circle class="ce-star[^>]*?)"\/>/, '$1" opacity="0"/>');
-    await throwsTest(
-      async () => guardFirstFrame({ ...base, svg: hidden }),
-      /hidden shape|opacity/,
-      "first-frame guard did not catch an opacity 0 shape",
-    );
-    const hiddenKeyframe = base.svg.replace("0%, 100% { opacity: 1; }", "0%, 100% { opacity: 0; }");
-    await throwsTest(
-      async () => guardFirstFrame({ ...base, svg: hiddenKeyframe }),
-      /starts at opacity 0/,
-      "first-frame guard did not catch a hidden keyframe start",
-    );
-    return "no opacity: 0 shapes or hidden text; keyframes start visible";
-  });
-
-  await check("reduced motion — every CSS animation stops", async () => {
-    for (const asset of [...built.cards, built.header, built.nexus]) guardReducedMotion(asset);
-    const base = built.cards[0];
-    const reducedBlock = /@media \(prefers-reduced-motion: reduce\) \{[^}]+\}/.exec(base.svg)?.[0] || "";
-    const missing = base.svg.replace(reducedBlock, reducedBlock.replace(".ce-tw-1", ".ce-missing"));
-    await throwsTest(
-      async () => guardReducedMotion({ ...base, svg: missing }),
-      /does not stop \.ce-tw-1/,
-      "reduced-motion guard did not catch a missing selector",
-    );
-    return "prefers-reduced-motion: reduce covers every animated selector";
-  });
-
-  await check("determinism — rebuilding gives byte-identical files", async () => {
-    const again = await buildRaw(real);
-    assertTest(again.cards.length === built.cards.length, "card count changed on rebuild");
-    built.cards.forEach((card, index) => {
-      assertTest(card.svg === again.cards[index].svg, `${card.item.id}: rebuild differed`);
-    });
-    assertTest(built.header.svg === again.header.svg, "header.svg rebuild differed");
-    assertTest(built.nexus.svg === again.nexus.svg, "nexus.svg rebuild differed");
-    return "all seven SVGs are byte-identical across two builds";
-  });
-
-  await check("validity and size — well-formed XML under 20 KB", async () => {
-    let total = 0;
-    const assets = [...built.cards, built.header, built.nexus];
-    for (const asset of assets) {
-      guardValidity(asset);
-      total += Buffer.byteLength(asset.svg, "utf8");
+  await check("card layout — chip, tile, brackets, grid, caption and text positions", () => {
+    for (const card of built.cards) {
+      const svg = card.svg;
+      const accent = card.item.accent;
+      assertTest(svg.includes('class="ce-chip-pill" x="22" y="14" width="56" height="20" rx="10"'), `${card.item.id}: chip pill geometry`);
+      assertTest(new RegExp(`<tspan class="ce-index-num">${card.item.id.slice(0, 2)}</tspan> / 05`).test(svg), `${card.item.id}: index chip text`);
+      assertTest(new RegExp(`\\.ce-index-num \\{ fill: ${accent}; \\}`).test(svg), `${card.item.id}: accent index number`);
+      assertTest(svg.includes('class="ce-tile-base" x="234" y="14" width="160" height="74" rx="14" fill="#0A0F1C"'), `${card.item.id}: tile base geometry`);
+      assertTest(svg.includes(`class="ce-tile-tint" x="234" y="14" width="160" height="74" rx="14" fill="${accent}" fill-opacity="0.07"`), `${card.item.id}: 7% accent tint`);
+      assertTest(svg.includes(`id="ce-bloom"`) && svg.includes(`stop-color="${accent}" stop-opacity="0.15"`), `${card.item.id}: 15% accent bloom`);
+      assertTest(svg.includes('class="ce-tile-border" x="234.5" y="14.5" width="159" height="73" rx="13.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"'), `${card.item.id}: 8% tile border`);
+      assertTest(new RegExp(`class="ce-brackets" d="M239 25 V19 H245 M383 19 H389 V25 M239 77 V83 H245 M389 77 V83 H383"[^>]*stroke="${accent}" stroke-opacity="0.5"`).test(svg), `${card.item.id}: four 6px accent brackets at 50%`);
+      assertTest(svg.includes('class="ce-grid"') && svg.includes('stroke="url(#ce-grid-fade)"') && svg.includes('clip-path="url(#ce-tile-clip)"'), `${card.item.id}: grid path`);
+      const gridPath = /class="ce-grid" d="([^"]+)"/.exec(svg)?.[1] || "";
+      const vLines = [...gridPath.matchAll(/M(\d+(?:\.\d+)?) 14 V65\.5/g)].map((m) => Number(m[1]));
+      assertTest(vLines.length === 13, `${card.item.id}: grid vertical count ${vLines.length}`);
+      assertTest(vLines.every((x, i) => i === 0 || x - vLines[i - 1] === 12), `${card.item.id}: 12px grid spacing`);
+      assertTest(/id="ce-grid-fade"[^>]*x1="234"[^>]*x2="394"/.test(svg), `${card.item.id}: grid gradient direction`);
+      assertTest(/id="ce-grid-fade"[\s\S]*?offset="0" stop-color="#3984FF" stop-opacity="0.015"[\s\S]*?offset="0.5" stop-color="#3984FF" stop-opacity="0.14"/.test(svg), `${card.item.id}: grid fades toward left edge at 14%`);
+      assertTest(svg.includes('<text class="ce-title" x="24" y="114">') && /\.ce-title \{[^}]*font-size: 22px; font-weight: 600; fill: #E8EDF7/.test(svg), `${card.item.id}: title typography`);
+      assertTest(/\.ce-desc \{[^}]*font-size: 14.5px; font-weight: 400; fill: #8A97AD/.test(svg), `${card.item.id}: description typography`);
+      assertTest(svg.includes('y="138"') && svg.includes('y="158"'), `${card.item.id}: description baselines`);
+      assertTest(/\.ce-index \{[^}]*font-size: 11px; font-weight: 500;[\s\S]*?fill: #7A8AA6/.test(svg), `${card.item.id}: chip typography`);
+      assertTest(/\.ce-caption \{[^}]*JetBrains Mono[\s\S]*?font-size: 11px; font-weight: 500; fill: #7A8AA6/.test(svg), `${card.item.id}: caption 11px mono`);
+      assertTest(svg.includes('class="ce-caption"') && svg.includes('transform="translate(314 82.5)'), `${card.item.id}: caption strip position`);
+      assertTest(svg.includes('class="ce-ruler"'), `${card.item.id}: tick ruler`);
+      assertTest(svg.includes('class="ce-caption-bg"'), `${card.item.id}: caption strip bottom 18px`);
     }
-    const broken = built.cards[0].svg.replace("</svg>", "");
-    await throwsTest(
-      async () => guardValidity({ ...built.cards[0], svg: broken }),
-      /unclosed/,
-      "validity guard did not catch unclosed XML",
-    );
-    return `${assets.length} well-formed files under 20 KB each, ${(total / 1024).toFixed(1)} KB total`;
+    return "exact geometry and typography for chip, tile, brackets, grid and caption strip";
   });
 
-  await check("long text — a third description line fails clearly", async () => {
-    const bad = structuredClone(real);
-    bad.items[2].desc =
-      "Exploratory analysis, careful validation, clear charts, and the patient work of turning messy datasets into stories.";
-    const message = await throwsTest(
-      async () => buildRaw(bad),
-      /item 03-data-science "Data Science".*needs 3 lines \(max 2\)/,
-      "long description error was not clear",
-    );
-    return message;
+  await check("tiles — five distinct glyphs, captions and 05 radar", () => {
+    const network = byId["01-ai-ml"];
+    assertTest((network.svg.match(/class="ce-node"/g) || []).length === 7, "network nodes = 7");
+    assertTest((network.svg.match(/class="ce-edge"/g) || []).length === 11, "network edges = 11");
+    assertTest(network.caption === "NODES 07 · EDGES 11", "network caption");
+    assertTest(network.svg.includes("ce-signal-a") && network.svg.includes("ce-run 7s linear infinite"), "network signal 7s");
+    assertTest(network.svg.includes('class="ce-grid"'), "network over grid");
+
+    const orbits = byId["02-full-stack"];
+    assertTest((orbits.svg.match(/class="ce-orbit-ring"/g) || []).length === 3, "three orbit rings");
+    assertTest((orbits.svg.match(/ce-orbit-dot/g) || []).length === 3, "three orbit dots");
+    assertTest(orbits.caption === "LAYERS 03", "orbit caption");
+    for (const speed of ["9s", "12s", "16s"]) {
+      assertTest(orbits.svg.includes(`ce-run ${speed} linear`), `orbit dot ${speed}`);
+    }
+
+    const spiral = byId["03-data-science"];
+    assertTest(spiralPointCount(spiral.svg) === 70 && spiral.glyphMeta.points === 70, "70 spiral points");
+    assertTest(spiral.glyphMeta.insight && Number.isFinite(spiral.glyphMeta.insight.x), "spiral insight coordinate");
+    assertTest(spiral.svg.includes('class="ce-insight-cross"') && spiral.svg.includes('class="ce-insight-leader"') && spiral.svg.includes('class="ce-insight-target"'), "spiral crosshair/leader/target");
+    assertTest(/class="ce-insight" cx="[\d.]+" cy="[\d.]+" r="[\d.]+" fill="#9270FF"/.test(spiral.svg), "accent insight point");
+    assertTest(/class="ce-insight-cross" d="[^"]+" fill="none" stroke="#9270FF"/.test(spiral.svg), "crosshair in accent");
+    assertTest(spiral.caption === "REF M51 · 13h29m +47°11′", "M51 caption");
+    assertTest(spiral.svg.includes("ce-spin 120s linear infinite"), "spiral 120s spin");
+    assertTest(spiral.svg.includes('class="ce-glyph-clip" clip-path="url(#ce-tile-clip)"'), "spiral clipped to tile content area");
+    assertTest(spiral.svg.includes("scale(0.8) translate(-314 -40)"), "spiral glyph frame scale");
+
+    const boundary = byId["04-software-engineering"];
+    assertTest((boundary.svg.match(/class="ce-boundary-node"/g) || []).length === 4, "four boundary nodes");
+    assertTest(boundary.svg.includes("ce-boundary-square") && boundary.svg.includes("ce-boundary-ring"), "square + circle");
+    assertTest(boundary.caption === "BOUNDS 04", "bounds caption");
+    assertTest(boundary.svg.includes("ce-run 15s linear"), "boundary runner 15s");
+
+    const transit = byId["05-astronomy"];
+    assertTest((transit.svg.match(/class="ce-range-ring"/g) || []).length === 3, "three range rings");
+    assertTest(transit.svg.includes("ce-glyph-star") && /M314 22 V54 M298 38 H330/.test(transit.svg), "diffraction-spike star");
+    assertTest(transit.svg.includes('class="ce-sweep-wedge"') && transit.svg.includes('class="ce-sweep-arm"'), "radar sweep wedge");
+    assertTest(/class="ce-sweep-anchor" cx="314" cy="38" r="20" fill="none" stroke="none"/.test(transit.svg), "invisible full-circle sweep anchor");
+    const sweepGroup = /<g class="ce-sweep-rot">([\s\S]*?)<\/g>/.exec(transit.svg)?.[1] || "";
+    assertTest(/ce-sweep-anchor/.test(sweepGroup) && /ce-sweep-wedge/.test(sweepGroup) && /ce-sweep-arm/.test(sweepGroup), "anchor and wedge in same group");
+    assertTest(/class="ce-transit-curve" d="M246 60\.5 H296 C302 60\.5 304 63\.3 308 63\.3 H320 C324 63\.3 326 60\.5 332 60\.5 H382"/.test(transit.svg), "transit trace inside tile bottom");
+    assertTest(transit.svg.includes("ce-transit-live") && transit.svg.includes("ce-run 8s linear infinite"), "transit marker 8s");
+    assertTest(transit.svg.includes("@keyframes ce-dim"), "transit star dim keyframe");
+    const peak = transit.glyphMeta.transit.peakPct;
+    assertTest(transit.svg.includes(`${peak} { opacity: .55; }`), `transit dim peak ${peak}`);
+    assertTest(parseFloat(peak) > 40 && parseFloat(peak) < 60, `unexpected transit dip position ${peak}`);
+    assertTest(transit.caption === "HD 209458 · 22h03m +18°53′", "HD 209458 caption");
+    for (const card of built.cards) {
+      assertTest(card.caption === EXPECTED_CAPTIONS[card.item.id], `${card.item.id}: caption text`);
+    }
+    return "7-node/11-edge net, 3 orbits, spiral + crosshair, inscribed circle, radar rings/sweep/transit; captions exact";
   });
 
-  await check("contrast — description ~6:1 and title higher", async () => {
-    const details = built.cards.map((card) => guardContrast(card));
-    return details[0];
+  await check("data — auto counts vs catalogue captions with source notes", async () => {
+    for (const card of built.cards) guardCaptionHonesty(card);
+    const expectedAuto = {
+      "01-ai-ml": "auto",
+      "02-full-stack": "auto",
+      "03-data-science": "REF M51 · 13h29m +47°11′",
+      "04-software-engineering": "auto",
+      "05-astronomy": "HD 209458 · 22h03m +18°53′",
+    };
+    for (const item of real.items) {
+      assertTest(item.caption === expectedAuto[item.id], `${item.id}: caption entry`);
+      if (item.caption === "auto") {
+        assertTest(/count|drawing/i.test(item.captionSource || ""), `${item.id}: auto source note`);
+      } else {
+        assertTest(/SIMBAD|NASA/i.test(item.captionSource || ""), `${item.id}: catalogue source note should cite SIMBAD/NASA`);
+      }
+    }
+    const noAuto = structuredClone(real);
+    noAuto.items[2].caption = "auto";
+    await throwsTest(async () => buildRaw(noAuto), /no auto caption/, "auto on uncounted glyph was not rejected");
+    const noSource = structuredClone(real);
+    delete noSource.items[2].captionSource;
+    await throwsTest(async () => buildRaw(noSource), /captionSource note/, "catalogue caption without source was not rejected");
+    return "01/02/04 counts computed from drawing; M51 and HD 209458 captions stored with source notes";
   });
 
-  await check("stars — 12 seeded, dense near glyph, 2–3 brighter, 3 twinkle groups", async () => {
-    const glyphCx = GLYPH_CENTER.x;
-    const glyphCy = GLYPH_CENTER.y;
-    const allPeriods = new Set();
+  await check("motion — stars, scan band, sweep and existing glyph timings", () => {
+    const scanPeriods = new Set();
+    const scanDelays = new Set();
+    const starDelays = new Set();
     for (const card of built.cards) {
       assertTest(card.stars.length === 12, `${card.item.id}: star count`);
       const bright = card.stars.filter((star) => star.bright).length;
@@ -1994,232 +1983,242 @@ async function runTests() {
       assertTest(card.stars.every((star) => star.r >= 0.6 && star.r <= 1.4), `${card.item.id}: star radius range`);
       const groups = new Set(card.stars.map((star) => star.group));
       assertTest(groups.size === 3 && groups.has(1) && groups.has(2) && groups.has(3), `${card.item.id}: twinkle groups`);
-      const meanDistance =
-        card.stars.reduce((sum, star) => sum + Math.hypot(star.x - glyphCx, star.y - glyphCy), 0) /
-        card.stars.length;
-      assertTest(meanDistance < 95, `${card.item.id}: stars are not clustered near the glyph (${meanDistance.toFixed(1)})`);
       for (let g = 1; g <= 3; g += 1) {
-        const rule = new RegExp(`\\.ce-tw-${g} \\{ animation: ce-twinkle ([^ ]+)`);
-        const match = rule.exec(card.svg);
-        assertTest(match, `${card.item.id}: missing star group ${g}`);
-        allPeriods.add(card.starPeriods[g - 1]);
+        const rule = new RegExp(`\\.ce-tw-${g} \\{ animation: ce-twinkle ([^ ]+) ease-in-out ([^ ]+) infinite; \\}`).exec(card.svg);
+        assertTest(rule, `${card.item.id}: star group ${g} missing`);
+        assertTest(rule[1] === STAR_PERIODS[g - 1], `${card.item.id}: star period ${rule[1]}`);
+        if (g === 1) starDelays.add(rule[2]);
       }
       assertTest(card.svg.includes("50% { opacity: .35; }"), `${card.item.id}: twinkle range`);
-    }
-    assertTest(allPeriods.size >= 9, `expected distinct star periods across cards, got ${allPeriods.size}`);
-    return "12 stars per plate, seeded, 2–3 bright, periods staggered across plates";
-  });
-
-  await check("glyphs — five distinct line-art motifs with the planned timing", () => {
-    const network = byId["01-ai-ml"];
-    assertTest(network.glyphMeta.nodes === 7 && network.glyphMeta.edges >= 8, "network nodes/edges");
-    assertTest((network.svg.match(/class="ce-node"/g) || []).length === 7, "network node markup");
-    assertTest(network.svg.includes("ce-signal-a") && network.svg.includes("ce-run 7s linear infinite"), "network signal 7s");
-
-    const orbits = byId["02-full-stack"];
-    assertTest((orbits.svg.match(/class="ce-orbit-ring"/g) || []).length === 3, "three orbit rings");
-    assertTest((orbits.svg.match(/ce-orbit-dot/g) || []).length === 3, "three orbit dots");
-    for (const speed of ["9s", "12s", "16s"]) {
-      assertTest(orbits.svg.includes(`ce-run ${speed} linear`), `orbit dot ${speed}`);
-    }
-
-    const spiral = byId["03-data-science"];
-    assertTest(spiral.glyphMeta.points === 70, `spiral points ${spiral.glyphMeta.points}`);
-    assertTest((spiral.svg.match(/ce-galaxy-point/g) || []).length === 70, "spiral point markup");
-    assertTest(spiral.svg.includes("ce-insight") && spiral.svg.includes("ce-twinkle 4.2s"), "insight twinkle");
-    assertTest(spiral.svg.includes("ce-spin 120s linear infinite"), "spiral 120s spin");
-
-    const boundary = byId["04-software-engineering"];
-    assertTest((boundary.svg.match(/class="ce-boundary-node"/g) || []).length === 4, "four boundary nodes");
-    assertTest(boundary.svg.includes("ce-boundary-square") && boundary.svg.includes("ce-boundary-ring"), "square + circle");
-    assertTest(boundary.svg.includes("ce-run 15s linear"), "boundary runner 15s");
-
-    const transit = byId["05-astronomy"];
-    assertTest(transit.glyphMeta.transit, "transit meta missing");
-    assertTest(transit.svg.includes('class="ce-transit-curve"'), "light curve missing");
-    assertTest(transit.svg.includes("ce-transit-live") && transit.svg.includes("ce-run 8s linear infinite"), "transit marker");
-    assertTest(transit.svg.includes("@keyframes ce-dim"), "transit star dim keyframe missing");
-    const peak = transit.glyphMeta.transit.peakPct;
-    assertTest(transit.svg.includes(`${peak} { opacity: .55; }`), `transit dim peak should be ${peak}`);
-    assertTest(parseFloat(peak) > 55 && parseFloat(peak) < 75, `unexpected transit dip position ${peak}`);
-    return "7-node net 7s, 3 orbits 9/12/16s, 70-point spiral 120s, boundary ring 15s, transit synced";
-  });
-
-  await check("data — groups, micro-labels and trace types", () => {
-    const micro = {
-      "01-ai-ml": "PSR B1919+21",
-      "02-full-stack": "M31 · NGC 224",
-      "03-data-science": "M51 · NGC 5194",
-      "04-software-engineering": "M57 · NGC 6720",
-      "05-astronomy": "HD 209458",
-    };
-    const traces = {
-      "01-ai-ml": "pulse",
-      "02-full-stack": "wave",
-      "03-data-science": "ripple",
-      "04-software-engineering": "step",
-      "05-astronomy": "transit",
-    };
-    for (const item of real.items) {
-      assertTest(item.group === EXPECTED_GROUPS[item.id], `${item.id}: group mapping`);
-      assertTest(item.microLabel === micro[item.id], `${item.id}: micro-label`);
-      assertTest(item.trace === traces[item.id], `${item.id}: trace type`);
-    }
-    const counts = Object.values(EXPECTED_GROUPS).reduce((acc, group) => {
-      acc[group] = (acc[group] || 0) + 1;
-      return acc;
-    }, {});
-    assertTest(counts.intelligence === 2 && counts.engineering === 2 && counts.cosmos === 1, "2-2-1 group shape");
-    return "Intelligence 01+03, Engineering 02+04, Cosmos 05; five real catalogue labels and traces";
-  });
-
-  await check("plates — channel code, bus, reticle, trace, glass and micro-label", () => {
-    const tracePeriods = new Set();
-    const traceDelays = new Set();
-    const reticleDelays = new Set();
-    for (const card of built.cards) {
-      const num = card.item.id.slice(0, 2);
-      const groupColor = GROUPS[card.item.group].color;
-      assertTest(card.svg.includes(`>CH ${num} / 05</tspan>`), `${card.item.id}: CH code`);
-      assertTest(card.svg.includes(`class="ce-bus-tag" x="5" y="18" width="3"`) && card.svg.includes(`fill="${groupColor}"`), `${card.item.id}: bus tag`);
-      assertTest(card.svg.includes('class="ce-reticle-cross"') && card.svg.includes('class="ce-reticle-ticks"'), `${card.item.id}: reticle`);
-      assertTest(/\.ce-reticle-ticks\s*\{\s*animation:\s*ce-reticle-breathe 6s/.test(card.svg), `${card.item.id}: reticle 6s`);
-      reticleDelays.add(/\.ce-reticle-ticks\s*\{\s*animation:\s*ce-reticle-breathe 6s ease-in-out ([^ ]+)/.exec(card.svg)?.[1]);
-      assertTest(card.svg.includes('class="ce-glass-top"') && card.svg.includes('id="ce-glass-top"'), `${card.item.id}: glass top`);
-      assertTest(card.svg.includes('stop-opacity="0.06"'), `${card.item.id}: 6% top gradient`);
-      assertTest(/class="ce-glass-edge"[^>]*stroke="#FFFFFF"[^>]*stroke-opacity="\.08"[^>]*stroke-width="1"/.test(card.svg), `${card.item.id}: 1px inner stroke`);
-      assertTest(card.svg.includes(`<text class="ce-micro"`) && card.svg.includes(`>${card.item.microLabel}</text>`), `${card.item.id}: micro-label`);
-      assertTest(card.microBox.x > GLYPH_ZONE.x && card.microBox.x + card.microBox.w <= TEXT.micro.right + 1, `${card.item.id}: micro-label corner`);
-      if (card.item.trace === "transit") {
-        assertTest(card.svg.includes('class="ce-transit-curve"'), "05 keeps its transit trace");
-        assertTest(!/\.ce-trace-marker\s*\{/.test(card.svg), "05 should not duplicate its trace");
-      } else {
-        assertTest(card.svg.includes(`class="ce-trace ce-trace-${card.item.trace}"`), `${card.item.id}: trace type ${card.item.trace}`);
-        assertTest(/class="ce-run ce-trace-marker"[^>]*pathLength="1"/.test(card.svg), `${card.item.id}: trace marker`);
-        const period = new RegExp(`\\.ce-trace-marker\\s*\\{\\s*animation:\\s*ce-run ([^ ]+) linear ([^ ]+)`).exec(card.svg);
-        assertTest(period, `${card.item.id}: trace animation missing`);
-        tracePeriods.add(period[1]);
-        traceDelays.add(period[2]);
-        const seconds = Number.parseFloat(period[1]);
-        assertTest(seconds >= 11 && seconds <= 16, `${card.item.id}: trace period ${period[1]} outside 11–16s`);
-      }
-    }
-    assertTest(tracePeriods.size === 4, "trace periods must differ per card");
-    assertTest(traceDelays.size === 4, "trace delays must be staggered");
-    assertTest(reticleDelays.size === 5, "reticle delays must be staggered");
-    return "CH codes, 3px group bus tags, 6s reticles, 4 traces 11–16s plus transit, glass edge and micro-labels";
-  });
-
-  await check("no invented claims — banned words fail case-insensitively", async () => {
-    for (const asset of [...built.cards, built.header, built.nexus]) guardNoClaims(asset);
-    for (const banned of ["Active", "EXPEDITION 004", "status", "Mission Complete"]) {
-      const bad = { ...built.cards[0], svg: built.cards[0].svg.replace(">AI / ML<", `>${banned}<`) };
-      const message = await throwsTest(
-        async () => guardNoClaims(bad),
-        /banned claim wording/,
-        `no-claims guard missed "${banned}"`,
+      const scan = /\.ce-scan \{ transform: translateX\(160px\); \}\n\.ce-scan \{ animation: ce-scan ([^ ]+) linear ([^ ]+) infinite; \}/.exec(card.svg);
+      assertTest(scan, `${card.item.id}: scan animation missing`);
+      scanPeriods.add(scan[1]);
+      scanDelays.add(scan[2]);
+      const period = Number.parseFloat(scan[1]);
+      assertTest(period >= 9 && period <= 13, `${card.item.id}: scan period ${scan[1]} outside 9–13s`);
+      assertTest(/@keyframes ce-scan \{ 0% \{ transform: translateX\(0\); \} 38%, 100% \{ transform: translateX\(160px\); \} \}/.test(card.svg), `${card.item.id}: scan crosses then rests`);
+      assertTest(card.svg.includes('class="ce-scan-clip" clip-path="url(#ce-tile-clip)"'), `${card.item.id}: scan clipped to tile content`);
+      assertTest(card.svg.includes('id="ce-scan-grad"') && card.svg.includes('stop-opacity="0.10"'), `${card.item.id}: scan band gradient`);
+      assertTest(
+        card.item.glyph === "spiral"
+          ? /class="ce-spin"/.test(card.svg)
+          : /class="[^"]*\bce-run\b/.test(card.svg),
+        `${card.item.id}: glyph motion marker missing`,
       );
-      assertTest(message.includes(banned), `message should echo ${banned}`);
     }
-    const badLabel = { ...built.cards[2], svg: built.cards[2].svg.replace("M51 · NGC 5194", "ACTIVE TARGET") };
-    await throwsTest(
-      async () => guardNoClaims(badLabel),
-      /banned claim wording/,
-      "no-claims guard missed a micro-label",
+    assertTest(scanPeriods.size === 5 && scanDelays.size === 5, "scan must use distinct periods and delays per card");
+    assertTest(starDelays.size === 5, "star delays must be staggered across cards");
+    assertTest(byId["05-astronomy"].svg.includes(".ce-sweep-rot { transform-box: fill-box; transform-origin: center; }"), "sweep origin/anchor setup");
+    assertTest(/\.ce-sweep-rot \{ animation: ce-sweep 8s linear infinite; \}/.test(byId["05-astronomy"].svg), "sweep 8s");
+    assertTest(/@keyframes ce-sweep \{ to \{ transform: rotate\(360deg\); \} \}/.test(byId["05-astronomy"].svg), "sweep keyframes");
+    assertTest(!/@keyframes ce-sweep/.test(byId["01-ai-ml"].svg), "sweep only on 05");
+    for (const card of built.cards) {
+      assertTest(!/<(?:filter|mask)\b/.test(card.svg) && !/feGaussianBlur/.test(card.svg), `${card.item.id}: blur filter or mask found`);
+      assertTest(!/filter\s*:/.test(card.svg) && !/mask\s*:/.test(extractStyle(card.svg)), `${card.item.id}: CSS filter/mask found`);
+    }
+    return "stars 4/5.3/7s in 3 groups, scan 9–13s clipped + rest, sweep 8s with full-circle anchor; glyph timings kept";
+  });
+
+  await check("guards — allowlist, no text animation, reduced motion, first frame", async () => {
+    for (const card of built.cards) {
+      guardAllowlist(card);
+      guardNoTextAnimation(card);
+      guardReducedMotion(card);
+      guardFirstFrame(card);
+    }
+    const base = built.cards[0];
+    const rogueSelector = base.svg.replace(
+      ".ce-tw-1 {",
+      ".ex-rogue { animation: ce-twinkle 4s linear infinite; }\n.ce-tw-1 {",
     );
-    return "active, expedition, status and mission complete all rejected in text and metadata";
+    await throwsTest(async () => guardAllowlist({ ...base, svg: rogueSelector }), /not a ce- class/, "allowlist did not reject a non-ce selector");
+    const rogueKeyframe = base.svg.replace("@keyframes ce-run", "@keyframes ex-run");
+    await throwsTest(async () => guardAllowlist({ ...base, svg: rogueKeyframe }), /keyframes ex-run/, "allowlist did not reject a non-ce keyframe");
+    const smil = base.svg.replace("</svg>", '<animate attributeName="opacity" dur="1s"/></svg>');
+    await throwsTest(async () => guardAllowlist({ ...base, svg: smil }), /SMIL/, "allowlist did not reject SMIL");
+    const wrapped = base.svg.replace(/(<text class="ce-title"[^>]*>)/, '<g class="ce-tw-1">$1</g>').replace("</text>", "</text></g>");
+    await throwsTest(async () => guardNoTextAnimation({ ...base, svg: wrapped }), /text element or ancestor/, "text guard did not catch an animated ancestor");
+    const reducedBlock = /@media \(prefers-reduced-motion: reduce\) \{[^}]+\}/.exec(base.svg)?.[0] || "";
+    assertTest(reducedBlock.length > 0, "reduced motion block missing");
+    const missingReduced = base.svg.replace(reducedBlock, reducedBlock.replace(".ce-tw-1", ".ce-missing"));
+    await throwsTest(async () => guardReducedMotion({ ...base, svg: missingReduced }), /does not stop \.ce-tw-1/, "reduced-motion guard did not catch a missing selector");
+    const hidden = base.svg.replace(/(<circle class="ce-star[^>]*?)"\/>/, '$1" opacity="0"/>');
+    await throwsTest(async () => guardFirstFrame({ ...base, svg: hidden }), /hidden shape|opacity/, "first-frame guard did not catch an opacity 0 shape");
+    const hiddenKeyframe = base.svg.replace("0%, 100% { opacity: 1; }", "0%, 100% { opacity: 0; }");
+    await throwsTest(async () => guardFirstFrame({ ...base, svg: hiddenKeyframe }), /starts at opacity 0/, "first-frame guard did not catch a hidden keyframe start");
+    const hiddenSheet = base.svg.replace("</style>", "\n.ce-title { opacity: 0; }\n</style>");
+    await throwsTest(async () => guardFirstFrame({ ...base, svg: hiddenSheet }), /hides content at frame zero/, "first-frame guard did not catch a hidden CSS rule");
+    return "ce- allowlist, no text/ancestor animation, every animation stopped under reduced motion, visible at frame zero";
   });
 
-  await check("header strip — 846×48 ruler, two 22px labels, 10s scan", () => {
-    const detail = guardHeader(built.header);
-    assertTest(built.header.svg.includes("ce-header-scan"), "header scan band missing");
-    assertTest(/translateX\(744px\)/.test(built.header.svg), "scan band travel");
-    return detail;
+  await check("clearance — ≥8px between tile/stars/decoration and text boxes", async () => {
+    for (const card of built.cards) guardClearance(card);
+    const base = built.cards[0];
+    const starInTitle = structuredClone(base);
+    starInTitle.stars[0] = { ...starInTitle.stars[0], x: starInTitle.titleBox.x + 5, y: starInTitle.titleBox.y + 5, r: 1 };
+    await throwsTest(async () => guardClearance(starInTitle), /star is .*title/, "clearance guard did not catch a star near the title");
+    const nearTile = structuredClone(base);
+    nearTile.textBoxes[1] = { ...nearTile.textBoxes[1], x: 240, y: 90 };
+    await throwsTest(async () => guardClearance(nearTile), /tile is .*title/, "clearance guard did not catch text near the tile");
+    const nearGlyph = structuredClone(base);
+    nearGlyph.glyphBounds = {
+      ...nearGlyph.glyphBounds,
+      y: nearGlyph.captionBox.y - nearGlyph.glyphBounds.h - 2,
+    };
+    await throwsTest(async () => guardClearance(nearGlyph), /glyph is .*caption/, "clearance guard did not catch glyph near caption");
+    const starInCaption = structuredClone(base);
+    starInCaption.stars[0] = { ...starInCaption.stars[0], x: starInCaption.captionBox.x + 5, y: starInCaption.captionBox.y + 4, r: 1 };
+    await throwsTest(async () => guardClearance(starInCaption), /star is .*caption/, "clearance guard did not catch a star near the caption");
+    return "chip, title, description, caption, tile, bloom, glyph and all stars clear each other by ≥8px";
   });
 
-  await check("Nexus strip — 846×84 arc, five accent nodes, pulse every 14s", () => {
-    const detail = guardNexus(built.nexus);
-    assertTest(/ce-nexus-pulse\s*\{\s*animation:\s*ce-run 14s linear -[\d.]+s infinite/.test(built.nexus.svg), "pulse 14s timing");
-    assertTest(/\.ce-run\s*\{[^}]*stroke-dasharray:[^}]*stroke-linecap:\s*round/.test(built.nexus.svg), "round-cap dash");
-    return detail;
+  await check("determinism, validity and size — byte-identical XML under 20 KB", async () => {
+    const again = await buildRaw(real);
+    assertTest(again.cards.length === built.cards.length, "card count changed on rebuild");
+    built.cards.forEach((card, index) => {
+      assertTest(card.svg === again.cards[index].svg, `${card.item.id}: rebuild differed`);
+    });
+    let total = 0;
+    for (const card of built.cards) {
+      guardValidity(card);
+      total += Buffer.byteLength(card.svg, "utf8");
+    }
+    const broken = built.cards[0].svg.replace("</svg>", "");
+    await throwsTest(async () => guardValidity({ ...built.cards[0], svg: broken }), /unclosed/, "validity guard did not catch unclosed XML");
+    const bad = structuredClone(real);
+    bad.items[2].desc = "Exploratory analysis, careful validation, clear charts, and the patient work of turning messy datasets into stories.";
+    const message = await throwsTest(async () => buildRaw(bad), /item 03-data-science "Data Science".*needs 3 lines \(max 2\)/, "long description error was not clear");
+    return `5 SVGs byte-identical, well-formed, ${(total / 1024).toFixed(1)} KB total; long copy rejected (${message})`;
   });
 
-  await check("phone — header and Nexus text at least 9px effective at 390px", () => {
-    const headerEffective = minEffectiveTextSize(built.header.svg);
-    const nexusEffective = minEffectiveTextSize(built.nexus.svg);
-    assertTest(headerEffective >= 9, `header ${headerEffective.toFixed(2)}px`);
-    assertTest(nexusEffective >= 9, `nexus ${nexusEffective.toFixed(2)}px`);
-    assertTest(minEffectiveTextSize(built.header.svg, 358) >= 9, "header with mobile gutters");
-    assertTest(minEffectiveTextSize(built.nexus.svg, 358) >= 9, "nexus with mobile gutters");
-    return `header ${headerEffective.toFixed(2)}px, Nexus ${nexusEffective.toFixed(2)}px at 390px (≥9px even at 358px)`;
+  await check("contrast — description and caption ≥4.5:1, title higher", () => {
+    let worstDesc = Infinity;
+    let worstCap = Infinity;
+    let worstTitle = Infinity;
+    for (const card of built.cards) {
+      const detail = guardContrast(card);
+      const match = /description ([\d.]+):1, caption ([\d.]+):1, title ([\d.]+):1/.exec(detail);
+      assertTest(match, `${card.item.id}: contrast detail format`);
+      worstDesc = Math.min(worstDesc, Number(match[1]));
+      worstCap = Math.min(worstCap, Number(match[2]));
+      worstTitle = Math.min(worstTitle, Number(match[3]));
+    }
+    assertTest(worstDesc >= 4.5, `description contrast ${worstDesc}`);
+    assertTest(worstCap >= 4.5, `caption contrast ${worstCap}`);
+    assertTest(worstTitle >= 12, `title contrast ${worstTitle}`);
+    return `worst description ${worstDesc.toFixed(2)}:1, caption ${worstCap.toFixed(2)}:1, title ${worstTitle.toFixed(2)}:1`;
   });
 
-  await check("flags — seven motion flags switch off independently", async () => {
-    const offGlyph = await buildRaw(real, { fxGlyph: false, fxStars: true, fxTransit: true });
-    const offStars = await buildRaw(real, { fxGlyph: true, fxStars: false, fxTransit: true });
-    const offTransit = await buildRaw(real, { fxGlyph: true, fxStars: true, fxTransit: false });
-    const offHeader = await buildRaw(real, { fxHeader: false });
-    const offReticle = await buildRaw(real, { fxReticle: false });
-    const offTrace = await buildRaw(real, { fxTrace: false });
-    const offNexus = await buildRaw(real, { fxNexus: false });
+  await check("no invented claims — active/status/expedition/mission/channel fail", async () => {
+    for (const card of built.cards) guardNoClaims(card);
+    for (const banned of ["Active", "status", "EXPEDITION 004", "Mission Complete", "channel"]) {
+      const bad = { ...built.cards[0], svg: built.cards[0].svg.replace(">AI / ML<", `>${banned}<`) };
+      const message = await throwsTest(async () => guardNoClaims(bad), /banned claim wording/, `no-claims guard missed "${banned}"`);
+      assertTest(message.toLowerCase().includes(banned.toLowerCase()), `message should echo ${banned}`);
+    }
+    const badTitle = structuredClone(real);
+    badTitle.items[0].title = "Active AI / ML";
+    await throwsTest(async () => buildRaw(badTitle), /banned wording/, "data title with banned word was not rejected");
+    const badCaption = structuredClone(real);
+    badCaption.items[2].caption = "MISSION TARGET";
+    await throwsTest(async () => buildRaw(badCaption), /banned wording/, "caption with banned word was not rejected");
+    return "all five banned words rejected case-insensitively in SVG text, metadata and data";
+  });
+
+  await check("flags — FX_GLASS, FX_GRID, FX_SWEEP, FX_SCAN and glyph/stars/transit toggle independently", async () => {
+    assertTest(
+      [drawGlassPlate, drawChip, drawTile, drawGrid, drawBrackets, drawCaption, drawSweep, drawScanBand].every(
+        (fn) => typeof fn === "function",
+      ),
+      "required draw helpers are missing",
+    );
+    const offGlass = await buildRaw(real, { fxGlass: false });
+    const glassSvg = svgOf(offGlass, "01-ai-ml");
+    assertTest(!/ce-glass\b|ce-highlight|ce-inner-stroke|ce-glass-top/.test(glassSvg), "FX_GLASS=false still renders glass layers");
+    assertTest(glassSvg.includes("ce-panel-border") && /\.ce-tw-1 \{/.test(glassSvg), "FX_GLASS=false should keep border and star motion");
+
+    const offGrid = await buildRaw(real, { fxGrid: false });
+    const gridSvg = svgOf(offGrid, "01-ai-ml");
+    assertTest(!gridSvg.includes('class="ce-grid"') && !gridSvg.includes("ce-grid-fade"), "FX_GRID=false still renders the grid");
+    assertTest(gridSvg.includes('class="ce-tile-base"') && /\.ce-tw-1 \{/.test(gridSvg), "FX_GRID=false should keep tile and stars");
+
+    const offSweep = await buildRaw(real, { fxSweep: false });
+    const sweepSvg = svgOf(offSweep, "05-astronomy");
+    assertTest(!/\.ce-sweep-rot\s*\{/.test(sweepSvg) && !/ce-sweep 8s/.test(sweepSvg) && !/@keyframes ce-sweep/.test(sweepSvg), "FX_SWEEP=false still animates the sweep");
+    assertTest(sweepSvg.includes("ce-sweep-anchor") && sweepSvg.includes("ce-sweep-wedge"), "FX_SWEEP=false should keep the static wedge");
+    assertTest(/\.ce-tw-1 \{/.test(sweepSvg), "FX_SWEEP=false should keep stars");
+
+    const offScan = await buildRaw(real, { fxScan: false });
+    const scanSvg = svgOf(offScan, "01-ai-ml");
+    assertTest(!/ce-scan/.test(scanSvg), "FX_SCAN=false still renders scan band or CSS");
+    assertTest(scanSvg.includes('class="ce-grid"') && /\.ce-tw-1 \{/.test(scanSvg), "FX_SCAN=false should keep grid and stars");
+
+    const offGlyph = await buildRaw(real, { fxGlyph: false });
+    const glyphNet = svgOf(offGlyph, "01-ai-ml");
+    assertTest(!glyphNet.includes("ce-signal-a") && (glyphNet.match(/class="ce-node"/g) || []).length === 7 && (glyphNet.match(/class="ce-edge"/g) || []).length === 11, "FX_GLYPH=false network");
+    assertTest(/\.ce-tw-1 \{/.test(glyphNet) && /\.ce-scan \{[^}]*animation: ce-scan/.test(glyphNet), "FX_GLYPH=false should keep stars and scan");
+    const glyphOrbits = svgOf(offGlyph, "02-full-stack");
+    assertTest(!/\.ce-orbit-[abc]\s*\{/.test(glyphOrbits) && !/ce-orbit-[abc]/.test(glyphOrbits), "FX_GLYPH=false still animates orbits");
+    assertTest((glyphOrbits.match(/class="ce-orbit-ring"/g) || []).length === 3 && (glyphOrbits.match(/ce-orbit-dot/g) || []).length === 3, "FX_GLYPH=false orbit art");
+    const glyphSpiral = svgOf(offGlyph, "03-data-science");
+    assertTest(!glyphSpiral.includes("ce-spin") && !/\.ce-insight\s*\{/.test(glyphSpiral), "FX_GLYPH=false still animates spiral/insight");
+    assertTest(spiralPointCount(glyphSpiral) === 70, "FX_GLYPH=false spiral points");
+    const glyphBoundary = svgOf(offGlyph, "04-software-engineering");
+    assertTest(!glyphBoundary.includes("ce-ring-live") && (glyphBoundary.match(/class="ce-boundary-node"/g) || []).length === 4, "FX_GLYPH=false boundary");
+    const glyphTransit = svgOf(offGlyph, "05-astronomy");
+    assertTest(/\.ce-transit-live \{/.test(glyphTransit) && /\.ce-sweep-rot \{ animation: ce-sweep 8s/.test(glyphTransit), "FX_GLYPH=false should keep transit/sweep");
+
+    const offStars = await buildRaw(real, { fxStars: false });
+    const starsSvg = svgOf(offStars, "01-ai-ml");
+    assertTest(!/ce-tw-/.test(starsSvg), "FX_STARS=false still renders twinkle classes/rules");
+    assertTest((starsSvg.match(/class="ce-star"/g) || []).length === 12, "FX_STARS=false static stars");
+    assertTest(/\.ce-signal-a \{/.test(starsSvg), "FX_STARS=false should keep glyph motion");
+
+    const offTransit = await buildRaw(real, { fxTransit: false });
+    const transitSvg = svgOf(offTransit, "05-astronomy");
+    assertTest(!/\.ce-transit-live\s*\{/.test(transitSvg) && !/\.ce-transit-star\s*\{/.test(transitSvg) && !/@keyframes ce-dim/.test(transitSvg), "FX_TRANSIT=false still animates transit");
+    assertTest(transitSvg.includes('class="ce-transit-curve"') && transitSvg.includes('class="ce-glyph-star"'), "FX_TRANSIT=false static transit art");
+    assertTest(/\.ce-tw-1 \{/.test(transitSvg), "FX_TRANSIT=false should keep stars");
+
     const allOff = await buildRaw(real, {
       fxGlyph: false,
       fxStars: false,
       fxTransit: false,
-      fxHeader: false,
-      fxReticle: false,
-      fxTrace: false,
-      fxNexus: false,
+      fxGlass: false,
+      fxGrid: false,
+      fxSweep: false,
+      fxScan: false,
     });
-    const styleOf = (result, id) => extractStyle(result.cards.find((card) => card.item.id === id).svg);
-
-    const glyphStyle = styleOf(offGlyph, "01-ai-ml");
-    assertTest(!/\.ce-signal-a\s*\{/.test(glyphStyle), "FX_GLYPH=false still animates the signal");
-    assertTest(/\.ce-tw-1\s*\{/.test(glyphStyle), "FX_GLYPH=false should keep star twinkle");
-    const glyphCard = offGlyph.cards.find((card) => card.item.id === "01-ai-ml");
-    assertTest((glyphCard.svg.match(/class="ce-node"/g) || []).length === 7, "static network missing when FX_GLYPH=false");
-
-    const starStyle = styleOf(offStars, "01-ai-ml");
-    assertTest(!/\.ce-tw-1\s*\{/.test(starStyle), "FX_STARS=false still animates stars");
-    assertTest(/ce-signal-a\s*\{/.test(starStyle), "FX_STARS=false should keep glyph motion");
-
-    const transitStyle = styleOf(offTransit, "05-astronomy");
-    assertTest(!/\.ce-transit-live\s*\{/.test(transitStyle), "FX_TRANSIT=false still animates marker");
-    assertTest(!/@keyframes ce-dim/.test(transitStyle), "FX_TRANSIT=false still dims the star");
-    assertTest(/\.ce-tw-1\s*\{/.test(transitStyle), "FX_TRANSIT=false should keep stars");
-
-    const headerStyle = extractStyle(offHeader.header.svg);
-    assertTest(!/animation\s*:/.test(headerStyle), "FX_HEADER=false still animates header");
-    assertTest(/\.ce-reticle-ticks\s*\{/.test(styleOf(offHeader, "01-ai-ml")), "FX_HEADER=false should keep reticle motion");
-    assertTest(/ce-nexus-pulse\s*\{/.test(extractStyle(offHeader.nexus.svg)), "FX_HEADER=false should keep nexus motion");
-
-    const reticleStyle = styleOf(offReticle, "01-ai-ml");
-    assertTest(!/\.ce-reticle-ticks\s*\{/.test(reticleStyle), "FX_RETICLE=false still animates reticle");
-    assertTest(/ce-header-scan\s*\{/.test(extractStyle(offReticle.header.svg)), "FX_RETICLE=false should keep header motion");
-    const reticleCard = offReticle.cards[0];
-    assertTest(reticleCard.svg.includes("ce-reticle-ticks") && reticleCard.svg.includes("ce-reticle-cross"), "static reticle missing when FX_RETICLE=false");
-
-    const traceStyle = styleOf(offTrace, "01-ai-ml");
-    assertTest(!/\.ce-trace-marker\s*\{/.test(traceStyle), "FX_TRACE=false still animates marker");
-    assertTest(/ce-trace-pulse/.test(offTrace.cards[0].svg), "static trace missing when FX_TRACE=false");
-    assertTest(/\.ce-tw-1\s*\{/.test(traceStyle), "FX_TRACE=false should keep stars");
-
-    const nexusStyle = extractStyle(offNexus.nexus.svg);
-    assertTest(!/animation\s*:/.test(nexusStyle), "FX_NEXUS=false still animates nexus");
-    assertTest(offNexus.nexus.svg.includes("ce-nexus-pulse"), "static nexus pulse missing when FX_NEXUS=false");
-    assertTest(/ce-header-scan\s*\{/.test(extractStyle(offNexus.header.svg)), "FX_NEXUS=false should keep header motion");
-
-    for (const asset of [...allOff.cards, allOff.header, allOff.nexus]) {
-      assertTest(!/animation\s*:/.test(extractStyle(asset.svg)), `${asset.item.id}: animation remained with all flags off`);
-      assertTest(!/@keyframes/.test(asset.svg), `${asset.item.id}: keyframes remained with all flags off`);
-      guardNoTextAnimation(asset);
-      guardFirstFrame(asset, asset.item.id === "header" ? 2 : asset.item.id === "nexus" ? 6 : 3);
-      guardAllowlist(asset);
+    for (const card of allOff.cards) {
+      const style = extractStyle(card.svg);
+      assertTest(!/animation\s*:/.test(style), `${card.item.id}: animation remained with all flags off`);
+      assertTest(!/@keyframes/.test(card.svg), `${card.item.id}: keyframes remained with all flags off`);
+      guardAllowlist(card);
+      guardNoTextAnimation(card);
+      guardFirstFrame(card);
+      guardReducedMotion(card);
+      guardNoClaims(card);
+      guardCopy(card);
+      guardCaptionHonesty(card);
+      guardAccent(card);
+      guardClearance(card);
+      assertTest((card.svg.match(/class="ce-star"/g) || []).length === 12, `${card.item.id}: static stars missing`);
     }
-    return "each of the seven motion layers toggles off on its own; static art stays complete";
+    const staticChecks = [
+      ["01-ai-ml", /class="ce-node"/g, 7],
+      ["02-full-stack", /class="ce-orbit-ring"/g, 3],
+      ["04-software-engineering", /class="ce-boundary-node"/g, 4],
+      ["05-astronomy", /class="ce-range-ring"/g, 3],
+    ];
+    for (const [id, pattern, count] of staticChecks) {
+      assertTest((svgOf(allOff, id).match(pattern) || []).length === count, `${id}: static art missing when all flags off`);
+    }
+    assertTest(spiralPointCount(svgOf(allOff, "03-data-science")) === 70, "03-data-science: static spiral points missing");
+    assertTest(svgOf(allOff, "05-astronomy").includes("ce-sweep-wedge") && svgOf(allOff, "05-astronomy").includes("ce-sweep-anchor"), "static sweep wedge missing");
+    return "all seven flags switch off independently while static art stays complete";
   });
 
-  await check("font licenses and embedded subsets", () => {
+  await check("fonts — OFL files kept, subsets embedded and glyph coverage enforced", async () => {
     for (const file of ["OFL-SpaceGrotesk.txt", "OFL-JetBrainsMono.txt", "SpaceGrotesk-VF.ttf", "JetBrainsMono-VF.ttf"]) {
       assertTest(existsSync(join(FONT_DIR, file)), `missing assets-src/fonts/${file}`);
     }
@@ -2227,41 +2226,54 @@ async function runTests() {
       const license = readFileSync(join(FONT_DIR, name), "utf8");
       assertTest(/SIL OPEN FONT LICENSE/i.test(license), `${name}: not an OFL license`);
     }
+    let maxSpace = 0;
+    let maxMono = 0;
     for (const card of built.cards) {
       assertTest((card.svg.match(/@font-face/g) || []).length === 2, `${card.item.id}: expected 2 embedded fonts`);
-      assertTest(card.svg.includes('font-family: "Space Grotesk"'), `${card.item.id}: missing Space Grotesk face`);
-      assertTest(card.svg.includes('font-family: "JetBrains Mono"'), `${card.item.id}: missing JetBrains Mono face`);
+      assertTest(card.svg.includes('font-family: "Space Grotesk"') && card.svg.includes('font-family: "JetBrains Mono"'), `${card.item.id}: missing font face`);
       assertTest(card.svg.includes("data:font/woff2;base64,"), `${card.item.id}: fonts are not embedded`);
-      assertTest(card.fonts.spaceBytes < 9000 && card.fonts.monoBytes < 5000, `${card.item.id}: font subsets too large`);
+      maxSpace = Math.max(maxSpace, card.fonts.spaceBytes);
+      maxMono = Math.max(maxMono, card.fonts.monoBytes);
+      assertTest(card.fonts.spaceBytes < 10000 && card.fonts.monoBytes < 6000, `${card.item.id}: font subsets too large`);
     }
-    for (const asset of [built.header, built.nexus]) {
-      assertTest((asset.svg.match(/@font-face/g) || []).length === 1, `${asset.item.id}: expected 1 embedded mono font`);
-      assertTest(asset.svg.includes('font-family: "JetBrains Mono"'), `${asset.item.id}: missing JetBrains Mono face`);
-      assertTest(asset.svg.includes("data:font/woff2;base64,"), `${asset.item.id}: font is not embedded`);
-      assertTest(asset.fonts.monoBytes < 4000, `${asset.item.id}: mono subset too large`);
-    }
-    return "OFL files kept; plates embed two small woff2 subsets, strips embed mono; fallbacks included";
+    const monoFont = await metricsFont("mono", 500);
+    assertTest(missingGlyphs(monoFont, "°′·").length === 0, "mono font lacks caption glyphs ° ′ ·");
+    assertTest(missingGlyphs(monoFont, "🙂").length === 1, "coverage helper failed to detect a missing glyph");
+    const bad = structuredClone(real);
+    bad.items[0].title = "AI 🙂 / ML";
+    const message = await throwsTest(async () => buildRaw(bad), /font is missing glyph/, "build did not fail on a missing font glyph");
+    assertTest(/U\+1F642/.test(message), "missing-glyph error should include the code point");
+    return `space ≤ ${(maxSpace / 1024).toFixed(1)} KB, mono ≤ ${(maxMono / 1024).toFixed(1)} KB; ° ′ · covered; missing glyph fails build`;
   });
 
-  await check("accent scope — only intended instrument layers use channel accents", () => {
+  await check("accent scope — accents only in index chip and tile glyph/tint/bloom/brackets", async () => {
     for (const card of built.cards) guardAccent(card);
     assertTest(byId["01-ai-ml"].item.accent === "#3984FF", "01 accent");
     assertTest(byId["02-full-stack"].item.accent === "#42D9FF", "02 accent");
     assertTest(byId["03-data-science"].item.accent === "#9270FF", "03 accent");
     assertTest(byId["04-software-engineering"].item.accent === "#B9A7FF", "04 accent");
     assertTest(byId["05-astronomy"].item.accent === "#FFC15E", "05 accent");
-    return "palette exact; accents bounded to index, bracket, glyph, trace and bus tag";
+    const base = built.cards[0];
+    const accent = base.item.accent;
+    const badAttr = { ...base, svg: base.svg.replace('<text class="ce-title"', `<text class="ce-title" fill="${accent}"`) };
+    await throwsTest(async () => guardAccent(badAttr), /accent used outside/, "accent guard missed accent on the title");
+    const badCss = { ...base, svg: base.svg.replace("</style>", `\n.ce-bad { stroke: ${accent}; }\n</style>`) };
+    await throwsTest(async () => guardAccent(badCss), /unexpected CSS rule/, "accent guard missed accent in an unrelated CSS rule");
+    return "palette accents exact; accent bounded to index number, tile glyph/tint, bloom and brackets";
   });
 
-  await check("preview — 1000, 700 and 390px views of header, plates and Nexus", () => {
+  await check("preview — five cards only at 1000, 700 and 390px", () => {
     const html = renderPreview(built);
     for (const width of PREVIEW_WIDTHS) {
       assertTest(html.includes(`width:${width}px`), `missing ${width}px preview`);
     }
-    for (const id of ["header", ...built.cards.map((card) => card.item.id), "nexus"]) {
-      assertTest(html.includes(`./assets/exploring/${id}.svg`), `missing preview image ${id}`);
+    for (const card of built.cards) {
+      assertTest(html.includes(`./assets/exploring/${card.item.id}.svg`), `missing preview image ${card.item.id}`);
     }
-    return "preview HTML contains header, five plates and Nexus at 1000, 700 and 390px plus a light wrapper";
+    assertTest(!html.includes("header.svg") && !html.includes("nexus.svg"), "preview should only show the five cards");
+    assertTest((html.match(/<img /g) || []).length === 20, "preview should show five cards in each of four frames (3 widths + light)");
+    assertTest(html.includes('class="light"'), "light wrapper check missing");
+    return "preview HTML contains the five cards at 1000, 700 and 390px plus a light wrapper";
   });
 
   if (failures.length > 0) {
@@ -2279,7 +2291,7 @@ if (TEST_MODE) {
     const data = JSON.parse(readFileSync(DATA_FILE, "utf8"));
     const built = await build(data);
     mkdirSync(OUT_DIR, { recursive: true });
-    for (const asset of [built.header, ...built.cards, built.nexus]) {
+    for (const asset of built.cards) {
       const out = join(OUT_DIR, `${asset.item.id}.svg`);
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, asset.svg);
@@ -2297,3 +2309,11 @@ if (TEST_MODE) {
     process.exitCode = 1;
   }
 }
+
+
+
+
+
+
+
+

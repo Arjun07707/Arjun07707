@@ -6,9 +6,8 @@
       "desc": "Model building, evaluation, and applied experiments.",
       "accent": "#3984FF",
       "glyph": "network",
-      "group": "intelligence",
-      "microLabel": "PSR B1919+21",
-      "trace": "pulse"
+      "caption": "auto",
+      "captionSource": "Counted from the drawing: 7 nodes, 11 edges."
     },
     {
       "id": "02-full-stack",
@@ -16,9 +15,8 @@
       "desc": "Product flows, APIs, and interfaces that hold together.",
       "accent": "#42D9FF",
       "glyph": "orbits",
-      "group": "engineering",
-      "microLabel": "M31 · NGC 224",
-      "trace": "wave"
+      "caption": "auto",
+      "captionSource": "Counted from the drawing: 3 orbit layers."
     },
     {
       "id": "03-data-science",
@@ -26,9 +24,8 @@
       "desc": "EDA, feature work, and the stories hidden in datasets.",
       "accent": "#9270FF",
       "glyph": "spiral",
-      "group": "intelligence",
-      "microLabel": "M51 · NGC 5194",
-      "trace": "ripple"
+      "caption": "REF M51 · 13h29m +47°11′",
+      "captionSource": "SIMBAD: M51 (NGC 5194), J2000 RA 13h29m52.7s, Dec +47°11′43″."
     },
     {
       "id": "04-software-engineering",
@@ -36,9 +33,8 @@
       "desc": "Architecture, clean boundaries, and maintainable systems.",
       "accent": "#B9A7FF",
       "glyph": "boundary",
-      "group": "engineering",
-      "microLabel": "M57 · NGC 6720",
-      "trace": "step"
+      "caption": "auto",
+      "captionSource": "Counted from the drawing: 4 boundary nodes."
     },
     {
       "id": "05-astronomy",
@@ -46,9 +42,8 @@
       "desc": "Astrophysics, exoplanets, and the search for life beyond Earth.",
       "accent": "#FFC15E",
       "glyph": "transit",
-      "group": "cosmos",
-      "microLabel": "HD 209458",
-      "trace": "transit"
+      "caption": "HD 209458 · 22h03m +18°53′",
+      "captionSource": "SIMBAD/NASA Exoplanet Archive: HD 209458, J2000 RA 22h03m10.8s, Dec +18°53′40″."
     }
   ]
 }
