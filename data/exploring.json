@@ -1,40 +1,39 @@
 {
-  "links": false,
   "items": [
     {
-      "n": "01",
+      "id": "01-ai-ml",
       "title": "AI / ML",
       "desc": "Model building, evaluation, and applied experiments.",
       "accent": "#3984FF",
-      "motif": "ai"
+      "glyph": "network"
     },
     {
-      "n": "02",
+      "id": "02-full-stack",
       "title": "Full-Stack Development",
       "desc": "Product flows, APIs, and interfaces that hold together.",
       "accent": "#42D9FF",
-      "motif": "stack"
+      "glyph": "orbits"
     },
     {
-      "n": "03",
+      "id": "03-data-science",
       "title": "Data Science",
       "desc": "EDA, feature work, and the stories hidden in datasets.",
       "accent": "#9270FF",
-      "motif": "data"
+      "glyph": "spiral"
     },
     {
-      "n": "04",
+      "id": "04-software-engineering",
       "title": "Software Engineering",
       "desc": "Architecture, clean boundaries, and maintainable systems.",
-      "accent": "#B8A2FF",
-      "motif": "engineering"
+      "accent": "#B9A7FF",
+      "glyph": "boundary"
     },
     {
-      "n": "05",
+      "id": "05-astronomy",
       "title": "Astronomy & Space Science",
       "desc": "Astrophysics, exoplanets, and the search for life beyond Earth.",
-      "accent": "#FFC857",
-      "motif": "astronomy"
+      "accent": "#FFC15E",
+      "glyph": "transit"
     }
   ]
 }

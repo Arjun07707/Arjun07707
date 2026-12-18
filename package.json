@@ -1,0 +1,13 @@
+{
+  "name": "arjun07707-profile-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:exploring": "node scripts/build-exploring.mjs",
+    "test:exploring": "node scripts/build-exploring.mjs --test"
+  },
+  "dependencies": {
+    "opentype.js": "^2.0.2",
+    "subset-font": "^2.10.0"
+  }
+}
