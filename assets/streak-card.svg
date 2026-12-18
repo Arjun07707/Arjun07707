@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="208" viewBox="0 0 760 208" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">Contribution streak for Subhamita Adhikari</title>
-<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 17, 2026), and the longest daily streak (Nov 23, 2026 – Dec 17, 2026). Public data only.</desc>
+<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 18, 2026), and the longest daily streak (Nov 23, 2026 – Dec 18, 2026). Public data only.</desc>
 <defs>
   <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#05070D"/>
@@ -59,8 +59,20 @@
     @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+    .st-sweep { animation: st-sweep 9s cubic-bezier(.4,0,.2,1) infinite; }
+    @keyframes st-sweep { 0% { transform: translateX(0); } 62%, 100% { transform: translateX(504px); } }
+    .st-comet.st-comet-1 { stroke-dasharray: .16 .84; stroke-dashoffset: 0; animation: st-run1 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }
+    .st-comet.st-comet-2 { stroke-dasharray: .09 .91; stroke-dashoffset: -0.07; animation: st-run2 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }
+    .st-comet.st-comet-3 { stroke-dasharray: .03 .97; stroke-dashoffset: -0.13; animation: st-run3 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }
+    @keyframes st-run1 { to { stroke-dashoffset: -1; } }
+    @keyframes st-run2 { to { stroke-dashoffset: -1.07; } }
+    @keyframes st-run3 { to { stroke-dashoffset: -1.13; } }
+    .st-pulse { transform-box: fill-box; transform-origin: center; animation: st-pulse 4s ease-out -1s infinite; }
+    @keyframes st-pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(2.6); opacity: 0; } }
+    .st-glint { stroke-dasharray: .08 .92; stroke-dashoffset: 0; animation: st-glint 13s linear var(--st-delay, 0s) infinite; }
+    @keyframes st-glint { to { stroke-dashoffset: -1; } }
     @media (prefers-reduced-motion: reduce) {
-      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2 { animation: none; }
+      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2, .st-sweep, .st-comet.st-comet-1, .st-comet.st-comet-2, .st-comet.st-comet-3, .st-pulse, .st-glint { animation: none; }
     }
   </style>
 </defs>
@@ -137,7 +149,9 @@
       <circle cx="143" cy="42" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 143 96;360 143 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="143" y="108" text-anchor="middle">117</text>
+        <path class="st-glint" d="M193,96a50,13 0 1,0 -100,0a50,13 0 1,0 100,0" pathLength="1" transform="rotate(-18 143 96)" fill="none" stroke="#9BA8BD" stroke-width="4" stroke-linecap="round" stroke-opacity="0.22" style="--st-delay:-3s"/>
+        <path class="st-glint" d="M193,96a50,13 0 1,0 -100,0a50,13 0 1,0 100,0" pathLength="1" transform="rotate(-18 143 96)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.85" style="--st-delay:-3s"/>
+        <text class="st-streak-number" x="143" y="108" text-anchor="middle">120</text>
         <text class="st-streak-label" x="143" y="168" text-anchor="middle">Total contributions</text>
         <text class="st-streak-range" x="143" y="192" text-anchor="middle">Nov 2025 – Present</text>
       </g>
@@ -155,9 +169,12 @@
       <circle cx="380" cy="44" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 380 96;360 380 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="380" y="108" text-anchor="middle">25</text>
+        <path class="st-comet st-comet-1" d="M380,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="380" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.25" style="--st-period:10s; --st-phase:-4s"/>
+        <path class="st-comet st-comet-2" d="M380,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="380" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.45" style="--st-period:10s; --st-phase:-4s"/>
+        <path class="st-comet st-comet-3" d="M380,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="380" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.85" style="--st-period:10s; --st-phase:-4s"/>
+        <text class="st-streak-number" x="380" y="108" text-anchor="middle">26</text>
         <text class="st-streak-label" x="380" y="168" text-anchor="middle">Current streak</text>
-        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 17, 2026</text>
+        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 18, 2026</text>
       </g>
 
       <g opacity="1">
@@ -170,9 +187,12 @@
       <circle cx="617" cy="44" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 617 96;360 617 96" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-        <text class="st-streak-number" x="617" y="108" text-anchor="middle">25</text>
+        <path class="st-comet st-comet-1" d="M617,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="617" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.25" style="--st-period:11s; --st-phase:-7s"/>
+        <path class="st-comet st-comet-2" d="M617,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="617" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.45" style="--st-period:11s; --st-phase:-7s"/>
+        <path class="st-comet st-comet-3" d="M617,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="617" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.85" style="--st-period:11s; --st-phase:-7s"/>
+        <text class="st-streak-number" x="617" y="108" text-anchor="middle">26</text>
         <text class="st-streak-label" x="617" y="168" text-anchor="middle">Longest streak</text>
-        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 17, 2026</text>
+        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 18, 2026</text>
       </g>
     </g>
     <rect x="0.5" y="0.5" width="759" height="207" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>

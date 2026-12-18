@@ -36,6 +36,11 @@
         <stop offset="0" stop-color="#42D9FF" stop-opacity="0.12"/>
         <stop offset="1" stop-color="#42D9FF" stop-opacity="0"/>
       </radialGradient>
+  <linearGradient id="st-sweep-g">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+        <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.5"/>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
   <clipPath id="st-clip-left"><rect x="0.5" y="0.5" width="371" height="275" rx="12"/></clipPath>
   <clipPath id="st-clip-right"><rect x="388.5" y="0.5" width="371" height="275" rx="12"/></clipPath>
   <clipPath id="st-bar-clip"><rect x="412" y="82" width="324" height="12" rx="6"/></clipPath>
@@ -61,8 +66,20 @@
     @keyframes st-twinkle-a { from { fill-opacity: 0.12; } to { fill-opacity: 0.72; } }
     @keyframes st-twinkle-b { from { fill-opacity: 0.5; } to { fill-opacity: 0.14; } }
     @keyframes st-twinkle-c { from { fill-opacity: 0.2; } to { fill-opacity: 0.62; } }
+    .st-sweep { animation: st-sweep 9s cubic-bezier(.4,0,.2,1) infinite; }
+    @keyframes st-sweep { 0% { transform: translateX(0); } 62%, 100% { transform: translateX(504px); } }
+    .st-comet.st-comet-1 { stroke-dasharray: .16 .84; stroke-dashoffset: 0; animation: st-run1 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }
+    .st-comet.st-comet-2 { stroke-dasharray: .09 .91; stroke-dashoffset: -0.07; animation: st-run2 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }
+    .st-comet.st-comet-3 { stroke-dasharray: .03 .97; stroke-dashoffset: -0.13; animation: st-run3 var(--st-period, 9s) linear var(--st-phase, 0s) infinite; }
+    @keyframes st-run1 { to { stroke-dashoffset: -1; } }
+    @keyframes st-run2 { to { stroke-dashoffset: -1.07; } }
+    @keyframes st-run3 { to { stroke-dashoffset: -1.13; } }
+    .st-pulse { transform-box: fill-box; transform-origin: center; animation: st-pulse 4s ease-out -1s infinite; }
+    @keyframes st-pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(2.6); opacity: 0; } }
+    .st-glint { stroke-dasharray: .08 .92; stroke-dashoffset: 0; animation: st-glint 13s linear var(--st-delay, 0s) infinite; }
+    @keyframes st-glint { to { stroke-dashoffset: -1; } }
     @media (prefers-reduced-motion: reduce) {
-      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2 { animation: none; }
+      .st-twinkle-0, .st-twinkle-1, .st-twinkle-2, .st-sweep, .st-comet.st-comet-1, .st-comet.st-comet-2, .st-comet.st-comet-3, .st-pulse, .st-glint { animation: none; }
     }
   </style>
 </defs>
@@ -138,7 +155,7 @@
       <g class="st-row" opacity="1">
         <line x1="24" x2="216" y1="126" y2="126" stroke="#202C40" opacity="0.55"/>
         <text class="st-row-label" x="24" y="144">Commits last year</text>
-        <text class="st-row-value" x="216" y="144" text-anchor="end">109</text>
+        <text class="st-row-value" x="216" y="144" text-anchor="end">112</text>
       </g>
       <g class="st-row" opacity="1">
         <line x1="24" x2="216" y1="162" y2="162" stroke="#202C40" opacity="0.55"/>
@@ -171,14 +188,20 @@
       <line x1="267.5" y1="133.56" x2="266" y2="130.97" stroke="#9BA8BD" stroke-width="1.1" opacity="0.5"/>
       <circle cx="292" cy="176" r="44" fill="none" stroke="url(#st-grad)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0.93" transform="rotate(-90 292 176)"></circle>
       <g opacity="1">
-        <circle cx="311.04" cy="136.33" r="8" fill="#42D9FF" fill-opacity="0.18"/>
-        <circle cx="311.04" cy="136.33" r="3.4" fill="#42D9FF"/>
+        <circle cx="311.72" cy="136.67" r="8" fill="#42D9FF" fill-opacity="0.18"/>
+        <circle cx="311.72" cy="136.67" r="3.4" fill="#42D9FF"/>
       </g>
       
       <circle cx="292" cy="120" r="2.6" fill="#42D9FF" fill-opacity="0.9">
         <animateTransform attributeName="transform" type="rotate" values="0 292 176;360 292 176" keyTimes="0;1" dur="20s" repeatCount="indefinite"/>
       </circle>
-      <text class="st-ring-value" x="292" y="188" text-anchor="middle">26</text>
+      <path class="st-comet st-comet-1" d="M292,132a44,44 0 1,1 0,88a44,44 0 1,1 0,-88" data-cx="292" data-cy="176" data-r="44" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.25" style="--st-period:9s; --st-phase:-2s"/>
+        <path class="st-comet st-comet-2" d="M292,132a44,44 0 1,1 0,88a44,44 0 1,1 0,-88" data-cx="292" data-cy="176" data-r="44" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.45" style="--st-period:9s; --st-phase:-2s"/>
+        <path class="st-comet st-comet-3" d="M292,132a44,44 0 1,1 0,88a44,44 0 1,1 0,-88" data-cx="292" data-cy="176" data-r="44" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.85" style="--st-period:9s; --st-phase:-2s"/>
+      <g class="st-pulse-wrap" transform="translate(311.72 136.67)">
+        <circle class="st-pulse" r="6" fill="none" stroke="#42D9FF" stroke-width="1.5"/>
+      </g>
+      <text class="st-ring-value" x="292" y="188" text-anchor="middle">27</text>
       <text class="st-ring-label" x="292" y="238" text-anchor="middle">active days</text>
     </g>
     <rect x="0.5" y="0.5" width="371" height="275" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
@@ -253,6 +276,7 @@
         <rect class="st-bar-seg" x="725.15" y="82" width="3.93" height="12" fill="#9270FF"></rect>
         <rect class="st-bar-seg" x="729.07" y="82" width="3.62" height="12" fill="#42D9FF"></rect>
         <rect class="st-bar-seg" x="732.69" y="82" width="3.31" height="12" fill="#F5F7FF"></rect>
+        <rect class="st-sweep" x="322" y="82" width="90" height="12" fill="url(#st-sweep-g)"/>
       </g>
       
       <g class="st-legend-row" opacity="1">
