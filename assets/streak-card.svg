@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="208" viewBox="0 0 760 208" role="img" aria-labelledby="st-title st-desc">
 <title id="st-title">Contribution streak for Subhamita Adhikari</title>
-<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 19, 2026), and the longest daily streak (Nov 23, 2026 – Dec 19, 2026). Public data only.</desc>
+<desc id="st-desc">Total contributions since Nov 2025, the current daily streak (Nov 23, 2026 – Dec 20, 2026), and the longest daily streak (Nov 23, 2026 – Dec 20, 2026). Public data only.</desc>
 <defs>
   <linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#05070D"/>
@@ -151,7 +151,7 @@
       </circle>
         <path class="st-glint" d="M193,96a50,13 0 1,0 -100,0a50,13 0 1,0 100,0" pathLength="1" transform="rotate(-18 143 96)" fill="none" stroke="#9BA8BD" stroke-width="4" stroke-linecap="round" stroke-opacity="0.22" style="--st-delay:-3s"/>
         <path class="st-glint" d="M193,96a50,13 0 1,0 -100,0a50,13 0 1,0 100,0" pathLength="1" transform="rotate(-18 143 96)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.85" style="--st-delay:-3s"/>
-        <text class="st-streak-number" x="143" y="108" text-anchor="middle">125</text>
+        <text class="st-streak-number" x="143" y="108" text-anchor="middle">127</text>
         <text class="st-streak-label" x="143" y="168" text-anchor="middle">Total contributions</text>
         <text class="st-streak-range" x="143" y="192" text-anchor="middle">Nov 2025 – Present</text>
       </g>
@@ -172,9 +172,9 @@
         <path class="st-comet st-comet-1" d="M380,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="380" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.25" style="--st-period:10s; --st-phase:-4s"/>
         <path class="st-comet st-comet-2" d="M380,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="380" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.45" style="--st-period:10s; --st-phase:-4s"/>
         <path class="st-comet st-comet-3" d="M380,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="380" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.85" style="--st-period:10s; --st-phase:-4s"/>
-        <text class="st-streak-number" x="380" y="108" text-anchor="middle">27</text>
+        <text class="st-streak-number" x="380" y="108" text-anchor="middle">28</text>
         <text class="st-streak-label" x="380" y="168" text-anchor="middle">Current streak</text>
-        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 19, 2026</text>
+        <text class="st-streak-range" x="380" y="192" text-anchor="middle">Nov 23, 2026 – Dec 20, 2026</text>
       </g>
 
       <g opacity="1">
@@ -190,9 +190,9 @@
         <path class="st-comet st-comet-1" d="M617,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="617" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.25" style="--st-period:11s; --st-phase:-7s"/>
         <path class="st-comet st-comet-2" d="M617,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="617" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#9FEBFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.45" style="--st-period:11s; --st-phase:-7s"/>
         <path class="st-comet st-comet-3" d="M617,56a40,40 0 1,1 0,80a40,40 0 1,1 0,-80" data-cx="617" data-cy="96" data-r="40" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.85" style="--st-period:11s; --st-phase:-7s"/>
-        <text class="st-streak-number" x="617" y="108" text-anchor="middle">27</text>
+        <text class="st-streak-number" x="617" y="108" text-anchor="middle">28</text>
         <text class="st-streak-label" x="617" y="168" text-anchor="middle">Longest streak</text>
-        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 19, 2026</text>
+        <text class="st-streak-range" x="617" y="192" text-anchor="middle">Nov 23, 2026 – Dec 20, 2026</text>
       </g>
     </g>
     <rect x="0.5" y="0.5" width="759" height="207" rx="12" fill="none" stroke="url(#st-border)" stroke-width="1"/>
