@@ -67,59 +67,59 @@
     <path class="aq-ray" style="--dur:10s;--delay:-7s" d="M 364 -20 L 430 -20 L 540 350 L 430 350 Z" opacity="0.26"/>
     <path class="aq-ray" style="--dur:13s;--delay:-1s" d="M 646 -20 L 706 -20 L 806 350 L 704 350 Z" opacity="0.3"/>
   </g>
-<path class="aq-weed" style="--dur:5.8s;--delay:-5.8s" d="M 39.0 343 C 36.0 337.4, 44.0 331.8, 40.4 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.5s;--delay:-1.5s" d="M 55.7 342 C 52.7 336.4, 60.7 330.8, 56.7 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.5s;--delay:-2.5s" d="M 62.4 345 C 59.4 339.4, 67.4 333.8, 64.2 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.9s;--delay:-2.9s" d="M 81.1 342 C 78.1 336.4, 86.1 330.8, 83.7 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.8s;--delay:-0.8s" d="M 89.8 342 C 86.8 336.4, 94.8 330.8, 91.6 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.8s;--delay:-1.8s" d="M 105.5 345 C 102.5 339.4, 110.5 333.8, 106.5 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.3s;--delay:-3.3s" d="M 118.2 346 C 115.2 340.4, 123.2 334.8, 120.4 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.7s;--delay:-2.7s" d="M 129.8 347 C 126.8 341.4, 134.8 335.8, 132.4 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.7s;--delay:-6.7s" d="M 140.5 345 C 137.5 339.4, 145.5 333.8, 141.5 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.6s;--delay:-6.6s" d="M 155.2 344 C 152.2 338.4, 160.2 332.8, 157.0 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.6s;--delay:-4.6s" d="M 163.9 345 C 160.9 339.4, 168.9 333.8, 166.1 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.3s;--delay:-3.3s" d="M 180.6 346 C 177.6 340.4, 185.6 334.8, 182.0 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.5s;--delay:-2.5s" d="M 193.3 345 C 190.3 339.4, 198.3 333.8, 194.7 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.2s;--delay:-0.2s" d="M 202.0 343 C 199.0 337.4, 207.0 331.8, 203.8 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.9s;--delay:-5.9s" d="M 215.7 344 C 212.7 338.4, 220.7 332.8, 217.9 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.3s;--delay:-6.3s" d="M 231.4 341 C 228.4 335.4, 236.4 329.8, 233.2 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.9s;--delay:-4.9s" d="M 241.1 341 C 238.1 335.4, 246.1 329.8, 243.7 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.8s;--delay:-1.8s" d="M 253.8 345 C 250.8 339.4, 258.8 333.8, 255.2 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.2s;--delay:-3.2s" d="M 265.5 345 C 262.5 339.4, 270.5 333.8, 268.1 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.9s;--delay:-4.9s" d="M 278.2 341 C 275.2 335.4, 283.2 329.8, 280.4 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.5s;--delay:-3.5s" d="M 295.8 341 C 292.8 335.4, 300.8 329.8, 298.0 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.8s;--delay:-1.8s" d="M 308.5 345 C 305.5 339.4, 313.5 333.8, 311.1 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.6s;--delay:-1.6s" d="M 321.2 343 C 318.2 337.4, 326.2 331.8, 323.8 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.1s;--delay:-3.1s" d="M 330.9 344 C 327.9 338.4, 335.9 332.8, 333.5 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.2s;--delay:-0.2s" d="M 345.6 343 C 342.6 337.4, 350.6 331.8, 346.6 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.3s;--delay:-4.3s" d="M 358.3 342 C 355.3 336.4, 363.3 330.8, 360.5 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.4s;--delay:-4.4s" d="M 367.0 343 C 364.0 337.4, 372.0 331.8, 368.4 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.5s;--delay:-0.5s" d="M 384.7 346 C 381.7 340.4, 389.7 334.8, 386.9 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.9s;--delay:-1.9s" d="M 395.4 346 C 392.4 340.4, 400.4 334.8, 397.6 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.8s;--delay:-3.8s" d="M 409.1 344 C 406.1 338.4, 414.1 332.8, 411.3 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.2s;--delay:-1.2s" d="M 423.8 346 C 420.8 340.4, 428.8 334.8, 426.0 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.8s;--delay:-0.8s" d="M 435.5 342 C 432.5 336.4, 440.5 330.8, 437.7 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.7s;--delay:-5.7s" d="M 448.2 342 C 445.2 336.4, 453.2 330.8, 450.8 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.1s;--delay:-3.1s" d="M 458.8 344 C 455.8 338.4, 463.8 332.8, 461.4 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.9s;--delay:-0.9s" d="M 472.5 343 C 469.5 337.4, 477.5 331.8, 474.3 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.2s;--delay:-3.2s" d="M 485.2 345 C 482.2 339.4, 490.2 333.8, 487.8 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.5s;--delay:-0.5s" d="M 498.9 346 C 495.9 340.4, 503.9 334.8, 501.5 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.4s;--delay:-3.4s" d="M 511.6 347 C 508.6 341.4, 516.6 335.8, 514.2 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.7s;--delay:-2.7s" d="M 521.3 347 C 518.3 341.4, 526.3 335.8, 523.5 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.8s;--delay:-4.8s" d="M 536.0 347 C 533.0 341.4, 541.0 335.8, 537.0 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.6s;--delay:-6.6s" d="M 545.7 344 C 542.7 338.4, 550.7 332.8, 547.1 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.8s;--delay:-0.8s" d="M 563.4 342 C 560.4 336.4, 568.4 330.8, 565.2 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.2s;--delay:-1.2s" d="M 573.1 346 C 570.1 340.4, 578.1 334.8, 574.5 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.1s;--delay:-5.1s" d="M 586.8 343 C 583.8 337.4, 591.8 331.8, 588.2 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.5s;--delay:-3.5s" d="M 599.5 341 C 596.5 335.4, 604.5 329.8, 601.7 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.4s;--delay:-5.4s" d="M 610.2 346 C 607.2 340.4, 615.2 334.8, 611.6 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.6s;--delay:-5.6s" d="M 624.8 341 C 621.8 335.4, 629.8 329.8, 627.4 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.2s;--delay:-5.2s" d="M 636.5 344 C 633.5 332.9, 641.5 321.9, 637.5 312.4" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:6.3s;--delay:-3.3s" d="M 648.2 346 C 645.2 340.4, 653.2 334.8, 649.2 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.4s;--delay:-1.4s" d="M 658.9 341 C 655.9 314.4, 663.9 287.8, 661.1 265.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:5.5s;--delay:-1.5s" d="M 677.6 342 C 674.6 323.9, 682.6 305.7, 679.0 290.2" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4s;--delay:-3s" d="M 686.3 343 C 683.3 326.1, 691.3 309.3, 687.3 294.8" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
-<path class="aq-weed" style="--dur:4.1s;--delay:-6.1s" d="M 697.0 346 C 694.0 328.8, 702.0 311.6, 698.0 296.9" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.6s;--delay:-6.6s" d="M 42.0 344 C 39.0 338.4, 47.0 332.8, 43.8 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.4s;--delay:-4.4s" d="M 49.7 343 C 46.7 337.4, 54.7 331.8, 52.3 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5s;--delay:-1s" d="M 68.4 344 C 65.4 338.4, 73.4 332.8, 69.8 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.1s;--delay:-0.1s" d="M 81.1 342 C 78.1 336.4, 86.1 330.8, 83.3 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.7s;--delay:-3.7s" d="M 92.8 343 C 89.8 337.4, 97.8 331.8, 95.0 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.6s;--delay:-4.6s" d="M 103.5 345 C 100.5 339.4, 108.5 333.8, 104.9 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.8s;--delay:-0.8s" d="M 116.2 342 C 113.2 336.4, 121.2 330.8, 118.0 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.4s;--delay:-0.4s" d="M 130.8 345 C 127.8 339.4, 135.8 333.8, 131.8 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.5s;--delay:-1.5s" d="M 142.5 342 C 139.5 336.4, 147.5 330.8, 145.1 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.5" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.4s;--delay:-3.4s" d="M 156.2 347 C 153.2 341.4, 161.2 335.8, 157.2 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.4s;--delay:-1.4s" d="M 166.9 341 C 163.9 335.4, 171.9 329.8, 169.5 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.4s;--delay:-4.4s" d="M 181.6 343 C 178.6 337.4, 186.6 331.8, 183.8 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.1s;--delay:-2.1s" d="M 189.3 341 C 186.3 335.4, 194.3 329.8, 191.9 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.6s;--delay:-6.6s" d="M 206.0 344 C 203.0 338.4, 211.0 332.8, 208.2 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.4s;--delay:-4.4s" d="M 217.7 343 C 214.7 337.4, 222.7 331.8, 218.7 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.8s;--delay:-6.8s" d="M 229.4 346 C 226.4 340.4, 234.4 334.8, 230.8 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.7s;--delay:-3.7s" d="M 241.1 343 C 238.1 337.4, 246.1 331.8, 243.3 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.9s;--delay:-1.9s" d="M 254.8 346 C 251.8 340.4, 259.8 334.8, 256.2 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5s;--delay:-3s" d="M 271.5 343 C 268.5 337.4, 276.5 331.8, 272.9 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.1s;--delay:-4.1s" d="M 281.2 347 C 278.2 341.4, 286.2 335.8, 283.0 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.7s;--delay:-3.7s" d="M 295.8 343 C 292.8 337.4, 300.8 331.8, 297.2 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.7s;--delay:-6.7s" d="M 307.5 345 C 304.5 339.4, 312.5 333.8, 309.3 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.2s;--delay:-1.2s" d="M 318.2 346 C 315.2 340.4, 323.2 334.8, 320.0 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.3s;--delay:-5.3s" d="M 332.9 345 C 329.9 339.4, 337.9 333.8, 335.1 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.4s;--delay:-2.4s" d="M 344.6 344 C 341.6 338.4, 349.6 332.8, 346.0 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.1s;--delay:-3.1s" d="M 356.3 344 C 353.3 338.4, 361.3 332.8, 358.1 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.6s;--delay:-5.6s" d="M 372.0 341 C 369.0 335.4, 377.0 329.8, 373.0 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.6" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6s;--delay:-2s" d="M 382.7 347 C 379.7 341.4, 387.7 335.8, 385.3 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.7s;--delay:-5.7s" d="M 396.4 342 C 393.4 336.4, 401.4 330.8, 397.4 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6s;--delay:-5s" d="M 407.1 342 C 404.1 336.4, 412.1 330.8, 409.3 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.7s;--delay:-2.7s" d="M 422.8 347 C 419.8 341.4, 427.8 335.8, 423.8 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4s;--delay:0s" d="M 433.5 341 C 430.5 335.4, 438.5 329.8, 435.7 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.2s;--delay:-1.2s" d="M 445.2 346 C 442.2 340.4, 450.2 334.8, 447.0 330.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.2s;--delay:-2.2s" d="M 457.8 342 C 454.8 336.4, 462.8 330.8, 459.2 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.1s;--delay:-5.1s" d="M 473.5 343 C 470.5 337.4, 478.5 331.8, 474.9 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.8s;--delay:-1.8s" d="M 484.2 345 C 481.2 339.4, 489.2 333.8, 486.4 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.8" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.3s;--delay:-5.3s" d="M 499.9 345 C 496.9 339.4, 504.9 333.8, 501.3 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.4s;--delay:-6.4s" d="M 509.6 342 C 506.6 336.4, 514.6 330.8, 511.4 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.7s;--delay:-6.7s" d="M 524.3 345 C 521.3 339.4, 529.3 333.8, 526.5 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5s;--delay:-3s" d="M 536.0 343 C 533.0 337.4, 541.0 331.8, 537.8 327.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.7s;--delay:-2.7s" d="M 550.7 347 C 547.7 341.4, 555.7 335.8, 551.7 331.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.3s;--delay:-6.3s" d="M 559.4 341 C 556.4 335.4, 564.4 329.8, 562.0 325.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.2s;--delay:-3.2s" d="M 573.1 345 C 570.1 339.4, 578.1 333.8, 575.3 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.2" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4s;--delay:-6s" d="M 582.8 345 C 579.8 339.4, 587.8 333.8, 585.4 329.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.0" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.3s;--delay:-0.3s" d="M 597.5 344 C 594.5 338.4, 602.5 332.8, 599.7 328.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.3s;--delay:-4.3s" d="M 614.2 342 C 611.2 336.4, 619.2 330.8, 615.6 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.1s;--delay:-0.1s" d="M 624.8 342 C 621.8 330.9, 629.8 319.9, 626.6 310.4" fill="none" stroke="url(#aq-weed)" stroke-width="2.1" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:5.4s;--delay:-6.4s" d="M 634.5 342 C 631.5 336.4, 639.5 330.8, 635.5 326.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.3s;--delay:-3.3s" d="M 646.2 346 C 643.2 319.4, 651.2 292.8, 647.2 270.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.3" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.7s;--delay:-4.7s" d="M 661.9 346 C 658.9 327.9, 666.9 309.7, 663.3 294.2" fill="none" stroke="url(#aq-weed)" stroke-width="2.7" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.9s;--delay:-4.9s" d="M 674.6 341 C 671.6 324.1, 679.6 307.3, 676.8 292.8" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:4.4s;--delay:-0.4s" d="M 689.3 345 C 686.3 327.8, 694.3 310.6, 691.5 295.9" fill="none" stroke="url(#aq-weed)" stroke-width="2.4" stroke-linecap="round"/>
+<path class="aq-weed" style="--dur:6.9s;--delay:-1.9s" d="M 702.0 346 C 699.0 336.5, 707.0 327.1, 703.4 319.0" fill="none" stroke="url(#aq-weed)" stroke-width="2.9" stroke-linecap="round"/>
   <path d="M 0 344 C 110 334, 210 350, 330 343 C 450 336, 540 352, 660 344 C 770 336, 870 350, 960 340 L 960 400 L 0 400 Z" fill="url(#aq-sand)"/>
   <path d="M 0 344 C 110 334, 210 350, 330 343 C 450 336, 540 352, 660 344 C 770 336, 870 350, 960 340" fill="none" stroke="#2BC9B0" stroke-opacity="0.16"/>
   <ellipse cx="128" cy="365" rx="20" ry="5" fill="#1B3A3C" opacity="0.85"/>
@@ -182,36 +182,36 @@
     </g>
   </g>
 </g>
-<circle class="aq-bubble" style="--dur:9s;--delay:-5.5s" cx="625" cy="310" r="2.4" fill="none" stroke="#6FE3D2" stroke-width="1.09" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-7.3s" cx="673" cy="342" r="2.4" fill="none" stroke="#6FE3D2" stroke-width="1.09" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-3.1s" cx="201" cy="336" r="2.4" fill="none" stroke="#6FE3D2" stroke-width="1.09" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-3.1s" cx="281" cy="324" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-2.5s" cx="85" cy="315" r="6.4" fill="none" stroke="#6FE3D2" stroke-width="1.57" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-1.9s" cx="709" cy="324" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-6.7s" cx="497" cy="347" r="7.0" fill="none" stroke="#6FE3D2" stroke-width="1.64" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-0.5s" cx="685" cy="301" r="5.2" fill="none" stroke="#6FE3D2" stroke-width="1.43" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-3.1s" cx="661" cy="313" r="5.7" fill="none" stroke="#6FE3D2" stroke-width="1.48" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-3.7s" cx="277" cy="343" r="4.7" fill="none" stroke="#6FE3D2" stroke-width="1.36" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-2.1s" cx="301" cy="300" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-1.9s" cx="439" cy="300" r="5.0" fill="none" stroke="#6FE3D2" stroke-width="1.40" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-8.1s" cx="801" cy="329" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-2.5s" cx="675" cy="313" r="4.7" fill="none" stroke="#6FE3D2" stroke-width="1.36" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-3.3s" cx="173" cy="328" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-6.1s" cx="331" cy="336" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-3.3s" cx="853" cy="302" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-12.9s" cx="459" cy="335" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-0.1s" cx="581" cy="335" r="5.4" fill="none" stroke="#6FE3D2" stroke-width="1.45" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-0.7s" cx="387" cy="306" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-5.5s" cx="305" cy="305" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-5.1s" cx="751" cy="320" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-9.5s" cx="785" cy="311" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-6.7s" cx="247" cy="309" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-1.5s" cx="185" cy="311" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-7.7s" cx="267" cy="334" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:11s;--delay:-9.1s" cx="141" cy="335" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-4.3s" cx="263" cy="346" r="4.7" fill="none" stroke="#6FE3D2" stroke-width="1.36" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:13s;--delay:-8.7s" cx="277" cy="304" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
-<circle class="aq-bubble" style="--dur:9s;--delay:-6.1s" cx="191" cy="316" r="5.0" fill="none" stroke="#6FE3D2" stroke-width="1.40" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-6.4s" cx="794" cy="320" r="2.4" fill="none" stroke="#6FE3D2" stroke-width="1.09" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:8s;--delay:-5s" cx="80" cy="310" r="2.4" fill="none" stroke="#6FE3D2" stroke-width="1.09" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-3.2s" cx="402" cy="302" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-11.8s" cx="448" cy="344" r="6.4" fill="none" stroke="#6FE3D2" stroke-width="1.57" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:8s;--delay:-4s" cx="830" cy="302" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:8s;--delay:-6.6s" cx="376" cy="322" r="7.0" fill="none" stroke="#6FE3D2" stroke-width="1.64" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-1.6s" cx="806" cy="327" r="5.2" fill="none" stroke="#6FE3D2" stroke-width="1.43" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-8.6s" cx="56" cy="328" r="5.7" fill="none" stroke="#6FE3D2" stroke-width="1.48" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-6.8s" cx="398" cy="321" r="4.7" fill="none" stroke="#6FE3D2" stroke-width="1.36" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:9s;--delay:-6.7s" cx="727" cy="317" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:8s;--delay:-3s" cx="560" cy="325" r="5.0" fill="none" stroke="#6FE3D2" stroke-width="1.40" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-3s" cx="680" cy="303" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-0.6s" cx="796" cy="339" r="4.7" fill="none" stroke="#6FE3D2" stroke-width="1.36" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-5.8s" cx="428" cy="343" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:8s;--delay:-6.2s" cx="452" cy="313" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-2.2s" cx="732" cy="324" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:8s;--delay:-1s" cx="580" cy="313" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-3.4s" cx="84" cy="317" r="5.4" fill="none" stroke="#6FE3D2" stroke-width="1.45" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-1.8s" cx="508" cy="331" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:11s;--delay:-2.3s" cx="453" cy="307" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-8.2s" cx="872" cy="346" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-7.4s" cx="664" cy="333" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-1.8s" cx="368" cy="335" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-5.8s" cx="548" cy="341" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:8s;--delay:-1.8s" cx="388" cy="312" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-5s" cx="880" cy="310" r="3.5" fill="none" stroke="#6FE3D2" stroke-width="1.23" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-3.4s" cx="384" cy="324" r="4.7" fill="none" stroke="#6FE3D2" stroke-width="1.36" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:12s;--delay:-11.8s" cx="748" cy="347" r="4.4" fill="none" stroke="#6FE3D2" stroke-width="1.33" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:10s;--delay:-6.2s" cx="312" cy="342" r="5.0" fill="none" stroke="#6FE3D2" stroke-width="1.40" opacity="0.5"/>
+<circle class="aq-bubble" style="--dur:9s;--delay:-3.7s" cx="727" cy="311" r="4.0" fill="none" stroke="#6FE3D2" stroke-width="1.28" opacity="0.5"/>
   <g class="aq-legend" text-anchor="end">
     <text x="928" y="368">fish = repos, by stars · seaweed = contributions</text>
     <text x="928" y="388">bubbles = the last 30 days</text>
