@@ -1,6 +1,6 @@
 # Planet Registry
 
-Every planet is a day with contributions: **26 planets** across **111 contributions**.
+Every planet is a day with contributions: **28 planets** across **119 contributions**.
 
 | Planet | Date | Contributions | Level |
 | --- | --- | ---: | :---: |
@@ -30,5 +30,7 @@ Every planet is a day with contributions: **26 planets** across **111 contributi
 | Felian | 2026-12-15 | 1 | 1 |
 | Danuam | 2026-12-16 | 1 | 1 |
 | Bereae | 2026-12-17 | 4 | 3 |
+| Badael | 2026-12-18 | 3 | 2 |
+| Yathoir | 2026-12-19 | 5 | 3 |
 
 [Back to the profile](../README.md)
