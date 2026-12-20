@@ -1,0 +1,374 @@
+{
+  "viewBox": "0 0 1040 360",
+  "cards": [
+    {
+      "id": "01-ai-ml",
+      "x": 0,
+      "rect": {
+        "x": 0.5,
+        "y": 0.5,
+        "width": 199,
+        "height": 359,
+        "rx": 18
+      },
+      "tag": {
+        "text": "01",
+        "x": 18,
+        "y": 28,
+        "font_size": 10,
+        "letter_spacing": 2,
+        "family": "CE Mono"
+      },
+      "texts": [
+        {
+          "text": "AI / ML",
+          "x": 18,
+          "y": 234,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "Model building,",
+          "x": 18,
+          "y": 262,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "evaluation, and applied",
+          "x": 18,
+          "y": 279,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "experiments.",
+          "x": 18,
+          "y": 296,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        }
+      ],
+      "iconBBox": {
+        "x": 51.4,
+        "y": 71.4,
+        "width": 97.2,
+        "height": 81.2
+      },
+      "dots": [
+        {
+          "x": 94,
+          "y": 328
+        },
+        {
+          "x": 106,
+          "y": 328
+        }
+      ]
+    },
+    {
+      "id": "02-full-stack",
+      "x": 210,
+      "rect": {
+        "x": 210.5,
+        "y": 0.5,
+        "width": 199,
+        "height": 359,
+        "rx": 18
+      },
+      "tag": {
+        "text": "02",
+        "x": 228,
+        "y": 28,
+        "font_size": 10,
+        "letter_spacing": 2,
+        "family": "CE Mono"
+      },
+      "texts": [
+        {
+          "text": "Full-Stack",
+          "x": 228,
+          "y": 212,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "Development",
+          "x": 228,
+          "y": 234,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "Product flows, APIs, and",
+          "x": 228,
+          "y": 262,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "interfaces that hold",
+          "x": 228,
+          "y": 279,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "together.",
+          "x": 228,
+          "y": 296,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        }
+      ],
+      "iconBBox": {
+        "x": 267.37,
+        "y": 73.37,
+        "width": 85.26,
+        "height": 77.26
+      },
+      "dots": [
+        {
+          "x": 304,
+          "y": 328
+        },
+        {
+          "x": 316,
+          "y": 328
+        }
+      ]
+    },
+    {
+      "id": "03-data-science",
+      "x": 420,
+      "rect": {
+        "x": 420.5,
+        "y": 0.5,
+        "width": 199,
+        "height": 359,
+        "rx": 18
+      },
+      "tag": {
+        "text": "03",
+        "x": 438,
+        "y": 28,
+        "font_size": 10,
+        "letter_spacing": 2,
+        "family": "CE Mono"
+      },
+      "texts": [
+        {
+          "text": "Data Science",
+          "x": 438,
+          "y": 234,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "EDA, feature work, and",
+          "x": 438,
+          "y": 262,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "the stories hidden in",
+          "x": 438,
+          "y": 279,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "datasets.",
+          "x": 438,
+          "y": 296,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        }
+      ],
+      "iconBBox": {
+        "x": 471.6,
+        "y": 73.6,
+        "width": 100.8,
+        "height": 76.8
+      },
+      "dots": [
+        {
+          "x": 514,
+          "y": 328
+        },
+        {
+          "x": 526,
+          "y": 328
+        }
+      ]
+    },
+    {
+      "id": "04-software-engineering",
+      "x": 630,
+      "rect": {
+        "x": 630.5,
+        "y": 0.5,
+        "width": 199,
+        "height": 359,
+        "rx": 18
+      },
+      "tag": {
+        "text": "04",
+        "x": 648,
+        "y": 28,
+        "font_size": 10,
+        "letter_spacing": 2,
+        "family": "CE Mono"
+      },
+      "texts": [
+        {
+          "text": "Software",
+          "x": 648,
+          "y": 212,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "Engineering",
+          "x": 648,
+          "y": 234,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "Architecture, clean",
+          "x": 648,
+          "y": 262,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "boundaries, and",
+          "x": 648,
+          "y": 279,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "maintainable systems.",
+          "x": 648,
+          "y": 296,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        }
+      ],
+      "iconBBox": {
+        "x": 679.37,
+        "y": 71.6,
+        "width": 101.26,
+        "height": 80.8
+      },
+      "dots": [
+        {
+          "x": 724,
+          "y": 328
+        },
+        {
+          "x": 736,
+          "y": 328
+        }
+      ]
+    },
+    {
+      "id": "05-astronomy",
+      "x": 840,
+      "rect": {
+        "x": 840.5,
+        "y": 0.5,
+        "width": 199,
+        "height": 359,
+        "rx": 18
+      },
+      "tag": {
+        "text": "05",
+        "x": 858,
+        "y": 28,
+        "font_size": 10,
+        "letter_spacing": 2,
+        "family": "CE Mono"
+      },
+      "texts": [
+        {
+          "text": "Astronomy &",
+          "x": 858,
+          "y": 212,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "Space Science",
+          "x": 858,
+          "y": 234,
+          "font_size": 18,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "Astrophysics, exoplanets,",
+          "x": 858,
+          "y": 262,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "and the search for life",
+          "x": 858,
+          "y": 279,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        },
+        {
+          "text": "beyond Earth.",
+          "x": 858,
+          "y": 296,
+          "font_size": 12.2,
+          "text_anchor": "start",
+          "family": "CE Grotesk"
+        }
+      ],
+      "iconBBox": {
+        "x": 887.8,
+        "y": 69.6,
+        "width": 116.6,
+        "height": 67.03
+      },
+      "dots": [
+        {
+          "x": 934,
+          "y": 328
+        },
+        {
+          "x": 946,
+          "y": 328
+        }
+      ]
+    }
+  ]
+}

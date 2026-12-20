@@ -1,0 +1,60 @@
+{
+  "seed": "Arjun07707",
+  "items": [
+    {
+      "id": "01-ai-ml",
+      "n": "01",
+      "title": "AI / ML",
+      "titleLines": ["AI / ML"],
+      "desc": "Model building, evaluation, and applied experiments.",
+      "descLines": ["Model building,", "evaluation, and applied", "experiments."],
+      "accent": "#3984FF",
+      "secondary": "#9270FF",
+      "motif": "ai"
+    },
+    {
+      "id": "02-full-stack",
+      "n": "02",
+      "title": "Full-Stack Development",
+      "titleLines": ["Full-Stack", "Development"],
+      "desc": "Product flows, APIs, and interfaces that hold together.",
+      "descLines": ["Product flows, APIs, and", "interfaces that hold", "together."],
+      "accent": "#42D9FF",
+      "secondary": "#3984FF",
+      "motif": "stack"
+    },
+    {
+      "id": "03-data-science",
+      "n": "03",
+      "title": "Data Science",
+      "titleLines": ["Data Science"],
+      "desc": "EDA, feature work, and the stories hidden in datasets.",
+      "descLines": ["EDA, feature work, and", "the stories hidden in", "datasets."],
+      "accent": "#9270FF",
+      "secondary": "#3984FF",
+      "motif": "data"
+    },
+    {
+      "id": "04-software-engineering",
+      "n": "04",
+      "title": "Software Engineering",
+      "titleLines": ["Software", "Engineering"],
+      "desc": "Architecture, clean boundaries, and maintainable systems.",
+      "descLines": ["Architecture, clean", "boundaries, and", "maintainable systems."],
+      "accent": "#B8A2FF",
+      "secondary": "#5B6CFF",
+      "motif": "code"
+    },
+    {
+      "id": "05-astronomy",
+      "n": "05",
+      "title": "Astronomy & Space Science",
+      "titleLines": ["Astronomy &", "Space Science"],
+      "desc": "Astrophysics, exoplanets, and the search for life beyond Earth.",
+      "descLines": ["Astrophysics, exoplanets,", "and the search for life", "beyond Earth."],
+      "accent": "#FFC857",
+      "secondary": "#9270FF",
+      "motif": "astronomy"
+    }
+  ]
+}

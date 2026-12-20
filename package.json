@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build:exploring": "node scripts/build-exploring.mjs",
-    "test:exploring": "node scripts/build-exploring.mjs --test"
+    "test:exploring": "node scripts/build-exploring.mjs --test",
+    "layout:exploring": "node scripts/build-exploring.mjs --layout",
+    "preview:exploring": "node scripts/build-exploring.mjs --preview --test"
   },
   "dependencies": {
     "opentype.js": "^2.0.2",

@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="360" viewBox="0 0 1040 360" role="img" aria-labelledby="ex-title ex-desc">
+<title id="ex-title">Currently exploring — 01 AI / ML, 02 Full-Stack Development, 03 Data Science, 04 Software Engineering, 05 Astronomy &amp; Space Science</title>
+<desc id="ex-desc">Currently exploring: 01 AI / ML, Model building, evaluation, and applied experiments. 02 Full-Stack Development, Product flows, APIs, and interfaces that hold together. 03 Data Science, EDA, feature work, and the stories hidden in datasets. 04 Software Engineering, Architecture, clean boundaries, and maintainable systems. 05 Astronomy &amp; Space Science, Astrophysics, exoplanets, and the search for life beyond Earth.</desc>
+<style>@font-face{font-family:'CE Grotesk';font-weight:400 600;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAA8oABMAAAAAG4QAAA7BAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoEWGx4cKD9IVkFSdgZgP1NUQVQ8JxoAgRQvNBEICpUskHYLVAAwkiIBNgIkA4EkBCAFhAIHIBuvFzOjwcYBgOKlIfu/FHBDRNCgdr8RgJlZdiKMQ5ejOrtEVy/lUU20BhgVmngMgSGCxaBBMXo+EYaWOujjZygEQyB0loIG2ESr1/7TfVSfkha0Rkgy+9M6+jd4gyXmIOT7ZGR3yKcQ+lc6SLuHc1Wg6e4BoBFv1RvTvXv/lrSjJWiKCbeZ+OHY612ST/eSFIgUK/ERjGs5KQ8ANbkJN2E3ZeaQ57/f73WdfV9+sMgB1AWJLFwtjW9dJs8W0IlaVAZQE3YgT5jg4Wmb/5RF8ayEUWUdBh3vqDuwkjZOh8tOtv3MiH89WSn1wahIEjMT2ZozsclNOCIF6ifcKtTyAxJKtKxGkHy7YWk4/v/p1PV+0ElJ2uROdlEtD2PHrh3mLIt8Mtz5QiBFIVBcklUK8lSgMa9bN6Rz0XUBeAOaEYZ5KcgUR9lFjdw33+nJJXLbAQfV5DmRYa5H8EXbAoKJkG54TFGEc4SgQtHiiyE6FxN0Kxr0RFsyEWsDbAA8JtEx/sAEbOa8KKu6aYVU2ljnuz5AxIRxFPI5xv9jI///DqQ3I+iMqivd0sgN4OM2RII0DgDq/0RQQbthhL5279elBoEHABwd4F4LSQZUPfe+K33koAzViSMcySWVyoniSB5KGeih6xHL9bME6HgEGMCATQn5MgdCaePcQCgo5I9MWtvaZZ+bp5F8J4ZPbqUJcO58R+oyrLj0/OU9P3kOAE9NmtXe+PcO3XLxJlHGY4B6nzRgEk0pIwobZWKnzJtXYqkMgLXGKKhWXwANqdQDoKm7QOueSkH1JOk6wQyGNWAGDaworNDterc0YyYJVDGyccL5EOIos/5TDDKwxCNXt6SR6/7/Cjz5v8x3utxUxDoH6Zbz5syYVs5AsJMs7SC6rzrCyiQQKzWLdD7/Gob+OyGdusKRpeOvo3PEtAlZoJ+o8pOZqUmXCQbhwmTuxVal6GnjxYpJdnvZXsKQn0u5o6m+ST/kzOJgr9+9wK61vsF0t580ts/MZaxBCw0p2nwJVQEjIexuGVBQKuJWjRwDCRKOLC0Cy5BCAoZwNjIaaMFIQurSlNBwt6wFxS8XpScROjdDQAYFOyqeOwuL6KtjXTM3mnCsAt1UCKm55SluXCA3ywly+nswml64BNAYlDXLkOV5cvEGwuTmA8Iz5MyIJAGFV/k3fz/UShbRBgWT4Tdr9FY8Vgtxz7SB0KZL+XecjkDDCMsnhAFkD5XPBR/dOc+HFqyFwTHvaQ7oC1SJe9wpM0xIyLK75QBRFPtQQQ9hG0qV6Fx13KKEdkeKQlHQNMhC395mLf7KhF/nC5Ux7LuW/PJ7FaZaSYBaxBVY4NbZqKjSzGu8+s6gTkjn3fSlN6Wl5E2zW7STPyqMh9dI/mOI0XGd+25fCNq4maGHGAJDg1PFlGioJCE8nVxYXitXUUEN5aF6rUlV9hWlIgqdDPmCFKVLILsCcJjtdIDdws3s3tBupXBQjHEILFoJVGJHSLja9wS/JR6jo7KsvLJEowi+u7qd22rEGmrkZ/y4kUouVh+/4rj++X/GLQiq6hH0uHNWb1+zafHm7atXt7hbI9He+KpktDvSCnzpC6j1Kz3Sf9eFNk1OIOJrBVIog1wyfZJL9eRVHLy1nJ7NdTDtXwZvLt2UA5dl/xNT9D3VymYDXa9q6a3S3iyNXDDjJu0kLTJZLgAFNKPO0h8oIAoaw6QvEHQqhAPW8q80z7dX1LrUalUwUWGzU9WGDoeEkMjPuRjVVkKj4GuN5W9pnumSKZFOp22lMPCFkxPcKnMNVmUgWLXHeLVPa9RGxX1n0U25KSTSdkS7mt5llleYrezU1LFTDjv+EpttoYB78uGqJ8Tib0E3HZFKHvTjaS8LXr9pK5UbYhot5aF7dMMxNWFFHV2NExtdMXJ3XSjwgZyd0hiGPZO9BopLtNt65IoghbLMbiO3ugZJZX7lRCUK2TVOu2UFnn1BGXy1AjZ9XK1NTbpHS8V+/jO5rfTmdcjypnE/rCWU9SZMjGtIZ9bcU1D3Dg/o7Na4Sj3g4m3I9HQ2OfRmZZGZ9R1Oir+s1NHMpNtkDrrBlaPbrdvniZ6VzLGEmczh3dbdR4HqENcOxNV6PKCSQ7+7VXRXgmwNTOZteO2WtbRW0JMf/LsPdXSSE4IdHcjd1RGcQHZ1AiLtZcNtyw0lWEOoUt5kEnk5TodRZ29qbf2tJMZe+P4Tg/Dbwr8GvngFvpohaXfJX+Ja+ObfKqWt5mdIs9ToapxCiavW7V22tVJeb7GaBENc82sQ8CekcDeEKuTNaG4tF6XVUTgd6YanoOuGbBjRcR3VyGnztPWQE8mu2IO3K4UrBYHHL+F+yCOVSB/T6Ia8dI92OKb28A7fugYLTv/vWWz4Q9DA59tlKoe+zqDSSUCR1rnElBZX9oLrhkJ+w998wXPO5Z/j7DdlprCTJCIuaHbmLjVLMGwrj9v1+nJFgDmxypHAwXjJsyLPFuuW897zB60HTUzGgAXQJ9Q1VWAtRndSbM3MaysHV4Dnv3xBbj4HG0JOPLCj+wuf7wpMXFkCgRDftmJF8gpdowHpfr9btzal4cZ0170fsoqubQ9BYoB1j9uKGczLcOtKYzFmYI5mo9jLdURoFT0rBU/09i71plwwj84IM5lhBjPIVC5wzcUYPB4LMnrL5E1iMIKM9lAIeN5xipzgL1W7tM6vlrGNia8mv2t2GTUNRKtYMd+SUiCNTmK9yRuzOnkp2WPt0b9jXt+tV3o0BoNPC0b2lb7dP4hwf/bwe4j4dOlLmScCDCyMvIlABys9yXkvXilX33nA9fefYdsouLToNWSpw96twjJWsrbXvXojk7OY6piDMivbczdf5n9d3Vwt1ma09e1Ie6K92D5p/5vJ3cHO37UdBqCMGEwCKyo3OLsFDfdg/Z6/TVxUl6yGTRqJ9ueiqlDP2ebmgw3TZhnj767VcWRV07h2i9MvL60/bAHSB/bSsjQd0QDXNMu8iSutST72wqHR7n5VCTdGWZHBlVP5UnGee1h/Y4sDKIj97iDUgSwb+gBhzVnOQTUGC6Hn1jjprzLgxzHbPAWnpBV1BO0oPOMXNvx9W3wqm/f8saSEo+fwx8YFnkyy1ouDSVRWMamkFgQakYp5tJYYIP1ZHJzRqi7EgXw9Pdc7d+CXOR28VqA7SQaxCG3Kiv3NWLQPiHagJdfOhKSQR5od+ERGQwI3YkZJRVl1+iqcSEQjWl5U4gcXRgq8yXpNtZxwYu6wdtw48va1ZGLha9WEs4YEH9YyGdK0vB7fA1Yuzq91nZ3XTzn03NcIjHJtRPtoMOWoLBH4BZdp7FgCRU4aG8/3ROg6TMGmSSmo7dLQRB1eN+4+OG9oMuZct/amxsw/kKjcQlX13NnAQRnLRrciNXX9MXaZhFYpX3BaR5p8dgm7XLPIUuo2Bw5eNHT2vdNYXd+HmLA0LNeQRoYrigS0iznTdUBGbIlRJdhTqxT0WvEV8qqn1Mpathk5tIbPtdFITY1kw5eT8WxGGsuz8TQPOsA4cfBWmCQLPXVtCJ5UtxtrqNL6ANVcD/fat4tJF9s9/PnDPStBOW3ClHGvWMldr/VBM5zU6RHmTFytJcOFEgYsCecAHJkJhHp+9l2IzwC3AuY5S+ypUWoJZTufU/CFDTmkt3zmkbRy3CjHYnZA48mqbKXW1tnuOIo4jeCmKbLYHo0+64QTYYDIW1sDllysF5mEBa1Owhgr4mttyAL72LUVbUgqpIYDpD9V55E3RJHD3ZOh3hZIJg0UmdVqCLKL29DMPIjl4FZRHD5NvwmX2Sm/iJHxOZby0YwZBXBK8D69J8FOUkb+vu15mtPHUAXXcFKhXclgbbCvSBjotm09eT5RO7Ijvc2SnRKVFS+yPt2Kz9dhwmGjoBnGsZNUrFZkQ4DgcUMbgNc4PKQQdNMKqpmzgkMTdI6m1CYAGZQp7wT08pJ9tVLqSGiBt+nd4Q1F9lCgskjbzxqb0KtmzqA6Pe3BZZim/qMoDnf6tLdXTbOCzvQAaSvDOE4Kq9Axcpgy4fmaUYQcPnAHg3P+9tand2pRyWSXkBvN6wAori4FDHOROfSqJxiBQOW0W6P9TUnLAL2SQiqbbwqnllw/S8XBSRiFgbuPi+mtgSvIBoil0+wKcgM/aUKifxAneO65Tm36UPlCDBNmbqSyoAfJY7fb7EMbc1fbFtG+CxOhEUGnTScJCcM5LYTHjyfIIusP8p6wvfOpkPbBVFqWKAS6ryac6ts+ji9/MX/C+Z/O3iER8fyi2NfMcVEwoT26/3ldXwPePB52lvjfPYpBviQjQqPReQ73zBYh8l215fW2lLJ1h9wELDzocNoEsfxEAdGI2P5Gj4JZvsibGziCpgp3nQ6VtBeaLo6B9yyqg6SpT0qbEjtcMGQmlNoRQiCDcxCUHfIAXrPeKgAjXkZ6WdycsKoKFPg5+B0NVdlN4bGfwGdzSLWtVFnbCFG1czWt2mwgTSJ5STUeU10BZZMGwwyrRueigw8mJVAHWRXj6cjSVXpsedmExJYTgR4eTqjtB1FDB9BUYQ9VCgmYncxtf8CYmB6ltW5aG8Zg73khP5AoXjsABTcVaSursyFjm4gA/v/m/Di/5nXG9QL/FS0nT2EgoPg+LNgqkB9numq6dHvJbZVBbijJDlWR86Wczy9GxElp3ag5asKqo4dlKSIhavG0yBdWtzGyeG0ZRviVLqVKIFobzuYlwdOJmuUasuytZ6yx+uApw2psdfGT3r7iGgH8pfI3VT3uUtrIAAcwquDFS+pkfqfVRXtvn2/MMprqRvHS0+vJZd7uybHancnNAaHBXfXkIdtpJg3MKp6pmDAxuBCoXtcELgjrEzdqQKOwuKiYFAKlW68wuxFDUsKmSaqAiIbOdCSk8beWg1gwlaq3nS53v5qNmxoFAQV9VL9p8Ah7ONZkXhY13+mUWW/+DJbAqvc6C6kQ7jWG+ZaQYL0NdaPR0YgZcstgEQH1FGqnq1TVRlS8UrEYPSrf2dOBGyOin98yrtugpO6muAs6qFnTOl+wQrRajEan9X8vDA==) format('woff2')}@font-face{font-family:'CE Mono';font-weight:500;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAO4AA4AAAAABxgAAANiAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGx4cKAZgP1NUQVRMADQRCAqDdIM0CxAAATYCJAMQBCAFhEoHIBvVBVGUMMpIsp8Jpts8pMFVk7K68nLyIzYpdJ2t5+Ph+/1+v/a592FqSTRBI72EREKiQqUUhtLx0PH6bTq/2fF69TMLvbv7qKCckaxOyR6RBfWFTqjMooErCJVAJLtbY8s4DEgKM+j7v8xe89SpnCW+MSKhIL5lblwDJKGky4rcK4113miJhmAIC6C97i5KDQ97KEo6k9ZoycsTBSp0WQB3+0Z4kMnhP4BAhREVBItXZy93LgFFQNmXpyJ+EZMucwZg3xyOQ2ipTYBEOc8PJ/cmgAdz6P7zn4F/QtX1AV59fAnSSPpAH7EQyiQ0EWCI4CwYyiFOtzuGtUITkUxIUQcQSBCF+ALxRCoCICFDE6FAE5E+IJcLLAcwFzkChPjPDFAKalCGazwDckAm3GMNNVWVnX0FgyebXrxA4cXLl2Tz8+eQzp89M2x+2cUvFJuemcnPjZuu4vprZPMVSFp3mSAR82gkIgIEjU9f4vonBE/xkgkg5flCOBaSdY/BforLrgKNBVgIPGoIwmeFWPeCxAcEiYBWGMiB+4BvujdHYW0KeFK1fh8EJ2vlvT5a6WI7Ocbpp3v7KpBCrpMdgOv02FScTtmpjLpK9ZRvF5QuXFCyAH+YhaVgdN1ccHNH/uTyDSsOuEAf/fyVbjLUqh7SGo7TxFCn9gTpPp23lbZ3s9zK4eHjJ7s8UCLv9bcyjq6Y8pdK/ZFmVO/UY4EzRyjntsCty/NCy9MuZZfSEWiFHbv7j84/tKz2QuXHc9HjUC135l2SyWj/vlb1eWW/ar+6rOlyVLRrm6cSvyy43ThId5o9MW+/O5/2AwACaSW/OPt7yDlj9bdMmP2Cz3tygM/36D82F5SkbyiRQPCN70hFYDFjAEIppjOxGGLAYg0agyg1RQiCulfpUou8HDclKkzo8pVJanwwmVUHmdyUDFPQwUSXmNDACqoMQAWsBarFKr61OgocSIpzSxiU4xYT5jXKzycsL87ILywoJGeIXw4nwy0sIWtUUkJSvSl+QXkxbhkGfhlZYUkJlBYNWjRr5huU5aIExk7RGsLRii826wsOdZJSlsu82FJaNIWIwg+Qf4ObJ03ISIrw88qhsPJyQpIySHaVk/PLScnSaNQoKCwnJM+jgVdSXKPAto3vfraaEPifli8DAA==) format('woff2')}
+text{font-family:'CE Grotesk','Space Grotesk',-apple-system,'Segoe UI',Arial,sans-serif}
+.ex-tag{font-family:'CE Mono','JetBrains Mono',ui-monospace,Menlo,monospace;font-weight:500}
+.ex-beam{fill:none;stroke-linecap:butt;stroke-dasharray:.14 2;stroke-dashoffset:.14;animation:ex-run 7s linear infinite}
+.ex-b2{animation-delay:1.3s}
+.ex-b3{animation-delay:2.6s}
+.ex-c02 .ex-beam{animation-duration:8s}
+.ex-c03 .ex-beam{animation-duration:9s}
+.ex-c04 .ex-beam{animation-duration:9s}
+.ex-bead{fill:none;stroke-linecap:round;stroke-dasharray:.01 .99;animation:ex-orbit 16s linear infinite}
+.ex-tw1{animation:ex-tw 5s ease-in-out infinite}
+.ex-tw2{animation:ex-tw 7s ease-in-out -2s infinite}
+.ex-tw3{animation:ex-tw 11s ease-in-out -5s infinite}
+@keyframes ex-tw{0%,100%{opacity:.5}50%{opacity:1}}
+.ex-binary{transform-box:fill-box;transform-origin:center;animation:ex-spin 14s linear infinite}
+@keyframes ex-spin{to{transform:rotate(360deg)}}
+.ex-spark{transform-box:fill-box;transform-origin:center;animation:ex-breathe 6s ease-in-out infinite}
+@keyframes ex-breathe{0%,100%{transform:scale(.9)}50%{transform:scale(1.1)}}
+.ex-ring{animation:ex-tw 7s ease-in-out infinite}
+.ex-l1{animation:ex-tw 8s ease-in-out -3.2s infinite}
+.ex-l2{animation:ex-tw 8s ease-in-out -1.8s infinite}
+.ex-l3{animation:ex-tw 8s ease-in-out -.4s infinite}
+.ex-shoot{animation:ex-shoot 29s linear infinite}
+.ex-s03{animation-duration:37s}
+.ex-s05{animation-duration:47s}
+@keyframes ex-shoot{0%,97.5%{opacity:0;transform:translate(0,0)}97.9%{opacity:1;transform:translate(5px,2px)}100%{opacity:0;transform:translate(55.7px,22.3px)}}
+@media (prefers-reduced-motion:reduce){[class*="ex-"]{animation:none}.ex-shoot{opacity:0}}
+@keyframes ex-run{0%{stroke-dashoffset:.14}55%,100%{stroke-dashoffset:-1}}
+@keyframes ex-orbit{to{stroke-dashoffset:-1}}</style>
+<defs>
+<linearGradient id="ex-surface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1328"/><stop offset="1" stop-color="#05070D"/></linearGradient>
+<linearGradient id="ex-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA8FF" stop-opacity="0"/><stop offset=".44" stop-color="#8FA8FF" stop-opacity="0"/><stop offset=".5" stop-color="#8FA8FF" stop-opacity="0.08"/><stop offset=".56" stop-color="#8FA8FF" stop-opacity="0"/><stop offset="1" stop-color="#8FA8FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="ex-planet" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFE9BC"/><stop offset=".5" stop-color="#FFC857"/><stop offset="1" stop-color="#57431A"/></radialGradient>
+<clipPath id="ex-planet-clip"><circle r="24"/></clipPath>
+<clipPath id="ex-windows"><rect x="0.5" y="0.5" width="199" height="359" rx="18"/><rect x="210.5" y="0.5" width="199" height="359" rx="18"/><rect x="420.5" y="0.5" width="199" height="359" rx="18"/><rect x="630.5" y="0.5" width="199" height="359" rx="18"/><rect x="840.5" y="0.5" width="199" height="359" rx="18"/></clipPath>
+<clipPath id="ex-card-clip"><rect x=".5" y=".5" width="199" height="359" rx="18"/></clipPath>
+<radialGradient id="ex-neb-a-1"><stop offset="0" stop-color="#3984FF" stop-opacity=".2"/><stop offset=".45" stop-color="#3984FF" stop-opacity=".08"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ex-neb-s-1"><stop offset="0" stop-color="#9270FF" stop-opacity=".08"/><stop offset="1" stop-color="#9270FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="ex-rim-1" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="182" y2="0"><stop offset="0" stop-color="#3984FF" stop-opacity="0"/><stop offset=".5" stop-color="#3984FF" stop-opacity=".45"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="ex-neb-a-2"><stop offset="0" stop-color="#42D9FF" stop-opacity=".2"/><stop offset=".45" stop-color="#42D9FF" stop-opacity=".08"/><stop offset="1" stop-color="#42D9FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ex-neb-s-2"><stop offset="0" stop-color="#3984FF" stop-opacity=".08"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="ex-rim-2" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="182" y2="0"><stop offset="0" stop-color="#42D9FF" stop-opacity="0"/><stop offset=".5" stop-color="#42D9FF" stop-opacity=".45"/><stop offset="1" stop-color="#42D9FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="ex-neb-a-3"><stop offset="0" stop-color="#9270FF" stop-opacity=".2"/><stop offset=".45" stop-color="#9270FF" stop-opacity=".08"/><stop offset="1" stop-color="#9270FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ex-neb-s-3"><stop offset="0" stop-color="#3984FF" stop-opacity=".08"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="ex-rim-3" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="182" y2="0"><stop offset="0" stop-color="#9270FF" stop-opacity="0"/><stop offset=".5" stop-color="#9270FF" stop-opacity=".45"/><stop offset="1" stop-color="#9270FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="ex-neb-a-4"><stop offset="0" stop-color="#B8A2FF" stop-opacity=".2"/><stop offset=".45" stop-color="#B8A2FF" stop-opacity=".08"/><stop offset="1" stop-color="#B8A2FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ex-neb-s-4"><stop offset="0" stop-color="#5B6CFF" stop-opacity=".08"/><stop offset="1" stop-color="#5B6CFF" stop-opacity="0"/></radialGradient>
+<linearGradient id="ex-rim-4" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="182" y2="0"><stop offset="0" stop-color="#B8A2FF" stop-opacity="0"/><stop offset=".5" stop-color="#B8A2FF" stop-opacity=".45"/><stop offset="1" stop-color="#B8A2FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="ex-neb-a-5"><stop offset="0" stop-color="#FFC857" stop-opacity=".2"/><stop offset=".45" stop-color="#FFC857" stop-opacity=".08"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/></radialGradient>
+<radialGradient id="ex-neb-s-5"><stop offset="0" stop-color="#9270FF" stop-opacity=".08"/><stop offset="1" stop-color="#9270FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="ex-rim-5" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="182" y2="0"><stop offset="0" stop-color="#FFC857" stop-opacity="0"/><stop offset=".5" stop-color="#FFC857" stop-opacity=".45"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/></linearGradient>
+</defs>
+<g class="ex-sky" clip-path="url(#ex-windows)">
+<rect x="0" y="0" width="1040" height="360" fill="url(#ex-surface)"/>
+<rect x="-260" y="-300" width="1560" height="960" fill="url(#ex-band)" transform="rotate(-16 520 180)"/>
+<path class="ex-dust" d="M8.32,338.37h0M451.95,188.92h0M643.55,154.3h0M637.31,172.26h0M477.46,170.87h0M634.73,161.38h0M541.48,180.28h0M527.44,159.09h0M170.7,270.97h0M388.23,197.58h0M875.37,75.57h0M539.36,157.44h0M458.25,201.45h0M182.11,304.47h0M897.85,54.57h0M657.72,167.65h0M469.19,182.48h0M473.61,175.71h0M212.33,260.56h0M357.01,219.66h0M821.48,72.98h0M858.17,60.33h0M1033.24,15.15h0M463.47,188.03h0M1018.71,12.65h0M952.88,61.28h0M370.81,218.45h0M502.03,172.09h0M791.01,129.2h0M126.41,291.4h0M920.07,43.59h0M804.93,71.18h0M106.43,292.69h0M599.27,166.22h0M595.56,177.59h0M857.8,102.55h0M186.31,295.61h0M88.89,319.9h0M889.25,61.49h0M400.77,207.23h0M910.91,51.64h0M592.78,147.86h0M983.55,25.21h0M72,315.7h0M508.1,180.84h0M437.1,203.22h0M328.34,207.09h0M16.57,326.14h0M12.22,320.6h0M374.17,216.65h0M377.43,204.67h0M79.99,329.73h0M879.83,94.81h0M1026.74,60.41h0M134.2,297.36h0M389.89,215.14h0M61.85,333.62h0" fill="none" stroke="#8FA8FF" stroke-opacity=".4" stroke-width=".9" stroke-linecap="round"/>
+<circle class="ex-tw2" cx="393.69" cy="220.25" r="0.57" fill="#FFF3D6" opacity="0.53"/><circle class="ex-tw3" cx="408.76" cy="277.58" r="0.54" fill="#CFE0FF" opacity="0.47"/><circle class="ex-tw2" cx="444.93" cy="89.19" r="0.93" fill="#FFF3D6" opacity="0.69"/><circle class="ex-tw3" cx="615.11" cy="260.46" r="1.46" fill="#FFFFFF" opacity="0.9"/><path class="ex-tw3" d="M608.12,260.46 H622.09 M615.11,253.47 V267.45" fill="none" stroke="#FFFFFF" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw2" cx="66.15" cy="202.68" r="0.62" fill="#CFE0FF" opacity="0.4"/><circle class="ex-tw3" cx="66.87" cy="22.83" r="0.85" fill="#FFF3D6" opacity="0.63"/><circle class="ex-tw1" cx="199.86" cy="119.81" r="0.7" fill="#FFD2A1" opacity="0.5"/><circle class="ex-tw3" cx="931.5" cy="28.89" r="1.4" fill="#CFE0FF" opacity="0.9"/><path class="ex-tw3" d="M924.91,28.89 H938.09 M931.5,22.3 V35.47" fill="none" stroke="#CFE0FF" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw3" cx="42.97" cy="180.06" r="0.63" fill="#FFF3D6" opacity="0.47"/><circle class="ex-tw1" cx="804.92" cy="247.58" r="0.61" fill="#CFE0FF" opacity="0.42"/><circle class="ex-tw2" cx="93.5" cy="204.28" r="1.04" fill="#FFFFFF" opacity="0.75"/><circle class="ex-tw2" cx="617.76" cy="4.98" r="0.64" fill="#FFFFFF" opacity="0.38"/><circle class="ex-tw1" cx="135.98" cy="179.37" r="0.67" fill="#CFE0FF" opacity="0.48"/><circle class="ex-tw1" cx="600.32" cy="41.44" r="0.58" fill="#FFFFFF" opacity="0.49"/><circle class="ex-tw1" cx="943.24" cy="167.88" r="0.62" fill="#FFFFFF" opacity="0.47"/><circle class="ex-tw2" cx="987.53" cy="188.11" r="1.07" fill="#FFF3D6" opacity="0.74"/><circle class="ex-tw1" cx="452.31" cy="187.56" r="0.56" fill="#CFE0FF" opacity="0.47"/><circle class="ex-tw2" cx="602.12" cy="56.79" r="0.66" fill="#FFFFFF" opacity="0.47"/><circle class="ex-tw2" cx="849.39" cy="310.94" r="1.09" fill="#FFD2A1" opacity="0.6"/><circle class="ex-tw2" cx="775.55" cy="46.5" r="0.55" fill="#FFFFFF" opacity="0.4"/><circle class="ex-tw3" cx="695.03" cy="64.57" r="1.56" fill="#FFF3D6" opacity="0.9"/><path class="ex-tw3" d="M687.45,64.57 H702.62 M695.03,56.98 V72.15" fill="none" stroke="#FFF3D6" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw1" cx="97.53" cy="35.12" r="0.57" fill="#CFE0FF" opacity="0.42"/><circle class="ex-tw2" cx="14.5" cy="99.77" r="0.65" fill="#FFF3D6" opacity="0.53"/><circle class="ex-tw1" cx="363.6" cy="182.87" r="0.84" fill="#FFD2A1" opacity="0.62"/><circle class="ex-tw3" cx="475.19" cy="182.49" r="0.64" fill="#FFF3D6" opacity="0.47"/><circle class="ex-tw2" cx="134.93" cy="219.75" r="0.61" fill="#CFE0FF" opacity="0.5"/><circle class="ex-tw3" cx="773.81" cy="65.15" r="0.66" fill="#FFFFFF" opacity="0.51"/><circle class="ex-tw1" cx="47.49" cy="309.18" r="0.51" fill="#FFFFFF" opacity="0.39"/><circle class="ex-tw2" cx="46.58" cy="18.64" r="1.49" fill="#FFF3D6" opacity="0.9"/><path class="ex-tw2" d="M39.44,18.64 H53.71 M46.58,11.51 V25.77" fill="none" stroke="#FFF3D6" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw3" cx="748.55" cy="348.68" r="0.56" fill="#FFD2A1" opacity="0.5"/><circle class="ex-tw3" cx="587.67" cy="244.8" r="0.63" fill="#FFF3D6" opacity="0.51"/><circle class="ex-tw3" cx="392.04" cy="24.65" r="0.87" fill="#CFE0FF" opacity="0.67"/><circle class="ex-tw1" cx="249.7" cy="319.89" r="0.6" fill="#FFD2A1" opacity="0.53"/><circle class="ex-tw2" cx="402.6" cy="231.49" r="0.62" fill="#FFFFFF" opacity="0.4"/><circle class="ex-tw1" cx="573.66" cy="342.14" r="0.62" fill="#FFF3D6" opacity="0.5"/><circle class="ex-tw2" cx="422.93" cy="189.92" r="0.61" fill="#FFF3D6" opacity="0.35"/><circle class="ex-tw2" cx="1009.44" cy="272.11" r="0.94" fill="#FFFFFF" opacity="0.65"/><circle class="ex-tw2" cx="733.28" cy="39.29" r="0.59" fill="#FFD2A1" opacity="0.54"/><circle class="ex-tw1" cx="359.08" cy="283.55" r="0.62" fill="#CFE0FF" opacity="0.4"/><circle class="ex-tw1" cx="182.89" cy="164.21" r="1.06" fill="#CFE0FF" opacity="0.67"/><circle class="ex-tw3" cx="891.57" cy="180.24" r="0.57" fill="#FFFFFF" opacity="0.43"/><circle class="ex-tw3" cx="686" cy="318" r="1.47" fill="#FFFFFF" opacity="0.9"/><path class="ex-tw3" d="M678.97,318 H693.03 M686,310.96 V325.03" fill="none" stroke="#FFFFFF" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw2" cx="873.28" cy="170.76" r="0.59" fill="#FFF3D6" opacity="0.39"/><circle class="ex-tw2" cx="164.43" cy="338.91" r="0.59" fill="#CFE0FF" opacity="0.51"/><circle class="ex-tw2" cx="617.84" cy="352.19" r="0.81" fill="#FFFFFF" opacity="0.79"/><circle class="ex-tw2" cx="224.24" cy="118.59" r="0.56" fill="#FFD2A1" opacity="0.46"/><circle class="ex-tw1" cx="485.22" cy="174.07" r="0.66" fill="#FFD2A1" opacity="0.43"/><circle class="ex-tw2" cx="562.47" cy="21.79" r="0.66" fill="#FFF3D6" opacity="0.47"/><circle class="ex-tw1" cx="678.24" cy="315.67" r="0.51" fill="#FFFFFF" opacity="0.43"/><circle class="ex-tw2" cx="167.15" cy="209.31" r="0.84" fill="#CFE0FF" opacity="0.72"/><circle class="ex-tw2" cx="574.05" cy="290.16" r="0.67" fill="#FFD2A1" opacity="0.4"/><circle class="ex-tw2" cx="846.83" cy="299.19" r="0.57" fill="#CFE0FF" opacity="0.47"/><circle class="ex-tw2" cx="741.43" cy="177.3" r="1.04" fill="#FFF3D6" opacity="0.74"/><circle class="ex-tw1" cx="856.19" cy="113.57" r="0.56" fill="#FFF3D6" opacity="0.48"/><circle class="ex-tw2" cx="1024.66" cy="58.17" r="1.5" fill="#FFF3D6" opacity="0.9"/><path class="ex-tw2" d="M1017.46,58.17 H1031.86 M1024.66,50.97 V65.38" fill="none" stroke="#FFF3D6" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw2" cx="4.41" cy="153.49" r="0.54" fill="#FFFFFF" opacity="0.45"/><circle class="ex-tw1" cx="953.11" cy="148.26" r="0.65" fill="#CFE0FF" opacity="0.46"/><circle class="ex-tw2" cx="373.56" cy="292.08" r="0.83" fill="#FFFFFF" opacity="0.71"/><circle class="ex-tw1" cx="527.58" cy="9.16" r="0.6" fill="#FFFFFF" opacity="0.46"/><circle class="ex-tw2" cx="460.8" cy="148.09" r="0.61" fill="#FFF3D6" opacity="0.54"/><circle class="ex-tw2" cx="1004.28" cy="38.12" r="0.95" fill="#FFF3D6" opacity="0.69"/><circle class="ex-tw2" cx="774.85" cy="277.02" r="0.68" fill="#FFD2A1" opacity="0.48"/><circle class="ex-tw1" cx="879.86" cy="115.43" r="1.49" fill="#FFFFFF" opacity="0.9"/><circle class="ex-tw3" cx="464.03" cy="73.47" r="0.68" fill="#FFFFFF" opacity="0.49"/><circle class="ex-tw2" cx="763.77" cy="12.32" r="0.57" fill="#FFFFFF" opacity="0.35"/><circle class="ex-tw2" cx="572.88" cy="167.63" r="0.95" fill="#CFE0FF" opacity="0.64"/><circle class="ex-tw2" cx="981.92" cy="54.03" r="0.52" fill="#FFFFFF" opacity="0.39"/><circle class="ex-tw1" cx="596.3" cy="59.29" r="0.7" fill="#FFF3D6" opacity="0.4"/><circle class="ex-tw2" cx="446.29" cy="38.02" r="0.67" fill="#FFD2A1" opacity="0.47"/><circle class="ex-tw2" cx="969.94" cy="38.46" r="0.67" fill="#FFD2A1" opacity="0.53"/><circle class="ex-tw3" cx="871.1" cy="325.43" r="0.86" fill="#CFE0FF" opacity="0.63"/><circle class="ex-tw1" cx="938.92" cy="311.28" r="0.66" fill="#FFF3D6" opacity="0.46"/><circle class="ex-tw1" cx="159.14" cy="117.7" r="0.7" fill="#FFD2A1" opacity="0.38"/><circle class="ex-tw3" cx="409.97" cy="85.81" r="0.8" fill="#CFE0FF" opacity="0.65"/><circle class="ex-tw1" cx="367.79" cy="240.95" r="0.62" fill="#FFF3D6" opacity="0.38"/><circle class="ex-tw1" cx="195.4" cy="74.92" r="1.39" fill="#FFD2A1" opacity="0.9"/><path class="ex-tw1" d="M188.88,74.92 H201.92 M195.4,68.4 V81.43" fill="none" stroke="#FFD2A1" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw2" cx="779.63" cy="358.51" r="0.53" fill="#FFD2A1" opacity="0.5"/><circle class="ex-tw3" cx="156.45" cy="53.18" r="0.56" fill="#CFE0FF" opacity="0.45"/><circle class="ex-tw2" cx="843.73" cy="98.03" r="1.03" fill="#FFFFFF" opacity="0.6"/><circle class="ex-tw2" cx="824.85" cy="75.84" r="0.54" fill="#CFE0FF" opacity="0.51"/><circle class="ex-tw3" cx="765.01" cy="1.69" r="0.64" fill="#FFFFFF" opacity="0.44"/><circle class="ex-tw1" cx="43.79" cy="33.58" r="0.54" fill="#FFF3D6" opacity="0.42"/><circle class="ex-tw2" cx="650.61" cy="335.75" r="0.63" fill="#FFD2A1" opacity="0.43"/><circle class="ex-tw1" cx="1012.92" cy="193.34" r="1.02" fill="#FFFFFF" opacity="0.71"/><circle class="ex-tw2" cx="989.69" cy="12.13" r="0.68" fill="#FFFFFF" opacity="0.38"/><circle class="ex-tw2" cx="135.09" cy="303.91" r="0.53" fill="#FFFFFF" opacity="0.36"/><circle class="ex-tw2" cx="505.75" cy="2.1" r="1.04" fill="#FFD2A1" opacity="0.65"/><circle class="ex-tw1" cx="662.53" cy="128.02" r="0.51" fill="#CFE0FF" opacity="0.53"/><circle class="ex-tw1" cx="608.58" cy="101.47" r="0.66" fill="#CFE0FF" opacity="0.36"/><circle class="ex-tw3" cx="809.92" cy="55.81" r="0.56" fill="#CFE0FF" opacity="0.51"/><circle class="ex-tw1" cx="115.23" cy="332.57" r="0.67" fill="#FFFFFF" opacity="0.35"/><circle class="ex-tw1" cx="541.03" cy="330.43" r="1.1" fill="#FFF3D6" opacity="0.76"/><circle class="ex-tw3" cx="50.41" cy="25.2" r="0.55" fill="#FFF3D6" opacity="0.42"/><circle class="ex-tw1" cx="779.35" cy="237.74" r="0.64" fill="#FFD2A1" opacity="0.46"/><circle class="ex-tw3" cx="935.98" cy="356.5" r="0.94" fill="#CFE0FF" opacity="0.76"/><circle class="ex-tw3" cx="73.69" cy="311.98" r="0.69" fill="#FFD2A1" opacity="0.46"/><circle class="ex-tw2" cx="904.79" cy="178.17" r="1.34" fill="#FFD2A1" opacity="0.9"/><circle class="ex-tw1" cx="457.59" cy="52.02" r="0.6" fill="#CFE0FF" opacity="0.43"/><circle class="ex-tw3" cx="635.69" cy="38.57" r="0.6" fill="#FFD2A1" opacity="0.35"/><circle class="ex-tw2" cx="898.09" cy="52.44" r="0.86" fill="#CFE0FF" opacity="0.78"/><circle class="ex-tw3" cx="953.37" cy="183.93" r="0.67" fill="#FFF3D6" opacity="0.47"/><circle class="ex-tw3" cx="790.11" cy="289.46" r="0.56" fill="#CFE0FF" opacity="0.52"/><circle class="ex-tw1" cx="194.24" cy="40.86" r="0.57" fill="#CFE0FF" opacity="0.44"/><circle class="ex-tw1" cx="504.72" cy="8.26" r="0.6" fill="#FFFFFF" opacity="0.4"/><circle class="ex-tw3" cx="184.75" cy="192.15" r="1.07" fill="#CFE0FF" opacity="0.8"/><circle class="ex-tw3" cx="437.24" cy="164.53" r="0.61" fill="#FFFFFF" opacity="0.49"/><circle class="ex-tw1" cx="552.68" cy="317.11" r="0.63" fill="#CFE0FF" opacity="0.52"/><circle class="ex-tw2" cx="482.19" cy="324.5" r="0.89" fill="#FFD2A1" opacity="0.71"/><circle class="ex-tw1" cx="728.79" cy="59.54" r="0.62" fill="#FFF3D6" opacity="0.52"/><circle class="ex-tw2" cx="152.29" cy="199.64" r="1.43" fill="#FFFFFF" opacity="0.9"/><circle class="ex-tw3" cx="193.27" cy="49.82" r="0.5" fill="#FFFFFF" opacity="0.53"/><circle class="ex-tw2" cx="375.48" cy="109.03" r="0.53" fill="#FFF3D6" opacity="0.45"/><circle class="ex-tw2" cx="662.85" cy="68.34" r="0.92" fill="#FFFFFF" opacity="0.78"/><circle class="ex-tw1" cx="362.72" cy="304.52" r="0.67" fill="#FFFFFF" opacity="0.53"/><circle class="ex-tw2" cx="368.02" cy="323.93" r="0.56" fill="#CFE0FF" opacity="0.46"/><circle class="ex-tw2" cx="38.03" cy="3.39" r="0.51" fill="#FFF3D6" opacity="0.37"/><circle class="ex-tw3" cx="821.22" cy="48.33" r="0.62" fill="#FFFFFF" opacity="0.36"/><circle class="ex-tw2" cx="879.8" cy="5.79" r="1.31" fill="#FFFFFF" opacity="0.9"/><circle class="ex-tw2" cx="809.37" cy="16.97" r="0.69" fill="#CFE0FF" opacity="0.54"/><circle class="ex-tw1" cx="974.23" cy="350.12" r="0.53" fill="#FFF3D6" opacity="0.35"/><circle class="ex-tw2" cx="269.7" cy="2.16" r="1" fill="#CFE0FF" opacity="0.7"/><circle class="ex-tw2" cx="646.48" cy="322" r="0.52" fill="#FFD2A1" opacity="0.52"/><circle class="ex-tw1" cx="370.84" cy="278.22" r="0.68" fill="#CFE0FF" opacity="0.45"/><circle class="ex-tw2" cx="841.07" cy="223.98" r="0.58" fill="#FFD2A1" opacity="0.54"/><circle class="ex-tw3" cx="887.15" cy="339.16" r="0.57" fill="#CFE0FF" opacity="0.4"/><circle class="ex-tw3" cx="765.24" cy="58.76" r="0.97" fill="#CFE0FF" opacity="0.75"/><circle class="ex-tw2" cx="278.85" cy="5.71" r="0.61" fill="#CFE0FF" opacity="0.4"/><circle class="ex-tw3" cx="409.53" cy="109.91" r="0.63" fill="#CFE0FF" opacity="0.39"/><circle class="ex-tw3" cx="665.61" cy="39.24" r="0.94" fill="#FFD2A1" opacity="0.66"/><circle class="ex-tw1" cx="700.13" cy="61.55" r="0.7" fill="#FFF3D6" opacity="0.4"/><circle class="ex-tw3" cx="308.93" cy="184.31" r="1.49" fill="#CFE0FF" opacity="0.9"/><path class="ex-tw3" d="M301.77,184.31 H316.09 M308.93,177.15 V191.48" fill="none" stroke="#CFE0FF" stroke-width=".6" stroke-linecap="round"/><circle class="ex-tw1" cx="367.32" cy="53.98" r="0.7" fill="#FFF3D6" opacity="0.37"/><circle class="ex-tw2" cx="392.45" cy="140.73" r="0.65" fill="#FFFFFF" opacity="0.47"/><circle class="ex-tw3" cx="369.2" cy="115.71" r="0.83" fill="#FFFFFF" opacity="0.79"/><circle class="ex-tw1" cx="287.89" cy="342.58" r="0.55" fill="#FFF3D6" opacity="0.45"/><circle class="ex-tw2" cx="279.68" cy="314.34" r="0.51" fill="#FFFFFF" opacity="0.37"/>
+</g>
+<g class="ex-card ex-c01" data-id="01-ai-ml" transform="translate(0 0)" clip-path="url(#ex-card-clip)">
+  <ellipse class="ex-neb" cx="100" cy="112" rx="118" ry="80" fill="url(#ex-neb-a-1)"/>
+  <ellipse class="ex-neb" cx="112" cy="120" rx="92" ry="64" fill="url(#ex-neb-s-1)"/>
+  
+  <g class="ex-icon" transform="translate(100 112)">
+  <path d="M-44,-24L0,-36M-44,-24L0,-12M-44,-24L0,12M-44,-24L0,36M-44,0L0,-36M-44,0L0,-12M-44,0L0,12M-44,0L0,36M-44,24L0,-36M-44,24L0,-12M-44,24L0,12M-44,24L0,36M0,-36L44,-24M0,-36L44,0M0,-36L44,24M0,-12L44,-24M0,-12L44,0M0,-12L44,24M0,12L44,-24M0,12L44,0M0,12L44,24M0,36L44,-24M0,36L44,0M0,36L44,24" fill="none" stroke="#3984FF" stroke-opacity=".45" stroke-width=".8" stroke-linecap="round"/>
+  <g fill="#3984FF" fill-opacity=".16"><circle cx="-44" cy="-24" r="4.6"/><circle cx="-44" cy="0" r="4.6"/><circle cx="-44" cy="24" r="4.6"/><circle cx="0" cy="-36" r="4.6"/><circle cx="0" cy="-12" r="4.6"/><circle cx="0" cy="12" r="4.6"/><circle cx="0" cy="36" r="4.6"/><circle cx="44" cy="-24" r="4.6"/><circle cx="44" cy="0" r="4.6"/><circle cx="44" cy="24" r="4.6"/></g>
+  <path d="M-44,-24h0M-44,0h0M-44,24h0M0,-36h0M0,-12h0M0,12h0M0,36h0M44,-24h0M44,0h0M44,24h0" stroke="#F5F7FF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M0,-12 v-8 M0,-12 v8 M0,-12 h-8 M0,-12 h8" fill="none" stroke="#F5F7FF" stroke-width=".6" stroke-linecap="round"/>
+  <g fill="none" stroke="#3984FF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path class="ex-beam" d="M-44,-24 L0,-36 L44,-24" pathLength="1"/>
+    <path class="ex-beam ex-b2" d="M-44,0 L0,-12 L44,0" pathLength="1"/>
+    <path class="ex-beam ex-b3" d="M-44,24 L0,36 L44,24" pathLength="1"/>
+    <circle class="ex-ring" cx="0" cy="-12" r="7" stroke-opacity=".6"/>
+  </g>
+  </g>
+  <text class="ex-tag" x="18" y="28" font-size="10" font-weight="500" letter-spacing="2" fill="#3984FF">01</text>
+  <text class="ex-title" x="18" y="234" font-size="18" font-weight="600" fill="#F5F7FF">AI / ML</text>
+  <text class="ex-desc" x="18" y="262" font-size="12.2" fill="#9BA8BD">Model building,</text><text class="ex-desc" x="18" y="279" font-size="12.2" fill="#9BA8BD">evaluation, and applied</text><text class="ex-desc" x="18" y="296" font-size="12.2" fill="#9BA8BD">experiments.</text>
+  <path class="ex-rule" d="M18,328 H182" fill="none" stroke="#3984FF" stroke-opacity=".35" stroke-width="1"/>
+  <ellipse class="ex-orbit" cx="100" cy="328" rx="13" ry="4" fill="none" stroke="#3984FF" stroke-opacity=".22" stroke-width=".8" transform="rotate(-12 100 328)"/>
+  <g class="ex-binary">
+    <circle class="ex-dot" cx="94" cy="328" r="1.8" fill="#3984FF"/>
+    <circle class="ex-dot" cx="106" cy="328" r="1.4" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(30 42)"><g class="ex-shoot ex-s01"><path d="M0,0 L-16,-6.4" fill="none" stroke="#F5F7FF" stroke-width="1.2" stroke-linecap="round"/><circle r="1.4" fill="#F5F7FF"/></g></g>
+  <rect class="ex-card-rect" x=".5" y=".5" width="199" height="359" rx="18" fill="none" stroke="#1A2744" stroke-width="1"/>
+  <path class="ex-rim" d="M18,1.2 H182" fill="none" stroke="url(#ex-rim-1)" stroke-width="1"/>
+</g>
+<g class="ex-card ex-c02" data-id="02-full-stack" transform="translate(210 0)" clip-path="url(#ex-card-clip)">
+  <ellipse class="ex-neb" cx="100" cy="112" rx="118" ry="80" fill="url(#ex-neb-a-2)"/>
+  <ellipse class="ex-neb" cx="112" cy="120" rx="92" ry="64" fill="url(#ex-neb-s-2)"/>
+  
+  <g class="ex-icon" transform="translate(100 112)">
+  <g fill="none" stroke="#42D9FF" stroke-linecap="round">
+    <ellipse class="ex-layer ex-l1" cx="0" cy="-22" rx="42" ry="16" stroke-width="1.25" stroke-opacity="1"/>
+    <ellipse class="ex-layer ex-l2" cx="0" cy="0" rx="42" ry="16" stroke-width="1.25" stroke-opacity="0.7"/>
+    <ellipse class="ex-layer ex-l3" cx="0" cy="22" rx="42" ry="16" stroke-width="1.25" stroke-opacity="0.45"/>
+    <path d="M0,-38 V38" stroke-dasharray="2 3" stroke-opacity=".28" stroke-width=".8"/>
+    <path class="ex-beam" d="M0,-38 V38" pathLength="1" stroke-width="1.25"/>
+  </g>
+  <path d="M-42,-22h0M42,-22h0M-42,0h0M42,0h0M-42,22h0M42,22h0" stroke="#F5F7FF" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <text class="ex-tag" x="18" y="28" font-size="10" font-weight="500" letter-spacing="2" fill="#42D9FF">02</text>
+  <text class="ex-title" x="18" y="212" font-size="18" font-weight="600" fill="#F5F7FF">Full-Stack</text><text class="ex-title" x="18" y="234" font-size="18" font-weight="600" fill="#F5F7FF">Development</text>
+  <text class="ex-desc" x="18" y="262" font-size="12.2" fill="#9BA8BD">Product flows, APIs, and</text><text class="ex-desc" x="18" y="279" font-size="12.2" fill="#9BA8BD">interfaces that hold</text><text class="ex-desc" x="18" y="296" font-size="12.2" fill="#9BA8BD">together.</text>
+  <path class="ex-rule" d="M18,328 H182" fill="none" stroke="#42D9FF" stroke-opacity=".35" stroke-width="1"/>
+  <ellipse class="ex-orbit" cx="100" cy="328" rx="13" ry="4" fill="none" stroke="#42D9FF" stroke-opacity=".22" stroke-width=".8" transform="rotate(-12 100 328)"/>
+  <g class="ex-binary">
+    <circle class="ex-dot" cx="94" cy="328" r="1.8" fill="#42D9FF"/>
+    <circle class="ex-dot" cx="106" cy="328" r="1.4" fill="#FFFFFF"/>
+  </g>
+  
+  <rect class="ex-card-rect" x=".5" y=".5" width="199" height="359" rx="18" fill="none" stroke="#1A2744" stroke-width="1"/>
+  <path class="ex-rim" d="M18,1.2 H182" fill="none" stroke="url(#ex-rim-2)" stroke-width="1"/>
+</g>
+<g class="ex-card ex-c03" data-id="03-data-science" transform="translate(420 0)" clip-path="url(#ex-card-clip)">
+  <ellipse class="ex-neb" cx="100" cy="112" rx="118" ry="80" fill="url(#ex-neb-a-3)"/>
+  <ellipse class="ex-neb" cx="112" cy="120" rx="92" ry="64" fill="url(#ex-neb-s-3)"/>
+  
+  <g class="ex-icon" transform="translate(100 112)">
+  <g fill="none" stroke="#9270FF" stroke-linecap="round">
+    <path d="M-48,38 V-38 M-48,38 H52" stroke-opacity=".5" stroke-width=".8"/>
+    <path d="M-42,30 Q2,-10 46,-20" stroke-dasharray="3 3" stroke-opacity=".8" stroke-width=".8"/>
+    <path class="ex-beam" d="M-42,30 Q2,-10 46,-20" pathLength="1" stroke-width="1.25"/>
+  </g>
+  <g fill="#F5F7FF">
+    <circle class="ex-tw1" cx="-34" cy="26" r="1.6"/>
+    <circle class="ex-tw2" cx="-24" cy="22" r="1.3"/>
+    <circle class="ex-tw3" cx="-14" cy="24" r="1.9"/>
+    <circle class="ex-tw1" cx="-4" cy="10" r="1.2"/>
+    <circle class="ex-tw2" cx="6" cy="14" r="2.2"/>
+    <circle class="ex-tw3" cx="26" cy="2" r="1.5"/>
+    <circle class="ex-tw1" cx="36" cy="-16" r="2.8"/>
+    <circle class="ex-tw2" cx="-44" cy="30" r="1.1"/>
+    <circle class="ex-tw3" cx="16" cy="-2" r="3"/>
+  </g>
+  </g>
+  <text class="ex-tag" x="18" y="28" font-size="10" font-weight="500" letter-spacing="2" fill="#9270FF">03</text>
+  <text class="ex-title" x="18" y="234" font-size="18" font-weight="600" fill="#F5F7FF">Data Science</text>
+  <text class="ex-desc" x="18" y="262" font-size="12.2" fill="#9BA8BD">EDA, feature work, and</text><text class="ex-desc" x="18" y="279" font-size="12.2" fill="#9BA8BD">the stories hidden in</text><text class="ex-desc" x="18" y="296" font-size="12.2" fill="#9BA8BD">datasets.</text>
+  <path class="ex-rule" d="M18,328 H182" fill="none" stroke="#9270FF" stroke-opacity=".35" stroke-width="1"/>
+  <ellipse class="ex-orbit" cx="100" cy="328" rx="13" ry="4" fill="none" stroke="#9270FF" stroke-opacity=".22" stroke-width=".8" transform="rotate(-12 100 328)"/>
+  <g class="ex-binary">
+    <circle class="ex-dot" cx="94" cy="328" r="1.8" fill="#9270FF"/>
+    <circle class="ex-dot" cx="106" cy="328" r="1.4" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(50 36)"><g class="ex-shoot ex-s03"><path d="M0,0 L-16,-6.4" fill="none" stroke="#F5F7FF" stroke-width="1.2" stroke-linecap="round"/><circle r="1.4" fill="#F5F7FF"/></g></g>
+  <rect class="ex-card-rect" x=".5" y=".5" width="199" height="359" rx="18" fill="none" stroke="#1A2744" stroke-width="1"/>
+  <path class="ex-rim" d="M18,1.2 H182" fill="none" stroke="url(#ex-rim-3)" stroke-width="1"/>
+</g>
+<g class="ex-card ex-c04" data-id="04-software-engineering" transform="translate(630 0)" clip-path="url(#ex-card-clip)">
+  <ellipse class="ex-neb" cx="100" cy="112" rx="118" ry="80" fill="url(#ex-neb-a-4)"/>
+  <ellipse class="ex-neb" cx="112" cy="120" rx="92" ry="64" fill="url(#ex-neb-s-4)"/>
+  
+  <g class="ex-icon" transform="translate(100 112)">
+  <g fill="none" stroke="#B8A2FF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-40,-40 H40 Q50,-40 50,-30 V30 Q50,40 40,40 H-40 Q-50,40 -50,30 V-30 Q-50,-40 -40,-40Z" stroke-opacity=".55" stroke-width=".8"/>
+    <path d="M-50,-24 H50" stroke-opacity=".4" stroke-width="1.25"/>
+    <path d="M-41,-32h0M-34,-32h0M-27,-32h0" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-16,-8 L-34,8 L-16,24" stroke-width="1.25"/>
+    <path d="M16,-8 L34,8 L16,24" stroke-width="1.25"/>
+    <path d="M6,-12 L-6,28" stroke-width="1.25"/>
+    <path class="ex-beam" d="M-16,-8 L-34,8 L-16,24" pathLength="1" stroke-width="1.25"/>
+    <path class="ex-beam ex-b2" d="M6,-12 L-6,28" pathLength="1" stroke-width="1.25"/>
+    <path class="ex-beam ex-b3" d="M16,-8 L34,8 L16,24" pathLength="1" stroke-width="1.25"/>
+  </g>
+  <path d="M-16,-8h0M-34,8h0M-16,24h0M16,-8h0M34,8h0M16,24h0M6,-12h0M-6,28h0" stroke="#F5F7FF" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <text class="ex-tag" x="18" y="28" font-size="10" font-weight="500" letter-spacing="2" fill="#B8A2FF">04</text>
+  <text class="ex-title" x="18" y="212" font-size="18" font-weight="600" fill="#F5F7FF">Software</text><text class="ex-title" x="18" y="234" font-size="18" font-weight="600" fill="#F5F7FF">Engineering</text>
+  <text class="ex-desc" x="18" y="262" font-size="12.2" fill="#9BA8BD">Architecture, clean</text><text class="ex-desc" x="18" y="279" font-size="12.2" fill="#9BA8BD">boundaries, and</text><text class="ex-desc" x="18" y="296" font-size="12.2" fill="#9BA8BD">maintainable systems.</text>
+  <path class="ex-rule" d="M18,328 H182" fill="none" stroke="#B8A2FF" stroke-opacity=".35" stroke-width="1"/>
+  <ellipse class="ex-orbit" cx="100" cy="328" rx="13" ry="4" fill="none" stroke="#B8A2FF" stroke-opacity=".22" stroke-width=".8" transform="rotate(-12 100 328)"/>
+  <g class="ex-binary">
+    <circle class="ex-dot" cx="94" cy="328" r="1.8" fill="#B8A2FF"/>
+    <circle class="ex-dot" cx="106" cy="328" r="1.4" fill="#FFFFFF"/>
+  </g>
+  
+  <rect class="ex-card-rect" x=".5" y=".5" width="199" height="359" rx="18" fill="none" stroke="#1A2744" stroke-width="1"/>
+  <path class="ex-rim" d="M18,1.2 H182" fill="none" stroke="url(#ex-rim-4)" stroke-width="1"/>
+</g>
+<g class="ex-card ex-c05" data-id="05-astronomy" transform="translate(840 0)" clip-path="url(#ex-card-clip)">
+  <ellipse class="ex-neb" cx="100" cy="112" rx="118" ry="80" fill="url(#ex-neb-a-5)"/>
+  <ellipse class="ex-neb" cx="112" cy="120" rx="92" ry="64" fill="url(#ex-neb-s-5)"/>
+  <path class="ex-galaxy" d="M103,112h0M104.13,112.43h0M104.92,113.08h0M105.22,113.91h0M104.89,114.83h0M103.87,115.76h0M102.14,116.6h0M99.75,117.26h0M96.81,117.64h0M93.5,117.67h0M90.02,117.29h0M86.63,116.47h0M83.6,115.22h0M81.19,113.58h0M79.64,111.6h0M79.17,109.4h0M79.92,107.08h0M81.97,104.8h0M85.33,102.7h0M89.89,100.93h0M95.5,99.64h0M101.89,98.95h0M108.74,98.94h0M115.68,99.68h0M122.29,101.18h0M128.17,103.41h0M132.91,106.28h0M136.16,109.69h0M137.62,113.47h0M137.09,117.42h0M97,112h0M95.87,111.57h0M95.08,110.92h0M94.78,110.09h0M95.11,109.17h0M96.13,108.24h0M97.86,107.4h0M100.25,106.74h0M103.19,106.36h0M106.5,106.33h0M109.98,106.71h0M113.37,107.53h0M116.4,108.78h0M118.81,110.42h0M120.36,112.4h0M120.83,114.6h0M120.08,116.92h0M118.03,119.2h0M114.67,121.3h0M110.11,123.07h0M104.5,124.36h0M98.11,125.05h0M91.26,125.06h0M84.32,124.32h0M77.71,122.82h0M71.83,120.59h0M67.09,117.72h0M63.84,114.31h0M62.38,110.53h0M62.91,106.58h0" fill="none" stroke="#F5F7FF" stroke-opacity=".12" stroke-width="1.1" stroke-linecap="round"/>
+  <g class="ex-icon" transform="translate(100 112)">
+  <g transform="rotate(-18)" fill="none" stroke-linecap="round">
+    <path d="M-54,0 A54,15 0 0 1 54,0" stroke="#FFC857" stroke-opacity=".35" stroke-width="1.25"/>
+    <ellipse cx="0" cy="0" rx="34" ry="10" stroke="#FFC857" stroke-opacity=".3" stroke-width=".8" stroke-dasharray="2 4"/>
+    <ellipse class="ex-bead" cx="0" cy="0" rx="34" ry="10" pathLength="1" stroke="#FFC857" stroke-width="3"/>
+    <circle r="24" fill="url(#ex-planet)" stroke="#FFC857" stroke-width="1.25"/>
+    <g clip-path="url(#ex-planet-clip)" fill="none" stroke="#6B4E18" stroke-linecap="round">
+      <path d="M-25,-9 Q0,-3 25,-9" stroke-opacity=".38" stroke-width="2.4"/>
+      <path d="M-25,3 Q0,11 25,3" stroke-opacity=".3" stroke-width="2"/>
+      <path d="M-20,14 Q0,19 20,14" stroke-opacity=".24" stroke-width="1.6"/>
+    </g>
+    <path d="M-19,-13 A24,24 0 0 1 8,-23" stroke="#FFC857" stroke-opacity=".28" stroke-width="1"/>
+    <path d="M-54,0 A54,15 0 0 0 54,0" stroke="#FFC857" stroke-opacity=".9" stroke-width="1.25"/>
+  </g>
+  <circle cx="34" cy="-22" r="3" fill="#F5F7FF" fill-opacity=".9"/>
+  <g transform="translate(58 -36)"><g class="ex-spark" fill="#FFC857" stroke="#FFC857" stroke-width=".8" stroke-linejoin="round">
+    <path d="M0,-6 Q.85,-.85 6,0 Q.85,.85 0,6 Q-.85,.85 -6,0 Q-.85,-.85 0,-6Z"/>
+    <circle r="1.1" fill="#F5F7FF" stroke="none"/>
+  </g></g>
+  </g>
+  <text class="ex-tag" x="18" y="28" font-size="10" font-weight="500" letter-spacing="2" fill="#FFC857">05</text>
+  <text class="ex-title" x="18" y="212" font-size="18" font-weight="600" fill="#F5F7FF">Astronomy &amp;</text><text class="ex-title" x="18" y="234" font-size="18" font-weight="600" fill="#F5F7FF">Space Science</text>
+  <text class="ex-desc" x="18" y="262" font-size="12.2" fill="#9BA8BD">Astrophysics, exoplanets,</text><text class="ex-desc" x="18" y="279" font-size="12.2" fill="#9BA8BD">and the search for life</text><text class="ex-desc" x="18" y="296" font-size="12.2" fill="#9BA8BD">beyond Earth.</text>
+  <path class="ex-rule" d="M18,328 H182" fill="none" stroke="#FFC857" stroke-opacity=".35" stroke-width="1"/>
+  <ellipse class="ex-orbit" cx="100" cy="328" rx="13" ry="4" fill="none" stroke="#FFC857" stroke-opacity=".22" stroke-width=".8" transform="rotate(-12 100 328)"/>
+  <g class="ex-binary">
+    <circle class="ex-dot" cx="94" cy="328" r="1.8" fill="#FFC857"/>
+    <circle class="ex-dot" cx="106" cy="328" r="1.4" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(26 46)"><g class="ex-shoot ex-s05"><path d="M0,0 L-16,-6.4" fill="none" stroke="#F5F7FF" stroke-width="1.2" stroke-linecap="round"/><circle r="1.4" fill="#F5F7FF"/></g></g>
+  <rect class="ex-card-rect" x=".5" y=".5" width="199" height="359" rx="18" fill="none" stroke="#1A2744" stroke-width="1"/>
+  <path class="ex-rim" d="M18,1.2 H182" fill="none" stroke="url(#ex-rim-5)" stroke-width="1"/>
+</g>
+</svg>
