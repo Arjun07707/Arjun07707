@@ -71,7 +71,7 @@
   <g opacity="0.95">
       <circle class="p3" cx="859.5" cy="58.3" r="23.6" fill="url(#glow0)"/>
       
-      <circle cx="859.5" cy="58.3" r="7.0" fill="#3984FF"/>
+      <circle cx="859.5" cy="58.3" r="6.9" fill="#3984FF"/>
       <circle cx="859.5" cy="58.3" r="2.4" fill="#F5F7FF" opacity="0.85"/>
       <text class="lbl" x="875.5" y="62.3" text-anchor="start">employee_management</text>
       <text class="meta" x="875.5" y="74.3" text-anchor="start">TypeScript · 475 KB</text>
