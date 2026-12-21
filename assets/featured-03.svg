@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 168" width="760" height="168" role="img" aria-labelledby="fp-title-03 fp-desc-03">
+<title id="fp-title-03">03 · FULL-STACK · INSURANCE TECH · InsurEase</title>
+<desc id="fp-desc-03">03 · FULL-STACK · INSURANCE TECH · InsurEase</desc>
+<defs>
+<linearGradient id="fp-surface-03" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1328"/><stop offset="1" stop-color="#05070D"/></linearGradient>
+<linearGradient id="fp-rim-03" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="742" y2="0"><stop offset="0" stop-color="#42D9FF" stop-opacity="0"/><stop offset=".5" stop-color="#42D9FF" stop-opacity=".45"/><stop offset="1" stop-color="#42D9FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="fp-div-03" gradientUnits="userSpaceOnUse" x1="168" y1="20" x2="168" y2="148"><stop offset="0" stop-color="#42D9FF" stop-opacity=".35"/><stop offset="1" stop-color="#42D9FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="fp-neb-03" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#42D9FF" stop-opacity=".2"/><stop offset=".55" stop-color="#42D9FF" stop-opacity=".1"/><stop offset="1" stop-color="#42D9FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="fp-band-03" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA8FF" stop-opacity="0"/><stop offset=".42" stop-color="#8FA8FF" stop-opacity="0"/><stop offset=".5" stop-color="#8FA8FF" stop-opacity=".08"/><stop offset=".58" stop-color="#8FA8FF" stop-opacity="0"/><stop offset="1" stop-color="#8FA8FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="fp-planet-03" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#EAFDFF"/><stop offset=".45" stop-color="#42D9FF"/><stop offset="1" stop-color="#0B3A4A"/></radialGradient>
+<clipPath id="fp-card-03"><rect x=".5" y=".5" width="759" height="167" rx="18"/></clipPath>
+<clipPath id="fp-art-03"><rect x="0" y="0" width="168" height="168"/></clipPath>
+</defs>
+<style>.fp-glint{fill:none;stroke-linecap:butt;stroke-dasharray:.14 2;stroke-dashoffset:.14;animation:fp-run 10s linear infinite}
+.fp-orb1{transform-box:view-box;transform-origin:84px 90px;animation:fp-rot 14s linear infinite}
+.fp-orb2{transform-box:view-box;transform-origin:84px 90px;animation:fp-rot 18s linear infinite}
+.fp-orb3{transform-box:view-box;transform-origin:84px 90px;animation:fp-rot 23s linear infinite}
+.fp-shield{transform-box:fill-box;transform-origin:center;animation:fp-expand 10s ease-out infinite}
+@keyframes fp-run{0%{stroke-dashoffset:.14}50%,100%{stroke-dashoffset:-1}}
+@keyframes fp-rot{to{transform:rotate(360deg)}}
+@keyframes fp-expand{0%{transform:scale(.55);opacity:.55}70%,100%{transform:scale(1.5);opacity:0}}
+.fp-tw1{animation:fp-tw 5s ease-in-out infinite}
+.fp-tw2{animation:fp-tw 7s ease-in-out -2s infinite}
+.fp-tw3{animation:fp-tw 11s ease-in-out -5s infinite}
+@keyframes fp-tw{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){[class*="fp-"]{animation:none}}</style>
+<g clip-path="url(#fp-card-03)">
+  <rect x=".5" y=".5" width="759" height="167" rx="18" fill="url(#fp-surface-03)"/>
+  <rect x="-80" y="-70" width="328" height="308" fill="url(#fp-band-03)" clip-path="url(#fp-art-03)" transform="rotate(-16 84 84)"/>
+  <ellipse cx="84" cy="84" rx="66" ry="60" fill="url(#fp-neb-03)"/>
+  <g class="fp-sky">
+    <circle class="fp-tw1" cx="390.08" cy="109.89" r="0.46" fill="#FFFFFF" fill-opacity="0.54"/>
+    <circle class="fp-tw2" cx="136.53" cy="102.26" r="0.52" fill="#FFD2A1" fill-opacity="0.48"/>
+    <circle class="fp-tw3" cx="682.8" cy="8.97" r="0.53" fill="#FFD2A1" fill-opacity="0.42"/>
+    <circle class="fp-tw1" cx="521.6" cy="143.64" r="0.61" fill="#FFFFFF" fill-opacity="0.4"/>
+    <circle class="fp-tw2" cx="601.58" cy="20.55" r="0.69" fill="#FFFFFF" fill-opacity="0.52"/>
+    <circle class="fp-tw3" cx="229.37" cy="143.16" r="0.68" fill="#FFF3D6" fill-opacity="0.53"/>
+    <circle class="fp-tw1" cx="69.25" cy="17.43" r="0.58" fill="#FFF3D6" fill-opacity="0.45"/>
+    <circle class="fp-tw2" cx="576.87" cy="76.56" r="0.46" fill="#CFE0FF" fill-opacity="0.44"/>
+    <circle class="fp-tw3" cx="469.54" cy="9.21" r="0.57" fill="#FFD2A1" fill-opacity="0.36"/>
+    <circle class="fp-tw1" cx="496.6" cy="114.38" r="0.61" fill="#FFF3D6" fill-opacity="0.46"/>
+    <circle class="fp-tw2" cx="176.37" cy="116.6" r="0.47" fill="#FFF3D6" fill-opacity="0.46"/>
+    <circle class="fp-tw3" cx="377.76" cy="76.1" r="0.48" fill="#CFE0FF" fill-opacity="0.52"/>
+    <circle class="fp-tw1" cx="391.65" cy="112.1" r="0.67" fill="#CFE0FF" fill-opacity="0.36"/>
+    <circle class="fp-tw2" cx="163.45" cy="36.34" r="0.67" fill="#FFF3D6" fill-opacity="0.45"/>
+    <circle class="fp-tw3" cx="465.42" cy="91.71" r="0.51" fill="#CFE0FF" fill-opacity="0.39"/>
+    <circle class="fp-tw1" cx="482.88" cy="12.65" r="0.84" fill="#FFFFFF" fill-opacity="0.77"/>
+    <circle class="fp-tw2" cx="455.13" cy="89.51" r="0.9" fill="#FFFFFF" fill-opacity="0.76"/>
+    <circle class="fp-tw3" cx="516.9" cy="73.17" r="0.96" fill="#FFD2A1" fill-opacity="0.75"/>
+    <circle class="fp-tw1" cx="187.95" cy="129.82" r="0.91" fill="#FFFFFF" fill-opacity="0.79"/>
+    <circle class="fp-tw2" cx="682.85" cy="52.71" r="0.92" fill="#FFD2A1" fill-opacity="0.64"/>
+    <circle class="fp-tw3" cx="593.42" cy="37.86" r="1.04" fill="#FFF3D6" fill-opacity="0.62"/>
+    <g class="fp-tw1"><circle cx="473.81" cy="27.14" r="1.25" fill="#FFFFFF" fill-opacity="0.9"/><path d="M467.31,27.14 H480.31 M473.81,20.64 V33.64" stroke="#FFFFFF" stroke-opacity=".8" stroke-width=".6" stroke-linecap="round"/></g>
+  </g>
+  <g class="fp-art" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-18 84 90)">
+      <path d="M59,90 A25,7 0 0 1 109,90" stroke="#42D9FF" stroke-opacity=".45" stroke-width="1.1"/>
+      <circle cx="84" cy="90" r="13" fill="url(#fp-planet-03)" stroke="#42D9FF" stroke-width="1.25"/>
+      <path d="M71.78,85.55 A13,13 0 0 1 88.45,77.78" stroke="#F5F7FF" stroke-opacity=".35" stroke-width="1"/>
+      <path d="M59,90 A25,7 0 0 0 109,90" stroke="#42D9FF" stroke-opacity=".9" stroke-width="1.25"/>
+    </g>
+    <path d="M56,90 A28,28 0 0 1 112,90" stroke="#42D9FF" stroke-opacity=".5" stroke-width="1.1"/>
+    <path d="M48,90 A36,36 0 0 1 120,90" stroke="#42D9FF" stroke-opacity=".35" stroke-width=".8"/>
+    <path class="fp-glint" d="M48,90 A36,36 0 0 1 120,90" pathLength="1" stroke="#F5F7FF" stroke-width="1.1"/>
+    <circle class="fp-shield" cx="84" cy="90" r="24" stroke="#42D9FF" stroke-opacity=".5" stroke-width=".8"/>
+    <g class="fp-orb1"><circle cx="110" cy="90" r="2.2" fill="#F5F7FF" stroke="#42D9FF" stroke-width=".8"/></g>
+    <g class="fp-orb2"><circle cx="84" cy="57" r="2.2" fill="#F5F7FF" stroke="#42D9FF" stroke-width=".8"/></g>
+    <g class="fp-orb3"><circle cx="44" cy="90" r="2.2" fill="#F5F7FF" stroke="#42D9FF" stroke-width=".8"/></g>
+  </g>
+  <path d="M168,20 V148" stroke="url(#fp-div-03)" stroke-width="1"/>
+</g>
+<rect x=".5" y=".5" width="759" height="167" rx="18" fill="none" stroke="#1A2744" stroke-width="1"/>
+<path d="M18,1.2 H742" stroke="url(#fp-rim-03)" stroke-width="1"/>
+<rect x="20" y="20" width="40" height="24" rx="6" fill="#101827" stroke="#202C40" stroke-width="1"/>
+<text x="40" y="37.5" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="15" fill="#42D9FF">03</text>
+<text x="192" y="44" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="1.6" fill="#9BA8BD">FULL-STACK · INSURANCE TECH</text>
+<text x="192" y="96" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="700" fill="#F5F7FF">InsurEase</text>
+<rect x="192" y="116" width="36" height="2" rx="1" fill="#42D9FF"/>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 168" width="760" height="168" role="img" aria-labelledby="fp-title-01 fp-desc-01">
+<title id="fp-title-01">01 · FULL-STACK · PRODUCT ENGINEERING · Employee Management System</title>
+<desc id="fp-desc-01">01 · FULL-STACK · PRODUCT ENGINEERING · Employee Management System</desc>
+<defs>
+<linearGradient id="fp-surface-01" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1328"/><stop offset="1" stop-color="#05070D"/></linearGradient>
+<linearGradient id="fp-rim-01" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="742" y2="0"><stop offset="0" stop-color="#3984FF" stop-opacity="0"/><stop offset=".5" stop-color="#3984FF" stop-opacity=".45"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="fp-div-01" gradientUnits="userSpaceOnUse" x1="168" y1="20" x2="168" y2="148"><stop offset="0" stop-color="#3984FF" stop-opacity=".35"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="fp-neb-01" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3984FF" stop-opacity=".2"/><stop offset=".55" stop-color="#3984FF" stop-opacity=".1"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="fp-band-01" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA8FF" stop-opacity="0"/><stop offset=".42" stop-color="#8FA8FF" stop-opacity="0"/><stop offset=".5" stop-color="#8FA8FF" stop-opacity=".08"/><stop offset=".58" stop-color="#8FA8FF" stop-opacity="0"/><stop offset="1" stop-color="#8FA8FF" stop-opacity="0"/></linearGradient>
+
+<clipPath id="fp-card-01"><rect x=".5" y=".5" width="759" height="167" rx="18"/></clipPath>
+<clipPath id="fp-art-01"><rect x="0" y="0" width="168" height="168"/></clipPath>
+</defs>
+<style>.fp-pulse{transform-box:fill-box;transform-origin:center;animation:fp-pulse 6s ease-out infinite}
+.fp-beam{fill:none;stroke-linecap:butt;stroke-dasharray:.14 2;stroke-dashoffset:.14;animation:fp-run 8s linear infinite}
+.fp-b2{animation-delay:1.1s}
+.fp-b3{animation-delay:2.2s}
+@keyframes fp-run{0%{stroke-dashoffset:.14}50%,100%{stroke-dashoffset:-1}}
+@keyframes fp-pulse{0%{transform:scale(.72);opacity:.55}70%,100%{transform:scale(1.75);opacity:0}}
+.fp-tw1{animation:fp-tw 5s ease-in-out infinite}
+.fp-tw2{animation:fp-tw 7s ease-in-out -2s infinite}
+.fp-tw3{animation:fp-tw 11s ease-in-out -5s infinite}
+@keyframes fp-tw{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){[class*="fp-"]{animation:none}}</style>
+<g clip-path="url(#fp-card-01)">
+  <rect x=".5" y=".5" width="759" height="167" rx="18" fill="url(#fp-surface-01)"/>
+  <rect x="-80" y="-70" width="328" height="308" fill="url(#fp-band-01)" clip-path="url(#fp-art-01)" transform="rotate(-16 84 84)"/>
+  <ellipse cx="84" cy="84" rx="66" ry="60" fill="url(#fp-neb-01)"/>
+  <g class="fp-sky">
+    <circle class="fp-tw1" cx="359.89" cy="130.99" r="0.49" fill="#CFE0FF" fill-opacity="0.36"/>
+    <circle class="fp-tw2" cx="526.54" cy="124.92" r="0.46" fill="#CFE0FF" fill-opacity="0.43"/>
+    <circle class="fp-tw3" cx="92.57" cy="14.91" r="0.54" fill="#FFFFFF" fill-opacity="0.42"/>
+    <circle class="fp-tw1" cx="8.47" cy="91.44" r="0.65" fill="#FFF3D6" fill-opacity="0.48"/>
+    <circle class="fp-tw2" cx="634.61" cy="60.07" r="0.49" fill="#FFD2A1" fill-opacity="0.4"/>
+    <circle class="fp-tw3" cx="603.03" cy="15.32" r="0.54" fill="#FFF3D6" fill-opacity="0.42"/>
+    <circle class="fp-tw1" cx="127.85" cy="59.28" r="0.68" fill="#FFD2A1" fill-opacity="0.49"/>
+    <circle class="fp-tw2" cx="738.65" cy="48.59" r="0.58" fill="#FFF3D6" fill-opacity="0.39"/>
+    <circle class="fp-tw3" cx="142.67" cy="75.54" r="0.65" fill="#CFE0FF" fill-opacity="0.5"/>
+    <circle class="fp-tw1" cx="278.53" cy="20.64" r="0.69" fill="#CFE0FF" fill-opacity="0.39"/>
+    <circle class="fp-tw2" cx="459.11" cy="138.13" r="0.67" fill="#FFFFFF" fill-opacity="0.45"/>
+    <circle class="fp-tw3" cx="19.87" cy="135.79" r="0.62" fill="#CFE0FF" fill-opacity="0.42"/>
+    <circle class="fp-tw1" cx="146.68" cy="149.18" r="0.59" fill="#FFD2A1" fill-opacity="0.53"/>
+    <circle class="fp-tw2" cx="9.13" cy="112.96" r="0.51" fill="#CFE0FF" fill-opacity="0.43"/>
+    <circle class="fp-tw3" cx="661.71" cy="82.01" r="0.52" fill="#CFE0FF" fill-opacity="0.37"/>
+    <circle class="fp-tw1" cx="715.75" cy="63.79" r="1.01" fill="#FFD2A1" fill-opacity="0.79"/>
+    <circle class="fp-tw2" cx="674.63" cy="130.96" r="1.03" fill="#FFD2A1" fill-opacity="0.63"/>
+    <circle class="fp-tw3" cx="179.54" cy="106.4" r="0.86" fill="#FFD2A1" fill-opacity="0.69"/>
+    <circle class="fp-tw1" cx="462.74" cy="148.79" r="0.96" fill="#FFFFFF" fill-opacity="0.77"/>
+    <circle class="fp-tw2" cx="540.12" cy="12.89" r="0.91" fill="#FFD2A1" fill-opacity="0.77"/>
+    <circle class="fp-tw3" cx="248.92" cy="143.77" r="0.97" fill="#FFFFFF" fill-opacity="0.79"/>
+    <g class="fp-tw1"><circle cx="584.05" cy="122.75" r="1.25" fill="#CFE0FF" fill-opacity="0.9"/><path d="M577.55,122.75 H590.55 M584.05,116.25 V129.25" stroke="#CFE0FF" stroke-opacity=".8" stroke-width=".6" stroke-linecap="round"/></g>
+  </g>
+  <g class="fp-art" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M84,46 L54,78 M84,46 L84,88 M84,46 L114,78 M54,78 L40,104 M84,88 L64,110" stroke="#3984FF" stroke-opacity=".45" stroke-width=".8"/>
+    <circle cx="84" cy="46" r="5.2" fill="#3984FF" fill-opacity="0.18" stroke="none"/><circle cx="84" cy="46" r="2.3" fill="#F5F7FF" stroke="none"/>
+    <circle cx="54" cy="78" r="4.2" fill="#3984FF" fill-opacity="0.16" stroke="none"/><circle cx="54" cy="78" r="1.5" fill="#F5F7FF" stroke="none"/>
+    <circle cx="84" cy="88" r="4.2" fill="#3984FF" fill-opacity="0.16" stroke="none"/><circle cx="84" cy="88" r="1.5" fill="#F5F7FF" stroke="none"/>
+    <circle cx="114" cy="78" r="4.2" fill="#3984FF" fill-opacity="0.16" stroke="none"/><circle cx="114" cy="78" r="1.5" fill="#F5F7FF" stroke="none"/>
+    <circle cx="40" cy="104" r="3.4" fill="#3984FF" fill-opacity="0.14" stroke="none"/><circle cx="40" cy="104" r="1.2" fill="#F5F7FF" stroke="none"/>
+    <circle cx="64" cy="110" r="3.4" fill="#3984FF" fill-opacity="0.14" stroke="none"/><circle cx="64" cy="110" r="1.2" fill="#F5F7FF" stroke="none"/>
+    <path d="M84,39 V53 M77,46 H91" stroke="#F5F7FF" stroke-opacity=".7" stroke-width=".65"/>
+    <circle class="fp-pulse" cx="84" cy="46" r="7" stroke="#3984FF" stroke-opacity=".6" stroke-width="1"/>
+    <path class="fp-beam" d="M84,46 L54,78" pathLength="1" stroke="#3984FF" stroke-width="1.25"/>
+    <path class="fp-beam fp-b2" d="M84,46 L84,88" pathLength="1" stroke="#3984FF" stroke-width="1.25"/>
+    <path class="fp-beam fp-b3" d="M84,46 L114,78" pathLength="1" stroke="#3984FF" stroke-width="1.25"/>
+  </g>
+  <path d="M168,20 V148" stroke="url(#fp-div-01)" stroke-width="1"/>
+</g>
+<rect x=".5" y=".5" width="759" height="167" rx="18" fill="none" stroke="#1A2744" stroke-width="1"/>
+<path d="M18,1.2 H742" stroke="url(#fp-rim-01)" stroke-width="1"/>
+<rect x="20" y="20" width="40" height="24" rx="6" fill="#101827" stroke="#202C40" stroke-width="1"/>
+<text x="40" y="37.5" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="15" fill="#3984FF">01</text>
+<text x="192" y="44" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="1.6" fill="#9BA8BD">FULL-STACK · PRODUCT ENGINEERING</text>
+<text x="192" y="96" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="700" fill="#F5F7FF">Employee Management System</text>
+<rect x="192" y="116" width="36" height="2" rx="1" fill="#3984FF"/>
+</svg>
