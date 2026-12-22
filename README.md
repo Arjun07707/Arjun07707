@@ -68,6 +68,16 @@ A living list of fields I'm spending time with — interests, not a claim of act
 
 <img src="assets/cosmic-divider.svg" width="100%" alt="" />
 
+## Project Map
+
+How my projects connect through the technologies they share.
+
+<div align="center">
+  <img src="./assets/project-map.svg" alt="Project map: my repositories linked by the technologies they share" width="100%">
+</div>
+
+<img src="assets/cosmic-divider.svg" width="100%" alt="" />
+
 ## Featured Projects
 
 Selected work across product engineering, applied AI, and insurance workflows.

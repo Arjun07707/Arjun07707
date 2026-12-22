@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="450" viewBox="0 0 760 450" role="img" aria-labelledby="pm-title pm-desc" data-size-by="code" data-project-count="3" data-hub-count="6">
+<title id="pm-title">Project map — projects linked by shared technology</title>
+<desc id="pm-desc">Project map centered on the avatar: Employee Management (TypeScript, 475 KB), InsurEase (TypeScript, 212 KB), AI Claims Ace (TypeScript, 205 KB). Shared technologies: Next.js, React, TypeScript, Tailwind CSS, Zod, Firebase.</desc>
+<style>svg{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.pm-edge{fill:none;stroke-width:1}
+.pm-beam{fill:none;stroke:#F5F7FF;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.12 2;stroke-dashoffset:.12;animation:pm-run 10s linear infinite}
+.pm-b0{animation-delay:0s}
+.pm-b1{animation-delay:0.5882s}
+.pm-b2{animation-delay:1.1765s}
+.pm-b3{animation-delay:1.7647s}
+.pm-b4{animation-delay:2.3529s}
+.pm-b5{animation-delay:2.9412s}
+.pm-b6{animation-delay:3.5294s}
+.pm-b7{animation-delay:4.1176s}
+.pm-b8{animation-delay:4.7059s}
+.pm-b9{animation-delay:5.2941s}
+.pm-b10{animation-delay:5.8824s}
+.pm-b11{animation-delay:6.4706s}
+.pm-b12{animation-delay:7.0588s}
+.pm-b13{animation-delay:7.6471s}
+.pm-b14{animation-delay:8.2353s}
+.pm-b15{animation-delay:8.8235s}
+.pm-b16{animation-delay:9.4118s}
+@keyframes pm-run{0%{stroke-dashoffset:.12}5.882%,100%{stroke-dashoffset:-1}}
+.pm-moon{transform-box:view-box;animation:pm-orbit 16s linear infinite}
+.pm-m0{animation-duration:12s}
+.pm-m1{animation-duration:16s}
+.pm-m2{animation-duration:20s}
+@keyframes pm-orbit{to{transform:rotate(360deg)}}
+.pm-pulse{transform-box:view-box;fill:none;stroke:#CFE0FF;stroke-width:1;animation:pm-pulse 6s ease-out infinite}
+.pm-p0{animation-delay:0s}
+.pm-p1{animation-delay:1s}
+.pm-p2{animation-delay:2s}
+.pm-p3{animation-delay:3s}
+.pm-p4{animation-delay:4s}
+.pm-p5{animation-delay:5s}
+@keyframes pm-pulse{0%{transform:scale(1);opacity:.35}100%{transform:scale(2.6);opacity:0}}
+.pm-halo{animation:pm-breathe 8s ease-in-out infinite}
+@keyframes pm-breathe{0%,100%{opacity:.35}50%{opacity:.6}}
+.pm-orbit{transform-box:view-box;animation:pm-turn 90s linear infinite}
+@keyframes pm-turn{to{transform:rotate(360deg)}}
+.pm-tw1{animation:pm-tw 5s ease-in-out infinite}
+.pm-tw2{animation:pm-tw 7s ease-in-out -2s infinite}
+.pm-tw3{animation:pm-tw 11s ease-in-out -5s infinite}
+@keyframes pm-tw{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){[class*="pm-"]{animation:none}}</style>
+<defs>
+<linearGradient id="pm-card-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070D"/><stop offset="1" stop-color="#0A0F1C"/></linearGradient>
+<linearGradient id="pm-border" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="760" y2="450"><stop offset="0" stop-color="#3984FF"/><stop offset="1" stop-color="#9270FF"/></linearGradient>
+<clipPath id="pm-card-clip"><rect x="0.75" y="0.75" width="758.5" height="448.5" rx="20"/></clipPath>
+<clipPath id="pm-avatar-clip"><circle cx="380" cy="190" r="34"/></clipPath>
+<radialGradient id="pm-neb-blue" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3984FF" stop-opacity="0.16"/><stop offset=".12" stop-color="#3984FF" stop-opacity=".08"/><stop offset=".5" stop-color="#3984FF" stop-opacity=".02"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="pm-neb-violet" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9270FF" stop-opacity="0.14"/><stop offset=".12" stop-color="#9270FF" stop-opacity=".08"/><stop offset=".5" stop-color="#9270FF" stop-opacity=".02"/><stop offset="1" stop-color="#9270FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="pm-avatar-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFC857" stop-opacity="0"/><stop offset=".58" stop-color="#FFC857" stop-opacity=".08"/><stop offset=".84" stop-color="#FFC857" stop-opacity=".4"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/></radialGradient>
+<radialGradient id="pm-hub-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".28"/><stop offset=".55" stop-color="#CFE0FF" stop-opacity=".08"/><stop offset="1" stop-color="#CFE0FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="pm-planet-0" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#92BBFF"/><stop offset=".48" stop-color="#3984FF"/><stop offset="1" stop-color="#162F5A"/></radialGradient>
+<radialGradient id="pm-planet-1" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#97EAFF"/><stop offset=".48" stop-color="#42D9FF"/><stop offset="1" stop-color="#194A5A"/></radialGradient>
+<radialGradient id="pm-planet-2" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#C3B0FF"/><stop offset=".48" stop-color="#9270FF"/><stop offset="1" stop-color="#32295A"/></radialGradient>
+<linearGradient id="pm-edge-grad-0" gradientUnits="userSpaceOnUse" x1="306.12" y1="137.99" x2="198.13" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#3984FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-1" gradientUnits="userSpaceOnUse" x1="306.12" y1="137.99" x2="561.87" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#42D9FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-2" gradientUnits="userSpaceOnUse" x1="306.12" y1="137.99" x2="380" y2="310"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#9270FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-3" gradientUnits="userSpaceOnUse" x1="498.83" y1="180.81" x2="198.13" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#3984FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-4" gradientUnits="userSpaceOnUse" x1="498.83" y1="180.81" x2="561.87" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#42D9FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-5" gradientUnits="userSpaceOnUse" x1="498.83" y1="180.81" x2="380" y2="310"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#9270FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-6" gradientUnits="userSpaceOnUse" x1="260.29" y1="185.4" x2="198.13" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#3984FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-7" gradientUnits="userSpaceOnUse" x1="260.29" y1="185.4" x2="561.87" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#42D9FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-8" gradientUnits="userSpaceOnUse" x1="260.29" y1="185.4" x2="380" y2="310"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#9270FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-9" gradientUnits="userSpaceOnUse" x1="453.88" y1="137.99" x2="198.13" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#3984FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-10" gradientUnits="userSpaceOnUse" x1="453.88" y1="137.99" x2="561.87" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#42D9FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-11" gradientUnits="userSpaceOnUse" x1="453.88" y1="137.99" x2="380" y2="310"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#9270FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-12" gradientUnits="userSpaceOnUse" x1="424.95" y1="251.19" x2="198.13" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#3984FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-13" gradientUnits="userSpaceOnUse" x1="424.95" y1="251.19" x2="561.87" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#42D9FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-14" gradientUnits="userSpaceOnUse" x1="424.95" y1="251.19" x2="380" y2="310"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#9270FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-15" gradientUnits="userSpaceOnUse" x1="613.83" y1="254" x2="561.87" y2="130"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#42D9FF" stop-opacity=".42"/></linearGradient>
+<linearGradient id="pm-edge-grad-16" gradientUnits="userSpaceOnUse" x1="613.83" y1="254" x2="380" y2="310"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".42"/><stop offset="1" stop-color="#9270FF" stop-opacity=".42"/></linearGradient>
+</defs>
+<g clip-path="url(#pm-card-clip)">
+<rect x="0" y="0" width="760" height="450" fill="url(#pm-card-bg)"/>
+<ellipse cx="330" cy="165" rx="270" ry="165" fill="url(#pm-neb-blue)"/>
+<ellipse cx="600" cy="335" rx="225" ry="125" fill="url(#pm-neb-violet)"/>
+<g class="pm-stars">
+<circle class="pm-tw1" cx="626.18" cy="222.93" r="0.71" fill="#FFD2A1" opacity="0.58"/>
+<circle class="pm-tw2" cx="278.25" cy="138.37" r="0.56" fill="#FFF3D6" opacity="0.65"/>
+<circle class="pm-tw3" cx="726.24" cy="314.53" r="1" fill="#FFF3D6" opacity="0.84"/>
+<circle class="pm-tw1" cx="95.45" cy="225.5" r="0.61" fill="#FFD2A1" opacity="0.59"/>
+<circle class="pm-tw2" cx="523.87" cy="213.31" r="0.67" fill="#FFFFFF" opacity="0.61"/>
+<circle class="pm-tw3" cx="234.31" cy="89.53" r="1.09" fill="#CFE0FF" opacity="0.8"/>
+<circle class="pm-tw1" cx="108.96" cy="336.91" r="0.59" fill="#FFF3D6" opacity="0.68"/>
+<circle class="pm-tw2" cx="364.97" cy="71.58" r="1.51" fill="#FFF3D6" opacity="1"/>
+<circle class="pm-tw3" cx="434.35" cy="399" r="0.66" fill="#FFF3D6" opacity="0.62"/>
+<circle class="pm-tw1" cx="741.49" cy="385.53" r="0.6" fill="#CFE0FF" opacity="0.66"/>
+<circle class="pm-tw2" cx="270.37" cy="134.76" r="0.92" fill="#CFE0FF" opacity="0.88"/>
+<circle class="pm-tw3" cx="603.38" cy="200.79" r="0.64" fill="#FFF3D6" opacity="0.61"/>
+<circle class="pm-tw1" cx="704" cy="144.14" r="0.77" fill="#FFD2A1" opacity="0.66"/>
+<circle class="pm-tw2" cx="529.21" cy="309.52" r="0.56" fill="#FFF3D6" opacity="0.57"/>
+<circle class="pm-tw3" cx="525.64" cy="185.61" r="0.72" fill="#FFF3D6" opacity="0.55"/>
+<circle class="pm-tw1" cx="12.56" cy="434.22" r="0.9" fill="#FFFFFF" opacity="0.77"/>
+<circle class="pm-tw2" cx="219.18" cy="80.7" r="0.73" fill="#CFE0FF" opacity="0.67"/>
+<circle class="pm-tw3" cx="334.03" cy="278.57" r="0.64" fill="#FFF3D6" opacity="0.65"/>
+<circle class="pm-tw1" cx="696.77" cy="141.88" r="1" fill="#FFD2A1" opacity="0.81"/>
+<circle class="pm-tw2" cx="173.65" cy="346.41" r="0.66" fill="#CFE0FF" opacity="0.66"/>
+<circle class="pm-tw3" cx="651.9" cy="367.63" r="1.44" fill="#FFFFFF" opacity="1"/>
+<circle class="pm-tw1" cx="69.04" cy="99.67" r="0.79" fill="#CFE0FF" opacity="0.67"/>
+<circle class="pm-tw2" cx="696.97" cy="311.2" r="0.8" fill="#FFD2A1" opacity="0.58"/>
+<circle class="pm-tw3" cx="372.68" cy="406.85" r="0.95" fill="#FFF3D6" opacity="0.87"/>
+<circle class="pm-tw1" cx="305.28" cy="241.55" r="0.78" fill="#CFE0FF" opacity="0.68"/>
+<circle class="pm-tw2" cx="517.53" cy="16.54" r="0.72" fill="#CFE0FF" opacity="0.65"/>
+<circle class="pm-tw3" cx="80.23" cy="92.89" r="0.79" fill="#FFD2A1" opacity="0.69"/>
+<circle class="pm-tw1" cx="520.89" cy="186.69" r="0.71" fill="#CFE0FF" opacity="0.66"/>
+<circle class="pm-tw2" cx="143.69" cy="112.08" r="1.63" fill="#FFD2A1" opacity="1"/>
+<circle class="pm-tw3" cx="379.35" cy="109.14" r="0.72" fill="#CFE0FF" opacity="0.65"/>
+<circle class="pm-tw1" cx="543.6" cy="360.1" r="0.78" fill="#FFD2A1" opacity="0.61"/>
+<circle class="pm-tw2" cx="634.13" cy="327.52" r="0.91" fill="#FFFFFF" opacity="0.87"/>
+<circle class="pm-tw3" cx="242.37" cy="330.42" r="0.64" fill="#CFE0FF" opacity="0.57"/>
+<circle class="pm-tw1" cx="519.62" cy="347.51" r="0.71" fill="#FFD2A1" opacity="0.61"/>
+<circle class="pm-tw2" cx="514.75" cy="398.44" r="0.59" fill="#FFF3D6" opacity="0.66"/>
+<circle class="pm-tw3" cx="199.79" cy="229.08" r="0.75" fill="#FFD2A1" opacity="0.65"/>
+<circle class="pm-tw1" cx="338.53" cy="329.11" r="1.03" fill="#FFFFFF" opacity="0.81"/>
+<circle class="pm-tw2" cx="551.1" cy="79.91" r="0.65" fill="#CFE0FF" opacity="0.63"/>
+<circle class="pm-tw3" cx="311.1" cy="319.33" r="0.6" fill="#CFE0FF" opacity="0.57"/>
+<circle class="pm-tw1" cx="506.04" cy="125.86" r="1.1" fill="#FFFFFF" opacity="0.89"/>
+</g>
+<g class="pm-edges">
+<path class="pm-edge" data-tech="Next.js" data-repo="employee_management" d="M306.12,137.99 Q253.57,114.56 198.13,130" stroke="url(#pm-edge-grad-0)"/>
+<path class="pm-beam pm-b0" data-tech="Next.js" data-repo="employee_management" d="M306.12,137.99 Q253.57,114.56 198.13,130" pathLength="1"/>
+<path class="pm-edge" data-tech="Next.js" data-repo="InsurEase" d="M306.12,137.99 Q432.55,87.96 561.87,130" stroke="url(#pm-edge-grad-1)"/>
+<path class="pm-beam pm-b1" data-tech="Next.js" data-repo="InsurEase" d="M306.12,137.99 Q432.55,87.96 561.87,130" pathLength="1"/>
+<path class="pm-edge" data-tech="Next.js" data-repo="AI-Claims-Ace" d="M306.12,137.99 Q312.1,237.29 380,310" stroke="url(#pm-edge-grad-2)"/>
+<path class="pm-beam pm-b2" data-tech="Next.js" data-repo="AI-Claims-Ace" d="M306.12,137.99 Q312.1,237.29 380,310" pathLength="1"/>
+<path class="pm-edge" data-tech="React" data-repo="employee_management" d="M498.83,180.81 Q357.63,101.28 198.13,130" stroke="url(#pm-edge-grad-3)"/>
+<path class="pm-beam pm-b3" data-tech="React" data-repo="employee_management" d="M498.83,180.81 Q357.63,101.28 198.13,130" pathLength="1"/>
+<path class="pm-edge" data-tech="React" data-repo="InsurEase" d="M498.83,180.81 Q539.5,166.75 561.87,130" stroke="url(#pm-edge-grad-4)"/>
+<path class="pm-beam pm-b4" data-tech="React" data-repo="InsurEase" d="M498.83,180.81 Q539.5,166.75 561.87,130" pathLength="1"/>
+<path class="pm-edge" data-tech="React" data-repo="AI-Claims-Ace" d="M498.83,180.81 Q462.67,266.8 380,310" stroke="url(#pm-edge-grad-5)"/>
+<path class="pm-beam pm-b5" data-tech="React" data-repo="AI-Claims-Ace" d="M498.83,180.81 Q462.67,266.8 380,310" pathLength="1"/>
+<path class="pm-edge" data-tech="TypeScript" data-repo="employee_management" d="M260.29,185.4 Q219.24,168.89 198.13,130" stroke="url(#pm-edge-grad-6)"/>
+<path class="pm-beam pm-b6" data-tech="TypeScript" data-repo="employee_management" d="M260.29,185.4 Q219.24,168.89 198.13,130" pathLength="1"/>
+<path class="pm-edge" data-tech="TypeScript" data-repo="InsurEase" d="M260.29,185.4 Q401.11,103.41 561.87,130" stroke="url(#pm-edge-grad-7)"/>
+<path class="pm-beam pm-b7" data-tech="TypeScript" data-repo="InsurEase" d="M260.29,185.4 Q401.11,103.41 561.87,130" pathLength="1"/>
+<path class="pm-edge" data-tech="TypeScript" data-repo="AI-Claims-Ace" d="M260.29,185.4 Q297.72,269.25 380,310" stroke="url(#pm-edge-grad-8)"/>
+<path class="pm-beam pm-b8" data-tech="TypeScript" data-repo="AI-Claims-Ace" d="M260.29,185.4 Q297.72,269.25 380,310" pathLength="1"/>
+<path class="pm-edge" data-tech="Tailwind CSS" data-repo="employee_management" d="M453.88,137.99 Q327.45,87.96 198.13,130" stroke="url(#pm-edge-grad-9)"/>
+<path class="pm-beam pm-b9" data-tech="Tailwind CSS" data-repo="employee_management" d="M453.88,137.99 Q327.45,87.96 198.13,130" pathLength="1"/>
+<path class="pm-edge" data-tech="Tailwind CSS" data-repo="InsurEase" d="M453.88,137.99 Q506.43,114.56 561.87,130" stroke="url(#pm-edge-grad-10)"/>
+<path class="pm-beam pm-b10" data-tech="Tailwind CSS" data-repo="InsurEase" d="M453.88,137.99 Q506.43,114.56 561.87,130" pathLength="1"/>
+<path class="pm-edge" data-tech="Tailwind CSS" data-repo="AI-Claims-Ace" d="M453.88,137.99 Q447.9,237.29 380,310" stroke="url(#pm-edge-grad-11)"/>
+<path class="pm-beam pm-b11" data-tech="Tailwind CSS" data-repo="AI-Claims-Ace" d="M453.88,137.99 Q447.9,237.29 380,310" pathLength="1"/>
+<path class="pm-edge" data-tech="Zod" data-repo="employee_management" d="M424.95,251.19 Q289.73,231.42 198.13,130" stroke="url(#pm-edge-grad-12)"/>
+<path class="pm-beam pm-b12" data-tech="Zod" data-repo="employee_management" d="M424.95,251.19 Q289.73,231.42 198.13,130" pathLength="1"/>
+<path class="pm-edge" data-tech="Zod" data-repo="InsurEase" d="M424.95,251.19 Q515.22,215.24 561.87,130" stroke="url(#pm-edge-grad-13)"/>
+<path class="pm-beam pm-b13" data-tech="Zod" data-repo="InsurEase" d="M424.95,251.19 Q515.22,215.24 561.87,130" pathLength="1"/>
+<path class="pm-edge" data-tech="Zod" data-repo="AI-Claims-Ace" d="M424.95,251.19 Q413.06,288.69 380,310" stroke="url(#pm-edge-grad-14)"/>
+<path class="pm-beam pm-b14" data-tech="Zod" data-repo="AI-Claims-Ace" d="M424.95,251.19 Q413.06,288.69 380,310" pathLength="1"/>
+<path class="pm-edge" data-tech="Firebase" data-repo="InsurEase" d="M613.83,254 Q610.17,182.65 561.87,130" stroke="url(#pm-edge-grad-15)"/>
+<path class="pm-beam pm-b15" data-tech="Firebase" data-repo="InsurEase" d="M613.83,254 Q610.17,182.65 561.87,130" pathLength="1"/>
+<path class="pm-edge" data-tech="Firebase" data-repo="AI-Claims-Ace" d="M613.83,254 Q506.99,324.09 380,310" stroke="url(#pm-edge-grad-16)"/>
+<path class="pm-beam pm-b16" data-tech="Firebase" data-repo="AI-Claims-Ace" d="M613.83,254 Q506.99,324.09 380,310" pathLength="1"/>
+</g>
+<g class="pm-hubs">
+<g class="pm-hub" data-tech="Next.js" data-projects="employee_management,InsurEase,AI-Claims-Ace" data-orbit="inner"><circle cx="306.12" cy="137.99" r="15" fill="url(#pm-hub-halo)"/><circle class="pm-pulse pm-p0" cx="306.12" cy="137.99" r="7" style="transform-origin:306.12px 137.99px"/><path class="pm-hub-star" d="M306.12,131.49 Q307.47,136.64 312.62,137.99 Q307.47,139.34 306.12,144.49 Q304.77,139.34 299.62,137.99 Q304.77,136.64 306.12,131.49 Z" fill="#CFE0FF"/></g>
+<g class="pm-hub" data-tech="React" data-projects="employee_management,InsurEase,AI-Claims-Ace" data-orbit="inner"><circle cx="498.83" cy="180.81" r="15" fill="url(#pm-hub-halo)"/><circle class="pm-pulse pm-p1" cx="498.83" cy="180.81" r="7" style="transform-origin:498.83px 180.81px"/><path class="pm-hub-star" d="M498.83,174.31 Q500.18,179.46 505.33,180.81 Q500.18,182.16 498.83,187.31 Q497.48,182.16 492.33,180.81 Q497.48,179.46 498.83,174.31 Z" fill="#CFE0FF"/></g>
+<g class="pm-hub" data-tech="TypeScript" data-projects="employee_management,InsurEase,AI-Claims-Ace" data-orbit="inner"><circle cx="260.29" cy="185.4" r="15" fill="url(#pm-hub-halo)"/><circle class="pm-pulse pm-p2" cx="260.29" cy="185.4" r="7" style="transform-origin:260.29px 185.4px"/><path class="pm-hub-star" d="M260.29,178.9 Q261.64,184.05 266.79,185.4 Q261.64,186.75 260.29,191.9 Q258.94,186.75 253.79,185.4 Q258.94,184.05 260.29,178.9 Z" fill="#CFE0FF"/></g>
+<g class="pm-hub" data-tech="Tailwind CSS" data-projects="employee_management,InsurEase,AI-Claims-Ace" data-orbit="inner"><circle cx="453.88" cy="137.99" r="15" fill="url(#pm-hub-halo)"/><circle class="pm-pulse pm-p3" cx="453.88" cy="137.99" r="7" style="transform-origin:453.88px 137.99px"/><path class="pm-hub-star" d="M453.88,131.49 Q455.23,136.64 460.38,137.99 Q455.23,139.34 453.88,144.49 Q452.53,139.34 447.38,137.99 Q452.53,136.64 453.88,131.49 Z" fill="#CFE0FF"/></g>
+<g class="pm-hub" data-tech="Zod" data-projects="employee_management,InsurEase,AI-Claims-Ace" data-orbit="inner"><circle cx="424.95" cy="251.19" r="15" fill="url(#pm-hub-halo)"/><circle class="pm-pulse pm-p4" cx="424.95" cy="251.19" r="7" style="transform-origin:424.95px 251.19px"/><path class="pm-hub-star" d="M424.95,244.69 Q426.3,249.84 431.45,251.19 Q426.3,252.54 424.95,257.69 Q423.6,252.54 418.45,251.19 Q423.6,249.84 424.95,244.69 Z" fill="#CFE0FF"/></g>
+<g class="pm-hub" data-tech="Firebase" data-projects="InsurEase,AI-Claims-Ace" data-orbit="outer"><circle cx="613.83" cy="254" r="15" fill="url(#pm-hub-halo)"/><circle class="pm-pulse pm-p5" cx="613.83" cy="254" r="7" style="transform-origin:613.83px 254px"/><path class="pm-hub-star" d="M613.83,247.5 Q615.18,252.65 620.33,254 Q615.18,255.35 613.83,260.5 Q612.48,255.35 607.33,254 Q612.48,252.65 613.83,247.5 Z" fill="#CFE0FF"/></g>
+</g>
+<g class="pm-planets">
+<g class="pm-planet" data-repo="employee_management" data-archived="false" data-size-kb="475" data-stars="0"><circle cx="198.13" cy="130" r="40" fill="url(#pm-planet-0)"/><g transform="translate(180.13 112) scale(1.5)"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z" fill="#05070D" fill-opacity=".8"/></g></g>
+<g class="pm-planet" data-repo="InsurEase" data-archived="false" data-size-kb="212" data-stars="0"><circle cx="561.87" cy="130" r="34.03" fill="url(#pm-planet-1)"/><g transform="translate(546.55 114.69) scale(1.28)"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z" fill="#05070D" fill-opacity=".8"/></g></g>
+<g class="pm-planet" data-repo="AI-Claims-Ace" data-archived="false" data-size-kb="205" data-stars="0"><circle cx="380" cy="310" r="33.83" fill="url(#pm-planet-2)"/><g transform="translate(364.78 294.78) scale(1.27)"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z" fill="#05070D" fill-opacity=".8"/></g></g>
+</g>
+<g class="pm-moons">
+<circle class="pm-moon pm-m0" data-tech="Mongoose" data-planet="employee_management" cx="250.29" cy="116.02" r="4" fill="#3984FF" stroke="#F5F7FF" stroke-opacity=".4" stroke-width=".8" style="transform-origin:198.13px 130px"/>
+<circle class="pm-moon pm-m0" data-tech="JWT" data-planet="employee_management" cx="145.97" cy="143.98" r="4.5" fill="#3984FF" stroke="#F5F7FF" stroke-opacity=".4" stroke-width=".8" style="transform-origin:198.13px 130px"/>
+</g>
+<g class="pm-avatar">
+<circle class="pm-halo" cx="380" cy="190" r="42" fill="url(#pm-avatar-halo)"/>
+<ellipse class="pm-orbit" cx="380" cy="190" rx="44" ry="20" fill="none" stroke="#FFC857" stroke-opacity=".3" stroke-width="1" stroke-dasharray="3 5" style="transform-origin:380px 190px"/>
+<image class="pm-avatar-img" href="data:image/jpeg;base64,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" x="346" y="156" width="68" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#pm-avatar-clip)"/>
+<circle cx="380" cy="190" r="34" fill="none" stroke="#FFC857" stroke-width="2.5"/>
+</g>
+<g class="pm-labels">
+<text class="pm-eyebrow" x="24" y="34" font-size="14" font-weight="600" letter-spacing="2.4" fill="#9BA8BD">PROJECT MAP</text>
+<g class="pm-label pm-label-project" data-repo="employee_management"><text class="pm-project-name" x="24" y="57" text-anchor="start" font-size="16" font-weight="700" fill="#F5F7FF">Employee Management</text><text class="pm-project-sub" x="24" y="75" text-anchor="start" font-size="14" font-weight="500" fill="#9BA8BD">TypeScript · 475 KB</text></g>
+<g class="pm-label pm-label-project" data-repo="InsurEase"><text class="pm-project-name" x="581.72" y="69.99" text-anchor="start" font-size="16" font-weight="700" fill="#F5F7FF">InsurEase</text><text class="pm-project-sub" x="581.72" y="87.99" text-anchor="start" font-size="14" font-weight="500" fill="#9BA8BD">TypeScript · 212 KB</text></g>
+<g class="pm-label pm-label-project" data-repo="AI-Claims-Ace"><text class="pm-project-name" x="380" y="366.83" text-anchor="middle" font-size="16" font-weight="700" fill="#F5F7FF">AI Claims Ace</text><text class="pm-project-sub" x="380" y="384.83" text-anchor="middle" font-size="14" font-weight="500" fill="#9BA8BD">TypeScript · 205 KB</text></g>
+<text class="pm-hub-label" data-tech="Next.js" x="210.78" y="66.31" text-anchor="start" font-size="14" font-weight="600" fill="#CFE0FF">Next.js</text>
+<text class="pm-hub-label" data-tech="React" x="545.83" y="184.81" text-anchor="start" font-size="14" font-weight="600" fill="#CFE0FF">React</text>
+<text class="pm-hub-label" data-tech="TypeScript" x="132.09" y="189.4" text-anchor="start" font-size="14" font-weight="600" fill="#CFE0FF">TypeScript</text>
+<text class="pm-hub-label" data-tech="Tailwind CSS" x="432.85" y="55" text-anchor="start" font-size="14" font-weight="600" fill="#CFE0FF">Tailwind CSS</text>
+<text class="pm-hub-label" data-tech="Zod" x="463.45" y="330.88" text-anchor="start" font-size="14" font-weight="600" fill="#CFE0FF">Zod</text>
+<text class="pm-hub-label" data-tech="Firebase" x="628.55" y="275.5" text-anchor="start" font-size="14" font-weight="600" fill="#CFE0FF">Firebase</text>
+
+
+<text class="pm-legend" x="380" y="432" text-anchor="middle" font-size="14" font-weight="500" fill="#9BA8BD">● project · size = code size, ✦ shared technology, · moon = one project only, — uses</text>
+</g>
+</g>
+<rect class="pm-card-border" x="0.75" y="0.75" width="758.5" height="448.5" rx="20" fill="none" stroke="url(#pm-border)" stroke-opacity=".5" stroke-width="1.5"/>
+</svg>
