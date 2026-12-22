@@ -251,18 +251,11 @@ Every planet is a day with contributions. The asteroid devours them one by one.
 
 ## Leadership &amp; Community
 
-<table width="100%">
-  <tr>
-    <td width="210" valign="top"><strong>ACM UEMK</strong></td>
-    <td valign="top"><sub>Treasurer</sub></td>
-  </tr>
-  <tr>
-    <td valign="top"><strong>Diversion 2k25 &amp; 2k26</strong></td>
-    <td valign="top"><sub>Organizer</sub></td>
-  </tr>
-</table>
-
-<p><sub><strong>Also:</strong> student developer and creative strategist, working across development and creative direction.</sub></p>
+<div align="center">
+  <img src="./assets/leadership.svg"
+       alt="Leadership and community: ACM UEMK, Treasurer. Diversion 2k26, Organizer. Diversion 2k25, Organizer. Student Developer and Creative Strategist."
+       width="100%">
+</div>
 
 <img src="assets/cosmic-divider.svg" width="100%" alt="" />
 

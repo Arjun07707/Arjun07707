@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360" role="img" aria-labelledby="ls-title ls-desc" data-entry-count="4" data-total-entries="4" data-full-list="false" data-art-zone="583.6">
+<title id="ls-title">Leadership &amp; Community</title>
+<desc id="ls-desc">Leadership and community: ACM UEMK, Treasurer. Diversion 2k26, Organizer. Diversion 2k25, Organizer. Student Developer and Creative Strategist.</desc>
+<style>svg{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.ls-halo{animation:ls-breathe 7s ease-in-out infinite}
+@keyframes ls-breathe{0%,100%{opacity:.55}50%{opacity:1}}
+.ls-spiral{transform-box:view-box;transform-origin:671.8px 144px;animation:ls-turn 240s linear infinite}
+@keyframes ls-turn{to{transform:rotate(360deg)}}
+.ls-tw1{animation:ls-twinkle 5s ease-in-out infinite}
+.ls-tw2{animation:ls-twinkle 7s ease-in-out -2s infinite}
+.ls-tw3{animation:ls-twinkle 11s ease-in-out -5s infinite}
+@keyframes ls-twinkle{0%,100%{opacity:1}50%{opacity:.55}}
+.ls-shoot{opacity:0;animation:ls-shoot 19s linear infinite}
+@keyframes ls-shoot{0%,86%{opacity:0;transform:translate(-20px,-10px)}90%{opacity:.9;transform:translate(14px,7px)}94%{opacity:.45;transform:translate(28px,14px)}95%,100%{opacity:0;transform:translate(28px,14px)}}
+.ls-ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:ls-ping 12.4s ease-out infinite}
+.ls-r0{animation-delay:0s}
+.ls-r1{animation-delay:1.9048s}
+.ls-r2{animation-delay:3.8095s}
+.ls-r3{animation-delay:5.7143s}
+@keyframes ls-ping{0%{transform:scale(1);opacity:.8}8%{transform:scale(2.3);opacity:0}100%{opacity:0}}
+.ls-comet{fill:none;stroke-dasharray:.12 2;stroke-dashoffset:.12;animation:ls-run 12.4s linear infinite}
+@keyframes ls-run{0%{stroke-dashoffset:.12}51.613%{stroke-dashoffset:-1}100%{stroke-dashoffset:-1}}
+.ls-tail{fill:none;stroke-dasharray:.05 2;stroke-dashoffset:.05;animation:ls-tail-run 12.4s linear infinite}
+@keyframes ls-tail-run{0%{stroke-dashoffset:.05}51.613%{stroke-dashoffset:-1.07}100%{stroke-dashoffset:-1.07}}
+@media (prefers-reduced-motion:reduce){[class*="ls-"]{animation:none}}</style>
+<defs>
+<linearGradient id="ls-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070D"/><stop offset="1" stop-color="#0A0F1C"/></linearGradient>
+<linearGradient id="ls-border" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="760" y2="360"><stop offset="0" stop-color="#3984FF"/><stop offset="1" stop-color="#9270FF"/></linearGradient>
+<clipPath id="ls-card-clip"><rect x="0.75" y="0.75" width="758.5" height="358.5" rx="20"/></clipPath>
+<clipPath id="ls-art-clip"><rect x="583.6" y="0" width="176.4" height="360"/></clipPath>
+<linearGradient id="ls-milky-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA8FF" stop-opacity="0"/><stop offset=".5" stop-color="#8FA8FF" stop-opacity=".09"/><stop offset="1" stop-color="#8FA8FF" stop-opacity="0"/></linearGradient>
+<radialGradient id="ls-neb-blue" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3984FF" stop-opacity=".18"/><stop offset=".5" stop-color="#3984FF" stop-opacity=".06"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ls-neb-violet" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9270FF" stop-opacity=".16"/><stop offset=".5" stop-color="#9270FF" stop-opacity=".05"/><stop offset="1" stop-color="#9270FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ls-bulge" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".95"/><stop offset=".45" stop-color="#FFE9B8" stop-opacity=".35"/><stop offset="1" stop-color="#FFF3D6" stop-opacity="0"/></radialGradient>
+<radialGradient id="ls-halo-0" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7FB6FF" stop-opacity=".55"/><stop offset=".55" stop-color="#7FB6FF" stop-opacity=".18"/><stop offset="1" stop-color="#7FB6FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ls-halo-1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#6BE6FF" stop-opacity=".55"/><stop offset=".55" stop-color="#6BE6FF" stop-opacity=".18"/><stop offset="1" stop-color="#6BE6FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ls-halo-2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#C9B8FF" stop-opacity=".55"/><stop offset=".55" stop-color="#C9B8FF" stop-opacity=".18"/><stop offset="1" stop-color="#C9B8FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ls-halo-3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E0D6FF" stop-opacity=".55"/><stop offset=".55" stop-color="#E0D6FF" stop-opacity=".18"/><stop offset="1" stop-color="#E0D6FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ls-halo-4" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD978" stop-opacity=".55"/><stop offset=".55" stop-color="#FFD978" stop-opacity=".18"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient>
+<linearGradient id="ls-spine-grad" gradientUnits="userSpaceOnUse" x1="44" y1="58" x2="44" y2="286"><stop offset="0" stop-color="#202C40"/><stop offset="1" stop-color="#2A2C4E"/></linearGradient>
+</defs>
+<g clip-path="url(#ls-card-clip)">
+<rect x="0" y="0" width="760" height="360" fill="url(#ls-bg)"/>
+<g class="ls-milky" transform="rotate(-16 380 162)"><rect x="-140" y="92" width="1040" height="140" fill="url(#ls-milky-grad)"/></g>
+<g class="ls-nebulae" clip-path="url(#ls-art-clip)">
+<ellipse cx="671.8" cy="97.2" rx="109.37" ry="93.6" fill="url(#ls-neb-blue)"/>
+<ellipse cx="671.8" cy="262.8" rx="94.06" ry="80.5" fill="url(#ls-neb-violet)"/>
+</g>
+<g class="ls-stars">
+<circle class="ls-tw1" data-tier="1" data-kind="dust" cx="552.5" cy="85.03" r="0.8" fill="#FFD2A1" opacity="0.67"/>
+<circle class="ls-tw1" data-tier="1" data-kind="dust" cx="304.47" cy="152.18" r="1.01" fill="#FFFFFF" opacity="0.73"/>
+<circle class="ls-tw2" data-tier="1" data-kind="dust" cx="573.19" cy="90.15" r="0.75" fill="#FFF3D6" opacity="0.74"/>
+<circle class="ls-tw1" data-tier="1" data-kind="dust" cx="705.99" cy="37.02" r="0.9" fill="#FFD2A1" opacity="0.63"/>
+<circle class="ls-tw2" data-tier="1" data-kind="dust" cx="484.34" cy="130.68" r="0.87" fill="#FFF3D6" opacity="0.67"/>
+<circle class="ls-tw1" data-tier="1" data-kind="dust" cx="312.43" cy="187.5" r="0.67" fill="#9BB7FF" opacity="0.79"/>
+<circle class="ls-tw1" data-tier="1" data-kind="dust" cx="212.67" cy="240.21" r="0.73" fill="#CFE0FF" opacity="0.71"/>
+<circle class="ls-tw1" data-tier="1" data-kind="dust" cx="479.08" cy="117.08" r="0.83" fill="#FFF3D6" opacity="0.71"/>
+<circle class="ls-tw1" data-tier="2" data-kind="dust" cx="250.24" cy="168.6" r="0.65" fill="#9BB7FF" opacity="0.8"/>
+<circle class="ls-tw1" data-tier="2" data-kind="dust" cx="365" cy="185.8" r="1.08" fill="#FFFFFF" opacity="0.83"/>
+<circle class="ls-tw1" data-tier="1" data-kind="dust" cx="698.74" cy="61.73" r="0.6" fill="#9BB7FF" opacity="0.62"/>
+<circle class="ls-tw2" data-tier="1" data-kind="dust" cx="206.89" cy="238.83" r="0.61" fill="#FFFFFF" opacity="0.82"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="18.82" cy="305.56" r="0.46" fill="#FFF3D6" opacity="0.57"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="209.39" cy="338.36" r="0.46" fill="#FFFFFF" opacity="0.64"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="683.28" cy="84.12" r="0.53" fill="#FFFFFF" opacity="0.66"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="39.92" cy="326.42" r="0.86" fill="#FFFFFF" opacity="0.83"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="82.82" cy="188.89" r="0.95" fill="#CFE0FF" opacity="0.71"/>
+<circle class="ls-tw3" data-tier="3" data-kind="star" cx="298.44" cy="261.71" r="1.2" fill="#FFFFFF" opacity="0.93"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="409.42" cy="248.54" r="0.51" fill="#CFE0FF" opacity="0.64"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="250.37" cy="112.89" r="0.72" fill="#CFE0FF" opacity="0.59"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="272.03" cy="150.55" r="0.63" fill="#FFFFFF" opacity="0.67"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="690.93" cy="346.7" r="0.95" fill="#CFE0FF" opacity="0.77"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="583.76" cy="309.54" r="1.09" fill="#CFE0FF" opacity="0.7"/>
+<circle class="ls-tw3" data-tier="3" data-kind="star" cx="550.63" cy="27.23" r="1.17" fill="#9BB7FF" opacity="0.86"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="436.65" cy="110.35" r="0.71" fill="#FFD2A1" opacity="0.68"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="280.63" cy="206.81" r="0.66" fill="#CFE0FF" opacity="0.6"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="391.04" cy="242.22" r="0.6" fill="#FFF3D6" opacity="0.61"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="124.54" cy="262.63" r="0.96" fill="#FFFFFF" opacity="0.77"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="563.24" cy="268.84" r="0.78" fill="#CFE0FF" opacity="0.76"/>
+<circle class="ls-tw3" data-tier="3" data-kind="star" cx="445.62" cy="32.06" r="1.44" fill="#FFFFFF" opacity="0.93"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="245.61" cy="310.56" r="0.72" fill="#FFFFFF" opacity="0.58"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="403.04" cy="146.71" r="0.62" fill="#FFF3D6" opacity="0.56"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="618.6" cy="66.51" r="0.68" fill="#FFFFFF" opacity="0.6"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="309.3" cy="260.65" r="1.05" fill="#9BB7FF" opacity="0.82"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="122.33" cy="13.74" r="1.02" fill="#FFF3D6" opacity="0.84"/>
+<circle class="ls-tw3" data-tier="3" data-kind="star" cx="190.8" cy="233.78" r="1.47" fill="#FFF3D6" opacity="0.85"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="725.72" cy="27.94" r="0.66" fill="#FFFFFF" opacity="0.61"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="678.1" cy="314.69" r="0.45" fill="#FFF3D6" opacity="0.63"/>
+<circle class="ls-tw1" data-tier="1" data-kind="star" cx="481.88" cy="181.08" r="0.68" fill="#FFD2A1" opacity="0.65"/>
+<circle class="ls-tw2" data-tier="2" data-kind="star" cx="550.79" cy="347.06" r="1.09" fill="#9BB7FF" opacity="0.82"/>
+<path class="ls-cross ls-tw3" data-tier="3" data-kind="cross" d="M531.61 255.32L532.31 260.17L537.16 260.87L532.31 261.58L531.61 266.42L530.9 261.58L526.06 260.87L530.9 260.17Z" fill="#FFF3D6" opacity="0.85"/>
+<path class="ls-cross ls-tw2" data-tier="2" data-kind="cross" d="M356.16 25.27L356.79 29.57L361.1 30.2L356.79 30.83L356.16 35.14L355.53 30.83L351.22 30.2L355.53 29.57Z" fill="#FFFFFF" opacity="0.85"/>
+</g>
+<g class="ls-spiral" data-dots="160" data-arms="2" data-ratio="0.55">
+<ellipse cx="671.8" cy="144" rx="21.84" ry="12.01" fill="url(#ls-bulge)"/>
+<path class="ls-arm" d="M671.97 143.93l.01 0M671.63 144.07l.01 0M672.32 143.81l.01 0M671.27 144.19l.01 0M672.69 143.75l.01 0M670.93 144.24l.01 0M673.04 143.69l.01 0M670.57 144.31l.01 0M673.38 143.69l.01 0M670.2 144.26l.01 0M673.72 143.74l.01 0M669.83 144.22l.01 0M674.03 143.85l.01 0M669.6 144.12l.01 0M674.33 144.11l.01 0M669.22 143.94l.01 0M674.51 144.23l.01 0M668.92 143.81l.01 0M674.84 144.38l.01 0M668.76 143.61l.01 0M674.85 144.71l.01 0M668.92 143.09l.01 0M674.93 145.2l.01 0M668.78 142.86l.01 0M674.95 145.49l.01 0M668.65 142.53l.01 0" fill="none" stroke="#FFF0CE" stroke-width="3" stroke-linecap="round"/>
+<path class="ls-arm" d="M674.83 146.01l.01 0M668.96 141.91l.01 0M674.24 146.64l.01 0M669.13 141.54l.01 0M674.28 147.05l.01 0M669.56 141.05l.01 0M674.01 147.51l.01 0M669.92 140.46l.01 0M672.95 148.11l.01 0M670.5 140.02l.01 0M672.6 148.62l.01 0M671.06 139.48l.01 0M671.98 149.27l.01 0M671.47 138.95l.01 0M671.02 149.79l.01 0M672.59 138.3l.01 0M670.3 150.16l.01 0M672.96 137.93l.01 0M669.44 150.81l.01 0M674.17 137.44l.01 0M668.08 151.04l.01 0M675.77 136.75l.01 0M666.89 151.87l.01 0M677.03 136.48l.01 0M665.87 151.79l.01 0M677.8 135.88l.01 0M664.15 152.47l.01 0M679.35 135.73l.01 0" fill="none" stroke="#FFEBBD" stroke-width="2.66" stroke-linecap="round"/>
+<path class="ls-arm" d="M663.52 152.68l.01 0M680.27 135.7l.01 0M661.62 152.6l.01 0M681.51 134.97l.01 0M660.1 152.67l.01 0M683.04 135.08l.01 0M659.1 152.7l.01 0M684.62 135.58l.01 0M658.41 152.37l.01 0M685.14 135.35l.01 0M656.55 152.1l.01 0M686.57 135.51l.01 0M656.15 151.78l.01 0M687.55 136.04l.01 0M655.02 151.16l.01 0M688.52 136.92l.01 0M654.12 149.96l.01 0M690.16 136.83l.01 0M653.24 149.13l.01 0M691.06 138.17l.01 0M652.3 148.95l.01 0M691.03 139.3l.01 0M651.76 147.12l.01 0M691.59 140.74l.01 0M651.28 147.12l.01 0M691.51 142.07l.01 0" fill="none" stroke="#F2E5C7" stroke-width="2.32" stroke-linecap="round"/>
+<path class="ls-arm" d="M651.81 144.92l.01 0M691.8 143.1l.01 0M650.95 144.09l.01 0M692.84 143.62l.01 0M651.68 142.62l.01 0M692.36 145.88l.01 0M652.67 140l.01 0M692.47 146.61l.01 0M653.25 138.87l.01 0M691.18 148.05l.01 0M653.36 138.05l.01 0M689.69 150.78l.01 0M654.77 135.68l.01 0M688.8 152.45l.01 0M657.12 133.86l.01 0M687.22 154.75l.01 0M659.02 130.99l.01 0M685.45 155.59l.01 0M661.22 129.59l.01 0M683.24 157.72l.01 0M663.29 128.39l.01 0M680.86 159.54l.01 0M666.74 125.33l.01 0M678.43 162.07l.01 0M669.24 123.64l.01 0M675.55 163.76l.01 0" fill="none" stroke="#D9D9DD" stroke-width="1.98" stroke-linecap="round"/>
+<path class="ls-arm" d="M669.92 123.63l.01 0M671.6 165.57l.01 0M674.88 121.55l.01 0M669.35 166.23l.01 0M676.21 120.93l.01 0M666.95 168.02l.01 0M680.7 119.46l.01 0M661.73 168.68l.01 0M683.62 118.27l.01 0M658.1 170.87l.01 0M687.34 117.57l.01 0M656.42 170.86l.01 0M694.34 115.49l.01 0M650.15 171.66l.01 0M694.36 116.05l.01 0M646.04 171.48l.01 0M699.25 115.82l.01 0M642.54 171.56l.01 0M704.12 114.87l.01 0M640.93 172.59l.01 0M709.89 115.7l.01 0M635.19 171.74l.01 0M711.39 115.1l.01 0M631.02 172.04l.01 0M715.43 117.2l.01 0M629.52 169.45l.01 0M719.76 119.49l.01 0M625.27 171.03l.01 0" fill="none" stroke="#B6C4F2" stroke-width="1.64" stroke-linecap="round"/>
+<path class="ls-arm" d="M721.58 119.37l.01 0M622.54 168.04l.01 0M721.86 121.67l.01 0M620.52 164.14l.01 0M725.69 126.06l.01 0M617.97 164.23l.01 0M727.66 128.41l.01 0M615.26 159.59l.01 0M727.53 131.24l.01 0M616.47 158.43l.01 0M730.52 131.67l.01 0M614.6 155.25l.01 0M728.95 136.13l.01 0M613.5 150.89l.01 0M729.4 139.16l.01 0M614.73 147.03l.01 0M730.24 144.84l.01 0M614.2 144.92l.01 0M728.01 148.68l.01 0M615 139.55l.01 0M723.22 154.5l.01 0M618.67 135.25l.01 0M723.4 155.83l.01 0M620.45 132l.01 0M718.02 161.92l.01 0M625.97 125.52l.01 0" fill="none" stroke="#97AFFF" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="671.8" cy="144" r="2.2" fill="#FFF3D6"/>
+</g>
+<g class="ls-shoot" clip-path="url(#ls-art-clip)" opacity="0"><path d="M623.6 79.2L675.6 101.2" stroke="#F5F7FF" stroke-width="1.6" stroke-linecap="round"/></g>
+<g class="ls-trail"><line class="ls-spine" x1="44" y1="58" x2="44" y2="286" stroke="url(#ls-spine-grad)" stroke-width="2" stroke-linecap="round"/><path class="ls-comet" d="M44 58L44 286" pathLength="1" fill="none" stroke="#F5F7FF" stroke-width="2.2" stroke-linecap="round"/><path class="ls-tail" d="M44 58L44 286" pathLength="1" fill="none" stroke="#9BA8BD" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>
+<g class="ls-entries">
+<g class="ls-entry" data-entry="0" data-org="ACM UEMK" data-source="readme"><circle class="ls-halo" cx="44" cy="58" r="18" fill="url(#ls-halo-0)" opacity="1"/><path class="ls-star" data-entry="0" data-spikes="4" d="M44 48L45.7 56.3L54 58L45.7 59.7L44 68L42.3 59.7L34 58L42.3 56.3Z" fill="#7FB6FF" opacity="1"/><circle class="ls-ring ls-r0" cx="44" cy="58" r="7.5" fill="none" stroke="#7FB6FF" stroke-width="1.2" opacity="0"/></g>
+<g class="ls-entry" data-entry="1" data-org="Diversion 2k26" data-source="readme"><circle class="ls-halo" cx="44" cy="134" r="18" fill="url(#ls-halo-1)" opacity="1"/><path class="ls-star" data-entry="1" data-spikes="4" d="M44 124L45.7 132.3L54 134L45.7 135.7L44 144L42.3 135.7L34 134L42.3 132.3Z" fill="#6BE6FF" opacity="1"/><circle class="ls-ring ls-r1" cx="44" cy="134" r="7.5" fill="none" stroke="#6BE6FF" stroke-width="1.2" opacity="0"/></g>
+<g class="ls-entry" data-entry="2" data-org="Diversion 2k25" data-source="readme"><circle class="ls-halo" cx="44" cy="210" r="18" fill="url(#ls-halo-2)" opacity="1"/><path class="ls-star" data-entry="2" data-spikes="4" d="M44 200L45.7 208.3L54 210L45.7 211.7L44 220L42.3 211.7L34 210L42.3 208.3Z" fill="#C9B8FF" opacity="1"/><circle class="ls-ring ls-r2" cx="44" cy="210" r="7.5" fill="none" stroke="#C9B8FF" stroke-width="1.2" opacity="0"/></g>
+<g class="ls-entry" data-entry="3" data-org="Student Developer and Creative Strategist" data-source="readme"><circle class="ls-halo" cx="44" cy="286" r="18" fill="url(#ls-halo-3)" opacity="1"/><path class="ls-star" data-entry="3" data-spikes="4" d="M44 276L45.7 284.3L54 286L45.7 287.7L44 296L42.3 287.7L34 286L42.3 284.3Z" fill="#E0D6FF" opacity="1"/><circle class="ls-ring ls-r3" cx="44" cy="286" r="7.5" fill="none" stroke="#E0D6FF" stroke-width="1.2" opacity="0"/></g>
+</g>
+<g class="ls-texts">
+<text class="ls-org ls-t" data-entry="0" data-field="org" data-source="readme" x="84" y="65" font-size="20" font-weight="700" fill="#F5F7FF">ACM UEMK</text>
+<text class="ls-role ls-t" data-entry="0" data-field="role" x="84" y="90" font-size="16" font-weight="600" fill="#5B9BFF">Treasurer</text>
+<text class="ls-org ls-t" data-entry="1" data-field="org" data-source="readme" x="84" y="141" font-size="20" font-weight="700" fill="#F5F7FF">Diversion 2k26</text>
+<text class="ls-role ls-t" data-entry="1" data-field="role" x="84" y="166" font-size="16" font-weight="600" fill="#42D9FF">Organizer</text>
+<text class="ls-org ls-t" data-entry="2" data-field="org" data-source="readme" x="84" y="217" font-size="20" font-weight="700" fill="#F5F7FF">Diversion 2k25</text>
+<text class="ls-role ls-t" data-entry="2" data-field="role" x="84" y="242" font-size="16" font-weight="600" fill="#B8A2FF">Organizer</text>
+<text class="ls-org ls-t" data-entry="3" data-field="org" data-source="readme" x="84" y="293" font-size="20" font-weight="700" fill="#F5F7FF">Student Developer and Creative Strategist</text>
+</g>
+</g>
+<rect class="ls-card-border" x="0.75" y="0.75" width="758.5" height="358.5" rx="20" fill="none" stroke="url(#ls-border)" stroke-opacity=".5" stroke-width="1.5"/>
+</svg>

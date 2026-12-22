@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "org": "ACM UEMK", "role": "Treasurer", "source": "readme", "confirmed": true },
+    { "org": "Diversion 2k26", "role": "Organizer", "source": "readme", "confirmed": true },
+    { "org": "Diversion 2k25", "role": "Organizer", "source": "readme", "confirmed": true },
+    { "org": "Student Developer and Creative Strategist", "source": "readme", "confirmed": true }
+  ]
+}
