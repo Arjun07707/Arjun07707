@@ -1,6 +1,6 @@
 # Planet Registry
 
-Every planet is a day with contributions: **30 planets** across **125 contributions**.
+Every planet is a day with contributions: **32 planets** across **129 contributions**.
 
 | Planet | Date | Contributions | Level |
 | --- | --- | ---: | :---: |
@@ -34,5 +34,7 @@ Every planet is a day with contributions: **30 planets** across **125 contributi
 | Yathoir | 2026-12-19 | 5 | 3 |
 | Zelyal | 2026-12-20 | 2 | 2 |
 | Tamaix | 2026-12-21 | 4 | 3 |
+| Tesaos | 2026-12-22 | 2 | 2 |
+| Ralaun | 2026-12-23 | 2 | 2 |
 
 [Back to the profile](../README.md)
