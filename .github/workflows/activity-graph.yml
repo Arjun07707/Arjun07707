@@ -2,7 +2,7 @@ name: Activity Graph
 
 on:
   schedule:
-    - cron: "0 20 * * *" # 01:30 IST, after the other jobs
+    - cron: "30 0 * * *" # 06:00 IST; the UTC day has ended, so yesterday is final
   workflow_dispatch:
 
 permissions:

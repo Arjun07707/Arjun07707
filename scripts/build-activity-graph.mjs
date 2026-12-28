@@ -3,99 +3,72 @@ import { dirname } from "node:path";
 
 const USERNAME = process.env.USERNAME || "Arjun07707";
 const TOKEN = process.env.GITHUB_TOKEN;
-const WINDOW_DAYS = Math.max(1, Number.parseInt(process.env.WINDOW_DAYS || "30", 10) || 30);
 const OUT_ARG = process.argv.find((arg) => arg.startsWith("--out="));
 const OUT_FILE =
   process.env.OUT_FILE || (OUT_ARG ? OUT_ARG.split("=")[1] : "assets/activity-graph.svg");
 const SAMPLE_ARG = process.argv.find((arg) => arg === "--sample" || arg.startsWith("--sample="));
 const SAMPLE_MODE = SAMPLE_ARG?.includes("=") ? SAMPLE_ARG.split("=")[1] : "normal";
 const TEST_MODE = process.argv.includes("--test");
+const STREAK_FILE = new URL("../assets/streak-card.svg", import.meta.url);
 
-// A centred Gaussian kernel: no shelf and no lag, unlike a trailing mean.
-const SIGMA = 1.5;
-const EXCLUDE_TODAY_FROM_TREND = true;
-const WEEKDAY_DAYS = 90;
-const SAMPLE_CONTEXT_DAYS = 90;
-const CYCLE = 12;
-const COMET = true;
+const WINDOW_DAYS = 30;
+const CONTEXT_DAYS = 90;
+const DAY_MS = 86400000;
+const SIZE_LIMIT = 70 * 1024;
 
-// cgraphu.md: only the best-day marker animates. BEST_FX is the kill switch,
-// and BEST_STYLE picks the atom (default) or the eight-ray star.
-const BEST_FX = process.env.BEST_FX !== "false";
-const BEST_STYLE = process.env.BEST_STYLE === "star" ? "star" : "atom";
+const TREND = ["ma7", "ma3", "none"].includes(process.env.TREND) ? process.env.TREND : "ma7";
+const VALUE_ROW = process.env.VALUE_ROW !== "false";
+const LINE_SHEEN = process.env.LINE_SHEEN === "true";
 
-const BEST = {
-  haloR: 22,
-  ringRx: 16,
-  ringRy: 6,
-  electronR: 1.8,
-  orbitR: 15,
-  flareHalf: 14,
-  nucleusR: 5.5,
-  highlightR: 2,
-  footprint: 22,
-  clearance: 8,
-  pulseWidth: 3,
-  pulseDash: 0.2,
-  pulseGap: 2,
-  pulseStart: 0.2,
-  pulseEnd: -1,
-  pulseClimb: 0.55,
-  haloCycle: 7,
-  flareCycle: 7,
-  pulseCycle: 7,
-  ringCycle: 9,
-  orbitCycle: 8,
-  rayCycle: 30,
-};
-
-const BEST_CLASSES = [
-  "gr-best-halo",
-  "gr-best-flare",
-  "gr-best-climb",
-  "gr-best-ring",
-  "gr-best-orbit",
-  "gr-best-rays",
-];
-
-// Layout grid from cgraph.md. Every value is a constant so the guards and the
-// renderer cannot drift apart.
-const CANVAS = { w: 760, h: 560, pad: 24 };
-const PLOT = { x0: 72, x1: 736, y0: 200, y1: 336 };
+// Layout: one grid for every element, from cgraph.md.
+const CANVAS = { w: 760, h: 620, pad: 24 };
+const PLOT = { x0: 76, x1: 736, y0: 200, y1: 350 };
 const BASE = PLOT.y1;
+const PLOT_HEIGHT = PLOT.y1 - PLOT.y0;
 const TILE = { x: 24, y: 56, w: 169, h: 88, gap: 12, pad: 14 };
 const TILE_X = Array.from({ length: 4 }, (_, index) => TILE.x + index * (TILE.w + TILE.gap));
 const HEADER_Y = 36;
 const TILE_LABEL_Y = 80;
 const TILE_VALUE_Y = 114;
 const TILE_SUB_Y = 136;
-const PEAK_Y = 192;
-const X_LABEL_Y = 364;
-const LEGEND_Y = 396;
-const DIVIDER_Y = 412;
-const INSIGHT_HEADING_Y = 438;
-const WEEKDAY_CAPTION_Y = 464;
-const WEEKDAY_BASE = 514;
-const WEEKDAY_BAR_MAX = 36;
-const WEEKDAY_LABEL_Y = 536;
-const HIGHLIGHT_ROWS = [472, 504, 536];
+const VALUE_Y = 180;
+const DAY_Y = 374;
+const MONTH_Y = 394;
+const LEGEND_Y = 424;
+const DIVIDER_Y = 442;
+const INSIGHT_HEADING_Y = 468;
+const WEEKDAY_CAPTION_Y = 492;
+const WEEKDAY_NOTE_Y = 508;
+const WEEKDAY_BASE = 560;
+const WEEKDAY_BAR_MAX = 32;
+const WEEKDAY_LABEL_Y = 580;
+const HIGHLIGHT_ROWS = [494, 522, 550];
+const HIGHLIGHT_RANGE_Y = 568;
+const FOOTNOTE_Y = 602;
 const WEEKDAY_PANEL = { x0: 24, x1: 348 };
-const HIGHLIGHT_PANEL = { x0: 388, x1: 736 };
+const HIGHLIGHT_PANEL = { x0: 368, x1: 736 };
 const CONTENT_MIN = 24;
 const CONTENT_MAX = 736;
+const CONTENT_WIDTH = CONTENT_MAX - CONTENT_MIN;
 
 const TYPE = {
   eyebrow: 15,
+  range: 15,
   tileLabel: 14,
   tileValue: 32,
-  tileSub: 15,
-  tick: 15,
-  legend: 15,
-  peak: 15,
+  tileSub: 14,
+  value: 14,
+  day: 14,
+  month: 14,
+  legend: 14,
+  footnote: 14,
   insightHeading: 14,
-  insightLabel: 15,
-  insightValue: 16,
-  caption: 16,
+  insightLabel: 14,
+  insightValue: 15,
+  caption: 15,
+  weekdayValue: 14,
+  weekdayLabel: 14,
+  note: 14,
   floor: 14,
 };
 
@@ -109,21 +82,14 @@ const THEME = {
   cyan: "#42D9FF",
   violet: "#9270FF",
   peak: "#B8A2FF",
-  amber: "#F5A623",
 };
 
 const NEBULA_OPACITY = { blue: 0.18, violet: 0.16, cyan: 0.12 };
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SAMPLE_PATTERN = [0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 0, 5, 0, 0, 0, 1];
-
 const nf = new Intl.NumberFormat("en-US");
-const f = (value) => {
-  const rounded = Math.round(value * 10) / 10;
-  return String(rounded);
-};
 
 function isoDate(date) {
   return date.toISOString().slice(0, 10);
@@ -133,6 +99,14 @@ function shiftDate(date, days) {
   const shifted = new Date(`${date}T00:00:00Z`);
   shifted.setUTCDate(shifted.getUTCDate() + days);
   return isoDate(shifted);
+}
+
+function yesterdayUTC(now = new Date()) {
+  return isoDate(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1)));
+}
+
+function daysBetween(from, to) {
+  return Math.round((new Date(`${to}T00:00:00Z`) - new Date(`${from}T00:00:00Z`)) / DAY_MS);
 }
 
 function formatDate(date) {
@@ -145,17 +119,57 @@ function formatRange(days) {
   return `${formatDate(days[0].date)} – ${formatDate(days[days.length - 1].date)}`;
 }
 
-function formatWeekRange(start, end) {
-  const [startYear, startMonth] = start.split("-").map(Number);
-  const [endYear, endMonth, endDay] = end.split("-").map(Number);
-  if (startYear === endYear && startMonth === endMonth) {
-    return `${formatDate(start)}–${endDay}`;
+function monthLabelPositions(win, xOf) {
+  const labels = [
+    { index: 0, text: MONTHS[Number(win[0].date.slice(5, 7)) - 1] },
+    ...win
+      .map((day, index) => ({ day, index }))
+      .filter(({ day, index }) => index > 0 && day.date.slice(0, 7) !== win[index - 1].date.slice(0, 7))
+      .map(({ day, index }) => ({ index, text: MONTHS[Number(day.date.slice(5, 7)) - 1] })),
+  ];
+  const specs = labels.map((label) => {
+    const width = estimateTextWidth(label.text, TYPE.month);
+    const x = Math.min(Math.max(xOf(label.index), CONTENT_MIN + width / 2), CONTENT_MAX - width / 2);
+    return { ...label, width, x };
+  });
+  for (let index = 0; index < specs.length - 1; index += 1) {
+    const a = specs[index];
+    const b = specs[index + 1];
+    const need = (a.width + b.width) / 2 + 2 - (b.x - a.x);
+    if (need <= 0) continue;
+    const leftRoom = a.x - a.width / 2 - CONTENT_MIN;
+    const rightRoom = CONTENT_MAX - (b.x + b.width / 2);
+    if (leftRoom >= need) a.x -= need;
+    else if (rightRoom >= need) b.x += need;
+    else {
+      const shiftLeft = Math.min(need, leftRoom);
+      a.x -= shiftLeft;
+      b.x += Math.max(0, need - shiftLeft);
+    }
   }
-  return `${formatDate(start)} – ${formatDate(end)}`;
+  return specs;
+}
+
+// One rounding rule: half up, percentages whole, averages one decimal.
+function roundHalfUp(value, digits = 0) {
+  const factor = 10 ** digits;
+  return Math.floor(value * factor + 0.5 + 1e-9) / factor;
+}
+
+function formatAvg(value) {
+  return roundHalfUp(value, 1).toFixed(1);
+}
+
+function formatPercent(value) {
+  return roundHalfUp(value, 0);
 }
 
 function weekdayIndex(date) {
   return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+}
+
+function mean(values) {
+  return values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
 }
 
 function hash(text) {
@@ -178,20 +192,13 @@ function mulberry32(seed) {
   };
 }
 
-/**
- * cgraphu.md's deliberate over-estimate: chars * size * 0.55, plus tracking.
- * A few glyphs are wider, but the card's padding absorbs that.
- */
 function estimateTextWidth(text, size, spacing = 0) {
   const chars = [...String(text)].length;
   return chars * size * 0.55 + Math.max(0, chars - 1) * spacing;
 }
 
 function escapeXml(text) {
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function channel(value) {
@@ -210,155 +217,40 @@ function luminance(hex) {
 function contrastRatio(foreground, background) {
   const a = luminance(foreground);
   const b = luminance(background);
-  const light = Math.max(a, b);
-  const dark = Math.min(a, b);
-  return (light + 0.05) / (dark + 0.05);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function checkXmlStructure(svg) {
-  const stack = [];
-  const tagPattern = /<\/?([A-Za-z][A-Za-z0-9:_-]*)(?:\s[^<>]*?)?\/?>/g;
-  for (const match of svg.matchAll(tagPattern)) {
-    const raw = match[0];
-    const name = match[1];
-    if (raw.startsWith("</")) {
-      const open = stack.pop();
-      if (open !== name) throw new Error(`invalid XML: </${name}> closes <${open}>`);
-    } else if (!raw.endsWith("/>")) {
-      stack.push(name);
-    }
+function validateDays(days) {
+  if (!Array.isArray(days) || days.length !== CONTEXT_DAYS) {
+    throw new Error(`expected exactly ${CONTEXT_DAYS} days, got ${Array.isArray(days) ? days.length : "none"}`);
   }
-  if (stack.length > 0) throw new Error(`invalid XML: unclosed <${stack[stack.length - 1]}>`);
-}
-
-/**
- * cgraphu.md animation guard: only the best-day marker may carry CSS
- * animation, every @keyframes name is namespaced gr-best-, and the
- * reduced-motion block stops every moving part. The comet's two SMIL
- * elements are checked separately.
- */
-function checkBestFx(svg, options, problems) {
-  const { hasMarker, active, style } = options;
-  const animated =
-    style === "star"
-      ? ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-rays"]
-      : ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-ring", "gr-best-orbit"];
-  const keyframes = [...svg.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)\s*\{/g)].map(
-    (match) => match[1],
-  );
-  const animationRules = [
-    ...svg.matchAll(/([^{}]+)\{([^{}]*\banimation\s*:[^{}]*)\}/g),
-  ].map((match) => ({ selector: match[1].trim(), body: match[2] }));
-
-  if (hasMarker !== svg.includes('id="gr-best"')) {
-    problems.push(hasMarker ? "missing #gr-best" : "unexpected #gr-best");
-  }
-  if (!active) {
-    if (keyframes.length > 0) problems.push("static build contains @keyframes");
-    if (animationRules.length > 0) problems.push("static build contains CSS animation rules");
-    if (svg.includes('class="gr-best-climb"')) {
-      problems.push("static build contains the stem pulse");
+  days.forEach((day, index) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date)) throw new Error(`invalid date at ${index}: ${day.date}`);
+    if (!Number.isInteger(day.count) || day.count < 0) {
+      throw new Error(`invalid count on ${day.date}: ${day.count}`);
     }
-    return;
-  }
-
-  if (keyframes.length === 0) problems.push("animated marker has no @keyframes");
-  for (const name of keyframes) {
-    if (!name.startsWith("gr-best-")) {
-      problems.push(`@keyframes ${name} is not namespaced gr-best-`);
+    if (index > 0 && shiftDate(days[index - 1].date, 1) !== day.date) {
+      throw new Error(`gap or duplicate between ${days[index - 1].date} and ${day.date}`);
     }
-  }
-
-  const allowed = new Set([...animated, "r2", "r3"]);
-  for (const rule of animationRules) {
-    const classes = [...rule.selector.matchAll(/\.([A-Za-z0-9_-]+)/g)].map(
-      (match) => match[1],
-    );
-    if (classes.length === 0) {
-      problems.push(`animation on a non-class selector: ${rule.selector}`);
-    }
-    for (const name of classes) {
-      if (!allowed.has(name)) problems.push(`animation on .${name} is not allowed`);
-    }
-  }
-
-  const moving = animationRules.filter((rule) => !/animation\s*:\s*none/.test(rule.body));
-  for (const name of animated) {
-    const present = moving.some((rule) =>
-      rule.selector.split(",").some((part) => part.includes(`.${name}`)),
-    );
-    if (!present) problems.push(`.${name} has no animation`);
-  }
-
-  for (const match of svg.matchAll(/animation\s*:\s*(?!none\b)([A-Za-z0-9_-]+)/g)) {
-    if (!keyframes.includes(match[1])) {
-      problems.push(`animation ${match[1]} has no @keyframes`);
-    }
-  }
-
-  const reduced = svg.match(
-    /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\}\s*(?=@keyframes|<\/style>)/,
-  );
-  if (!reduced) {
-    problems.push("missing reduced-motion block");
-  } else {
-    if (!/animation\s*:\s*none/.test(reduced[1])) {
-      problems.push("reduced-motion block does not stop animations");
-    }
-    for (const name of animated) {
-      if (!reduced[1].includes(`.${name}`)) {
-        problems.push(`reduced-motion block does not disable .${name}`);
-      }
-    }
-  }
-}
-
-function sampleDays(count, mode) {
-  const today = isoDate(new Date());
-  const days = [];
-
-  for (let index = 0; index < count; index += 1) {
-    let value = 0;
-    if (mode === "normal") value = SAMPLE_PATTERN[index % SAMPLE_PATTERN.length];
-    if (mode === "zero") value = 0;
-    if (mode === "single") value = index === count - 15 ? 1 : 0;
-    if (mode === "edge") value = index === count - 1 ? 12 : 0;
-    if (mode === "spike") value = index === count - 9 ? 42 : 0;
-    if (mode === "full") value = 2;
-    if (mode === "ties") value = index === count - 21 || index === count - 7 ? 9 : 0;
-    if (mode === "prevzero") value = index >= count - WINDOW_DAYS ? 1 + (index % 3) : 0;
-
-    days.push({ date: shiftDate(today, index - (count - 1)), count: value });
-  }
-
-  if (mode === "equalweek" || mode === "weekdaytie") {
-    const start = count - WEEKDAY_DAYS;
-    const occurrences = Array(7).fill(0);
-    for (let index = start; index < count; index += 1) {
-      occurrences[weekdayIndex(days[index].date)] += 1;
-    }
-    const target = Math.min(...occurrences.filter((total) => total > 0));
-    const seen = Array(7).fill(0);
-    for (let index = 0; index < count; index += 1) days[index].count = 0;
-    for (let index = start; index < count; index += 1) {
-      const weekday = weekdayIndex(days[index].date);
-      const allowed = mode === "equalweek" ? true : weekday === 0 || weekday === 1;
-      if (allowed && seen[weekday] < target) {
-        days[index].count = 1;
-        seen[weekday] += 1;
-      }
-    }
-  }
-
+  });
   return days;
 }
 
-async function fetchCalendar() {
-  if (!TOKEN) throw new Error("GITHUB_TOKEN is required");
+function validateDataset(days, { from, to }) {
+  validateDays(days);
+  if (days[0].date !== from || days[days.length - 1].date !== to) {
+    throw new Error(
+      `dataset must cover ${from}..${to}, got ${days[0].date}..${days[days.length - 1].date}`,
+    );
+  }
+  return days;
+}
 
-  const query = `query($login: String!) {
+async function fetchDays({ from, to }) {
+  if (!TOKEN) throw new Error("GITHUB_TOKEN is required");
+  const query = `query($login: String!, $from: DateTime!, $to: DateTime!) {
     user(login: $login) {
-      contributionsCollection {
+      contributionsCollection(from: $from, to: $to) {
         contributionCalendar {
           weeks {
             contributionDays {
@@ -370,7 +262,6 @@ async function fetchCalendar() {
       }
     }
   }`;
-
   const response = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: {
@@ -378,65 +269,57 @@ async function fetchCalendar() {
       "Content-Type": "application/json",
       "User-Agent": "Arjun07707-activity-graph",
     },
-    body: JSON.stringify({ query, variables: { login: USERNAME } }),
+    body: JSON.stringify({
+      query,
+      variables: {
+        login: USERNAME,
+        from: `${from}T00:00:00Z`,
+        to: `${to}T23:59:59Z`,
+      },
+    }),
   });
-
-  if (!response.ok) {
-    throw new Error(`GitHub API returned ${response.status} ${response.statusText}`);
-  }
-
+  if (!response.ok) throw new Error(`GitHub API returned ${response.status} ${response.statusText}`);
   const body = await response.json();
-  if (body.errors?.length) {
-    throw new Error(body.errors.map((error) => error.message).join("; "));
-  }
-
+  if (body.errors?.length) throw new Error(body.errors.map((error) => error.message).join("; "));
   const weeks = body.data?.user?.contributionsCollection?.contributionCalendar?.weeks;
   if (!Array.isArray(weeks) || weeks.length === 0) {
     throw new Error("no contribution calendar returned");
   }
-
-  return weeks.flatMap((week) =>
-    week.contributionDays.map((day) => ({ date: day.date, count: day.contributionCount })),
-  );
+  return weeks
+    .flatMap((week) => week.contributionDays)
+    .filter((day) => day.date >= from && day.date <= to)
+    .map((day) => ({ date: day.date, count: Number(day.contributionCount) }));
 }
 
-function gaussSmooth(series, sigma = SIGMA) {
-  const radius = Math.ceil(3 * sigma);
-  const weights = Array.from({ length: 2 * radius + 1 }, (_, k) =>
-    Math.exp(-0.5 * ((k - radius) / sigma) ** 2),
-  );
-
-  return series.map((_, index) => {
-    let numerator = 0;
-    let denominator = 0;
-    for (let k = -radius; k <= radius; k += 1) {
-      const neighbour = index + k;
-      if (neighbour < 0 || neighbour >= series.length) continue; // renormalise at the edges
-      numerator += weights[k + radius] * series[neighbour];
-      denominator += weights[k + radius];
-    }
-    return Math.max(0, numerator / denominator); // keep the trend non-negative
-  });
+function sampleDays(count, mode, end = yesterdayUTC()) {
+  const days = [];
+  for (let index = 0; index < count; index += 1) {
+    let value = 0;
+    if (mode === "normal") value = SAMPLE_PATTERN[index % SAMPLE_PATTERN.length];
+    if (mode === "single") value = index === count - 15 ? 1 : 0;
+    if (mode === "edge") value = index === count - 1 ? 12 : 0;
+    if (mode === "spike") value = index === count - 9 ? 42 : 0;
+    if (mode === "full") value = 2;
+    if (mode === "ties") value = index === count - 21 || index === count - 7 ? 9 : 0;
+    if (mode === "prevzero") value = index >= count - WINDOW_DAYS ? 1 + (index % 3) : 0;
+    if (mode === "equalweek") value = 1;
+    days.push({ date: shiftDate(end, index - (count - 1)), count: 0 });
+    days[index].count = value;
+  }
+  if (mode === "weekdaytie") {
+    days.forEach((day, index) => {
+      const weekday = weekdayIndex(day.date);
+      days[index].count = (weekday === 0 || weekday === 1) && index >= count - CONTEXT_DAYS ? 2 : 0;
+    });
+  }
+  return days;
 }
 
-function prepareWindow(allDays, count) {
-  const sorted = allDays.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const values = sorted.map((day) => day.count);
-  // Smooth the whole series first, then slice, so the window's left edge uses real history.
-  const smoothed = gaussSmooth(values);
-  const start = Math.max(0, sorted.length - count);
-  const days = sorted.slice(start);
-  const trend = smoothed.slice(start);
-
-  return { days, trend, sorted, start };
-}
-
-function niceScale(maxValue) {
-  const target = Math.max(5, maxValue);
-  const power = 10 ** Math.floor(Math.log10(target / 5));
-  const candidates = [1, 2, 5, 10].map((step) => step * power);
-  const step = candidates.find((candidate) => target / candidate <= 6) ?? 10 * power;
-  return { max: Math.ceil(target / step) * step, step };
+function seriesEnding(end, counts) {
+  return counts.map((count, index) => ({
+    date: shiftDate(end, index - (counts.length - 1)),
+    count,
+  }));
 }
 
 function windowStats(days) {
@@ -445,38 +328,39 @@ function windowStats(days) {
   let bestIndex = -1;
   let bestValue = 0;
   days.forEach((day, index) => {
-    // Ties go to the most recent day.
     if (day.count > 0 && day.count >= bestValue) {
       bestValue = day.count;
       bestIndex = index;
     }
   });
-
-  const best = bestIndex >= 0 ? days[bestIndex] : null;
+  let quiet = 0;
+  let run = 0;
+  for (const day of days) {
+    if (day.count === 0) {
+      run += 1;
+      quiet = Math.max(quiet, run);
+    } else run = 0;
+  }
   return {
     total,
     active,
-    consistency: Math.round((active / Math.max(1, days.length)) * 100),
+    consistency: formatPercent((active / Math.max(1, days.length)) * 100),
     bestValue,
     bestIndex,
-    bestDate: best ? best.date : null,
-    quiet: quietStretch(days),
+    bestDate: bestIndex >= 0 ? days[bestIndex].date : null,
+    quiet,
     average: total / Math.max(1, days.length),
     activeAverage: active > 0 ? total / active : 0,
   };
 }
 
-function previousWindow(sorted, start, count) {
-  return sorted.slice(Math.max(0, start - count), start);
-}
-
 function deltaInfo(current, previous) {
   if (previous === 0 && current === 0) return { label: "—", direction: 0 };
   if (previous === 0) return { label: "New activity", direction: 1 };
-  const percent = Math.round(((current - previous) / previous) * 100);
-  if (percent === 0) return { label: "0% vs prev", direction: 0 };
+  const percent = formatPercent(((current - previous) / previous) * 100);
+  if (percent === 0) return { label: "0% vs prior 30", direction: 0 };
   return {
-    label: `${percent > 0 ? "+" : "−"}${Math.abs(percent)}% vs prev`,
+    label: `${percent > 0 ? "+" : "−"}${Math.abs(percent)}% vs prior 30`,
     direction: percent > 0 ? 1 : -1,
   };
 }
@@ -491,285 +375,121 @@ function bestWeek(days) {
   return best;
 }
 
-function quietStretch(days) {
-  let longest = 0;
-  let current = 0;
+function weekdayOutliers(days, totals) {
+  const outliers = [];
   for (const day of days) {
-    if (day.count === 0) {
-      current += 1;
-      longest = Math.max(longest, current);
-    } else {
-      current = 0;
+    const weekday = weekdayIndex(day.date);
+    if (day.count > 0 && totals[weekday] > 0 && day.count / totals[weekday] > 0.35) {
+      outliers.push({ ...day, weekday, ratio: day.count / totals[weekday] });
     }
   }
-  return longest;
+  return outliers.sort((a, b) => b.ratio - a.ratio || a.date.localeCompare(b.date));
 }
 
-function weekdayTotals(days) {
-  const totals = Array(7).fill(0);
-  for (const day of days) totals[weekdayIndex(day.date)] += day.count;
-  return totals;
+function outlierNote(days, totals) {
+  const outliers = weekdayOutliers(days, totals);
+  if (outliers.length === 0) return "";
+  const phrases = outliers.map((day) => `Includes ${formatDate(day.date)} (${day.count})`);
+  const full = phrases.join(" · ");
+  if (estimateTextWidth(full, TYPE.note) <= WEEKDAY_PANEL.x1 - WEEKDAY_PANEL.x0) return full;
+  const first = phrases[0];
+  const more = ` +${phrases.length - 1} more`;
+  if (estimateTextWidth(first + more, TYPE.note) <= WEEKDAY_PANEL.x1 - WEEKDAY_PANEL.x0) {
+    return first + more;
+  }
+  return first;
 }
 
 function weekdaySummary(days) {
-  const totals = weekdayTotals(days.slice(-WEEKDAY_DAYS));
-  const max = Math.max(...totals);
-  const min = Math.min(...totals);
-  const equal = max === min;
-  const empty = max === 0;
-  const topIndices = equal
-    ? []
-    : totals.map((total, index) => (total === max ? index : -1)).filter((index) => index >= 0);
+  const totals = Array(7).fill(0);
+  const occurrences = Array(7).fill(0);
+  for (const day of days) {
+    const weekday = weekdayIndex(day.date);
+    totals[weekday] += day.count;
+    occurrences[weekday] += 1;
+  }
+  const averages = totals.map((total, index) => (occurrences[index] ? total / occurrences[index] : 0));
+  const maxAvg = Math.max(...averages);
+  const minAvg = Math.min(...averages);
+  const empty = totals.every((total) => total === 0);
+  const equal = !empty && averages.every((value) => Math.abs(value - maxAvg) < 1e-9);
+  const topIndices =
+    empty || equal
+      ? []
+      : averages.map((value, index) => (Math.abs(value - maxAvg) < 1e-9 ? index : -1)).filter((index) => index >= 0);
 
   let caption;
   if (empty) caption = "No activity in the last 90 days";
   else if (equal) caption = "Even across the week";
-  else if (topIndices.length === 1) caption = `Most active: ${WEEKDAY_NAMES[topIndices[0]]}`;
-  else if (topIndices.length === 2) {
-    caption = `Most active: ${WEEKDAY_SHORT[topIndices[0]]} · ${WEEKDAY_SHORT[topIndices[1]]}`;
+  else if (topIndices.length === 1) {
+    caption = `Most active: ${WEEKDAY_NAMES[topIndices[0]]} · avg ${formatAvg(maxAvg)} a day`;
+  } else if (topIndices.length <= 3) {
+    caption = `Tied: ${topIndices.map((index) => WEEKDAY_SHORT[index]).join(", ")} · avg ${formatAvg(maxAvg)} a day`;
   } else caption = "Tied across the week";
 
-  return { totals, topIndex: topIndices[0] ?? -1, topIndices, equal, empty, caption, max };
-}
-
-function monotonePath(points) {
-  if (points.length === 0) return "";
-  if (points.length === 1) {
-    return `M ${f(PLOT.x0)} ${f(points[0].y)} L ${f(PLOT.x1)} ${f(points[0].y)}`;
-  }
-
-  const count = points.length;
-  const dx = [];
-  const slope = [];
-
-  for (let index = 0; index < count - 1; index += 1) {
-    dx[index] = points[index + 1].x - points[index].x;
-    slope[index] = (points[index + 1].y - points[index].y) / dx[index];
-  }
-
-  const tangent = new Array(count);
-  tangent[0] = slope[0];
-  tangent[count - 1] = slope[count - 2];
-
-  for (let index = 1; index < count - 1; index += 1) {
-    if (slope[index - 1] * slope[index] <= 0) {
-      tangent[index] = 0;
-    } else {
-      const w1 = 2 * dx[index] + dx[index - 1];
-      const w2 = dx[index] + 2 * dx[index - 1];
-      tangent[index] = (w1 + w2) / (w1 / slope[index - 1] + w2 / slope[index]);
-    }
-  }
-
-  // Fritsch-Carlson limiter: keep every cubic segment monotone, so the
-  // smoothed trend never overshoots below zero or above a neighbouring value.
-  for (let index = 0; index < count - 1; index += 1) {
-    if (slope[index] === 0) {
-      tangent[index] = 0;
-      tangent[index + 1] = 0;
-    } else {
-      const a = tangent[index] / slope[index];
-      const b = tangent[index + 1] / slope[index];
-      const length = Math.hypot(a, b);
-      if (length > 3) {
-        tangent[index] = (3 * slope[index] * a) / length;
-        tangent[index + 1] = (3 * slope[index] * b) / length;
-      }
-    }
-  }
-
-  let path = `M ${f(points[0].x)} ${f(points[0].y)}`;
-  for (let index = 0; index < count - 1; index += 1) {
-    const x1 = points[index].x + dx[index] / 3;
-    const y1 = points[index].y + (tangent[index] * dx[index]) / 3;
-    const x2 = points[index + 1].x - dx[index] / 3;
-    const y2 = points[index + 1].y - (tangent[index + 1] * dx[index]) / 3;
-    path += ` C ${f(x1)} ${f(y1)} ${f(x2)} ${f(y2)} ${f(points[index + 1].x)} ${f(points[index + 1].y)}`;
-  }
-  return path;
-}
-
-function previewLabelBox(placement, width, size) {
-  const x0 =
-    placement.anchor === "end"
-      ? placement.x - width
-      : placement.anchor === "middle"
-        ? placement.x - width / 2
-        : placement.x;
-  return { x0, x1: x0 + width, y0: placement.y - size * 0.78, y1: placement.y + size * 0.22 };
-}
-
-function boxDistance(x, y, box) {
-  const dx = Math.max(box.x0 - x, 0, x - box.x1);
-  const dy = Math.max(box.y0 - y, 0, y - box.y1);
-  return Math.hypot(dx, dy);
-}
-
-function boxesOverlap(a, b) {
-  return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-}
-
-/**
- * cgraphu.md: keep the peak label above the marker when it clears the 22-unit
- * footprint, otherwise move it beside the marker. The label must also stay
- * inside the plot and clear every text box already registered.
- */
-function placePeakLabel(peakX, width, marker, boxes) {
-  const size = TYPE.peak;
-  const clearance = BEST.footprint + BEST.clearance;
-  const half = width / 2;
-  const above = {
-    x: Math.min(Math.max(peakX, PLOT.x0 + half), PLOT.x1 - half),
-    y: PEAK_Y,
-    anchor: "middle",
-    side: "above",
+  return {
+    totals,
+    occurrences,
+    averages,
+    maxAvg,
+    minAvg,
+    equal,
+    empty,
+    topIndices,
+    caption,
+    outlierNote: outlierNote(days, totals),
+    sum: totals.reduce((sum, total) => sum + total, 0),
   };
-  const fits = (placement) => {
-    const box = previewLabelBox(placement, width, size);
-    if (box.x0 < PLOT.x0 || box.x1 > PLOT.x1) return false;
-    if (boxDistance(marker.x, marker.y, box) < clearance - 1e-9) return false;
-    return !boxes.some((other) => boxesOverlap(box, other));
+}
+
+function movingAverage(values, radius) {
+  return values.map((_, index) => {
+    const lo = Math.max(0, index - radius);
+    const hi = Math.min(values.length - 1, index + radius);
+    return mean(values.slice(lo, hi + 1));
+  });
+}
+
+function trendSpec(days, kind) {
+  if (kind === "none") return { kind, radius: 0, values: null };
+  const radius = kind === "ma3" ? 1 : 3;
+  const values = movingAverage(days.map((day) => day.count), radius);
+  return {
+    kind,
+    radius,
+    values,
+    partialPoint: (index) => index < radius || index > days.length - 1 - radius,
+    solidFrom: radius,
+    solidTo: days.length - 1 - radius,
+    partialRanges: [
+      [0, radius],
+      [days.length - 1 - radius, days.length - 1],
+    ],
   };
-
-  if (fits(above)) return above;
-
-  const sideY = marker.y + size * 0.3;
-  const right = {
-    x: marker.x + clearance,
-    y: sideY,
-    anchor: "start",
-    side: "right",
-  };
-  if (fits(right)) return right;
-
-  const left = {
-    x: marker.x - clearance,
-    y: sideY,
-    anchor: "end",
-    side: "left",
-  };
-  if (fits(left)) return left;
-
-  return above;
-}
-
-/**
- * The pulse is normalised to the stem (pathLength=1), so the fraction of the
- * 7s cycle at which its leading edge reaches the marker is scale independent.
- * The stem height is still measured here so the same maths works if the plot
- * grid or the dash geometry changes.
- */
-function bestPulse(baseY, cy, x, fx = BEST_FX) {
-  const stem = baseY - cy;
-  const frontTravel = (BEST.pulseDash - BEST.pulseEnd) * stem;
-  const peakFraction = BEST.pulseClimb * (stem / frontTravel);
-  const markup = fx
-    ? `<line class="gr-best-climb" x1="${f(x)}" y1="${f(baseY)}" x2="${f(x)}" y2="${f(cy)}" pathLength="1" stroke="#BFE9FF" stroke-width="${BEST.pulseWidth}" stroke-linecap="butt" stroke-dasharray="${BEST.pulseDash} ${BEST.pulseGap}" stroke-dashoffset="${BEST.pulseStart}"/>`
-    : "";
-  return { markup, peakFraction, stemHeight: stem };
-}
-
-function bestCss(style, peakFraction, fx = BEST_FX) {
-  if (!fx) return "";
-
-  const animated =
-    style === "star"
-      ? ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-rays"]
-      : ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-ring", "gr-best-orbit"];
-  const peak = `${f(peakFraction * 100)}%`;
-
-  const rules =
-    `.gr-best-halo,.gr-best-flare${style === "star" ? ",.gr-best-rays" : ",.gr-best-ring,.gr-best-orbit"}{transform-box:fill-box;transform-origin:center}` +
-    `.gr-best-halo{animation:gr-best-halo ${BEST.haloCycle}s ease-in-out infinite}` +
-    `.gr-best-flare{animation:gr-best-flare ${BEST.flareCycle}s ease-in-out infinite}` +
-    `.gr-best-climb{animation:gr-best-climb ${BEST.pulseCycle}s linear infinite}` +
-    (style === "star"
-      ? `.gr-best-rays{animation:gr-best-rays ${BEST.rayCycle}s linear infinite}`
-      : `.gr-best-ring{animation:gr-best-ring ${BEST.ringCycle}s ease-in-out infinite}` +
-        `.gr-best-ring.r2{animation-delay:-3s}` +
-        `.gr-best-ring.r3{animation-delay:-6s}` +
-        `.gr-best-orbit{animation:gr-best-spin ${BEST.orbitCycle}s linear infinite}`);
-
-  const keyframes =
-    `@keyframes gr-best-halo{0%,38%,70%,100%{opacity:.45;transform:scale(1)}${peak}{opacity:.9;transform:scale(1.35)}}` +
-    `@keyframes gr-best-flare{0%,40%,64%,100%{opacity:.75;transform:scale(1)}${peak}{opacity:1;transform:scale(1.7)}}` +
-    `@keyframes gr-best-climb{0%{stroke-dashoffset:${BEST.pulseStart}}${f(BEST.pulseClimb * 100)}%{stroke-dashoffset:${BEST.pulseEnd}}100%{stroke-dashoffset:${BEST.pulseEnd}}}` +
-    (style === "star"
-      ? `@keyframes gr-best-rays{to{transform:rotate(360deg)}}`
-      : `@keyframes gr-best-ring{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.35)}}` +
-        `@keyframes gr-best-spin{to{transform:rotate(360deg)}}`);
-
-  const reduced = `@media (prefers-reduced-motion: reduce){${animated
-    .map((name) => `.${name}`)
-    .join(",")}{animation:none}}`;
-
-  return `${rules}${reduced}${keyframes}`;
-}
-
-/**
- * cgraphu.md Step 2: the marker is one translated group. The atom has tilted
- * orbit rings, two electrons, a violet nucleus and a four-point flare. The
- * star alternative swaps the rings and electrons for eight rotating rays.
- */
-function drawBestMarker(cx, cy, style = BEST_STYLE, peakFraction = 0, fx = BEST_FX) {
-  const halo = `<circle class="gr-best-halo" r="${BEST.haloR}" fill="url(#gr-halo)"/>`;
-  const rings =
-    style === "star"
-      ? `<g class="gr-best-rays">${[0, 45, 90, 135, 180, 225, 270, 315]
-          .map((angle) => {
-            const long = angle % 90 === 0;
-            const length = long ? 20 : 15;
-            const radians = (angle * Math.PI) / 180;
-            return `<line x1="0" y1="0" x2="${f(Math.cos(radians) * length)}" y2="${f(Math.sin(radians) * length)}" stroke="#EAF8FF" stroke-width="${long ? 1.6 : 1.3}" stroke-linecap="round" opacity="${long ? 0.95 : 0.8}"/>`;
-          })
-          .join("")}</g>`
-      : `<g transform="rotate(0)"><ellipse class="gr-best-ring" rx="${BEST.ringRx}" ry="${BEST.ringRy}" fill="none" stroke="${THEME.peak}" stroke-opacity=".75" stroke-width="1"/></g>` +
-        `<g transform="rotate(60)"><ellipse class="gr-best-ring r2" rx="${BEST.ringRx}" ry="${BEST.ringRy}" fill="none" stroke="${THEME.peak}" stroke-opacity=".75" stroke-width="1"/></g>` +
-        `<g transform="rotate(120)"><ellipse class="gr-best-ring r3" rx="${BEST.ringRx}" ry="${BEST.ringRy}" fill="none" stroke="${THEME.peak}" stroke-opacity=".75" stroke-width="1"/></g>` +
-        `<g class="gr-best-orbit"><circle r="18" fill="none"/><circle cx="${BEST.orbitR}" r="${BEST.electronR}" fill="#EAF8FF"/><circle cx="-${BEST.orbitR}" r="${BEST.electronR}" fill="#EAF8FF"/></g>`;
-  const flare = `<path class="gr-best-flare" fill="#FFFFFF" d="M0,-${BEST.flareHalf} Q1,-1 ${BEST.flareHalf},0 Q1,1 0,${BEST.flareHalf} Q-1,1 -${BEST.flareHalf},0 Q-1,-1 0,-${BEST.flareHalf}Z"/>`;
-  const nucleus =
-    style === "star"
-      ? `<circle r="3.6" fill="#EAF8FF"/><circle r="${BEST.highlightR}" fill="#FFFFFF"/>`
-      : `<circle r="${BEST.nucleusR}" fill="${THEME.violet}"/><circle r="${BEST.highlightR}" fill="#E6DCFF"/>`;
-
-  const markup = `<g id="gr-best" transform="translate(${f(cx)} ${f(cy)})">${halo}${rings}${flare}${nucleus}</g>`;
-  const defs =
-    `<radialGradient id="gr-halo" cx="0" cy="0" r="${BEST.haloR}" gradientUnits="userSpaceOnUse">` +
-    `<stop offset="0" stop-color="${THEME.violet}" stop-opacity=".55"/>` +
-    `<stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>`;
-
-  return { markup, defs, css: bestCss(style, peakFraction, fx) };
-}
-
-function xLabelIndices(count) {
-  const indices = [];
-  for (let index = count - 1; index >= 0; index -= 7) indices.unshift(index);
-  return indices;
 }
 
 const TEXT_STYLES = {
   eyebrow: { size: TYPE.eyebrow, weight: 600, fill: THEME.sub, spacing: 1.2, cls: "ag-eyebrow" },
-  range: { size: TYPE.tick, weight: 600, fill: THEME.sub, cls: "ag-range" },
+  range: { size: TYPE.range, weight: 600, fill: THEME.sub, cls: "ag-range" },
   tileLabel: { size: TYPE.tileLabel, weight: 600, fill: THEME.sub, spacing: 0.8, cls: "ag-tile-label" },
   tileValue: { size: TYPE.tileValue, weight: 700, fill: THEME.text, cls: "ag-tile-value" },
   tileSub: { size: TYPE.tileSub, weight: 500, fill: THEME.sub, cls: "ag-tile-sub" },
-  tick: { size: TYPE.tick, weight: 500, fill: THEME.sub, cls: "ag-tick" },
+  tick: { size: TYPE.day, weight: 500, fill: THEME.sub, cls: "ag-tick" },
+  value: { size: TYPE.value, weight: 600, fill: THEME.sub, cls: "ag-value" },
+  day: { size: TYPE.day, weight: 500, fill: THEME.sub, cls: "ag-day" },
+  month: { size: TYPE.month, weight: 600, fill: THEME.sub, cls: "ag-month" },
   legend: { size: TYPE.legend, weight: 500, fill: THEME.sub, cls: "ag-legend" },
-  peak: { size: TYPE.peak, weight: 600, fill: THEME.peak, cls: "ag-peak" },
-  insightHeading: {
-    size: TYPE.insightHeading,
-    weight: 600,
-    fill: THEME.sub,
-    spacing: 1,
-    cls: "ag-insight-heading",
-  },
+  footnote: { size: TYPE.footnote, weight: 500, fill: THEME.sub, cls: "ag-footnote" },
+  insightHeading: { size: TYPE.insightHeading, weight: 600, fill: THEME.sub, spacing: 1, cls: "ag-insight-heading" },
   insightLabel: { size: TYPE.insightLabel, weight: 500, fill: THEME.sub, cls: "ag-insight-label" },
   insightValue: { size: TYPE.insightValue, weight: 700, fill: THEME.text, cls: "ag-insight-value" },
   caption: { size: TYPE.caption, weight: 600, fill: THEME.text, cls: "ag-weekday-caption" },
-  weekdayLabel: { size: TYPE.tick, weight: 500, fill: THEME.sub, cls: "ag-weekday-label" },
-  weekdayTop: { size: TYPE.tick, weight: 600, fill: THEME.peak, cls: "ag-weekday-top" },
-  note: { size: TYPE.tick, weight: 500, fill: THEME.text, cls: "ag-note" },
+  weekdayValue: { size: TYPE.weekdayValue, weight: 600, fill: THEME.text, cls: "ag-week-val" },
+  weekdayValueTop: { size: TYPE.weekdayValue, weight: 700, fill: THEME.peak, cls: "ag-week-val ag-week-val-top" },
+  weekdayLabel: { size: TYPE.weekdayLabel, weight: 500, fill: THEME.sub, cls: "ag-weekday-label" },
+  weekdayTop: { size: TYPE.weekdayLabel, weight: 600, fill: THEME.peak, cls: "ag-weekday-top" },
+  note: { size: TYPE.note, weight: 500, fill: THEME.sub, cls: "ag-note" },
+  insightRange: { size: TYPE.note, weight: 500, fill: THEME.sub, cls: "ag-insight-range" },
 };
 
 function createTextRegistry() {
@@ -782,12 +502,7 @@ function createTextRegistry() {
     const spacing = options.spacing ?? style.spacing ?? 0;
     const width = estimateTextWidth(text, size, spacing);
     const anchor = options.anchor || "start";
-    const x0 =
-      anchor === "end"
-        ? options.x - width
-        : anchor === "middle"
-          ? options.x - width / 2
-          : options.x;
+    const x0 = anchor === "end" ? options.x - width : anchor === "middle" ? options.x - width / 2 : options.x;
     const x1 = x0 + width;
     const box = {
       role,
@@ -804,16 +519,10 @@ function createTextRegistry() {
       container: options.container || null,
     };
     boxes.push(box);
-
-    if (x0 < CONTENT_MIN - 0.5 || x1 > CONTENT_MAX + 0.5) {
-      problems.push(
-        `${role} "${text}" leaves the ${CONTENT_MIN}-${CONTENT_MAX} range (${x0.toFixed(1)}..${x1.toFixed(1)})`,
-      );
+    if (x0 < 8 || x1 > CANVAS.w - 8) {
+      problems.push(`${role} "${text}" leaves the card (${x0.toFixed(1)}..${x1.toFixed(1)})`);
     }
-    if (
-      box.container &&
-      (x0 < box.container.x0 - 0.5 || x1 > box.container.x1 + 0.5)
-    ) {
+    if (box.container && (x0 < box.container.x0 - 0.5 || x1 > box.container.x1 + 0.5)) {
       problems.push(
         `${role} "${text}" overflows ${box.container.x0}..${box.container.x1} (${x0.toFixed(1)}..${x1.toFixed(1)})`,
       );
@@ -824,18 +533,21 @@ function createTextRegistry() {
   function markup(role, text, options) {
     add(role, text, options);
     const style = TEXT_STYLES[role];
-    const attrs = [
-      `x="${f(options.x)}"`,
-      `y="${f(options.y)}"`,
-      `class="${style.cls}"`,
-    ];
-    if (options.anchor && options.anchor !== "start") {
-      attrs.push(`text-anchor="${options.anchor}"`);
+    const classes = options.className ? `${style.cls} ${options.className}` : style.cls;
+    const attrs = [`x="${f(options.x)}"`, `y="${f(options.y)}"`, `class="${classes}"`];
+    if (options.anchor && options.anchor !== "start") attrs.push(`text-anchor="${options.anchor}"`);
+    for (const [key, value] of Object.entries(options.attrs || {})) {
+      attrs.push(`${key}="${escapeXml(value)}"`);
     }
     return `<text ${attrs.join(" ")}>${escapeXml(text)}</text>`;
   }
 
   return { boxes, problems, add, markup };
+}
+
+function f(value) {
+  const rounded = Math.round(value * 10) / 10;
+  return String(Object.is(rounded, -0) ? 0 : rounded);
 }
 
 function findTextOverlaps(boxes) {
@@ -844,9 +556,7 @@ function findTextOverlaps(boxes) {
     for (let j = i + 1; j < boxes.length; j += 1) {
       const a = boxes[i];
       const b = boxes[j];
-      const overlapX = a.x0 < b.x1 && b.x0 < a.x1;
-      const overlapY = a.y0 < b.y1 && b.y0 < a.y1;
-      if (overlapX && overlapY) {
+      if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) {
         problems.push(`text overlap: ${a.role} "${a.text}" and ${b.role} "${b.text}"`);
       }
     }
@@ -854,54 +564,40 @@ function findTextOverlaps(boxes) {
   return problems;
 }
 
-/**
- * Stars are allowed only in the card margins and the clear bands between
- * sections. Every candidate is tested against the plot and every text box.
- */
 function starField(seedText, textBoxes) {
   const random = mulberry32(hash(`${seedText}-stars`));
   const zones = [
-    { x0: 6, x1: 20, y0: 6, y1: 554 }, // left margin
-    { x0: 740, x1: 754, y0: 6, y1: 554 }, // right margin
-    { x0: 20, x1: 740, y0: 6, y1: 18 }, // top margin
-    { x0: 20, x1: 740, y0: 542, y1: 554 }, // bottom margin
-    { x0: 24, x1: 736, y0: 150, y1: 164 }, // tiles -> chart
-    { x0: 24, x1: 736, y0: 370, y1: 382 }, // chart -> legend
+    { x0: 6, x1: 20, y0: 6, y1: 614 },
+    { x0: 740, x1: 754, y0: 6, y1: 614 },
+    { x0: 20, x1: 740, y0: 6, y1: 18 },
+    { x0: 20, x1: 740, y0: 607, y1: 614 },
+    { x0: 24, x1: 736, y0: 150, y1: 164 },
+    { x0: 24, x1: 736, y0: 401, y1: 408 },
   ];
-
-  const inCorner = (x, y) =>
-    (x < 44 && y < 44) || (x > 716 && y < 44) || (x < 44 && y > 516) || (x > 716 && y > 516);
   const inPlot = (x, y, pad = 0) =>
     x > PLOT.x0 - pad && x < PLOT.x1 + pad && y > PLOT.y0 - pad && y < PLOT.y1 + pad;
   const inText = (x, y, pad = 0) =>
-    textBoxes.some(
-      (box) => x > box.x0 - pad && x < box.x1 + pad && y > box.y0 - pad && y < box.y1 + pad,
-    );
-
+    textBoxes.some((box) => x > box.x0 - pad && x < box.x1 + pad && y > box.y0 - pad && y < box.y1 + pad);
   const pick = () => {
     for (let attempt = 0; attempt < 500; attempt += 1) {
       const zone = zones[Math.floor(random() * zones.length)];
       const x = zone.x0 + random() * (zone.x1 - zone.x0);
       const y = zone.y0 + random() * (zone.y1 - zone.y0);
-      if (inCorner(x, y) || inPlot(x, y, 2) || inText(x, y, 2)) continue;
+      if (inPlot(x, y, 2) || inText(x, y, 2)) continue;
       return { x, y };
     }
     return null;
   };
-
   const positions = [];
   const tiny = [];
   for (let index = 0; index < 24; index += 1) {
     const point = pick();
     if (!point) break;
     positions.push(point);
-    const radius = 0.6 + random() * 0.9;
-    const opacity = 0.18 + random() * 0.3;
     tiny.push(
-      `<circle cx="${f(point.x)}" cy="${f(point.y)}" r="${f(radius)}" fill="${THEME.text}" fill-opacity="${f(opacity)}"/>`,
+      `<circle cx="${f(point.x)}" cy="${f(point.y)}" r="${f(0.6 + random() * 0.9)}" fill="${THEME.text}" fill-opacity="${f(0.18 + random() * 0.3)}"/>`,
     );
   }
-
   const bright = [];
   for (let index = 0; index < 3; index += 1) {
     const point = pick();
@@ -912,37 +608,104 @@ function starField(seedText, textBoxes) {
       `<g opacity="0.5"><line x1="${f(point.x - size * 2.2)}" y1="${f(point.y)}" x2="${f(point.x + size * 2.2)}" y2="${f(point.y)}" stroke="${THEME.text}" stroke-width="0.6"/><line x1="${f(point.x)}" y1="${f(point.y - size * 2.2)}" x2="${f(point.x)}" y2="${f(point.y + size * 2.2)}" stroke="${THEME.text}" stroke-width="0.6"/><circle cx="${f(point.x)}" cy="${f(point.y)}" r="${f(size)}" fill="${THEME.cyan}"/></g>`,
     );
   }
-
   return {
     svg: [...tiny, ...bright].join("\n"),
     count: tiny.length + bright.length * 3,
-    positions,
     violations: positions.filter((point) => inPlot(point.x, point.y) || inText(point.x, point.y)),
   };
 }
 
-function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
-  const bestStyle = options.bestStyle || BEST_STYLE;
-  const bestFx = options.bestFx ?? BEST_FX;
-  const { days, trend, sorted, start } = prepareWindow(allDays, count);
-  if (days.length === 0) throw new Error("no days in the selected window");
+function animationCss({ hasBest, sheen }) {
+  if (!hasBest && !sheen) return "";
+  const rules = [];
+  const keyframes = [];
+  const selectors = [];
+  if (hasBest) {
+    rules.push(".gr-best-halo{animation:gr-best-halo 7s ease-in-out infinite}");
+    rules.push(
+      ".gr-best-ping{transform-box:fill-box;transform-origin:center;animation:gr-best-ping 6s ease-out infinite}",
+    );
+    keyframes.push("@keyframes gr-best-halo{0%,100%{opacity:.28}50%{opacity:.4}}");
+    keyframes.push(
+      "@keyframes gr-best-ping{0%{transform:scale(1);opacity:.5}70%{transform:scale(1.9);opacity:0}100%{transform:scale(1.9);opacity:0}}",
+    );
+    selectors.push(".gr-best-halo", ".gr-best-ping");
+  }
+  if (sheen) {
+    rules.push(".gr-sheen{animation:gr-sheen 9s linear infinite}");
+    keyframes.push("@keyframes gr-sheen{from{stroke-dashoffset:.15}to{stroke-dashoffset:-1.15}}");
+    selectors.push(".gr-sheen");
+  }
+  const reduced = `@media (prefers-reduced-motion: reduce){${selectors.join(",")}{animation:none}}`;
+  return `${rules.join("")}${keyframes.join("")}${reduced}`;
+}
 
-  const stats = windowStats(days);
-  const previous = previousWindow(sorted, start, count);
-  const previousStats = windowStats(previous);
+function drawBestMarker(cx, cy) {
+  const halo = `<circle class="gr-best-halo" r="18" fill="url(#gr-halo)" opacity=".28"/>`;
+  const ping = `<circle class="gr-best-ping" r="8" fill="none" stroke="${THEME.peak}" stroke-width="1.2" opacity=".35"/>`;
+  const star = `<path class="gr-best-star" d="M0,-8 Q1.4,-1.4 8,0 Q1.4,1.4 0,8 Q-1.4,1.4 -8,0 Q-1.4,-1.4 0,-8Z" fill="${THEME.violet}"/>`;
+  return {
+    markup: `<g id="gr-best" transform="translate(${f(cx)} ${f(cy)})">${halo}${ping}${star}</g>`,
+    defs:
+      `<radialGradient id="gr-halo" cx="0" cy="0" r="18" gradientUnits="userSpaceOnUse">` +
+      `<stop offset="0" stop-color="${THEME.violet}" stop-opacity=".45"/>` +
+      `<stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>`,
+  };
+}
+
+function polylinePoints(points) {
+  return points.map((point) => `${f(point.x)},${f(point.y)}`).join(" ");
+}
+
+function parseAttrs(tag) {
+  const attrs = {};
+  for (const match of tag.matchAll(/([A-Za-z0-9:_-]+)="([^"]*)"/g)) attrs[match[1]] = match[2];
+  return attrs;
+}
+
+function tagsWithClass(svg, tag, className) {
+  const result = [];
+  for (const match of svg.matchAll(new RegExp(`<${tag}\\b[^>]*>`, "g"))) {
+    const attrs = parseAttrs(match[0]);
+    if ((attrs.class || "").split(/\s+/).includes(className)) result.push(attrs);
+  }
+  return result;
+}
+
+function niceScale(maxValue) {
+  const target = Math.max(5, maxValue);
+  const power = 10 ** Math.floor(Math.log10(target / 5));
+  const candidates = [1, 2, 5, 10].map((step) => step * power);
+  const step = candidates.find((candidate) => target / candidate <= 6) ?? 10 * power;
+  return { max: Math.ceil(target / step) * step, step };
+}
+
+function formatRangeShort(start, end) {
+  return `${formatDate(start)}–${formatDate(end)}`;
+}
+
+function buildSvg(rawDays, options = {}) {
+  const days = validateDays(rawDays);
+  const trendKind = ["ma7", "ma3", "none"].includes(options.trend) ? options.trend : TREND;
+  const valueRowFlag = options.valueRow ?? VALUE_ROW;
+  const sheen = options.sheen ?? LINE_SHEEN;
+  const win = days.slice(-WINDOW_DAYS);
+  const prev = days.slice(-60, -WINDOW_DAYS);
+  const countDays = win.length;
+  const stats = windowStats(win);
+  const previousStats = windowStats(prev);
   const delta = deltaInfo(stats.total, previousStats.total);
-  const week = bestWeek(days);
-  const weekdays = weekdaySummary(sorted);
+  const week = bestWeek(win);
+  const weekdays = weekdaySummary(days);
   const scale = niceScale(Math.max(stats.bestValue * 1.2, 5));
-
-  const values = days.map((day) => day.count);
-  const countDays = days.length;
+  const unit = PLOT_HEIGHT / scale.max;
   const X = (index) =>
-    countDays === 1
-      ? (PLOT.x0 + PLOT.x1) / 2
-      : PLOT.x0 + (index / (countDays - 1)) * (PLOT.x1 - PLOT.x0);
-  const Y = (value) =>
-    PLOT.y1 - (Math.min(value, scale.max) / scale.max) * (PLOT.y1 - PLOT.y0);
+    countDays === 1 ? (PLOT.x0 + PLOT.x1) / 2 : PLOT.x0 + (index / (countDays - 1)) * (PLOT.x1 - PLOT.x0);
+  const Y = (value) => BASE - value * unit;
+  const barWidth = 8;
+  const maxCount = Math.max(...win.map((day) => day.count));
+  const valuesVisible = valueRowFlag && maxCount < 100;
+  const hasBest = stats.total > 0;
 
   const registry = createTextRegistry();
   const problems = registry.problems;
@@ -950,8 +713,8 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
   const contrastPairs = [
     [THEME.sub, THEME.bg2, "muted text on card"],
     [THEME.text, THEME.bg2, "primary text on card"],
-    [THEME.peak, THEME.bg2, "peak label on card"],
-    [THEME.violet, THEME.bg2, "accent on card"],
+    [THEME.violet, THEME.bg2, "best-day violet on card"],
+    [THEME.peak, THEME.bg2, "peak accent on card"],
   ];
   let minContrast = Infinity;
   for (const [foreground, background, label] of contrastPairs) {
@@ -963,10 +726,10 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
     problems.push("nebula opacity exceeds the 20% ceiling behind text");
   }
   for (const [name, size] of Object.entries(TYPE)) {
-    if (size < TYPE.floor) problems.push(`${name} type ${size} is below the ${TYPE.floor}-unit floor`);
+    if (name !== "floor" && size < TYPE.floor) problems.push(`${name} type ${size} is below the ${TYPE.floor}-unit floor`);
   }
 
-  const rangeText = formatRange(days);
+  const rangeText = formatRange(win);
   const headerText =
     registry.markup("eyebrow", `CONTRIBUTION GRAPH · LAST ${countDays} DAYS`, {
       x: CONTENT_MIN,
@@ -980,28 +743,37 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
       container: { x0: 300, x1: CONTENT_MAX },
     });
 
+  const tileInnerWidth = TILE.w - TILE.pad * 2;
+  let activeSub =
+    stats.active === 0
+      ? "no active days"
+      : stats.active === countDays
+        ? "every day active"
+        : `${formatAvg(stats.activeAverage)} / active day`;
+  if (estimateTextWidth(activeSub, TYPE.tileSub) > tileInnerWidth) {
+    activeSub = `${formatAvg(stats.activeAverage)}/day`;
+  }
   const tileData = [
-    { label: "TOTAL", value: nf.format(stats.total), sub: delta.label },
+    { key: "total", label: "TOTAL", value: nf.format(stats.total), sub: delta.label },
     {
+      key: "active",
       label: "ACTIVE DAYS",
       value: `${stats.active} / ${countDays}`,
       sub: `${stats.consistency}% consistency`,
     },
     {
+      key: "best",
       label: "BEST DAY",
       value: stats.total === 0 ? "0" : nf.format(stats.bestValue),
       sub: stats.bestDate ? formatDate(stats.bestDate) : "no activity",
     },
     {
+      key: "average",
       label: "DAILY AVERAGE",
-      value: stats.total === 0 ? "0" : f(stats.average),
-      sub:
-        stats.active > 0
-          ? `${f(stats.activeAverage)} / active day`
-          : "no active days",
+      value: formatAvg(stats.average),
+      sub: activeSub,
     },
   ];
-
   const tileShapes = [];
   const tileText = [];
   tileData.forEach((tile, index) => {
@@ -1012,19 +784,20 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
     );
     tileText.push(
       registry.markup("tileLabel", tile.label, { x: x + TILE.pad, y: TILE_LABEL_Y, container }),
-      registry.markup("tileValue", tile.value, { x: x + TILE.pad, y: TILE_VALUE_Y, container }),
-      registry.markup("tileSub", tile.sub, { x: x + TILE.pad, y: TILE_SUB_Y, container }),
+      registry.markup("tileValue", tile.value, {
+        x: x + TILE.pad,
+        y: TILE_VALUE_Y,
+        container,
+        attrs: { "data-tile": tile.key },
+      }),
+      registry.markup("tileSub", tile.sub, {
+        x: x + TILE.pad,
+        y: TILE_SUB_Y,
+        container,
+        attrs: { "data-tile": tile.key },
+      }),
     );
   });
-
-  const trendValues =
-    EXCLUDE_TODAY_FROM_TREND && trend.length > 1 ? trend.slice(0, -1) : trend;
-  const trendPoints = trendValues.map((value, index) => ({ x: X(index), y: Y(value) }));
-  const linePath = trendPoints.length > 0 ? monotonePath(trendPoints) : "";
-  const areaPath =
-    trendPoints.length > 0
-      ? `${linePath} L ${f(trendPoints[trendPoints.length - 1].x)} ${f(BASE)} L ${f(trendPoints[0].x)} ${f(BASE)} Z`
-      : "";
 
   const gridShapes = [];
   const chartText = [];
@@ -1035,137 +808,138 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
     );
     chartText.push(
       registry.markup("tick", String(value), {
-        x: 60,
+        x: 62,
         y: y + 5,
         anchor: "end",
-        container: { x0: CONTENT_MIN, x1: 60 },
+        container: { x0: CONTENT_MIN, x1: 62 },
       }),
     );
   }
 
-  const xLabels = xLabelIndices(countDays).map((index) => {
-    const isLast = index === countDays - 1;
-    const text = isLast ? "Today" : formatDate(days[index].date);
-    const x = isLast ? PLOT.x1 : X(index);
-    const anchor = isLast ? "end" : "middle";
-    gridShapes.push(
-      `<line x1="${f(X(index))}" x2="${f(X(index))}" y1="${BASE}" y2="${BASE + 4}" stroke="${THEME.border}"/>`,
+  const slot = countDays > 1 ? (PLOT.x1 - PLOT.x0) / (countDays - 1) : PLOT.x1 - PLOT.x0;
+  const weekendShapes = [];
+  win.forEach((day, index) => {
+    const weekday = weekdayIndex(day.date);
+    if (weekday < 5) return;
+    const x0 = Math.max(PLOT.x0, X(index) - slot / 2);
+    const x1 = Math.min(PLOT.x1, X(index) + slot / 2);
+    if (x1 <= x0) return;
+    weekendShapes.push(
+      `<rect class="ag-weekend" data-date="${day.date}" x="${f(x0)}" y="${PLOT.y0}" width="${f(x1 - x0)}" height="${PLOT_HEIGHT}" fill="${THEME.sub}" opacity="0.06"/>`,
     );
-    chartText.push(
-      registry.markup("tick", text, {
-        x,
-        y: X_LABEL_Y,
-        anchor,
-        container: { x0: CONTENT_MIN, x1: CONTENT_MAX },
-      }),
-    );
-    return { index, date: days[index].date, text, x, anchor };
   });
 
-  const barWidth = 6;
-  const barX = (index) =>
-    Math.min(Math.max(X(index) - barWidth / 2, PLOT.x0), PLOT.x1 - barWidth);
-  const barMarkup = days
-    .map((day, index) => {
-      if (day.count === 0) return "";
-      const height = Math.max(2, (day.count / scale.max) * (PLOT.y1 - PLOT.y0));
-      return `<rect x="${f(barX(index))}" y="${f(BASE - height)}" width="${barWidth}" height="${f(height)}" rx="2" fill="url(#ag-bar)" opacity="0.58"/>`;
-    })
-    .join("");
-
-  const areaMarkup = areaPath ? `<path d="${areaPath}" fill="url(#ag-area)"/>` : "";
-  const lineMarkup = linePath
-    ? `<path id="gr-line" d="${linePath}" pathLength="1" fill="none" stroke="${THEME.cyan}" stroke-width="2.5" stroke-linecap="round"/>`
-    : "";
-  const cometMarkup =
-    COMET && linePath
-      ? `<g id="gr-comet"><path d="${linePath}" pathLength="1" fill="none" stroke="#9FEBFF" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.16 2"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="0.16;-1.02;-1.02" keyTimes="0;.58;1"/></path><path d="${linePath}" pathLength="1" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.004 2"><animate attributeName="stroke-dashoffset" dur="${CYCLE}s" repeatCount="indefinite" values="0.004;-1.176;-1.176" keyTimes="0;.58;1"/></path></g>`
-      : "";
-
-  let peakLabel = null;
-  let marker = null;
-  let bestDefs = "";
-  let bestCssText = "";
-  let peakShapes = "";
-  let peakText = "";
-  if (stats.total > 0) {
-    const peakX = X(stats.bestIndex);
-    const markerY = Y(stats.bestValue);
-    const markerX = Math.min(
-      Math.max(peakX, PLOT.x0 + BEST.footprint),
-      PLOT.x1 - BEST.footprint,
+  const barShapes = [];
+  win.forEach((day, index) => {
+    const isBest = hasBest && index === stats.bestIndex;
+    const height = day.count * unit;
+    const top = BASE - height;
+    barShapes.push(
+      `<rect class="ag-bar${isBest ? " ag-best-bar" : ""}" data-index="${index}" data-date="${day.date}" data-count="${day.count}" data-x="${f(X(index))}" x="${f(X(index) - barWidth / 2)}" y="${f(top)}" width="${barWidth}" height="${f(height)}" rx="2" fill="${isBest ? THEME.violet : "url(#ag-bar)"}" fill-opacity="${isBest ? "0.95" : "0.72"}"/>`,
     );
-    const label = `Best · ${formatDate(stats.bestDate)} · ${stats.bestValue}`;
-    const width = estimateTextWidth(label, TYPE.peak);
-    if (width > PLOT.x1 - PLOT.x0) problems.push("peak label is wider than the plot");
-    const placement = placePeakLabel(
-      markerX,
-      width,
-      { x: markerX, y: markerY },
-      registry.boxes,
-    );
-    const box = registry.add("peak", label, {
-      x: placement.x,
-      y: placement.y,
-      anchor: placement.anchor,
-      container: { x0: PLOT.x0, x1: PLOT.x1 },
+  });
+
+  const valuesText = [];
+  if (valuesVisible) {
+    win.forEach((day, index) => {
+      const isBest = hasBest && index === stats.bestIndex;
+      valuesText.push(
+        registry.markup("value", String(day.count), {
+          x: X(index),
+          y: VALUE_Y,
+          anchor: "middle",
+          className: isBest ? "ag-best" : undefined,
+          attrs: { "data-index": index, "data-date": day.date },
+        }),
+      );
     });
-    peakLabel = {
-      x0: box.x0,
-      x1: box.x1,
-      x: placement.x,
-      y: placement.y,
-      text: label,
-      side: placement.side,
-    };
-    const pulse = bestPulse(
-      BASE,
-      markerY,
-      barX(stats.bestIndex) + barWidth / 2,
-      bestFx,
-    );
-    const drawn = drawBestMarker(
-      markerX,
-      markerY,
-      bestStyle,
-      pulse.peakFraction,
-      bestFx,
-    );
-    peakShapes = pulse.markup + drawn.markup;
-    peakText = `<text x="${f(placement.x)}" y="${f(placement.y)}" text-anchor="${placement.anchor}" class="ag-peak">${escapeXml(label)}</text>`;
-    bestDefs = drawn.defs;
-    bestCssText = drawn.css;
-    marker = {
-      cx: markerX,
-      cy: markerY,
-      barX: barX(stats.bestIndex) + barWidth / 2,
-      style: bestStyle,
-      animated: bestFx,
-      footprint: BEST.footprint,
-      peakFraction: pulse.peakFraction,
-      stemHeight: pulse.stemHeight,
-      labelSide: placement.side,
-    };
   }
 
-  const emptyNote =
-    stats.total === 0
-      ? registry.markup("note", "No contributions in this window", {
-          x: (PLOT.x0 + PLOT.x1) / 2,
-          y: 268,
-          anchor: "middle",
-          container: PLOT,
-        })
-      : "";
+  const dayText = [];
+  win.forEach((day, index) => {
+    const isBest = hasBest && index === stats.bestIndex;
+    dayText.push(
+      registry.markup("day", String(Number(day.date.slice(8, 10))), {
+        x: X(index),
+        y: DAY_Y,
+        anchor: "middle",
+        className: isBest ? "ag-best" : undefined,
+        attrs: { "data-index": index, "data-date": day.date },
+      }),
+    );
+  });
 
-  const legendText = registry.markup(
-    "legend",
-    "Bars: contributions per day · Comet: smoothed trend.",
-    { x: CONTENT_MIN, y: LEGEND_Y, container: { x0: CONTENT_MIN, x1: CONTENT_MAX } },
+  const monthLabels = monthLabelPositions(win, X);
+  const monthDividers = monthLabels.slice(1).map((label) => ({
+    index: label.index,
+    x: (X(label.index - 1) + X(label.index)) / 2,
+    date: win[label.index].date,
+  }));
+  const monthText = monthLabels.map((label) =>
+    registry.markup("month", label.text, {
+      x: label.x,
+      y: MONTH_Y,
+      anchor: "middle",
+      attrs: { "data-index": label.index },
+    }),
   );
 
+  const trend = trendSpec(win, trendKind);
+  let areaMarkup = "";
+  let trendMarkup = "";
+  if (trend.kind !== "none") {
+    const points = trend.values.map((value, index) => ({ x: X(index), y: Y(value) }));
+    const areaPath = `M ${f(points[0].x)} ${f(BASE)} ${points
+      .map((point) => `L ${f(point.x)} ${f(point.y)}`)
+      .join(" ")} L ${f(points[points.length - 1].x)} ${f(BASE)} Z`;
+    areaMarkup = `<path class="ag-area" d="${areaPath}" fill="url(#ag-area)"/>`;
+    const solid = points.slice(trend.solidFrom, trend.solidTo + 1);
+    trendMarkup += `<polyline id="gr-trend" class="ag-trend" data-from="${trend.solidFrom}" data-to="${trend.solidTo}" points="${polylinePoints(solid)}" fill="none" stroke="${THEME.cyan}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for (const [from, to] of trend.partialRanges) {
+      const part = points.slice(from, to + 1);
+      trendMarkup += `<polyline class="ag-trend ag-trend-partial" data-from="${from}" data-to="${to}" points="${polylinePoints(part)}" fill="none" stroke="${THEME.cyan}" stroke-width="2.5" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    if (sheen) {
+      trendMarkup += `<polyline class="ag-sheen" data-from="0" data-to="${countDays - 1}" points="${polylinePoints(points)}" fill="none" stroke="#FFFFFF" stroke-opacity=".32" stroke-width="4" pathLength="1" stroke-dasharray=".12 1" stroke-linecap="round"/>`;
+    }
+  }
+
+  let bestDefs = "";
+  let bestMarkup = "";
+  let marker = null;
+  if (hasBest) {
+    const cx = X(stats.bestIndex);
+    const cy = Y(stats.bestValue);
+    const drawn = drawBestMarker(cx, cy);
+    bestDefs = drawn.defs;
+    bestMarkup = drawn.markup;
+    marker = { cx, cy, index: stats.bestIndex, date: stats.bestDate, count: stats.bestValue };
+  }
+
+  const legendTrend =
+    trend.kind === "ma3" ? " · Line: 3-day average." : trend.kind === "ma7" ? " · Line: 7-day average." : "";
+  const legendText = registry.markup(
+    "legend",
+    `Bars: contributions per day (add up to ${nf.format(stats.total)})${legendTrend}`,
+    { x: CONTENT_MIN, y: LEGEND_Y, container: { x0: CONTENT_MIN, x1: CONTENT_MAX } },
+  );
+  const footnoteText = registry.markup(
+    "footnote",
+    `Data through ${formatDate(win[countDays - 1].date)} · days follow GitHub's calendar (UTC).`,
+    { x: CONTENT_MIN, y: FOOTNOTE_Y, container: { x0: CONTENT_MIN, x1: CONTENT_MAX } },
+  );
+  const emptyNote = !hasBest
+    ? registry.markup("note", "No contributions in this window", {
+        x: (PLOT.x0 + PLOT.x1) / 2,
+        y: (PLOT.y0 + PLOT.y1) / 2,
+        anchor: "middle",
+        container: PLOT,
+        attrs: { "data-note": "empty" },
+      })
+    : "";
+
   const weekdaySlot = (WEEKDAY_PANEL.x1 - WEEKDAY_PANEL.x0) / 7;
-  const weekdayHeading = registry.markup("insightHeading", "WEEKDAY PATTERN · 90 DAYS", {
+  const weekdayHeading = registry.markup("insightHeading", `WEEKDAY PATTERN · ${formatRange(days)}`, {
     x: WEEKDAY_PANEL.x0,
     y: INSIGHT_HEADING_Y,
     container: WEEKDAY_PANEL,
@@ -1175,39 +949,58 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
     y: WEEKDAY_CAPTION_Y,
     container: WEEKDAY_PANEL,
   });
-  const weekdayBars = weekdays.totals
-    .map((total, index) => {
-      const center = WEEKDAY_PANEL.x0 + weekdaySlot * (index + 0.5);
-      if (weekdays.max <= 0 || total <= 0) return "";
-      const height = Math.max(2, (total / weekdays.max) * WEEKDAY_BAR_MAX);
-      const isTop = weekdays.topIndices.includes(index);
-      return `<rect x="${f(center - 9)}" y="${f(WEEKDAY_BASE - height)}" width="18" height="${f(height)}" rx="3" fill="${isTop ? THEME.violet : THEME.blue}" opacity="${isTop ? 0.9 : 0.35}"/>`;
-    })
-    .join("");
-  const weekdayLabels = WEEKDAY_SHORT.map((label, index) => {
+  const weekdayNote = weekdays.outlierNote
+    ? registry.markup("note", weekdays.outlierNote, {
+        x: WEEKDAY_PANEL.x0,
+        y: WEEKDAY_NOTE_Y,
+        container: WEEKDAY_PANEL,
+        attrs: { "data-note": "outlier" },
+      })
+    : "";
+  const weekdayBarShapes = [];
+  const weekdayValueText = [];
+  const weekdayLabelText = [];
+  weekdays.averages.forEach((avg, index) => {
     const center = WEEKDAY_PANEL.x0 + weekdaySlot * (index + 0.5);
     const isTop = weekdays.topIndices.includes(index);
-    return registry.markup(isTop ? "weekdayTop" : "weekdayLabel", label, {
-      x: center,
-      y: WEEKDAY_LABEL_Y,
-      anchor: "middle",
-      container: WEEKDAY_PANEL,
-    });
-  }).join("");
+    const height = weekdays.maxAvg > 0 && avg > 0 ? (avg / weekdays.maxAvg) * WEEKDAY_BAR_MAX : 0;
+    weekdayBarShapes.push(
+      `<rect class="ag-week-bar${isTop ? " ag-week-bar-top" : ""}" data-weekday="${index}" data-occ="${weekdays.occurrences[index]}" data-total="${weekdays.totals[index]}" data-avg="${weekdays.averages[index]}" x="${f(center - 9)}" y="${f(WEEKDAY_BASE - height)}" width="18" height="${f(height)}" rx="3" fill="${isTop ? THEME.violet : THEME.blue}" opacity="${isTop ? "0.9" : "0.35"}"/>`,
+    );
+    weekdayValueText.push(
+      registry.markup(isTop ? "weekdayValueTop" : "weekdayValue", formatAvg(avg), {
+        x: center,
+        y: WEEKDAY_BASE - height - 5,
+        anchor: "middle",
+        container: WEEKDAY_PANEL,
+        attrs: { "data-weekday": index },
+      }),
+    );
+    weekdayLabelText.push(
+      registry.markup(isTop ? "weekdayTop" : "weekdayLabel", WEEKDAY_SHORT[index], {
+        x: center,
+        y: WEEKDAY_LABEL_Y,
+        anchor: "middle",
+        container: WEEKDAY_PANEL,
+        attrs: { "data-weekday": index },
+      }),
+    );
+  });
 
   const weekValue =
     week.sum > 0 && week.startIndex >= 0
-      ? `${nf.format(week.sum)} · ${formatWeekRange(days[week.startIndex].date, days[week.endIndex].date)}`
+      ? `${nf.format(week.sum)} · ${formatRangeShort(win[week.startIndex].date, win[week.endIndex].date)}`
       : "—";
   const highlightRows = [
-    { label: "Best week", value: weekValue },
+    { label: "Best 7 days", value: weekValue },
     {
       label: "Longest quiet stretch",
-      value: `${stats.quiet} day${stats.quiet === 1 ? "" : "s"}`,
+      value: stats.quiet === 0 ? "None, active every day" : `${stats.quiet} day${stats.quiet === 1 ? "" : "s"}`,
     },
     {
       label: `Last ${countDays} vs previous ${countDays}`,
       value: `${nf.format(stats.total)} vs ${nf.format(previousStats.total)}`,
+      range: `${formatRangeShort(win[0].date, win[countDays - 1].date)} vs ${formatRangeShort(prev[0].date, prev[prev.length - 1].date)}`,
     },
   ];
   const highlightHeading = registry.markup("insightHeading", "HIGHLIGHTS", {
@@ -1229,7 +1022,15 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
           y,
           anchor: "end",
           container: HIGHLIGHT_PANEL,
-        })
+        }) +
+        (row.range
+          ? registry.markup("insightRange", row.range, {
+              x: HIGHLIGHT_PANEL.x1,
+              y: HIGHLIGHT_RANGE_Y,
+              anchor: "end",
+              container: HIGHLIGHT_PANEL,
+            })
+          : "")
       );
     })
     .join("");
@@ -1240,92 +1041,59 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
     })
     .join("");
 
-  const starSvg = starField(
-    `${days[0].date}-${days[days.length - 1].date}-${stats.total}`,
-    registry.boxes,
-  );
+  const starSvg = starField(`${days[0].date}-${days[days.length - 1].date}-${stats.total}`, registry.boxes);
   for (const point of starSvg.violations) {
     problems.push(`decor at ${f(point.x)},${f(point.y)} is inside the plot or a text box`);
   }
-
-  // Alignment guard: the grid promises shared baselines across both insights.
-  const checkBaseline = (role, y, expected) => {
-    const group = registry.boxes.filter((box) => box.role === role);
-    if (group.length !== expected || group.some((box) => box.y !== y)) {
-      problems.push(`${role} baselines must all be ${y} (found ${group.length}/${expected})`);
-    }
-  };
-  checkBaseline("tileLabel", TILE_LABEL_Y, 4);
-  checkBaseline("tileValue", TILE_VALUE_Y, 4);
-  checkBaseline("tileSub", TILE_SUB_Y, 4);
-  const weekdayLabelBoxes = registry.boxes.filter(
-    (box) => box.role === "weekdayLabel" || box.role === "weekdayTop",
-  );
-  if (
-    weekdayLabelBoxes.length !== 7 ||
-    weekdayLabelBoxes.some((box) => box.y !== WEEKDAY_LABEL_Y)
-  ) {
-    problems.push(`weekday labels must share baseline ${WEEKDAY_LABEL_Y}`);
-  }
-  const highlightValues = registry.boxes.filter((box) => box.role === "insightValue");
-  if (
-    highlightValues.length !== 3 ||
-    highlightValues[2].y !== HIGHLIGHT_ROWS[2]
-  ) {
-    problems.push(`highlight rows must share baseline ${HIGHLIGHT_ROWS[2]}`);
-  }
-  if (weekdayLabelBoxes[0]?.y !== highlightValues[2]?.y) {
-    problems.push("weekday and highlight last rows do not share a baseline");
-  }
-
-  if (marker) {
-    const limit = BEST.footprint + BEST.clearance;
-    for (const box of registry.boxes) {
-      const distance = boxDistance(marker.cx, marker.cy, box);
-      if (distance < limit - 1e-9) {
-        problems.push(
-          `best marker footprint is ${distance.toFixed(1)} units from ${box.role} "${box.text}" (needs ${limit})`,
-        );
-      }
-    }
-    for (const x of TILE_X) {
-      const tile = { x0: x, x1: x + TILE.w, y0: TILE.y, y1: TILE.y + TILE.h };
-      const distance = boxDistance(marker.cx, marker.cy, tile);
-      if (distance < limit - 1e-9) {
-        problems.push(`best marker footprint is ${distance.toFixed(1)} units from a tile`);
-      }
-    }
-    const edge = BEST.footprint + BEST.clearance;
-    if (
-      marker.cx - edge < 0 ||
-      marker.cx + edge > CANVAS.w ||
-      marker.cy - edge < 0 ||
-      marker.cy + edge > CANVAS.h
-    ) {
-      problems.push("best marker footprint leaves the card");
-    }
-    if (
-      marker.cx - BEST.footprint < PLOT.x0 - 0.5 ||
-      marker.cx + BEST.footprint > PLOT.x1 + 0.5
-    ) {
-      problems.push(`best marker ${marker.cx} is outside the plot`);
-    }
-  }
-
   problems.push(...findTextOverlaps(registry.boxes));
 
-  const style = `<style>.ag-text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}.ag-eyebrow{font-size:${TYPE.eyebrow}px;font-weight:600;fill:${THEME.sub};letter-spacing:1.2px}.ag-range{font-size:${TYPE.tick}px;font-weight:600;fill:${THEME.sub}}.ag-tile-label{font-size:${TYPE.tileLabel}px;font-weight:600;fill:${THEME.sub};letter-spacing:.8px}.ag-tile-value{font-size:${TYPE.tileValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}.ag-tile-sub{font-size:${TYPE.tileSub}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}.ag-tick{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}.ag-legend{font-size:${TYPE.legend}px;font-weight:500;fill:${THEME.sub}}.ag-peak{font-size:${TYPE.peak}px;font-weight:600;fill:${THEME.peak}}.ag-insight-heading{font-size:${TYPE.insightHeading}px;font-weight:600;fill:${THEME.sub};letter-spacing:1px}.ag-insight-label{font-size:${TYPE.insightLabel}px;font-weight:500;fill:${THEME.sub}}.ag-insight-value{font-size:${TYPE.insightValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}.ag-weekday-caption{font-size:${TYPE.caption}px;font-weight:600;fill:${THEME.text}}.ag-weekday-label{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.sub}}.ag-weekday-top{font-size:${TYPE.tick}px;font-weight:600;fill:${THEME.peak}}.ag-note{font-size:${TYPE.tick}px;font-weight:500;fill:${THEME.text}}${bestCssText}</style>`;
+  const animations = animationCss({ hasBest, sheen: sheen && trend.kind !== "none" });
+  const style =
+    `<style>.ag-text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}` +
+    `.ag-eyebrow{font-size:${TYPE.eyebrow}px;font-weight:600;fill:${THEME.sub};letter-spacing:1.2px}` +
+    `.ag-range{font-size:${TYPE.range}px;font-weight:600;fill:${THEME.sub}}` +
+    `.ag-tile-label{font-size:${TYPE.tileLabel}px;font-weight:600;fill:${THEME.sub};letter-spacing:.8px}` +
+    `.ag-tile-value{font-size:${TYPE.tileValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}` +
+    `.ag-tile-sub{font-size:${TYPE.tileSub}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}` +
+    `.ag-tick{font-size:${TYPE.day}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}` +
+    `.ag-value{font-size:${TYPE.value}px;font-weight:600;fill:${THEME.sub};font-variant-numeric:tabular-nums}` +
+    `.ag-day{font-size:${TYPE.day}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}` +
+    `.ag-month{font-size:${TYPE.month}px;font-weight:600;fill:${THEME.sub}}` +
+    `.ag-legend{font-size:${TYPE.legend}px;font-weight:500;fill:${THEME.sub}}` +
+    `.ag-footnote{font-size:${TYPE.footnote}px;font-weight:500;fill:${THEME.sub}}` +
+    `.ag-insight-heading{font-size:${TYPE.insightHeading}px;font-weight:600;fill:${THEME.sub};letter-spacing:1px}` +
+    `.ag-insight-label{font-size:${TYPE.insightLabel}px;font-weight:500;fill:${THEME.sub}}` +
+    `.ag-insight-value{font-size:${TYPE.insightValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}` +
+    `.ag-insight-range{font-size:${TYPE.note}px;font-weight:500;fill:${THEME.sub};font-variant-numeric:tabular-nums}` +
+    `.ag-weekday-caption{font-size:${TYPE.caption}px;font-weight:600;fill:${THEME.text}}` +
+    `.ag-week-val{font-size:${TYPE.weekdayValue}px;font-weight:600;fill:${THEME.text};font-variant-numeric:tabular-nums}` +
+    `.ag-weekday-label{font-size:${TYPE.weekdayLabel}px;font-weight:500;fill:${THEME.sub}}` +
+    `.ag-weekday-top{font-size:${TYPE.weekdayLabel}px;font-weight:600;fill:${THEME.peak}}` +
+    `.ag-note{font-size:${TYPE.note}px;font-weight:500;fill:${THEME.sub}}` +
+    `.ag-best{fill:${THEME.violet};font-weight:700}` +
+    `.ag-week-val-top{fill:${THEME.peak};font-weight:700}` +
+    animations +
+    `</style>`;
 
   const defs =
     `<defs><linearGradient id="ag-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${THEME.bg1}"/><stop offset="1" stop-color="${THEME.bg2}"/></linearGradient>` +
     `<linearGradient id="ag-border" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.5"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0.5"/></linearGradient>` +
     `<linearGradient id="ag-bar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${THEME.blue}"/><stop offset="1" stop-color="${THEME.cyan}"/></linearGradient>` +
-    `<linearGradient id="ag-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.34"/><stop offset="0.55" stop-color="${THEME.violet}" stop-opacity="0.16"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="ag-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.28"/><stop offset="0.55" stop-color="${THEME.violet}" stop-opacity="0.12"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></linearGradient>` +
     `<radialGradient id="ag-neb-blue"><stop offset="0" stop-color="#3984FF" stop-opacity="${NEBULA_OPACITY.blue}"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="ag-neb-violet"><stop offset="0" stop-color="${THEME.violet}" stop-opacity="${NEBULA_OPACITY.violet}"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="ag-neb-cyan"><stop offset="0" stop-color="${THEME.cyan}" stop-opacity="${NEBULA_OPACITY.cyan}"/><stop offset="1" stop-color="${THEME.cyan}" stop-opacity="0"/></radialGradient>${bestDefs}</defs>`;
 
-  const description = `Last ${countDays} days of contributions for ${USERNAME}: ${stats.total} total across ${stats.active} active days. Bars show daily contributions and a comet marks the smoothed trend${EXCLUDE_TODAY_FROM_TREND ? ", which ends yesterday" : ""}. The weekday pattern covers the last ${WEEKDAY_DAYS} days.`;
+  const trendWord = trend.kind === "ma3" ? "3-day" : "7-day";
+  const trendSentence = trend.kind === "none" ? "" : ` The line is the ${trendWord} centred moving average.`;
+  const description = `Last ${countDays} complete days of contributions for ${USERNAME} (${rangeText}): ${stats.total} total across ${stats.active} active days. Bars show daily contributions.${trendSentence} The best day is marked with a violet star. Weekday averages cover ${formatRange(days)}.`;
+
+  const dividerShapes = monthDividers
+    .map(
+      (divider) =>
+        `<line class="ag-month-divider" data-date="${divider.date}" x1="${f(divider.x)}" x2="${f(divider.x)}" y1="${PLOT.y0}" y2="${BASE}" stroke="${THEME.border}" stroke-dasharray="2 6" opacity="0.8"/>`,
+    )
+    .join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${CANVAS.w} ${CANVAS.h}" width="${CANVAS.w}" height="${CANVAS.h}" role="img">
 <title>Contribution activity for ${USERNAME}</title>
@@ -1333,81 +1101,66 @@ function buildSvg(allDays, count = WINDOW_DAYS, options = {}) {
 ${style}
 ${defs}
 <rect x="0.5" y="0.5" width="${CANVAS.w - 1}" height="${CANVAS.h - 1}" rx="18" fill="url(#ag-bg)"/>
-<g><ellipse cx="180" cy="300" rx="260" ry="140" fill="url(#ag-neb-blue)"/><ellipse cx="610" cy="112" rx="230" ry="130" fill="url(#ag-neb-violet)"/><ellipse cx="690" cy="330" rx="180" ry="100" fill="url(#ag-neb-cyan)"/></g>
+<g><ellipse cx="180" cy="320" rx="260" ry="150" fill="url(#ag-neb-blue)"/><ellipse cx="610" cy="112" rx="230" ry="130" fill="url(#ag-neb-violet)"/><ellipse cx="690" cy="350" rx="180" ry="100" fill="url(#ag-neb-cyan)"/></g>
 ${starSvg.svg}
 <rect x="0.5" y="0.5" width="${CANVAS.w - 1}" height="${CANVAS.h - 1}" rx="18" fill="none" stroke="url(#ag-border)" stroke-width="1"/>
 ${tileShapes.join("")}
+${weekendShapes.join("")}
 ${gridShapes.join("")}
 <line x1="${PLOT.x0}" x2="${PLOT.x1}" y1="${BASE}" y2="${BASE}" stroke="${THEME.border}"/>
+${dividerShapes}
 ${areaMarkup}
-${barMarkup}
-${lineMarkup}
-${cometMarkup}
-${peakShapes}
+${barShapes.join("")}
+${trendMarkup}
+${bestMarkup}
 <line x1="${WEEKDAY_PANEL.x0}" x2="${WEEKDAY_PANEL.x1}" y1="${WEEKDAY_BASE}" y2="${WEEKDAY_BASE}" stroke="${THEME.border}" opacity="0.6"/>
-${weekdayBars}
+${weekdayBarShapes.join("")}
 <line x1="${CONTENT_MIN}" x2="${CONTENT_MAX}" y1="${DIVIDER_Y}" y2="${DIVIDER_Y}" stroke="${THEME.border}"/>
 ${highlightRules}
+${weekdayNote}
 <g class="ag-text">
 ${headerText}
 ${tileText.join("\n")}
 ${chartText.join("\n")}
+${valuesText.join("\n")}
+${dayText.join("\n")}
+${monthText.join("\n")}
 ${emptyNote}
 ${legendText}
+${footnoteText}
 ${weekdayHeading}
 ${weekdayCaption}
-${weekdayLabels}
+${weekdayValueText.join("\n")}
+${weekdayLabelText.join("\n")}
 ${highlightHeading}
 ${highlightMarkup}
-${peakText}
 </g>
 </svg>
 `.replace(/[ \t]+$/gm, "");
 
-  const animateTotal = (svg.match(/<animate(?=[\s/>])/g) || []).length;
-  const expectedAnimate = COMET ? 2 : 0;
-  if (animateTotal !== expectedAnimate) {
-    problems.push(`expected ${expectedAnimate} <animate> elements, found ${animateTotal}`);
-  }
-  checkBestFx(
-    svg,
-    { hasMarker: Boolean(marker), active: Boolean(marker) && bestFx, style: bestStyle },
-    problems,
-  );
-  if (/<animateTransform\b/.test(svg)) problems.push("animateTransform found");  if (COMET) {
-    const comet = svg.match(/<g id="gr-comet">([\s\S]*?)<\/g>/);
-    if (!comet) {
-      problems.push("missing #gr-comet");
-    } else {
-      const inside = (comet[1].match(/<animate(?=[\s/>])/g) || []).length;
-      if (inside !== 2) problems.push(`#gr-comet has ${inside} <animate> elements, expected 2`);
-    }
-    const outside = svg.replace(/<g id="gr-comet">[\s\S]*?<\/g>/, "");
-    if (/<animate(?=[\s/>])/.test(outside)) problems.push("found <animate> outside #gr-comet");
-  } else if (/id="gr-comet"/.test(svg)) {
-    problems.push("static build still contains #gr-comet");
-  }
-
-  if (/NaN|undefined|Infinity/.test(svg)) problems.push("non-finite value in SVG");
-  if (/<script|foreignObject|<filter|mix-blend-mode|<image|@import/i.test(svg)) {
-    problems.push("unsafe or unsupported SVG feature");
-  }
-  if (svg.length > 80 * 1024) problems.push(`SVG is ${svg.length} bytes, over 80 KB`);
-
-  const barCount = values.filter((value) => value > 0).length;
-  const decorations = starSvg.count + barCount + 7 + 3;
-  if (decorations > 150) problems.push(`${decorations} decorative elements, over 150`);
-
-  try {
-    checkXmlStructure(svg);
-  } catch (error) {
-    problems.push(error.message);
-  }
-
-  if (problems.length > 0) {
-    throw new Error(`checks failed: ${problems.join("; ")}`);
-  }
-
+  // __AUDIT__
+  const context = {
+    days,
+    win,
+    prev,
+    stats,
+    previousStats,
+    delta,
+    week,
+    weekdays,
+    scale,
+    unit,
+    trend,
+    valuesVisible,
+    sheen: sheen && trend.kind !== "none",
+    hasBest,
+    marker,
+    monthLabels,
+    monthDividers,
+    rangeText,
+  };
+  auditSvg(svg, context, problems, options);
+  if (problems.length > 0) throw new Error(`checks failed: ${problems.join("; ")}`);
   return {
     svg,
     stats: {
@@ -1417,17 +1170,434 @@ ${peakText}
       week,
       weekdays,
       yMax: scale.max,
+      unit,
       minContrast,
-      decorations,
       size: svg.length,
       range: rangeText,
-      peakLabel,
       marker,
-      xLabels,
-      trendYs: trendPoints.map((point) => point.y),
-      linePath,
+      trend,
+      valuesVisible,
+      monthLabels,
+      monthDividers,
+      weekdayNote: weekdays.outlierNote,
+      weekdayHeading: `WEEKDAY PATTERN · ${formatRange(days)}`,
     },
   };
+}
+
+function checkXmlStructure(svg) {
+  const stack = [];
+  const tagPattern = /<\/?([A-Za-z][A-Za-z0-9:_-]*)(?:\s[^<>]*?)?\/?>/g;
+  for (const match of svg.matchAll(tagPattern)) {
+    const raw = match[0];
+    const name = match[1];
+    if (raw.startsWith("</")) {
+      const open = stack.pop();
+      if (open !== name) throw new Error(`invalid XML: </${name}> closes <${open}>`);
+    } else if (!raw.endsWith("/>")) stack.push(name);
+  }
+  if (stack.length > 0) throw new Error(`invalid XML: unclosed <${stack[stack.length - 1]}>`);
+}
+
+function textNodes(svg, className) {
+  const nodes = [];
+  for (const match of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+    const attrs = parseAttrs(match[1]);
+    if ((attrs.class || "").split(/\s+/).includes(className)) {
+      nodes.push({ attrs, text: match[2] });
+    }
+  }
+  return nodes;
+}
+
+function attrNumber(attrs, key) {
+  return Number(attrs[key]);
+}
+
+function readStreakTotal() {
+  try {
+    const text = readFileSync(STREAK_FILE, "utf8");
+    const match = text.match(/<text[^>]*class="st-streak-number"[^>]*>([\d,]+)<\/text>/);
+    return match ? Number(match[1].replace(/,/g, "")) : null;
+  } catch {
+    return null;
+  }
+}
+
+function auditSvg(svg, ctx, problems, options) {
+  const tol = 0.07;
+  const near = (a, b, label) => {
+    if (!Number.isFinite(a) || Math.abs(a - b) > tol) {
+      problems.push(`${label}: got ${a}, expected ${f(b)}`);
+    }
+  };
+  const xOf = (index) => PLOT.x0 + (index / (WINDOW_DAYS - 1)) * (PLOT.x1 - PLOT.x0);
+  const barAttrs = tagsWithClass(svg, "rect", "ag-bar");
+  const counts = barAttrs.map((attrs) => attrNumber(attrs, "data-count"));
+
+  // Sum and legend.
+  if (barAttrs.length !== WINDOW_DAYS) {
+    problems.push(`expected ${WINDOW_DAYS} bars, found ${barAttrs.length}`);
+  }
+  const parsedSum = counts.reduce((sum, count) => sum + count, 0);
+  if (parsedSum !== ctx.stats.total) problems.push(`bar sum ${parsedSum} != stats total ${ctx.stats.total}`);
+  const legend = textNodes(svg, "ag-legend")[0];
+  const legendMatch = legend?.text.match(/\(add up to ([\d,]+)\)/);
+  if (!legendMatch) problems.push("legend is missing the add-up-to total");
+  else if (Number(legendMatch[1].replace(/,/g, "")) !== parsedSum) {
+    problems.push(`legend total ${legendMatch[1]} != bar sum ${parsedSum}`);
+  }
+
+  // Dates, positions, heights, best bar.
+  let bestIndex = -1;
+  let bestCount = 0;
+  let bestLatest = -1;
+  barAttrs.forEach((attrs, index) => {
+    if (attrNumber(attrs, "data-index") !== index) problems.push(`bar ${index} has data-index ${attrs["data-index"]}`);
+    if (attrs["data-date"] !== ctx.win[index].date) {
+      problems.push(`bar ${index} date ${attrs["data-date"]} != ${ctx.win[index].date}`);
+    }
+    if (attrNumber(attrs, "data-count") !== ctx.win[index].count) {
+      problems.push(`bar ${index} count ${attrs["data-count"]} != ${ctx.win[index].count}`);
+    }
+    const center = attrNumber(attrs, "x") + attrNumber(attrs, "width") / 2;
+    near(center, xOf(index), `bar ${index} center`);
+    near(attrNumber(attrs, "data-x"), xOf(index), `bar ${index} data-x`);
+    const height = attrNumber(attrs, "height");
+    near(height, counts[index] * ctx.unit, `bar ${index} height`);
+    near(attrNumber(attrs, "y"), BASE - counts[index] * ctx.unit, `bar ${index} y`);
+    if (counts[index] > 0) {
+      if (index === 0 || counts[index] > bestCount) {
+        bestCount = counts[index];
+        bestLatest = index;
+      } else if (counts[index] === bestCount && index > bestLatest) bestLatest = index;
+    }
+  });
+  for (let index = 1; index < barAttrs.length; index += 1) {
+    if (shiftDate(barAttrs[index - 1]["data-date"], 1) !== barAttrs[index]["data-date"]) {
+      problems.push(`bars ${index - 1} and ${index} are not consecutive`);
+    }
+  }
+  if (barAttrs.length > 0) {
+    const rangeNode = textNodes(svg, "ag-range")[0];
+    if (rangeNode?.text !== ctx.rangeText) problems.push(`header range "${rangeNode?.text}" != "${ctx.rangeText}"`);
+    if (!ctx.rangeText.includes(formatDate(barAttrs[0]["data-date"]))) problems.push("header start misses first bar");
+    if (!ctx.rangeText.includes(formatDate(barAttrs[barAttrs.length - 1]["data-date"]))) {
+      problems.push("header end misses last bar");
+    }
+  }
+  const bestBars = barAttrs.filter((attrs) => (attrs.class || "").split(/\s+/).includes("ag-best-bar"));
+  if (ctx.hasBest) {
+    bestIndex = bestLatest;
+    if (bestBars.length !== 1) problems.push(`expected one violet best bar, found ${bestBars.length}`);
+    const bestBar = bestBars[0];
+    if (bestBar) {
+      if (attrNumber(bestBar, "data-index") !== bestIndex) {
+        problems.push(`best bar ${bestBar["data-index"]} is not latest max ${bestIndex}`);
+      }
+      if (bestBar.fill !== THEME.violet) problems.push(`best bar fill ${bestBar.fill} is not violet`);
+      const markerMatch = svg.match(/<g id="gr-best"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"/);
+      if (!markerMatch) problems.push("missing best star cap");
+      else {
+        near(Number(markerMatch[1]), xOf(bestIndex), "star cap x");
+        near(Number(markerMatch[2]), attrNumber(bestBar, "y"), "star cap y");
+      }
+      const star = svg.match(/<g id="gr-best"[\s\S]*?<\/g>/)?.[0] || "";
+      if (!star.includes("gr-best-star")) problems.push("star cap has no star path");
+    }
+  } else {
+    if (bestBars.length > 0) problems.push("zero window still has a violet best bar");
+    if (svg.includes('id="gr-best"')) problems.push("zero window still has a star cap");
+  }
+
+  // Values and numerals.
+  const valueNodes = textNodes(svg, "ag-value");
+  const dayNodes = textNodes(svg, "ag-day");
+  if (ctx.valuesVisible && valueNodes.length !== WINDOW_DAYS) {
+    problems.push(`expected ${WINDOW_DAYS} values, found ${valueNodes.length}`);
+  }
+  if (!ctx.valuesVisible && valueNodes.length > 0) {
+    problems.push(`values row should be hidden, found ${valueNodes.length} values`);
+  }
+  if (ctx.valuesVisible) {
+    valueNodes.forEach((node, index) => {
+      if (node.text !== String(ctx.win[index].count)) {
+        problems.push(`value ${index} "${node.text}" != "${ctx.win[index].count}"`);
+      }
+      near(attrNumber(node.attrs, "x"), xOf(index), `value ${index} x`);
+      if (attrNumber(node.attrs, "data-index") !== index) problems.push(`value ${index} data-index mismatch`);
+      const isBest = ctx.hasBest && index === bestIndex;
+      if (isBest !== (node.attrs.class || "").split(/\s+/).includes("ag-best")) {
+        problems.push(`value ${index} best class mismatch`);
+      }
+    });
+  }
+  if (dayNodes.length !== WINDOW_DAYS) problems.push(`expected ${WINDOW_DAYS} date numerals, found ${dayNodes.length}`);
+  dayNodes.forEach((node, index) => {
+    const expectedDay = String(Number(ctx.win[index].date.slice(8, 10)));
+    if (node.text !== expectedDay) problems.push(`date numeral ${index} "${node.text}" != "${expectedDay}"`);
+    near(attrNumber(node.attrs, "x"), xOf(index), `date numeral ${index} x`);
+    const isBest = ctx.hasBest && index === bestIndex;
+    if (isBest !== (node.attrs.class || "").split(/\s+/).includes("ag-best")) {
+      problems.push(`date numeral ${index} best class mismatch`);
+    }
+  });
+
+  // Month labels and dividers.
+  const expectedMonths = monthLabelPositions(ctx.win, xOf);
+  const expectedDividers = expectedMonths.slice(1).map((label) => ({
+    x: (xOf(label.index - 1) + xOf(label.index)) / 2,
+    date: ctx.win[label.index].date,
+  }));
+  const dividerTags = tagsWithClass(svg, "line", "ag-month-divider");
+  if (dividerTags.length !== expectedDividers.length) {
+    problems.push(`expected ${expectedDividers.length} month dividers, found ${dividerTags.length}`);
+  }
+  expectedDividers.forEach((divider, index) => {
+    const tag = dividerTags[index];
+    if (!tag) return;
+    near(attrNumber(tag, "x1"), divider.x, `month divider ${index} x1`);
+    near(attrNumber(tag, "x2"), divider.x, `month divider ${index} x2`);
+    if (tag["data-date"] !== divider.date) problems.push(`month divider ${index} date mismatch`);
+  });
+  const monthNodes = textNodes(svg, "ag-month");
+  if (monthNodes.length !== expectedMonths.length) {
+    problems.push(`expected ${expectedMonths.length} month labels, found ${monthNodes.length}`);
+  }
+  expectedMonths.forEach((label, index) => {
+    const node = monthNodes[index];
+    if (!node) return;
+    if (node.text !== label.text) problems.push(`month label ${index} "${node.text}" != "${label.text}"`);
+    near(attrNumber(node.attrs, "x"), label.x, `month label ${index} x`);
+  });
+
+  // Trend and dashes.
+  const trendPolys = tagsWithClass(svg, "polyline", "ag-trend");
+  const sheenPolys = tagsWithClass(svg, "polyline", "ag-sheen");
+  if (ctx.trend.kind === "none") {
+    if (trendPolys.length > 0) problems.push("TREND=none still draws a trend line");
+    if (sheenPolys.length > 0) problems.push("TREND=none still draws a sheen");
+  } else {
+    const { radius, solidFrom, solidTo, partialRanges } = ctx.trend;
+    const recomputed = movingAverage(counts, radius);
+    const solids = trendPolys.filter((attrs) => !(attrs.class || "").split(/\s+/).includes("ag-trend-partial"));
+    const partials = trendPolys.filter((attrs) => (attrs.class || "").split(/\s+/).includes("ag-trend-partial"));
+    if (solids.length !== 1) problems.push(`expected 1 solid trend path, found ${solids.length}`);
+    if (partials.length !== 2) problems.push(`expected 2 dashed partial paths, found ${partials.length}`);
+    let partialSegments = 0;
+    let solidSegments = 0;
+    const seen = new Set();
+    const checkPoly = (attrs, isPartial, expectedFrom, expectedTo) => {
+      const from = attrNumber(attrs, "data-from");
+      const to = attrNumber(attrs, "data-to");
+      if (from !== expectedFrom || to !== expectedTo) {
+        problems.push(`trend range ${from}..${to} != ${expectedFrom}..${expectedTo}`);
+      }
+      const hasDash = Boolean(attrs["stroke-dasharray"]);
+      if (hasDash !== isPartial) problems.push(`trend ${from}..${to} dash mismatch`);
+      const points = (attrs.points || "").trim().split(/\s+/).map((pair) => pair.split(",").map(Number));
+      if (points.length !== expectedTo - expectedFrom + 1) {
+        problems.push(`trend ${from}..${to} has ${points.length} points`);
+      }
+      points.forEach(([x, y], offset) => {
+        const index = expectedFrom + offset;
+        seen.add(index);
+        near(x, xOf(index), `trend point ${index} x`);
+        near(y, BASE - recomputed[index] * ctx.unit, `trend point ${index} y`);
+      });
+      if (isPartial) partialSegments += Math.max(0, points.length - 1);
+      else solidSegments += Math.max(0, points.length - 1);
+    };
+    if (solids[0]) checkPoly(solids[0], false, solidFrom, solidTo);
+    partialRanges.forEach(([from, to], index) => {
+      if (partials[index]) checkPoly(partials[index], true, from, to);
+    });
+    if (seen.size !== WINDOW_DAYS) problems.push(`trend covers ${seen.size} of ${WINDOW_DAYS} points`);
+    if (partialSegments !== 2 * radius) problems.push(`expected ${2 * radius} dashed segments, found ${partialSegments}`);
+    if (solidSegments !== WINDOW_DAYS - 1 - 2 * radius) {
+      problems.push(`solid trend has ${solidSegments} segments, expected ${WINDOW_DAYS - 1 - 2 * radius}`);
+    }
+    if (ctx.sheen) {
+      if (sheenPolys.length !== 1) problems.push(`expected 1 sheen path, found ${sheenPolys.length}`);
+    } else if (sheenPolys.length > 0) problems.push("sheen rendered while LINE_SHEEN is off");
+  }
+
+  // Tiles.
+  const tileValues = textNodes(svg, "ag-tile-value");
+  const tileSubs = textNodes(svg, "ag-tile-sub");
+  const active = counts.filter((count) => count > 0).length;
+  const average = parsedSum / WINDOW_DAYS;
+  const expectedValues = [
+    nf.format(parsedSum),
+    `${active} / ${WINDOW_DAYS}`,
+    parsedSum === 0 ? "0" : nf.format(bestCount),
+    formatAvg(average),
+  ];
+  const prevTotal = ctx.prev.reduce((sum, day) => sum + day.count, 0);
+  const expectedSubs = [
+    deltaInfo(parsedSum, prevTotal).label,
+    `${formatPercent((active / WINDOW_DAYS) * 100)}% consistency`,
+    bestIndex >= 0 ? formatDate(ctx.win[bestIndex].date) : "no activity",
+    active === 0
+      ? "no active days"
+      : active === WINDOW_DAYS
+        ? "every day active"
+        : `${formatAvg(parsedSum / active)} / active day`,
+  ];
+  expectedValues.forEach((value, index) => {
+    if (tileValues[index]?.text !== value) {
+      problems.push(`tile value ${index} "${tileValues[index]?.text}" != "${value}"`);
+    }
+  });
+  expectedSubs.forEach((value, index) => {
+    if (tileSubs[index]?.text !== value) {
+      problems.push(`tile sub ${index} "${tileSubs[index]?.text}" != "${value}"`);
+    }
+  });
+  const crossTotal =
+    options.crossCardTotal !== undefined ? options.crossCardTotal : readStreakTotal();
+  if (crossTotal === null) problems.push("could not read the all-time total from streak-card.svg");
+  else if (parsedSum > crossTotal) {
+    problems.push(`30-day total ${parsedSum} exceeds all-time card total ${crossTotal}`);
+  }
+
+  // Weekday panel.
+  const weekdayBars = tagsWithClass(svg, "rect", "ag-week-bar");
+  const dayTotals = Array(7).fill(0);
+  const dayOcc = Array(7).fill(0);
+  for (const day of ctx.days) {
+    const weekday = weekdayIndex(day.date);
+    dayTotals[weekday] += day.count;
+    dayOcc[weekday] += 1;
+  }
+  if (weekdayBars.length !== 7) problems.push(`expected 7 weekday bars, found ${weekdayBars.length}`);
+  let weekdaySum = 0;
+  weekdayBars.forEach((attrs, index) => {
+    const weekday = attrNumber(attrs, "data-weekday");
+    if (weekday !== index) problems.push(`weekday bar ${index} has data-weekday ${weekday}`);
+    const total = attrNumber(attrs, "data-total");
+    const occ = attrNumber(attrs, "data-occ");
+    const avg = attrNumber(attrs, "data-avg");
+    weekdaySum += total;
+    if (total !== dayTotals[index]) problems.push(`weekday ${index} total ${total} != ${dayTotals[index]}`);
+    if (occ !== dayOcc[index]) problems.push(`weekday ${index} occ ${occ} != ${dayOcc[index]}`);
+    const expectedAvg = total / Math.max(1, occ);
+    if (Math.abs(avg - expectedAvg) > 1e-9) problems.push(`weekday ${index} avg ${avg} != ${expectedAvg}`);
+    const maxAvg = Math.max(...dayTotals.map((t, i) => t / Math.max(1, dayOcc[i])));
+    const height = maxAvg > 0 && avg > 0 ? (avg / maxAvg) * WEEKDAY_BAR_MAX : 0;
+    near(attrNumber(attrs, "height"), height, `weekday ${index} height`);
+  });
+  const ninetySum = ctx.days.reduce((sum, day) => sum + day.count, 0);
+  if (weekdaySum !== ninetySum) problems.push(`weekday totals ${weekdaySum} != 90-day sum ${ninetySum}`);
+  const weekdayValues = textNodes(svg, "ag-week-val");
+  if (weekdayValues.length !== 7) problems.push(`expected 7 weekday numbers, found ${weekdayValues.length}`);
+  weekdayValues.forEach((node, index) => {
+    const expected = formatAvg(dayTotals[index] / Math.max(1, dayOcc[index]));
+    if (node.text !== expected) problems.push(`weekday value ${index} "${node.text}" != "${expected}"`);
+  });
+  const topLabels = textNodes(svg, "ag-weekday-top");
+  if (topLabels.length !== ctx.weekdays.topIndices.length) {
+    problems.push(`expected ${ctx.weekdays.topIndices.length} highlighted weekdays, found ${topLabels.length}`);
+  }
+  for (const node of topLabels) {
+    if (!ctx.weekdays.topIndices.includes(attrNumber(node.attrs, "data-weekday"))) {
+      problems.push(`unexpected highlighted weekday ${node.attrs["data-weekday"]}`);
+    }
+  }
+  const caption = textNodes(svg, "ag-weekday-caption")[0];
+  if (caption?.text !== ctx.weekdays.caption) {
+    problems.push(`weekday caption "${caption?.text}" != "${ctx.weekdays.caption}"`);
+  }
+  const heading = textNodes(svg, "ag-insight-heading").find((node) =>
+    node.text.startsWith("WEEKDAY PATTERN"),
+  );
+  if (heading?.text !== `WEEKDAY PATTERN · ${formatRange(ctx.days)}`) {
+    problems.push(`weekday heading "${heading?.text}" is wrong`);
+  }
+  const outlier = textNodes(svg, "ag-note").find((node) => node.attrs["data-note"] === "outlier");
+  if (ctx.weekdays.outlierNote) {
+    if (outlier?.text !== ctx.weekdays.outlierNote) {
+      problems.push(`outlier note "${outlier?.text}" != "${ctx.weekdays.outlierNote}"`);
+    }
+  } else if (outlier) problems.push("unexpected outlier note");
+  const empty = textNodes(svg, "ag-note").find((node) => node.attrs["data-note"] === "empty");
+  if (!ctx.hasBest && empty?.text !== "No contributions in this window") {
+    problems.push("missing no-contributions note");
+  }
+  if (ctx.hasBest && empty) problems.push("empty note present despite contributions");
+
+  // Animation allowlist and reduced motion.
+  if (/<animate(?=[\s/>])|<animateTransform\b/.test(svg)) problems.push("SMIL animation is not allowed");
+  const styleText = svg.match(/<style>([\s\S]*?)<\/style>/)?.[1] || "";
+  const allowedFx = [];
+  if (ctx.hasBest) allowedFx.push("gr-best-halo", "gr-best-ping");
+  if (ctx.sheen) allowedFx.push("gr-sheen");
+  const keyframeNames = [...styleText.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)\s*\{/g)].map((m) => m[1]);
+  if (allowedFx.length === 0) {
+    if (keyframeNames.length > 0) problems.push("static graph still has @keyframes");
+  } else {
+    for (const name of allowedFx) {
+      if (!keyframeNames.includes(name)) problems.push(`missing @keyframes ${name}`);
+    }
+    for (const name of keyframeNames) {
+      if (!allowedFx.includes(name)) problems.push(`unexpected @keyframes ${name}`);
+    }
+  }
+  const animationRules = [...styleText.matchAll(/([^{}]+)\{([^{}]*\banimation\s*:[^{}]*)\}/g)].map(
+    (match) => ({ selector: match[1].trim(), body: match[2] }),
+  );
+  const movingClasses = [];
+  for (const rule of animationRules) {
+    if (/animation\s*:\s*none/.test(rule.body)) continue;
+    const classes = [...rule.selector.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((m) => m[1]);
+    const leftover = rule.selector.replace(/\.([A-Za-z0-9_-]+)/g, "").replace(/[\s,]/g, "");
+    if (classes.length === 0 || leftover.length > 0) {
+      problems.push(`animation on a non-class selector: ${rule.selector}`);
+    }
+    for (const name of classes) {
+      movingClasses.push(name);
+      if (!allowedFx.includes(name)) problems.push(`animation on .${name} is not allowed`);
+    }
+    for (const match of rule.body.matchAll(/animation\s*:\s*([A-Za-z0-9_-]+)/g)) {
+      if (!keyframeNames.includes(match[1])) problems.push(`animation ${match[1]} has no @keyframes`);
+    }
+  }
+  for (const name of allowedFx) {
+    if (!movingClasses.includes(name)) problems.push(`.${name} has no animation rule`);
+  }
+  if (ctx.hasBest) {
+    if (!/\.gr-best-halo\{animation:gr-best-halo 7s/.test(styleText)) problems.push("halo is not 7s");
+    if (!/\.gr-best-ping\{[^}]*animation:gr-best-ping 6s/.test(styleText)) problems.push("ping is not 6s");
+    const haloBody = styleText.match(/@keyframes\s+gr-best-halo\s*\{([\s\S]*?)\}\s*(?=@keyframes|@media|$)/);
+    const opacities = [...(haloBody?.[1] || "").matchAll(/opacity\s*:\s*([.\d]+)/g)].map((m) => Number(m[1]));
+    if (opacities.length < 2) problems.push("halo has no brightness range");
+    else if (Math.max(...opacities) - Math.min(...opacities) > 0.15 + 1e-9) {
+      problems.push("halo brightness changes by more than 15%");
+    }
+  }
+  const reducedMatch = styleText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
+  if (allowedFx.length > 0) {
+    if (!reducedMatch) problems.push("missing reduced-motion block");
+    else {
+      if (!/animation\s*:\s*none/.test(reducedMatch[1])) problems.push("reduced-motion block is not static");
+      for (const name of allowedFx) {
+        if (!reducedMatch[1].includes(`.${name}`)) {
+          problems.push(`reduced-motion block misses .${name}`);
+        }
+      }
+    }
+  }
+
+  if (/NaN|undefined|Infinity/.test(svg)) problems.push("non-finite value in SVG");
+  if (/<script|foreignObject|<filter|mix-blend-mode|<image|@import/i.test(svg)) {
+    problems.push("unsafe or unsupported SVG feature");
+  }
+  if (svg.length >= SIZE_LIMIT) problems.push(`SVG is ${svg.length} bytes, over 70 KB`);
+  try {
+    checkXmlStructure(svg);
+  } catch (error) {
+    problems.push(error.message);
+  }
 }
 
 function writeIfChanged(file, content) {
@@ -1435,7 +1605,6 @@ function writeIfChanged(file, content) {
     console.log(`activity graph: ${file} is unchanged`);
     return false;
   }
-
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, content);
   console.log(`activity graph: wrote ${file} (${content.length} bytes)`);
@@ -1446,393 +1615,289 @@ function assertTest(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-function series(counts) {
-  const today = isoDate(new Date());
-  return counts.map((count, index) => ({
-    date: shiftDate(today, index - (counts.length - 1)),
-    count,
-  }));
+async function assertThrowsTest(fn, label, pattern) {
+  let failed = false;
+  try {
+    await fn();
+  } catch (error) {
+    failed = true;
+    if (pattern && !pattern.test(error.message)) throw new Error(`${label}: wrong error "${error.message}"`);
+  }
+  if (!failed) throw new Error(`${label}: expected failure`);
+}
+
+async function generate({
+  fetcher = fetchDays,
+  outFile = OUT_FILE,
+  now = new Date(),
+  options = {},
+  writeFn = writeIfChanged,
+} = {}) {
+  const end = yesterdayUTC(now);
+  const from = shiftDate(end, -(CONTEXT_DAYS - 1));
+  const days = await fetcher({ from, to: end });
+  validateDataset(days, { from, to: end });
+  const { svg, stats } = buildSvg(days, options);
+  writeFn(outFile, svg);
+  return { svg, stats, from, to: end };
+}
+
+const REAL_COUNTS = [8, 4, 3, 5, 1, 4, 2, 2, 1, 2, 7, 2, 2, 1, 2, 1, 3, 1, 1, 4, 3, 5, 2, 4, 2, 2, 2, 1, 1, 1];
+
+function realFixture() {
+  const full = Array(CONTEXT_DAYS).fill(0);
+  REAL_COUNTS.forEach((count, index) => {
+    full[60 + index] = count; // Nov 28 – Dec 27
+  });
+  for (let index = 30; index < 56; index += 1) full[index] = 1; // 26 in the prior 30 days
+  full[58] = 29; // Nov 26, the Thursday outlier
+  return seriesEnding("2026-12-27", full);
+}
+
+function withWindow(counts, end = "2026-12-27", options = {}) {
+  const full = Array(CONTEXT_DAYS - WINDOW_DAYS)
+    .fill(0)
+    .concat(counts);
+  return buildSvg(seriesEnding(end, full), options);
 }
 
 async function runTests() {
   const results = [];
-  const record = (name, fn) => {
+  const record = async (name, fn) => {
     try {
-      const detail = fn();
-      results.push({ name, pass: true, detail });
+      results.push({ name, pass: true, detail: await fn() });
     } catch (error) {
       results.push({ name, pass: false, detail: error.message });
     }
   };
 
-  record("all zeros", () => {
-    const allDays = series(Array(60).fill(0));
-    const { svg, stats } = buildSvg(allDays);
-    assertTest(stats.total === 0, "expected total 0");
-    assertTest(stats.quiet === 30, `quiet ${stats.quiet}, expected 30`);
-    assertTest(stats.consistency === 0, "expected consistency 0");
-    assertTest(stats.peakLabel === null, "peak label should be skipped");
-    assertTest(
-      stats.trendYs.every((value) => Math.abs(value - BASE) < 1e-9),
-      "trend is not flat on the baseline",
-    );
-    assertTest(svg.includes("No contributions in this window"), "missing empty note");
-    assertTest(svg.includes("No activity in the last 90 days"), "missing empty weekday caption");
-    assertTest(!svg.includes('class="ag-weekday-top"'), "weekday should not be highlighted");
-    assertTest(svg.includes('id="gr-comet"'), "comet missing on the flat line");
-    assertTest((svg.match(/<animate(?=[\s/>])/g) || []).length === 2, "expected two animates");
-    assertTest(stats.marker === null, "marker should be skipped");
-    assertTest(!svg.includes('id="gr-best"'), "no best marker in an empty window");
-    assertTest(!/@keyframes/.test(svg), "empty window should have no keyframes");
-    return "flat baseline, 0 tiles, comet on the baseline";
+  await record("real data fixture", () => {
+    const { svg, stats } = buildSvg(realFixture());
+    assertTest(stats.total === 79, `total ${stats.total}`);
+    assertTest(stats.active === 30 && stats.consistency === 100, `active ${stats.active}, consistency ${stats.consistency}`);
+    assertTest(stats.delta === "+44% vs prior 30", `delta "${stats.delta}"`);
+    assertTest(stats.bestIndex === 0 && stats.bestDate === "2026-11-28" && stats.bestValue === 8, "best day");
+    assertTest(stats.marker.cx === PLOT.x0 && Math.abs(stats.marker.cy - (BASE - 8 * stats.unit)) < 1e-9, "star cap");
+    assertTest(Math.abs(stats.trend.values[0] - 5) < 1e-9, `line starts ${stats.trend.values[0]}`);
+    assertTest(svg.includes("Bars: contributions per day (add up to 79) · Line: 7-day average."), "legend");
+    assertTest(svg.includes("Nov 28 – Dec 27") && svg.includes("Data through Dec 27"), "range/footnote");
+    assertTest(svg.includes("every day active") && svg.includes("None, active every day"), "all active copy");
+    assertTest(svg.includes("79 vs 55") && svg.includes("Nov 28–Dec 27 vs Oct 29–Nov 27"), "last vs prior");
+    assertTest(svg.includes("Includes Nov 26 (29)"), "outlier note");
+    assertTest(svg.includes("Most active: Thursday · avg 3.5 a day"), "weekday caption");
+    assertTest((svg.match(/class="ag-value/g) || []).length === 30, "30 values");
+    assertTest((svg.match(/class="ag-day/g) || []).length === 30, "30 numerals");
+    assertTest(!/Today|Comet|gr-comet|gr-best-ring|<animate/i.test(svg), "old wording/motion remains");
+    assertTest(stats.monthDividers.length === 1 && stats.monthDividers[0].date === "2026-12-01", "Dec divider");
+    assertTest(stats.monthLabels.map((m) => m.text).join(",") === "Nov,Dec", "month row");
+    return "79 total, 30 numerals, best bar/star Nov 28, line at 5.0, outlier noted";
   });
 
-  record("one active day", () => {
-    const counts = Array(30).fill(0);
-    counts[12] = 4;
-    const allDays = series([...Array(30).fill(0), ...counts]);
-    const { svg, stats } = buildSvg(allDays);
-    assertTest(stats.bestValue === 4, `best ${stats.bestValue}`);
-    assertTest(stats.bestIndex === 12, `best index ${stats.bestIndex}`);
-    assertTest(stats.quiet === 17, `quiet ${stats.quiet}, expected 17`);
-    assertTest(stats.peakLabel !== null, "peak label missing");
-    assertTest(
-      stats.peakLabel.x0 >= PLOT.x0 - 0.5 && stats.peakLabel.x1 <= PLOT.x1 + 0.5,
-      `peak label ${stats.peakLabel.x0}..${stats.peakLabel.x1}`,
-    );
-    assertTest(stats.marker !== null && svg.includes('id="gr-best"'), "best marker missing");
-    assertTest(svg.includes('class="gr-best-climb"'), "stem pulse missing");
-    assertTest(stats.marker.stemHeight > 20, `stem ${stats.marker.stemHeight}`);
-    return "single bar, a clamped peak label and an animated marker";
+  await record("plan bar reading", () => {
+    assertTest(REAL_COUNTS.reduce((a, b) => a + b, 0) === 79, "fixture sum");
+    const { stats } = buildSvg(realFixture());
+    assertTest(stats.total === 79 && stats.trend.values[0] === 5, `total ${stats.total}, start ${stats.trend.values[0]}`);
+    return "rough bar reading sums to 79 and starts at 5.0";
   });
 
-  record("best day at the right edge", () => {
-    const counts = Array(30).fill(0);
-    counts[29] = 20;
-    const allDays = series([...Array(30).fill(0), ...counts]);
-    const { stats } = buildSvg(allDays);
-    assertTest(stats.bestIndex === 29, `best index ${stats.bestIndex}`);
-    assertTest(stats.peakLabel !== null, "peak label missing");
-    assertTest(
-      stats.peakLabel.x0 >= PLOT.x0 - 0.5 && stats.peakLabel.x1 <= PLOT.x1 + 0.5,
-      `peak label ${stats.peakLabel.x0}..${stats.peakLabel.x1}`,
-    );
-    assertTest(stats.marker !== null, "best marker missing");
-    assertTest(
-      stats.marker.cx + BEST.footprint <= PLOT.x1 + 0.5,
-      `marker ${stats.marker.cx} leaves the plot`,
-    );
-    return `label stays at ${stats.peakLabel.x0.toFixed(1)}..${stats.peakLabel.x1.toFixed(1)}, marker clamped to ${stats.marker.cx}`;
+  await record("best day on first and last bars", () => {
+    for (const index of [0, 29]) {
+      const counts = Array(WINDOW_DAYS).fill(0);
+      counts[index] = 20;
+      const { stats, svg } = withWindow(counts);
+      assertTest(stats.marker !== null, "marker missing");
+      assertTest(Math.abs(stats.marker.cx - (PLOT.x0 + (index / 29) * (PLOT.x1 - PLOT.x0))) < 1e-9, "x");
+      assertTest(stats.marker.cy - 8 >= 0 && stats.marker.cx - 8 >= 0 && stats.marker.cx + 8 <= CANVAS.w, "clipped");
+      assertTest((svg.match(/ag-best-bar/g) || []).length === 1, "violet bar");
+    }
+    return "star sits on the edge bar, inside the card";
   });
 
-  record("best day at the far left", () => {
-    const counts = Array(30).fill(0);
-    counts[0] = 20;
-    const allDays = series([...Array(30).fill(0), ...counts]);
-    const { stats } = buildSvg(allDays);
-    assertTest(stats.bestIndex === 0, `best index ${stats.bestIndex}`);
-    assertTest(stats.marker !== null, "best marker missing");
-    assertTest(
-      Math.abs(stats.marker.cx - (PLOT.x0 + BEST.footprint)) < 1e-9,
-      `marker ${stats.marker.cx}, expected ${PLOT.x0 + BEST.footprint}`,
-    );
-    assertTest(
-      stats.marker.cx - BEST.footprint >= PLOT.x0 - 0.5,
-      "marker footprint leaves the plot",
-    );
-    return `marker clamped to ${stats.marker.cx}, label ${stats.marker.labelSide}`;
-  });
-
-  record("best day at the top of the scale", () => {
-    const counts = Array(30).fill(0);
-    counts[15] = 25;
-    const { stats } = buildSvg(series(counts));
-    assertTest(stats.marker !== null, "best marker missing");
-    assertTest(stats.marker.cy < 225, `marker y ${stats.marker.cy}`);
-    assertTest(
-      stats.peakLabel.side !== "above",
-      `peak label stayed ${stats.peakLabel.side}`,
-    );
-    return `label moved ${stats.peakLabel.side} at y ${stats.peakLabel.y.toFixed(1)}`;
-  });
-
-  record("best day with 1 contribution", () => {
-    const counts = Array(30).fill(0);
-    counts[14] = 1;
-    const { svg, stats } = buildSvg(series(counts));
-    assertTest(stats.bestValue === 1, `best ${stats.bestValue}`);
-    assertTest(stats.marker !== null, "best marker missing");
-    assertTest(stats.marker.cy > 280, `marker y ${stats.marker.cy}`);
-    assertTest(stats.marker.stemHeight > 20, `stem ${stats.marker.stemHeight}`);
-    assertTest(svg.includes('class="gr-best-climb"'), "short pulse missing");
-    assertTest(stats.marker.labelSide === "above", `label ${stats.marker.labelSide}`);
-    return `short stem ${stats.marker.stemHeight.toFixed(1)} still draws the pulse`;
-  });
-
-  record("tied best days", () => {
-    const counts = Array(30).fill(0);
+  await record("tied best days", () => {
+    const counts = Array(WINDOW_DAYS).fill(0);
     counts[10] = 9;
     counts[20] = 9;
-    const { stats } = buildSvg(series(counts));
-    assertTest(stats.bestIndex === 20, `best index ${stats.bestIndex}, expected 20`);
-    const expected = PLOT.x0 + (20 / 29) * (PLOT.x1 - PLOT.x0);
-    assertTest(
-      Math.abs(stats.marker.cx - expected) < 0.5,
-      `marker ${stats.marker.cx}, expected ${expected}`,
+    const { stats, svg } = withWindow(counts);
+    assertTest(stats.bestIndex === 20, `best index ${stats.bestIndex}`);
+    assertTest(/class="ag-bar ag-best-bar" data-index="20"/.test(svg), "latest bar not violet");
+    return "latest tied day wins";
+  });
+
+  await record("all zeros", () => {
+    const { svg, stats } = buildSvg(seriesEnding("2026-12-27", Array(CONTEXT_DAYS).fill(0)));
+    assertTest(stats.total === 0, "total");
+    assertTest(stats.trend.values.every((value) => value === 0), "trend not flat");
+    assertTest(!svg.includes('id="gr-best"') && !svg.includes("ag-best-bar"), "star on empty graph");
+    assertTest(!/@keyframes|animation\s*:/.test(svg), "animations on empty graph");
+    assertTest(svg.includes("No contributions in this window"), "empty note");
+    assertTest(svg.includes("No activity in the last 90 days"), "weekday empty");
+    assertTest(svg.includes("0.0") && svg.includes("no active days"), "zero tiles");
+    assertTest(!svg.includes("NaN"), "NaN");
+    return "flat line, no star, empty note, static";
+  });
+
+  await record("API lag fails and keeps old SVG", async () => {
+    const end = "2026-12-27";
+    const from = shiftDate(end, -89);
+    const full = seriesEnding(end, Array(CONTEXT_DAYS).fill(1));
+    await assertThrowsTest(() => validateDataset(full.slice(1), { from: shiftDate(from, 1), to: end }), "missing first day", /exactly 90/);
+    await assertThrowsTest(() => validateDataset(full.slice(0, 89), { from, to: end }), "missing last day", /exactly 90/);
+    const gap = full.slice(0, 40).concat(full.slice(41));
+    await assertThrowsTest(() => validateDataset(gap, { from, to: end }), "gap", /gap or duplicate|exactly 90/);
+    let writes = 0;
+    await assertThrowsTest(
+      () =>
+        generate({
+          now: new Date("2026-12-28T00:30:00Z"),
+          fetcher: async () => full.slice(0, 89),
+          writeFn: () => {
+            writes += 1;
+          },
+        }),
+      "lagging API",
+      /exactly 90/,
     );
-    return "tie resolved to the most recent day";
+    assertTest(writes === 0, "write happened on failure");
+    return "missing newest day throws before writing";
   });
 
-  record("eight-ray star style", () => {
-    const counts = Array(30).fill(0);
-    counts[15] = 9;
-    const { svg, stats } = buildSvg(series(counts), undefined, { bestStyle: "star" });
-    assertTest(stats.marker.style === "star", `style ${stats.marker.style}`);
-    assertTest(svg.includes('class="gr-best-rays"'), "star rays missing");
-    assertTest(!svg.includes('class="gr-best-ring"'), "atom rings should be absent");
-    assertTest(svg.includes("gr-best-rays 30s"), "star rays should rotate every 30s");
-    return "eight rays, no rings, same pulse and flare";
+  await record("month, year and leap-day boundaries", () => {
+    const year = withWindow(Array(30).fill(1), "2027-01-05");
+    assertTest(year.stats.range === "Dec 7 – Jan 5", `range ${year.stats.range}`);
+    assertTest(year.stats.monthLabels.map((m) => m.text).join(",") === "Dec,Jan", "year months");
+    assertTest(year.stats.monthDividers.length === 1 && year.stats.monthDividers[0].date === "2027-01-01", "year divider");
+    const leap = withWindow(Array(30).fill(1), "2028-03-05");
+    assertTest(leap.svg.includes('data-date="2028-02-29"'), "Feb 29 missing");
+    assertTest(leap.stats.monthDividers.some((d) => d.date === "2028-03-01"), "Mar divider");
+    const leapEnd = withWindow(Array(30).fill(1), "2028-02-29");
+    assertTest(leapEnd.svg.includes('data-date="2028-02-29"'), "Feb 29 end missing");
+    assertTest(leapEnd.stats.range === "Jan 31 – Feb 29", `leap range ${leapEnd.stats.range}`);
+    return "Dec→Jan and Feb 29 windows align";
   });
 
-  record("best fx kill switch", () => {
-    const counts = Array(30).fill(0);
-    counts[15] = 9;
-    const { svg, stats } = buildSvg(series(counts), undefined, { bestFx: false });
-    assertTest(stats.marker !== null, "static marker should still be drawn");
-    assertTest(stats.marker.animated === false, "marker should be static");
-    assertTest(svg.includes('id="gr-best"'), "static atom missing");
-    assertTest(!/@keyframes/.test(svg), "static build has keyframes");
-    assertTest(!/\banimation\s*:/.test(svg), "static build has animation rules");
-    assertTest(!svg.includes("gr-best-climb"), "static build has the pulse");
-    return "atom present, no keyframes, no pulse";
+  await record("value row hidden at 100 and by flag", () => {
+    const counts = Array(WINDOW_DAYS).fill(0);
+    counts[15] = 100;
+    const big = withWindow(counts);
+    assertTest(big.stats.valuesVisible === false, "flag should hide values");
+    assertTest(!/class="ag-value/.test(big.svg), "values still rendered");
+    assertTest((big.svg.match(/class="ag-day/g) || []).length === 30, "numerals disappeared");
+    const off = withWindow(Array(30).fill(1), "2026-12-27", { valueRow: false });
+    assertTest(!/class="ag-value/.test(off.svg), "VALUE_ROW=false ignored");
+    const edge = withWindow(Array(30).fill(1).map((v, i) => (i === 0 ? 99 : v)));
+    assertTest(edge.stats.valuesVisible === true && /class="ag-value/.test(edge.svg), "99 should show");
+    return "100+ or VALUE_ROW=false hides the row";
   });
 
-  record("pulse and flare stay in sync", () => {
-    const counts = Array(30).fill(0);
-    counts[7] = 3;
-    counts[22] = 40;
-    const { svg, stats } = buildSvg(series(counts));
-    const peak = stats.marker.peakFraction;
-    assertTest(Math.abs(peak - 0.4583) < 0.002, `peak fraction ${peak}`);
-    const percent = `${f(peak * 100)}%`;
-    assertTest(svg.includes(`${percent}{opacity:.9;transform:scale(1.35)`), "halo peak off");
-    assertTest(
-      svg.includes(`${percent}{opacity:1;transform:scale(1.7)`),
-      "flare peak off",
-    );
-    const tall = stats.marker.stemHeight;
-    const shortCounts = Array(30).fill(0);
-    shortCounts[29] = 1;
-    const short = buildSvg(series(shortCounts)).stats.marker;
-    assertTest(
-      Math.abs(short.peakFraction - peak) < 1e-9,
-      `short stem peaks at ${short.peakFraction}, tall at ${peak}`,
-    );
-    assertTest(short.stemHeight < tall, "expected the short stem to be shorter");
-    return `front reaches the top at ${percent} for every stem height`;
+  await record("weekday outlier note", () => {
+    const counts = Array(CONTEXT_DAYS).fill(0);
+    counts[85] = 10;
+    const date = shiftDate("2026-12-27", 85 - 89);
+    const { stats, svg } = buildSvg(seriesEnding("2026-12-27", counts));
+    assertTest(stats.weekdays.outlierNote === `Includes ${formatDate(date)} (10)`, `note "${stats.weekdays.outlierNote}"`);
+    assertTest(svg.includes(`>Includes ${formatDate(date)} (10)<`), "note missing from SVG");
+    const quiet = withWindow(Array(30).fill(1));
+    assertTest(quiet.stats.weekdays.outlierNote === "", "unexpected outlier on even data");
+    return "dominating day is named from the data";
   });
 
-  record("long previous-window text", () => {
-    const counts = Array(30).fill(1);
-    const allDays = series([...Array(30).fill(0), ...counts]);
-    const { svg, stats } = buildSvg(allDays);
-    assertTest(stats.delta === "New activity", `delta "${stats.delta}"`);
-    assertTest(svg.includes(">New activity<"), "New activity missing from the tile");
-    const width = estimateTextWidth("New activity", TYPE.tileSub);
-    assertTest(width <= TILE.w - TILE.pad * 2, `${width.toFixed(1)} > ${TILE.w - TILE.pad * 2}`);
-    return `New activity fits in ${width.toFixed(1)} units`;
+  await record("reduced motion", () => {
+    const { svg } = buildSvg(realFixture());
+    assertTest(!/<animate(?=[\s/>])|<animateTransform/.test(svg), "SMIL still present");
+    const reduced = svg.match(/@media \(prefers-reduced-motion: reduce\)\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
+    assertTest(reduced && /animation:none/.test(reduced[1]), "missing reduced-motion block");
+    assertTest(reduced[1].includes(".gr-best-halo") && reduced[1].includes(".gr-best-ping"), "classes not stopped");
+    const opacities = [...(svg.match(/@keyframes gr-best-halo\{([\s\S]*?)\}\s*(?=@keyframes|@media)/)?.[1] || "").matchAll(/opacity:([.\d]+)/g)].map((m) => Number(m[1]));
+    assertTest(opacities.length >= 2 && Math.max(...opacities) - Math.min(...opacities) <= 0.15, "halo brightness");
+    return "only halo (7s, 12% swell) and ping (6s) animate; reduced motion stops both";
   });
 
-  record("top weekday tie", () => {
-    const allDays = sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, "weekdaytie");
-    const { svg, stats } = buildSvg(allDays);
-    assertTest(stats.weekdays.topIndices.length === 2, `tops ${stats.weekdays.topIndices}`);
-    assertTest(!stats.weekdays.equal, "weekday totals should not be equal");
-    const highlighted = (svg.match(/class="ag-weekday-top"/g) || []).length;
-    assertTest(highlighted === 2, `highlighted ${highlighted} weekday labels`);
-    return `both tied days highlighted (${stats.weekdays.caption})`;
+  await record("trend modes and sheen", () => {
+    const ma7 = buildSvg(realFixture());
+    assertTest(ma7.stats.trend.kind === "ma7" && ma7.stats.trend.values.length === 30, "ma7");
+    const ma3 = buildSvg(realFixture(), { trend: "ma3" });
+    assertTest(ma3.stats.trend.kind === "ma3" && ma3.stats.trend.radius === 1, "ma3");
+    const none = buildSvg(realFixture(), { trend: "none" });
+    assertTest(!/class="ag-trend/.test(none.svg) && !none.svg.includes("Line:"), "none still draws");
+    const sheen = buildSvg(realFixture(), { sheen: true });
+    assertTest(sheen.svg.includes('class="ag-sheen"') && sheen.svg.includes("@keyframes gr-sheen"), "sheen missing");
+    assertTest(!ma7.svg.includes("ag-sheen"), "sheen on by default");
+    assertTest(ma7.stats.trend.partialRanges.length === 2, "two partial runs");
+    return "ma7 (6 dashed segs), ma3 (2), none; sheen opt-in";
   });
 
-  record("dates", () => {
-    const { stats } = buildSvg(series(Array(120).fill(1)));
-    const labels = stats.xLabels;
-    assertTest(labels.length === 5, `got ${labels.length} labels`);
-    assertTest(labels[labels.length - 1].text === "Today", "last label is not Today");
-    assertTest(
-      labels[labels.length - 1].date === isoDate(new Date()),
-      "last label is not today's date",
-    );
-    for (let index = 1; index < labels.length; index += 1) {
-      const previous = new Date(`${labels[index - 1].date}T00:00:00Z`);
-      const current = new Date(`${labels[index].date}T00:00:00Z`);
-      const gap = Math.round((current - previous) / 86400000);
-      assertTest(gap === 7, `labels ${index - 1} and ${index} are ${gap} days apart`);
-    }
-    return labels.map((label) => label.text).join(", ");
+  await record("weekday tie and equal", () => {
+    const tieDays = sampleDays(CONTEXT_DAYS, "weekdaytie");
+    const tie = buildSvg(tieDays);
+    assertTest(tie.stats.weekdays.topIndices.length === 2, `tops ${tie.stats.weekdays.topIndices}`);
+    assertTest((tie.svg.match(/class="ag-weekday-top"/g) || []).length === 2, "tie labels");
+    assertTest((tie.svg.match(/ag-week-bar-top/g) || []).length === 2, "tie bars");
+    const equal = buildSvg(sampleDays(CONTEXT_DAYS, "equalweek"));
+    assertTest(equal.stats.weekdays.equal, "expected equal averages");
+    assertTest(equal.stats.weekdays.caption === "Even across the week", equal.stats.weekdays.caption);
+    assertTest(!/class="ag-weekday-top"|ag-week-bar-top/.test(equal.svg), "highlight on equal week");
+    return "ties highlight both; equal week has none";
   });
 
-  record("baselines", () => {
-    const { svg } = buildSvg(series(Array(120).fill(1)));
-    const count = (pattern) => (svg.match(pattern) || []).length;
-    assertTest(count(/y="80" class="ag-tile-label"/g) === 4, "tile labels differ");
-    assertTest(count(/y="114" class="ag-tile-value"/g) === 4, "tile values differ");
-    assertTest(count(/y="136" class="ag-tile-sub"/g) === 4, "tile sub-texts differ");
-    assertTest(
-      count(/y="536" class="ag-weekday-(?:label|top)"/g) === 7,
-      "weekday labels differ",
-    );
-    assertTest(
-      count(/y="536" class="ag-insight-(?:label|value)"/g) === 2,
-      "last highlight row differs",
-    );
-    return "tile rows and inset rows share baselines";
+  await record("rounding rule", () => {
+    assertTest(formatAvg(3) === "3.0" && formatAvg(2.65) === "2.7", `avg ${formatAvg(3)}, ${formatAvg(2.65)}`);
+    assertTest(formatPercent(43.5) === 44 && formatPercent(43.49) === 43, "percent");
+    assertTest(deltaInfo(79, 55).label === "+44% vs prior 30", deltaInfo(79, 55).label);
+    assertTest(deltaInfo(45, 40).label === "+13% vs prior 30", deltaInfo(45, 40).label);
+    assertTest(deltaInfo(0, 0).label === "—" && deltaInfo(5, 0).label === "New activity", "edge deltas");
+    return "half up: averages 1dp, percentages whole";
   });
 
-  record("equal weekday totals", () => {
-    const allDays = sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, "equalweek");
-    const weekdays = weekdaySummary(allDays);
-    assertTest(weekdays.equal, `expected equal weekday totals: ${weekdays.totals}`);
-    assertTest(weekdays.caption === "Even across the week", `caption "${weekdays.caption}"`);
-    assertTest(weekdays.topIndices.length === 0, "equal week should not highlight a day");
-    return "Even across the week";
+  await record("weekend shading and positions", () => {
+    const { svg, stats } = buildSvg(realFixture());
+    const weekend = [...svg.matchAll(/class="ag-weekend" data-date="([^"]+)"/g)].map((m) => m[1]);
+    assertTest(weekend[0] === "2026-11-28" && weekend[1] === "2026-11-29", `first shaded ${weekend.slice(0, 2)}`);
+    assertTest(weekend.every((date) => [5, 6].includes(weekdayIndex(date))), "non-weekend shaded");
+    assertTest(stats.total === 79 && weekend.length > 0, "weekend count");
+    return `${weekend.length} weekend days shaded, first two are Nov 28–29`;
   });
 
-  record("samples build and pass checks", () => {
-    const modes = [
-      "normal",
-      "zero",
-      "single",
-      "edge",
-      "spike",
-      "full",
-      "ties",
-      "prevzero",
-      "equalweek",
-      "weekdaytie",
-    ];
+  await record("samples build and pass checks", () => {
+    const modes = ["normal", "zero", "single", "edge", "spike", "full", "ties", "prevzero", "equalweek", "weekdaytie"];
     let largest = 0;
     for (const mode of modes) {
-      const { stats } = buildSvg(sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, mode));
+      const { stats } = buildSvg(sampleDays(CONTEXT_DAYS, mode));
       largest = Math.max(largest, stats.size);
     }
-    assertTest(largest < 80 * 1024, `largest sample ${largest} bytes`);
+    assertTest(largest < SIZE_LIMIT, `largest ${largest} bytes`);
     return `${modes.length} samples, max ${(largest / 1024).toFixed(1)} KB`;
   });
 
-  record("fits, contrast, xml and size", () => {
-    const { stats } = buildSvg(sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, "normal"));
+  await record("contrast, XML and size", () => {
+    const { svg, stats } = buildSvg(realFixture());
     assertTest(stats.minContrast >= 4.5, `contrast ${stats.minContrast.toFixed(2)}:1`);
-    assertTest(stats.size < 80 * 1024, `size ${stats.size}`);
-    assertTest(stats.decorations <= 150, `decorations ${stats.decorations}`);
-    return `minimum ${stats.minContrast.toFixed(2)}:1, ${(stats.size / 1024).toFixed(1)} KB, ${stats.decorations} decorations`;
+    assertTest(stats.size < SIZE_LIMIT, `size ${stats.size}`);
+    checkXmlStructure(svg);
+    return `${stats.minContrast.toFixed(2)}:1, ${(stats.size / 1024).toFixed(1)} KB, XML balanced`;
   });
 
-  record("all zeros smoothing", () => {
-    const smoothed = gaussSmooth(Array(30).fill(0));
-    assertTest(smoothed.every((value) => value === 0), "expected every value to be 0");
-    return "all 0";
+  await record("generate uses yesterday UTC", async () => {
+    let range = null;
+    let wrote = false;
+    const result = await generate({
+      now: new Date("2026-12-28T00:30:00Z"),
+      fetcher: async ({ from, to }) => {
+        range = { from, to };
+        return realFixture();
+      },
+      writeFn: () => {
+        wrote = true;
+      },
+    });
+    assertTest(range.from === "2026-09-29" && range.to === "2026-12-27", `range ${JSON.stringify(range)}`);
+    assertTest(result.stats.total === 79 && wrote, "generate result");
+    return "fetches 90 days ending yesterday and writes once";
   });
-
-  record("constant 3", () => {
-    const smoothed = gaussSmooth(Array(30).fill(3));
-    assertTest(
-      smoothed.every((value) => Math.abs(value - 3) < 1e-9),
-      "expected every value to be 3, including the edges",
-    );
-    return "3 everywhere";
-  });
-
-  record("single spike 29", () => {
-    const values = Array(30).fill(0);
-    const spike = 15;
-    values[spike] = 29;
-    const smoothed = gaussSmooth(values);
-    const peak = Math.max(...smoothed);
-    const peakIndex = smoothed.indexOf(peak);
-    assertTest(peakIndex === spike, `peak at ${peakIndex}, expected ${spike}`);
-    assertTest(Math.abs(peak - 7.7) < 0.1, `peak ${peak.toFixed(3)}, expected ~7.7`);
-    for (let k = 1; k <= 5; k += 1) {
-      assertTest(
-        Math.abs(smoothed[spike - k] - smoothed[spike + k]) < 1e-9,
-        `not symmetric at ±${k}`,
-      );
-    }
-    return `peak ${peak.toFixed(2)} on the spike day`;
-  });
-
-  record("mass in the interior", () => {
-    const values = Array(120)
-      .fill(0)
-      .map((_, index) => (index * 7) % 5);
-    const smoothed = gaussSmooth(values);
-    const rawMass = values.slice(20, -20).reduce((sum, value) => sum + value, 0);
-    const smoothMass = smoothed.slice(20, -20).reduce((sum, value) => sum + value, 0);
-    assertTest(
-      Math.abs(smoothMass - rawMass) <= rawMass * 0.01,
-      `smoothed mass ${smoothMass.toFixed(2)} vs raw ${rawMass}`,
-    );
-    return `${smoothMass.toFixed(2)} ≈ ${rawMass}`;
-  });
-
-  record("real-data fixture", () => {
-    const values = Array(30).fill(0);
-    values[10] = 4; // the isolated bar that used to create a shelf
-    values[21] = 13;
-    values[22] = 3;
-    values[23] = 29; // the spike
-    values[24] = 6;
-    values[25] = 8;
-    values[26] = 4;
-    values[27] = 3;
-    values[28] = 5;
-    const smoothed = gaussSmooth(values);
-    const peak = Math.max(...smoothed);
-    const peakIndex = smoothed.indexOf(peak);
-    assertTest(peakIndex === 23, `peak at ${peakIndex}, expected 23`);
-    assertTest(
-      smoothed[10] > smoothed[16] * 2,
-      `the isolated day is still a shelf (${smoothed[10].toFixed(2)} vs ${smoothed[16].toFixed(2)})`,
-    );
-    return `peak on the spike day; isolated day ${smoothed[10].toFixed(2)} vs ${smoothed[16].toFixed(2)}`;
-  });
-
-  if (!TOKEN) {
-    results.push({ name: "real data", pass: true, detail: "skipped (no GITHUB_TOKEN)" });
-  } else {
-    try {
-      const allDays = await fetchCalendar();
-      const { days, trend } = prepareWindow(allDays, WINDOW_DAYS);
-      const values = days.map((day) => day.count);
-      const rawPeak = Math.max(...values);
-      const rawPeakIndex = values.indexOf(rawPeak);
-      const trendPeak = Math.max(...trend);
-      const trendPeakIndex = trend.indexOf(trendPeak);
-      assertTest(
-        trendPeakIndex === rawPeakIndex,
-        `trend peak ${days[trendPeakIndex].date} != raw peak ${days[rawPeakIndex].date}`,
-      );
-      const { stats } = buildSvg(allDays);
-      const yearTotal = allDays.reduce((sum, day) => sum + day.count, 0);
-      assertTest(stats.total <= yearTotal, `window ${stats.total} exceeds year ${yearTotal}`);
-      results.push({
-        name: "real data",
-        pass: true,
-        detail: `peak ${days[trendPeakIndex].date} (${trendPeak.toFixed(2)}); window ${stats.total} ≤ year ${yearTotal}`,
-      });
-    } catch (error) {
-      results.push({ name: "real data", pass: false, detail: error.message });
-    }
-  }
 
   for (const result of results) {
-    console.log(
-      `${result.pass ? "PASS" : "FAIL"}  ${result.name}${result.detail ? ` — ${result.detail}` : ""}`,
-    );
+    console.log(`${result.pass ? "PASS" : "FAIL"}  ${result.name}${result.detail ? ` — ${result.detail}` : ""}`);
   }
-
-  if (results.some((result) => !result.pass)) {
-    process.exitCode = 1;
-  }
+  if (results.some((result) => !result.pass)) process.exitCode = 1;
 }
 
 async function main() {
@@ -1840,20 +1905,18 @@ async function main() {
     await runTests();
     return;
   }
-
-  const allDays = SAMPLE_ARG
-    ? sampleDays(WINDOW_DAYS + SAMPLE_CONTEXT_DAYS, SAMPLE_MODE)
-    : await fetchCalendar();
-
-  if (allDays.length === 0) throw new Error("no days in the calendar");
-
-  const { svg, stats } = buildSvg(allDays, WINDOW_DAYS);
-  writeIfChanged(OUT_FILE, svg);
-
+  let stats;
+  if (SAMPLE_ARG) {
+    const { svg, stats: sampleStats } = buildSvg(sampleDays(CONTEXT_DAYS, SAMPLE_MODE));
+    writeIfChanged(OUT_FILE, svg);
+    stats = sampleStats;
+  } else {
+    ({ stats } = await generate({ outFile: OUT_FILE }));
+  }
   console.log(
     `activity graph: ${stats.total} contributions, ${stats.active} active days, ` +
       `best ${stats.bestValue}${stats.bestDate ? ` on ${formatDate(stats.bestDate)}` : ""}, ` +
-      `${stats.decorations} decorative elements, ${stats.minContrast.toFixed(2)}:1 minimum contrast`,
+      `${(stats.size / 1024).toFixed(1)} KB, ${stats.minContrast.toFixed(2)}:1 minimum contrast`,
   );
 }
 
