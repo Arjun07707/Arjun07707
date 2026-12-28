@@ -1,6 +1,6 @@
 # Planet Registry
 
-Every planet is a day with contributions: **35 planets** across **133 contributions**.
+Every planet is a day with contributions: **36 planets** across **134 contributions**.
 
 | Planet | Date | Contributions | Level |
 | --- | --- | ---: | :---: |
@@ -39,5 +39,6 @@ Every planet is a day with contributions: **35 planets** across **133 contributi
 | Repora | 2026-12-24 | 2 | 2 |
 | Navoor | 2026-12-25 | 1 | 1 |
 | Neroam | 2026-12-26 | 1 | 1 |
+| Lateom | 2026-12-27 | 1 | 1 |
 
 [Back to the profile](../README.md)
