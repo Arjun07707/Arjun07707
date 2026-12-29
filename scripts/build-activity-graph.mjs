@@ -15,10 +15,12 @@ const WINDOW_DAYS = 30;
 const CONTEXT_DAYS = 90;
 const DAY_MS = 86400000;
 const SIZE_LIMIT = 70 * 1024;
+const FONT_STACK = "'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
 
 const TREND = ["ma7", "ma3", "none"].includes(process.env.TREND) ? process.env.TREND : "ma7";
 const VALUE_ROW = process.env.VALUE_ROW !== "false";
 const LINE_SHEEN = process.env.LINE_SHEEN === "true";
+const QUIET_SCOPE = Number(process.env.QUIET_SCOPE) === 30 ? 30 : 90;
 
 // Layout: one grid for every element, from cgraph.md.
 const CANVAS = { w: 760, h: 620, pad: 24 };
@@ -42,11 +44,13 @@ const WEEKDAY_NOTE_Y = 508;
 const WEEKDAY_BASE = 560;
 const WEEKDAY_BAR_MAX = 32;
 const WEEKDAY_LABEL_Y = 580;
-const HIGHLIGHT_ROWS = [494, 522, 550];
-const HIGHLIGHT_RANGE_Y = 568;
+const HIGHLIGHT_ROWS = [490, 518, 556];
+const HIGHLIGHT_DETAIL_Y = [null, 536, 574];
+const HIGHLIGHT_SEPARATORS = [500, 541];
 const FOOTNOTE_Y = 602;
 const WEEKDAY_PANEL = { x0: 24, x1: 348 };
 const HIGHLIGHT_PANEL = { x0: 368, x1: 736 };
+const WEEKDAY_NOTE_PANEL = { x0: WEEKDAY_PANEL.x0, x1: HIGHLIGHT_PANEL.x0 - 4 };
 const CONTENT_MIN = 24;
 const CONTENT_MAX = 736;
 const CONTENT_WIDTH = CONTENT_MAX - CONTENT_MIN;
@@ -192,9 +196,48 @@ function mulberry32(seed) {
   };
 }
 
+// Approximate Segoe UI/SF/Sans widths so long notes are not falsely rejected.
+function charWidthEm(char) {
+  if (char === " ") return 0.28;
+  if (/[0-9]/.test(char)) return 0.56;
+  if (/[A-Z]/.test(char)) {
+    if ("IJ".includes(char)) return 0.32;
+    if ("MW".includes(char)) return 0.86;
+    return 0.64;
+  }
+  if (/[a-z]/.test(char)) {
+    if ("ilj".includes(char)) return 0.25;
+    if ("frt".includes(char)) return 0.35;
+    if ("mw".includes(char)) return 0.82;
+    return 0.52;
+  }
+  const punctuation = {
+    ".": 0.3,
+    ",": 0.3,
+    "'": 0.22,
+    '"': 0.4,
+    "(": 0.35,
+    ")": 0.35,
+    "%": 0.88,
+    "–": 0.58,
+    "—": 0.96,
+    "·": 0.3,
+    "+": 0.62,
+    "/": 0.4,
+    ":": 0.3,
+    ";": 0.3,
+    "?": 0.5,
+    "!": 0.3,
+    "-": 0.38,
+    "&": 0.72,
+  };
+  return punctuation[char] ?? 0.52;
+}
+
 function estimateTextWidth(text, size, spacing = 0) {
-  const chars = [...String(text)].length;
-  return chars * size * 0.55 + Math.max(0, chars - 1) * spacing;
+  const chars = [...String(text)];
+  const width = chars.reduce((sum, char) => sum + charWidthEm(char), 0) * size;
+  return width + Math.max(0, chars.length - 1) * spacing;
 }
 
 function escapeXml(text) {
@@ -375,11 +418,58 @@ function bestWeek(days) {
   return best;
 }
 
+// Quiet stretch definition, from cgraph.md: a quiet day has count 0; a stretch
+// is a maximal contiguous run; longest wins, ties go to the most recent run.
+function longestQuiet(days) {
+  let best = null;
+  let start = null;
+  days.forEach((day, index) => {
+    if (day.count === 0 && start === null) start = index;
+    const last = index === days.length - 1;
+    if (start !== null && (day.count !== 0 || last)) {
+      const end = day.count === 0 ? index : index - 1;
+      const run = {
+        len: end - start + 1,
+        from: days[start].date,
+        to: days[end].date,
+        beganBeforeWindow: start === 0,
+        ongoing: end === days.length - 1,
+      };
+      if (!best || run.len >= best.len) best = run;
+      start = null;
+    }
+  });
+  return best;
+}
+
+function quietRow(days, scope = QUIET_SCOPE) {
+  const scopedDays = days.slice(-scope);
+  const run = longestQuiet(scopedDays);
+  const label = `Longest quiet stretch · ${scope} days`;
+  if (!run) {
+    return { label, value: `None in ${scope} days`, detail: null, run: null };
+  }
+  const plus = run.beganBeforeWindow ? "+" : "";
+  const unit = run.len === 1 && !plus ? "day" : "days";
+  const value = `${run.len}${plus} ${unit}${run.ongoing ? " so far" : ""}`;
+  const range =
+    run.from === run.to ? formatDate(run.from) : `${formatDate(run.from)} – ${formatDate(run.to)}`;
+  let detail;
+  if (run.beganBeforeWindow && !run.ongoing) detail = `up to ${formatDate(run.to)}`;
+  else if (run.ongoing) detail = `${range} · ongoing`;
+  else detail = range;
+  return { label, value, detail, run };
+}
+
 function weekdayOutliers(days, totals) {
   const outliers = [];
   for (const day of days) {
     const weekday = weekdayIndex(day.date);
-    if (day.count > 0 && totals[weekday] > 0 && day.count / totals[weekday] > 0.35) {
+    if (
+      day.count >= 5 &&
+      totals[weekday] > 0 &&
+      day.count / totals[weekday] >= 0.35 - 1e-9
+    ) {
       outliers.push({ ...day, weekday, ratio: day.count / totals[weekday] });
     }
   }
@@ -389,15 +479,10 @@ function weekdayOutliers(days, totals) {
 function outlierNote(days, totals) {
   const outliers = weekdayOutliers(days, totals);
   if (outliers.length === 0) return "";
-  const phrases = outliers.map((day) => `Includes ${formatDate(day.date)} (${day.count})`);
-  const full = phrases.join(" · ");
-  if (estimateTextWidth(full, TYPE.note) <= WEEKDAY_PANEL.x1 - WEEKDAY_PANEL.x0) return full;
-  const first = phrases[0];
-  const more = ` +${phrases.length - 1} more`;
-  if (estimateTextWidth(first + more, TYPE.note) <= WEEKDAY_PANEL.x1 - WEEKDAY_PANEL.x0) {
-    return first + more;
-  }
-  return first;
+  const day = outliers[0];
+  const total = totals[day.weekday];
+  const percent = formatPercent(day.count / total * 100);
+  return `${formatDate(day.date)} alone is ${day.count} of ${total} (${percent}%) of ${WEEKDAY_NAMES[day.weekday]}'s total.`;
 }
 
 function weekdaySummary(days) {
@@ -550,6 +635,11 @@ function f(value) {
   return String(Object.is(rounded, -0) ? 0 : rounded);
 }
 
+function f2(value) {
+  const rounded = Math.round(value * 100) / 100;
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+}
+
 function findTextOverlaps(boxes) {
   const problems = [];
   for (let i = 0; i < boxes.length; i += 1) {
@@ -619,37 +709,38 @@ function animationCss({ hasBest, sheen }) {
   if (!hasBest && !sheen) return "";
   const rules = [];
   const keyframes = [];
-  const selectors = [];
+  const reducedSelectors = [];
   if (hasBest) {
-    rules.push(".gr-best-halo{animation:gr-best-halo 7s ease-in-out infinite}");
-    rules.push(
-      ".gr-best-ping{transform-box:fill-box;transform-origin:center;animation:gr-best-ping 6s ease-out infinite}",
-    );
-    keyframes.push("@keyframes gr-best-halo{0%,100%{opacity:.28}50%{opacity:.4}}");
+    rules.push(".gr-best-halo,.gr-best-ping,.gr-best-star{transform-box:fill-box;transform-origin:50% 50%}");
+    rules.push(".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}");
+    rules.push(".gr-best-ping{animation:gr-ping 6s ease-out infinite}");
     keyframes.push(
-      "@keyframes gr-best-ping{0%{transform:scale(1);opacity:.5}70%{transform:scale(1.9);opacity:0}100%{transform:scale(1.9);opacity:0}}",
+      "@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.12);opacity:.7}}",
     );
-    selectors.push(".gr-best-halo", ".gr-best-ping");
+    keyframes.push(
+      "@keyframes gr-ping{0%{transform:scale(.8);opacity:.7}40%,100%{transform:scale(2.4);opacity:0}}",
+    );
+    reducedSelectors.push('[class*="gr-best-"]');
   }
   if (sheen) {
-    rules.push(".gr-sheen{animation:gr-sheen 9s linear infinite}");
-    keyframes.push("@keyframes gr-sheen{from{stroke-dashoffset:.15}to{stroke-dashoffset:-1.15}}");
-    selectors.push(".gr-sheen");
+    rules.push(".ag-sheen{animation:ag-sheen 9s linear infinite}");
+    keyframes.push("@keyframes ag-sheen{from{stroke-dashoffset:.15}to{stroke-dashoffset:-1.15}}");
+    reducedSelectors.push(".ag-sheen");
   }
-  const reduced = `@media (prefers-reduced-motion: reduce){${selectors.join(",")}{animation:none}}`;
+  const reduced = `@media (prefers-reduced-motion: reduce){${reducedSelectors.join(",")}{animation:none}}`;
   return `${rules.join("")}${keyframes.join("")}${reduced}`;
 }
 
 function drawBestMarker(cx, cy) {
-  const halo = `<circle class="gr-best-halo" r="18" fill="url(#gr-halo)" opacity=".28"/>`;
-  const ping = `<circle class="gr-best-ping" r="8" fill="none" stroke="${THEME.peak}" stroke-width="1.2" opacity=".35"/>`;
-  const star = `<path class="gr-best-star" d="M0,-8 Q1.4,-1.4 8,0 Q1.4,1.4 0,8 Q-1.4,1.4 -8,0 Q-1.4,-1.4 0,-8Z" fill="${THEME.violet}"/>`;
+  const halo = `<circle class="gr-best-halo" r="13" fill="url(#gr-halo)"/>`;
+  const ping = `<circle class="gr-best-ping" r="8" fill="none" stroke="${THEME.peak}" stroke-width="1.5"/>`;
+  const star = `<path class="gr-best-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z" fill="${THEME.peak}"/>`;
   return {
-    markup: `<g id="gr-best" transform="translate(${f(cx)} ${f(cy)})">${halo}${ping}${star}</g>`,
+    markup: `<g class="gr-best" transform="translate(${f2(cx)},${f2(cy)})">${halo}${ping}${star}</g>`,
     defs:
-      `<radialGradient id="gr-halo" cx="0" cy="0" r="18" gradientUnits="userSpaceOnUse">` +
-      `<stop offset="0" stop-color="${THEME.violet}" stop-opacity=".45"/>` +
-      `<stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>`,
+      `<radialGradient id="gr-halo" cx="0" cy="0" r="13" gradientUnits="userSpaceOnUse">` +
+      `<stop offset="0" stop-color="${THEME.peak}" stop-opacity=".45"/>` +
+      `<stop offset="1" stop-color="${THEME.peak}" stop-opacity="0"/></radialGradient>`,
   };
 }
 
@@ -689,6 +780,9 @@ function buildSvg(rawDays, options = {}) {
   const trendKind = ["ma7", "ma3", "none"].includes(options.trend) ? options.trend : TREND;
   const valueRowFlag = options.valueRow ?? VALUE_ROW;
   const sheen = options.sheen ?? LINE_SHEEN;
+  const quietScope = [30, 90].includes(Number(options.quietScope))
+    ? Number(options.quietScope)
+    : QUIET_SCOPE;
   const win = days.slice(-WINDOW_DAYS);
   const prev = days.slice(-60, -WINDOW_DAYS);
   const countDays = win.length;
@@ -697,6 +791,7 @@ function buildSvg(rawDays, options = {}) {
   const delta = deltaInfo(stats.total, previousStats.total);
   const week = bestWeek(win);
   const weekdays = weekdaySummary(days);
+  const quietStretch = quietRow(days, quietScope);
   const scale = niceScale(Math.max(stats.bestValue * 1.2, 5));
   const unit = PLOT_HEIGHT / scale.max;
   const X = (index) =>
@@ -830,12 +925,15 @@ function buildSvg(rawDays, options = {}) {
   });
 
   const barShapes = [];
+  let drawnBestBar = null;
   win.forEach((day, index) => {
     const isBest = hasBest && index === stats.bestIndex;
     const height = day.count * unit;
     const top = BASE - height;
+    const cx = X(index);
+    if (isBest) drawnBestBar = { cx, top };
     barShapes.push(
-      `<rect class="ag-bar${isBest ? " ag-best-bar" : ""}" data-index="${index}" data-date="${day.date}" data-count="${day.count}" data-x="${f(X(index))}" x="${f(X(index) - barWidth / 2)}" y="${f(top)}" width="${barWidth}" height="${f(height)}" rx="2" fill="${isBest ? THEME.violet : "url(#ag-bar)"}" fill-opacity="${isBest ? "0.95" : "0.72"}"/>`,
+      `<rect class="ag-bar${isBest ? " ag-best-bar" : ""}"${isBest ? ' data-best="true"' : ""} data-index="${index}" data-date="${day.date}" data-count="${day.count}" data-x="${f(cx)}" x="${f2(cx - barWidth / 2)}" y="${f2(top)}" width="${barWidth}" height="${f(height)}" rx="2" fill="${isBest ? THEME.violet : "url(#ag-bar)"}" fill-opacity="${isBest ? "0.95" : "0.72"}"/>`,
     );
   });
 
@@ -908,8 +1006,9 @@ function buildSvg(rawDays, options = {}) {
   let bestMarkup = "";
   let marker = null;
   if (hasBest) {
-    const cx = X(stats.bestIndex);
-    const cy = Y(stats.bestValue);
+    // Same bar geometry that drew the best bar anchors the star group.
+    const cx = drawnBestBar ? drawnBestBar.cx : X(stats.bestIndex);
+    const cy = drawnBestBar ? drawnBestBar.top : Y(stats.bestValue);
     const drawn = drawBestMarker(cx, cy);
     bestDefs = drawn.defs;
     bestMarkup = drawn.markup;
@@ -953,7 +1052,7 @@ function buildSvg(rawDays, options = {}) {
     ? registry.markup("note", weekdays.outlierNote, {
         x: WEEKDAY_PANEL.x0,
         y: WEEKDAY_NOTE_Y,
-        container: WEEKDAY_PANEL,
+        container: WEEKDAY_NOTE_PANEL,
         attrs: { "data-note": "outlier" },
       })
     : "";
@@ -992,15 +1091,18 @@ function buildSvg(rawDays, options = {}) {
       ? `${nf.format(week.sum)} · ${formatRangeShort(win[week.startIndex].date, win[week.endIndex].date)}`
       : "—";
   const highlightRows = [
-    { label: "Best 7 days", value: weekValue },
+    { key: "best-week", label: "Best 7 days", value: weekValue, detail: null },
     {
-      label: "Longest quiet stretch",
-      value: stats.quiet === 0 ? "None, active every day" : `${stats.quiet} day${stats.quiet === 1 ? "" : "s"}`,
+      key: "quiet",
+      label: quietStretch.label,
+      value: quietStretch.value,
+      detail: quietStretch.detail,
     },
     {
+      key: "comparison",
       label: `Last ${countDays} vs previous ${countDays}`,
       value: `${nf.format(stats.total)} vs ${nf.format(previousStats.total)}`,
-      range: `${formatRangeShort(win[0].date, win[countDays - 1].date)} vs ${formatRangeShort(prev[0].date, prev[prev.length - 1].date)}`,
+      detail: `${formatRangeShort(win[0].date, win[countDays - 1].date)} vs ${formatRangeShort(prev[0].date, prev[prev.length - 1].date)}`,
     },
   ];
   const highlightHeading = registry.markup("insightHeading", "HIGHLIGHTS", {
@@ -1011,35 +1113,37 @@ function buildSvg(rawDays, options = {}) {
   const highlightMarkup = highlightRows
     .map((row, index) => {
       const y = HIGHLIGHT_ROWS[index];
+      const detailY = HIGHLIGHT_DETAIL_Y[index];
       return (
         registry.markup("insightLabel", row.label, {
           x: HIGHLIGHT_PANEL.x0,
           y,
           container: HIGHLIGHT_PANEL,
+          attrs: { "data-row": row.key },
         }) +
         registry.markup("insightValue", row.value, {
           x: HIGHLIGHT_PANEL.x1,
           y,
           anchor: "end",
           container: HIGHLIGHT_PANEL,
+          attrs: { "data-row": row.key },
         }) +
-        (row.range
-          ? registry.markup("insightRange", row.range, {
+        (row.detail && detailY !== null
+          ? registry.markup("insightRange", row.detail, {
               x: HIGHLIGHT_PANEL.x1,
-              y: HIGHLIGHT_RANGE_Y,
+              y: detailY,
               anchor: "end",
               container: HIGHLIGHT_PANEL,
+              attrs: { "data-row": row.key },
             })
           : "")
       );
     })
     .join("");
-  const highlightRules = HIGHLIGHT_ROWS.slice(0, -1)
-    .map((y, index) => {
-      const mid = (y + HIGHLIGHT_ROWS[index + 1]) / 2;
-      return `<line x1="${HIGHLIGHT_PANEL.x0}" x2="${HIGHLIGHT_PANEL.x1}" y1="${f(mid)}" y2="${f(mid)}" stroke="${THEME.border}" opacity="0.5"/>`;
-    })
-    .join("");
+  const highlightRules = HIGHLIGHT_SEPARATORS.map(
+    (y) =>
+      `<line x1="${HIGHLIGHT_PANEL.x0}" x2="${HIGHLIGHT_PANEL.x1}" y1="${f(y)}" y2="${f(y)}" stroke="${THEME.border}" opacity="0.5"/>`,
+  ).join("");
 
   const starSvg = starField(`${days[0].date}-${days[days.length - 1].date}-${stats.total}`, registry.boxes);
   for (const point of starSvg.violations) {
@@ -1048,8 +1152,14 @@ function buildSvg(rawDays, options = {}) {
   problems.push(...findTextOverlaps(registry.boxes));
 
   const animations = animationCss({ hasBest, sheen: sheen && trend.kind !== "none" });
+  const historyMarkup = days
+    .map(
+      (day) =>
+        `<rect class="ag-history-day" data-date="${day.date}" data-count="${day.count}"/>`,
+    )
+    .join("");
   const style =
-    `<style>.ag-text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}` +
+    `<style>` +
     `.ag-eyebrow{font-size:${TYPE.eyebrow}px;font-weight:600;fill:${THEME.sub};letter-spacing:1.2px}` +
     `.ag-range{font-size:${TYPE.range}px;font-weight:600;fill:${THEME.sub}}` +
     `.ag-tile-label{font-size:${TYPE.tileLabel}px;font-weight:600;fill:${THEME.sub};letter-spacing:.8px}` +
@@ -1095,7 +1205,7 @@ function buildSvg(rawDays, options = {}) {
     )
     .join("");
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${CANVAS.w} ${CANVAS.h}" width="${CANVAS.w}" height="${CANVAS.h}" role="img">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${CANVAS.w} ${CANVAS.h}" width="${CANVAS.w}" height="${CANVAS.h}" role="img" font-family="${FONT_STACK}">
 <title>Contribution activity for ${USERNAME}</title>
 <desc>${escapeXml(description)}</desc>
 ${style}
@@ -1117,8 +1227,8 @@ ${bestMarkup}
 ${weekdayBarShapes.join("")}
 <line x1="${CONTENT_MIN}" x2="${CONTENT_MAX}" y1="${DIVIDER_Y}" y2="${DIVIDER_Y}" stroke="${THEME.border}"/>
 ${highlightRules}
-${weekdayNote}
 <g class="ag-text">
+${weekdayNote}
 ${headerText}
 ${tileText.join("\n")}
 ${chartText.join("\n")}
@@ -1134,6 +1244,9 @@ ${weekdayValueText.join("\n")}
 ${weekdayLabelText.join("\n")}
 ${highlightHeading}
 ${highlightMarkup}
+</g>
+<g class="ag-history" display="none" aria-hidden="true">
+${historyMarkup}
 </g>
 </svg>
 `.replace(/[ \t]+$/gm, "");
@@ -1158,6 +1271,8 @@ ${highlightMarkup}
     monthLabels,
     monthDividers,
     rangeText,
+    quietScope,
+    quietStretch,
   };
   auditSvg(svg, context, problems, options);
   if (problems.length > 0) throw new Error(`checks failed: ${problems.join("; ")}`);
@@ -1169,6 +1284,8 @@ ${highlightMarkup}
       delta: delta.label,
       week,
       weekdays,
+      quietStretch,
+      quietScope,
       yMax: scale.max,
       unit,
       minContrast,
@@ -1212,6 +1329,22 @@ function textNodes(svg, className) {
 
 function attrNumber(attrs, key) {
   return Number(attrs[key]);
+}
+
+function keyframeBody(styleText, name) {
+  const start = styleText.indexOf(`@keyframes ${name}`);
+  if (start < 0) return null;
+  const brace = styleText.indexOf("{", start);
+  if (brace < 0) return null;
+  let depth = 0;
+  for (let index = brace; index < styleText.length; index += 1) {
+    if (styleText[index] === "{") depth += 1;
+    else if (styleText[index] === "}") {
+      depth -= 1;
+      if (depth === 0) return styleText.slice(brace + 1, index);
+    }
+  }
+  return null;
 }
 
 function readStreakTotal() {
@@ -1296,18 +1429,63 @@ function auditSvg(svg, ctx, problems, options) {
         problems.push(`best bar ${bestBar["data-index"]} is not latest max ${bestIndex}`);
       }
       if (bestBar.fill !== THEME.violet) problems.push(`best bar fill ${bestBar.fill} is not violet`);
-      const markerMatch = svg.match(/<g id="gr-best"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"/);
+      if (bestBar["data-best"] !== "true") problems.push("best bar is missing data-best");
+      const markerMatch = svg.match(/<g class="gr-best" transform="translate\(([^)]+)\)">([\s\S]*?)<\/g>/);
       if (!markerMatch) problems.push("missing best star cap");
       else {
-        near(Number(markerMatch[1]), xOf(bestIndex), "star cap x");
-        near(Number(markerMatch[2]), attrNumber(bestBar, "y"), "star cap y");
+        const [markerX, markerY] = markerMatch[1].split(/[,\s]+/).map(Number);
+        const barCenter = attrNumber(bestBar, "x") + attrNumber(bestBar, "width") / 2;
+        const barTop = attrNumber(bestBar, "y");
+        if (!Number.isFinite(markerX) || Math.abs(markerX - barCenter) > 0.01) {
+          problems.push(`star anchor x ${markerX} != best bar center ${barCenter}`);
+        }
+        if (!Number.isFinite(markerY) || Math.abs(markerY - barTop) > 0.01) {
+          problems.push(`star anchor y ${markerY} != best bar top ${barTop}`);
+        }
+        const inner = markerMatch[2];
+        if (!inner.includes("gr-best-star")) problems.push("star cap has no star path");
+        for (const required of ["gr-best-halo", "gr-best-ping", "gr-best-star"]) {
+          if (!inner.includes(required)) problems.push(`star cap misses ${required}`);
+        }
       }
-      const star = svg.match(/<g id="gr-best"[\s\S]*?<\/g>/)?.[0] || "";
-      if (!star.includes("gr-best-star")) problems.push("star cap has no star path");
+    }
+    for (const tag of svg.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*)>/g)) {
+      const attrs = parseAttrs(tag[2]);
+      const classTokens = (attrs.class || "").split(/\s+/).filter(Boolean);
+      if (classTokens.some((token) => token.startsWith("gr-best-")) && attrs.transform !== undefined) {
+        problems.push(`animated star element has a transform attribute: ${tag[0]}`);
+      }
+    }
+    const markerInner = svg.match(/<g class="gr-best"[^>]*>([\s\S]*?)<\/g>/)?.[1] || "";
+    for (const tag of markerInner.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*)\/?>/g)) {
+      const name = tag[1];
+      const attrs = parseAttrs(tag[2]);
+      const classTokens = (attrs.class || "").split(/\s+/).filter(Boolean);
+      if (!classTokens.some((token) => token.startsWith("gr-best-"))) continue;
+      if (name === "circle") {
+        const cx = attrs.cx === undefined ? 0 : Number(attrs.cx);
+        const cy = attrs.cy === undefined ? 0 : Number(attrs.cy);
+        if (Math.abs(cx) > 1e-9 || Math.abs(cy) > 1e-9) {
+          problems.push(`${classTokens[0]} circle is not centred on (0,0): (${cx},${cy})`);
+        }
+      } else if (name === "path") {
+        const numbers = (attrs.d || "").match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+        if (numbers.length < 4 || numbers.length % 2 !== 0) {
+          problems.push(`${classTokens[0]} path coordinates cannot be measured`);
+        } else {
+          const xs = numbers.filter((_, index) => index % 2 === 0);
+          const ys = numbers.filter((_, index) => index % 2 === 1);
+          const centerX = (Math.min(...xs) + Math.max(...xs)) / 2;
+          const centerY = (Math.min(...ys) + Math.max(...ys)) / 2;
+          if (Math.abs(centerX) > 1e-9 || Math.abs(centerY) > 1e-9) {
+            problems.push(`${classTokens[0]} path is not centred on (0,0): (${centerX},${centerY})`);
+          }
+        }
+      }
     }
   } else {
     if (bestBars.length > 0) problems.push("zero window still has a violet best bar");
-    if (svg.includes('id="gr-best"')) problems.push("zero window still has a star cap");
+    if (/class="gr-best(?:-|")/.test(svg)) problems.push("zero window still has a star cap");
   }
 
   // Values and numerals.
@@ -1514,33 +1692,234 @@ function auditSvg(svg, ctx, problems, options) {
   if (heading?.text !== `WEEKDAY PATTERN · ${formatRange(ctx.days)}`) {
     problems.push(`weekday heading "${heading?.text}" is wrong`);
   }
-  const outlier = textNodes(svg, "ag-note").find((node) => node.attrs["data-note"] === "outlier");
-  if (ctx.weekdays.outlierNote) {
-    if (outlier?.text !== ctx.weekdays.outlierNote) {
-      problems.push(`outlier note "${outlier?.text}" != "${ctx.weekdays.outlierNote}"`);
+  // Quiet stretch, recomputed from the SVG's own hidden data-count attributes.
+  const historyNodes = tagsWithClass(svg, "rect", "ag-history-day");
+  if (historyNodes.length !== CONTEXT_DAYS) {
+    problems.push(`expected ${CONTEXT_DAYS} history data-count rows, found ${historyNodes.length}`);
+  }
+  const history = historyNodes.map((attrs, index) => ({
+    date: attrs["data-date"],
+    count: attrNumber(attrs, "data-count"),
+    index,
+  }));
+  history.forEach((day, index) => {
+    if (index > 0 && shiftDate(history[index - 1].date, 1) !== day.date) {
+      problems.push(`history rows ${index - 1} and ${index} are not consecutive`);
     }
-  } else if (outlier) problems.push("unexpected outlier note");
+    if (ctx.days[index] && (day.date !== ctx.days[index].date || day.count !== ctx.days[index].count)) {
+      problems.push(`history row ${index} does not match the dataset`);
+    }
+  });
+  const quietHistory = history.slice(-ctx.quietScope);
+  const quietRuns = [];
+  let quietStart = null;
+  quietHistory.forEach((day, index) => {
+    if (day.count === 0 && quietStart === null) quietStart = index;
+    const last = index === quietHistory.length - 1;
+    if (quietStart !== null && (day.count !== 0 || last)) {
+      const end = day.count === 0 ? index : index - 1;
+      quietRuns.push({
+        start: quietStart,
+        end,
+        len: end - quietStart + 1,
+        from: quietHistory[quietStart].date,
+        to: quietHistory[end].date,
+        beganBeforeWindow: quietStart === 0,
+        ongoing: end === quietHistory.length - 1,
+      });
+      quietStart = null;
+    }
+  });
+  let auditQuiet = null;
+  for (const run of quietRuns) {
+    if (!auditQuiet || run.len >= auditQuiet.len) auditQuiet = run;
+  }
+  if (auditQuiet) {
+    if (auditQuiet.len !== daysBetween(auditQuiet.from, auditQuiet.to) + 1) {
+      problems.push("quiet stretch length does not equal to - from + 1");
+    }
+    for (let index = auditQuiet.start; index <= auditQuiet.end; index += 1) {
+      if (quietHistory[index].count !== 0) {
+        problems.push(`quiet stretch includes active day ${quietHistory[index].date}`);
+      }
+    }
+    if (auditQuiet.start > 0 && quietHistory[auditQuiet.start - 1].count === 0) {
+      problems.push("quiet stretch is not maximal on the left");
+    }
+    if (auditQuiet.end < quietHistory.length - 1 && quietHistory[auditQuiet.end + 1].count === 0) {
+      problems.push("quiet stretch is not maximal on the right");
+    }
+    if (quietRuns.some((run) => run.len > auditQuiet.len)) {
+      problems.push("quiet stretch is not the longest run");
+    }
+  }
+  const expectedQuietLabel = `Longest quiet stretch · ${ctx.quietScope} days`;
+  let expectedQuietValue = `None in ${ctx.quietScope} days`;
+  let expectedQuietDetail = null;
+  if (auditQuiet) {
+    const plus = auditQuiet.beganBeforeWindow ? "+" : "";
+    const unit = auditQuiet.len === 1 && !plus ? "day" : "days";
+    expectedQuietValue = `${auditQuiet.len}${plus} ${unit}${auditQuiet.ongoing ? " so far" : ""}`;
+    const range =
+      auditQuiet.from === auditQuiet.to
+        ? formatDate(auditQuiet.from)
+        : `${formatDate(auditQuiet.from)} – ${formatDate(auditQuiet.to)}`;
+    if (auditQuiet.beganBeforeWindow && !auditQuiet.ongoing) {
+      expectedQuietDetail = `up to ${formatDate(auditQuiet.to)}`;
+    } else if (auditQuiet.ongoing) {
+      expectedQuietDetail = `${range} · ongoing`;
+    } else expectedQuietDetail = range;
+  }
+  const quietLabel = textNodes(svg, "ag-insight-label").find((node) => node.attrs["data-row"] === "quiet");
+  const quietValue = textNodes(svg, "ag-insight-value").find((node) => node.attrs["data-row"] === "quiet");
+  const quietDetail = textNodes(svg, "ag-insight-range").find((node) => node.attrs["data-row"] === "quiet");
+  if (quietLabel?.text !== expectedQuietLabel) {
+    problems.push(`quiet label "${quietLabel?.text}" != "${expectedQuietLabel}"`);
+  }
+  if (quietValue?.text !== expectedQuietValue) {
+    problems.push(`quiet value "${quietValue?.text}" != "${expectedQuietValue}"`);
+  }
+  if (expectedQuietDetail === null) {
+    if (quietDetail) problems.push(`unexpected quiet detail "${quietDetail.text}"`);
+  } else if (quietDetail?.text !== expectedQuietDetail) {
+    problems.push(`quiet detail "${quietDetail?.text}" != "${expectedQuietDetail}"`);
+  }
+
+  const outlier = textNodes(svg, "ag-note").find((node) => node.attrs["data-note"] === "outlier");
+  const expectedOutlier = outlierNote(
+    history.map((day) => ({ date: day.date, count: day.count })),
+    dayTotals,
+  );
+  if (!outlier) {
+    if (expectedOutlier) problems.push(`missing outlier note "${expectedOutlier}"`);
+  } else if (!expectedOutlier) {
+    problems.push(`unexpected outlier note "${outlier.text}"`);
+  } else {
+    const outlierMatch = outlier.text.match(
+      /^([A-Z][a-z]{2}) (\d{1,2}) alone is (\d+) of (\d+) \((\d+)%\) of (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s total\.$/,
+    );
+    if (!outlierMatch) {
+      problems.push(`outlier note has unexpected wording: "${outlier.text}"`);
+    } else {
+      const [, month, dayOfMonth, countText, totalText, percentText, weekdayName] = outlierMatch;
+      const dateLabel = `${month} ${Number(dayOfMonth)}`;
+      const outlierDay = history.find((day) => formatDate(day.date) === dateLabel);
+      if (!outlierDay) {
+        problems.push(`outlier note names a date outside the data: ${dateLabel}`);
+      } else {
+        const weekday = weekdayIndex(outlierDay.date);
+        const total = dayTotals[weekday];
+        if (Number(countText) !== outlierDay.count) {
+          problems.push(`outlier note count ${countText} != history count ${outlierDay.count}`);
+        }
+        if (Number(totalText) !== total) {
+          problems.push(`outlier note weekday total ${totalText} != weekday total ${total}`);
+        }
+        if (Number(percentText) !== formatPercent((outlierDay.count / total) * 100)) {
+          problems.push(`outlier note percent ${percentText}% is wrong`);
+        }
+        if (weekdayName !== WEEKDAY_NAMES[weekday]) {
+          problems.push(`outlier note weekday ${weekdayName} != ${WEEKDAY_NAMES[weekday]}`);
+        }
+        if (outlierDay.count < 5 || outlierDay.count / total < 0.35 - 1e-9) {
+          problems.push("outlier note is shown for a day below the 5 / 35% threshold");
+        }
+      }
+      if (outlier.text !== expectedOutlier) {
+        problems.push(`outlier note "${outlier.text}" != "${expectedOutlier}"`);
+      }
+    }
+  }
   const empty = textNodes(svg, "ag-note").find((node) => node.attrs["data-note"] === "empty");
   if (!ctx.hasBest && empty?.text !== "No contributions in this window") {
     problems.push("missing no-contributions note");
   }
   if (ctx.hasBest && empty) problems.push("empty note present despite contributions");
 
-  // Animation allowlist and reduced motion.
-  if (/<animate(?=[\s/>])|<animateTransform\b/.test(svg)) problems.push("SMIL animation is not allowed");
+  // Fonts: one root family, every text inherits it and is at least 14 units.
   const styleText = svg.match(/<style>([\s\S]*?)<\/style>/)?.[1] || "";
-  const allowedFx = [];
-  if (ctx.hasBest) allowedFx.push("gr-best-halo", "gr-best-ping");
-  if (ctx.sheen) allowedFx.push("gr-sheen");
+  const rootTag = svg.match(/<svg\b[^>]*>/)?.[0] || "";
+  const rootAttrs = parseAttrs(rootTag);
+  if (rootAttrs["font-family"] !== FONT_STACK) {
+    problems.push(`root svg font-family "${rootAttrs["font-family"]}" is not the expected stack`);
+  }
+  if ((svg.match(/font-family/g) || []).length !== 1) {
+    problems.push("font-family must be set once on the root svg");
+  }
+  const classFontSizes = new Map();
+  for (const rule of styleText.matchAll(/\.([A-Za-z][\w-]*)[^{}]*\{([^{}]*)\}/g)) {
+    const sizeMatch = rule[2].match(/font-size\s*:\s*([\d.]+)px/);
+    if (sizeMatch) classFontSizes.set(rule[1], Number(sizeMatch[1]));
+  }
+  for (const textTag of svg.matchAll(/<text\b([^>]*)>/g)) {
+    const attrs = parseAttrs(textTag[1]);
+    if (attrs["font-family"] || /font-family/i.test(attrs.style || "")) {
+      problems.push("a <text> sets its own font-family");
+    }
+    const classes = (attrs.class || "").split(/\s+/).filter(Boolean);
+    let size = null;
+    for (const cls of classes) {
+      if (classFontSizes.has(cls)) size = classFontSizes.get(cls);
+    }
+    if (size === null && attrs["font-size"]) size = Number.parseFloat(attrs["font-size"]);
+    const inlineSize = (attrs.style || "").match(/font-size\s*:\s*([\d.]+)/);
+    if (inlineSize) size = Number(inlineSize[1]);
+    if (!Number.isFinite(size) || size < TYPE.floor) {
+      problems.push(`a <text> has effective font-size ${size}, below ${TYPE.floor}`);
+    }
+  }
+
+  // Animation allowlist, star guards and reduced motion.
+  if (/<animate(?=[\s/>])|<animateTransform\b/.test(svg)) problems.push("SMIL animation is not allowed");
+  const allowedAnimated = [];
+  if (ctx.hasBest) allowedAnimated.push("gr-best-halo", "gr-best-ping");
+  if (ctx.sheen) allowedAnimated.push("ag-sheen");
+  const expectedKeyframes = [];
+  if (ctx.hasBest) expectedKeyframes.push("gr-breathe", "gr-ping");
+  if (ctx.sheen) expectedKeyframes.push("ag-sheen");
   const keyframeNames = [...styleText.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)\s*\{/g)].map((m) => m[1]);
-  if (allowedFx.length === 0) {
+  if (expectedKeyframes.length === 0) {
     if (keyframeNames.length > 0) problems.push("static graph still has @keyframes");
   } else {
-    for (const name of allowedFx) {
+    for (const name of expectedKeyframes) {
       if (!keyframeNames.includes(name)) problems.push(`missing @keyframes ${name}`);
     }
     for (const name of keyframeNames) {
-      if (!allowedFx.includes(name)) problems.push(`unexpected @keyframes ${name}`);
+      if (!expectedKeyframes.includes(name)) problems.push(`unexpected @keyframes ${name}`);
+    }
+  }
+  if (ctx.hasBest) {
+    if (!/\.gr-best-halo,\.gr-best-ping,\.gr-best-star\{transform-box:fill-box;transform-origin:50% 50%\}/.test(styleText)) {
+      problems.push("star shapes must use fill-box with a 50% 50% origin");
+    }
+  }
+  for (const match of styleText.matchAll(/transform-origin\s*:\s*([^;}]+)/g)) {
+    if (match[1].trim().replace(/\s+/g, " ") !== "50% 50%") {
+      problems.push(`transform-origin "${match[1].trim()}" is not 50% 50%`);
+    }
+  }
+  for (const match of styleText.matchAll(/transform-box\s*:\s*([^;}]+)/g)) {
+    if (match[1].trim() !== "fill-box") problems.push(`transform-box "${match[1].trim()}" is not fill-box`);
+  }
+  for (const match of styleText.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/transform-origin\s*:/.test(match[2]) && !/transform-box\s*:\s*fill-box/.test(match[2])) {
+      problems.push(`transform-origin without fill-box in ${match[1].trim()}`);
+    }
+  }
+  for (const name of keyframeNames) {
+    if (!name.startsWith("gr-")) continue;
+    const body = keyframeBody(styleText, name);
+    const stops = [...(body || "").matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    if (!body || stops.length === 0) {
+      problems.push(`@keyframes ${name} has no stops`);
+      continue;
+    }
+    for (const stop of stops) {
+      for (const declaration of stop[2].split(";").map((part) => part.trim()).filter(Boolean)) {
+        if (!/^(?:transform\s*:\s*scale\([^)]*\)|opacity\s*:\s*[\d.]+)$/.test(declaration)) {
+          problems.push(`@keyframes ${name} has disallowed declaration "${declaration}"`);
+        }
+      }
     }
   }
   const animationRules = [...styleText.matchAll(/([^{}]+)\{([^{}]*\banimation\s*:[^{}]*)\}/g)].map(
@@ -1556,34 +1935,29 @@ function auditSvg(svg, ctx, problems, options) {
     }
     for (const name of classes) {
       movingClasses.push(name);
-      if (!allowedFx.includes(name)) problems.push(`animation on .${name} is not allowed`);
+      if (!allowedAnimated.includes(name)) problems.push(`animation on .${name} is not allowed`);
     }
     for (const match of rule.body.matchAll(/animation\s*:\s*([A-Za-z0-9_-]+)/g)) {
       if (!keyframeNames.includes(match[1])) problems.push(`animation ${match[1]} has no @keyframes`);
     }
   }
-  for (const name of allowedFx) {
+  for (const name of allowedAnimated) {
     if (!movingClasses.includes(name)) problems.push(`.${name} has no animation rule`);
   }
   if (ctx.hasBest) {
-    if (!/\.gr-best-halo\{animation:gr-best-halo 7s/.test(styleText)) problems.push("halo is not 7s");
-    if (!/\.gr-best-ping\{[^}]*animation:gr-best-ping 6s/.test(styleText)) problems.push("ping is not 6s");
-    const haloBody = styleText.match(/@keyframes\s+gr-best-halo\s*\{([\s\S]*?)\}\s*(?=@keyframes|@media|$)/);
-    const opacities = [...(haloBody?.[1] || "").matchAll(/opacity\s*:\s*([.\d]+)/g)].map((m) => Number(m[1]));
-    if (opacities.length < 2) problems.push("halo has no brightness range");
-    else if (Math.max(...opacities) - Math.min(...opacities) > 0.15 + 1e-9) {
-      problems.push("halo brightness changes by more than 15%");
-    }
+    if (!/\.gr-best-halo\{animation:gr-breathe 7s/.test(styleText)) problems.push("halo is not 7s");
+    if (!/\.gr-best-ping\{[^}]*animation:gr-ping 6s/.test(styleText)) problems.push("ping is not 6s");
   }
   const reducedMatch = styleText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
-  if (allowedFx.length > 0) {
+  if (expectedKeyframes.length > 0) {
     if (!reducedMatch) problems.push("missing reduced-motion block");
     else {
       if (!/animation\s*:\s*none/.test(reducedMatch[1])) problems.push("reduced-motion block is not static");
-      for (const name of allowedFx) {
-        if (!reducedMatch[1].includes(`.${name}`)) {
-          problems.push(`reduced-motion block misses .${name}`);
-        }
+      if (ctx.hasBest && !reducedMatch[1].includes('[class*="gr-best-"]')) {
+        problems.push("reduced-motion block misses the star classes");
+      }
+      if (ctx.sheen && !reducedMatch[1].includes(".ag-sheen")) {
+        problems.push("reduced-motion block misses .ag-sheen");
       }
     }
   }
@@ -1681,9 +2055,11 @@ async function runTests() {
     assertTest(Math.abs(stats.trend.values[0] - 5) < 1e-9, `line starts ${stats.trend.values[0]}`);
     assertTest(svg.includes("Bars: contributions per day (add up to 79) · Line: 7-day average."), "legend");
     assertTest(svg.includes("Nov 28 – Dec 27") && svg.includes("Data through Dec 27"), "range/footnote");
-    assertTest(svg.includes("every day active") && svg.includes("None, active every day"), "all active copy");
+    assertTest(svg.includes("every day active"), "all active copy");
+    assertTest(svg.includes("Longest quiet stretch · 90 days"), "quiet scope label");
+    assertTest(svg.includes(">30+ days<") && svg.includes(">up to Oct 28<"), "quiet row");
     assertTest(svg.includes("79 vs 55") && svg.includes("Nov 28–Dec 27 vs Oct 29–Nov 27"), "last vs prior");
-    assertTest(svg.includes("Includes Nov 26 (29)"), "outlier note");
+    assertTest(svg.includes("Nov 26 alone is 29 of 45 (64%) of Thursday's total."), "outlier note");
     assertTest(svg.includes("Most active: Thursday · avg 3.5 a day"), "weekday caption");
     assertTest((svg.match(/class="ag-value/g) || []).length === 30, "30 values");
     assertTest((svg.match(/class="ag-day/g) || []).length === 30, "30 numerals");
@@ -1719,7 +2095,7 @@ async function runTests() {
     counts[20] = 9;
     const { stats, svg } = withWindow(counts);
     assertTest(stats.bestIndex === 20, `best index ${stats.bestIndex}`);
-    assertTest(/class="ag-bar ag-best-bar" data-index="20"/.test(svg), "latest bar not violet");
+    assertTest(/class="ag-bar ag-best-bar" data-best="true" data-index="20"/.test(svg), "latest bar not violet");
     return "latest tied day wins";
   });
 
@@ -1727,7 +2103,7 @@ async function runTests() {
     const { svg, stats } = buildSvg(seriesEnding("2026-12-27", Array(CONTEXT_DAYS).fill(0)));
     assertTest(stats.total === 0, "total");
     assertTest(stats.trend.values.every((value) => value === 0), "trend not flat");
-    assertTest(!svg.includes('id="gr-best"') && !svg.includes("ag-best-bar"), "star on empty graph");
+    assertTest(!svg.includes('class="gr-best') && !svg.includes("ag-best-bar"), "star on empty graph");
     assertTest(!/@keyframes|animation\s*:/.test(svg), "animations on empty graph");
     assertTest(svg.includes("No contributions in this window"), "empty note");
     assertTest(svg.includes("No activity in the last 90 days"), "weekday empty");
@@ -1794,11 +2170,134 @@ async function runTests() {
     counts[85] = 10;
     const date = shiftDate("2026-12-27", 85 - 89);
     const { stats, svg } = buildSvg(seriesEnding("2026-12-27", counts));
-    assertTest(stats.weekdays.outlierNote === `Includes ${formatDate(date)} (10)`, `note "${stats.weekdays.outlierNote}"`);
-    assertTest(svg.includes(`>Includes ${formatDate(date)} (10)<`), "note missing from SVG");
+    const expected = `${formatDate(date)} alone is 10 of 10 (100%) of Wednesday's total.`;
+    assertTest(stats.weekdays.outlierNote === expected, `note "${stats.weekdays.outlierNote}"`);
+    assertTest(svg.includes(`>${expected}<`), "note missing from SVG");
+    assertTest(
+      outlierNote(
+        [{ date: "2026-11-26", count: 29 }],
+        [0, 0, 0, 42, 0, 0, 0],
+      ) === "Nov 26 alone is 29 of 42 (69%) of Thursday's total.",
+      "plan wording",
+    );
+    assertTest(outlierNote([{ date: "2026-11-26", count: 4 }], [0, 0, 0, 4, 0, 0, 0]) === "", "below 5 shown");
+    assertTest(outlierNote([{ date: "2026-11-26", count: 6 }], [0, 0, 0, 20, 0, 0, 0]) === "", "below 35% shown");
+    assertTest(
+      outlierNote([{ date: "2026-11-26", count: 7 }], [0, 0, 0, 20, 0, 0, 0]) ===
+        "Nov 26 alone is 7 of 20 (35%) of Thursday's total.",
+      "35% boundary",
+    );
     const quiet = withWindow(Array(30).fill(1));
     assertTest(quiet.stats.weekdays.outlierNote === "", "unexpected outlier on even data");
-    return "dominating day is named from the data";
+    return "day, count, weekday total and percent all come from data";
+  });
+
+  await record("quiet stretch cases", () => {
+    const allActive = buildSvg(seriesEnding("2026-12-27", Array(CONTEXT_DAYS).fill(1)));
+    assertTest(allActive.stats.quietStretch.run === null, "all active run");
+    assertTest(allActive.stats.quietStretch.value === "None in 90 days", allActive.stats.quietStretch.value);
+    assertTest(allActive.svg.includes(">Longest quiet stretch · 90 days<"), "scope label");
+    assertTest(allActive.svg.includes(">None in 90 days<"), "none copy");
+
+    const allZero = buildSvg(seriesEnding("2026-12-27", Array(CONTEXT_DAYS).fill(0)));
+    assertTest(allZero.stats.quietStretch.run.beganBeforeWindow && allZero.stats.quietStretch.run.ongoing, "zero flags");
+    assertTest(allZero.stats.quietStretch.value === "90+ days so far", allZero.stats.quietStretch.value);
+    assertTest(allZero.stats.quietStretch.detail.endsWith("· ongoing"), allZero.stats.quietStretch.detail);
+
+    const one = Array(CONTEXT_DAYS).fill(1);
+    one[45] = 0;
+    const oneDay = buildSvg(seriesEnding("2026-12-27", one));
+    const oneDate = formatDate(shiftDate("2026-12-27", 45 - 89));
+    assertTest(oneDay.stats.quietStretch.value === "1 day", oneDay.stats.quietStretch.value);
+    assertTest(oneDay.stats.quietStretch.detail === oneDate, oneDay.stats.quietStretch.detail);
+
+    const ties = Array(CONTEXT_DAYS).fill(1);
+    for (let i = 20; i <= 24; i += 1) ties[i] = 0;
+    for (let i = 60; i <= 64; i += 1) ties[i] = 0;
+    const tied = buildSvg(seriesEnding("2026-12-27", ties));
+    const laterFrom = formatDate(shiftDate("2026-12-27", 60 - 89));
+    const laterTo = formatDate(shiftDate("2026-12-27", 64 - 89));
+    assertTest(tied.stats.quietStretch.value === "5 days", tied.stats.quietStretch.value);
+    assertTest(tied.stats.quietStretch.detail === `${laterFrom} – ${laterTo}`, tied.stats.quietStretch.detail);
+
+    const first = Array(CONTEXT_DAYS).fill(1);
+    for (let i = 0; i <= 6; i += 1) first[i] = 0;
+    const firstRun = buildSvg(seriesEnding("2026-12-27", first));
+    assertTest(firstRun.stats.quietStretch.value === "7+ days", firstRun.stats.quietStretch.value);
+    assertTest(
+      firstRun.stats.quietStretch.detail === `up to ${formatDate(shiftDate("2026-12-27", 6 - 89))}`,
+      firstRun.stats.quietStretch.detail,
+    );
+
+    const last = Array(CONTEXT_DAYS).fill(1);
+    for (let i = 85; i <= 89; i += 1) last[i] = 0;
+    const lastRun = buildSvg(seriesEnding("2026-12-27", last));
+    assertTest(lastRun.stats.quietStretch.value === "5 days so far", lastRun.stats.quietStretch.value);
+    assertTest(lastRun.stats.quietStretch.detail.endsWith("· ongoing"), lastRun.stats.quietStretch.detail);
+
+    const scoped = buildSvg(realFixture(), { quietScope: 30 });
+    assertTest(scoped.stats.quietStretch.run === null, "30-day scope should be all active");
+    assertTest(scoped.stats.quietStretch.value === "None in 30 days", scoped.stats.quietStretch.value);
+    assertTest(scoped.svg.includes("Longest quiet stretch · 30 days"), "30-day label");
+    const history = allZero.svg.match(/class="ag-history-day"/g) || [];
+    assertTest(history.length === 90, `history rows ${history.length}`);
+    return "all-active, all-zero, single, tie, start/end flags and 30-day scope";
+  });
+
+  await record("star animation structure and guards", () => {
+    const { svg, stats } = withWindow(Array.from({ length: 30 }, (_, i) => (i === 7 ? 12 : 1)));
+    const marker = svg.match(/<g class="gr-best" transform="translate\(([-\d.]+),([-\d.]+)\)">([\s\S]*?)<\/g>/);
+    assertTest(marker, "star group missing");
+    const bar = parseAttrs(svg.match(/<rect class="ag-bar ag-best-bar"[^>]*>/)?.[0] || "");
+    assertTest(bar["data-best"] === "true", "best bar misses data-best");
+    const barX = Number(bar.x);
+    const barY = Number(bar.y);
+    const barW = Number(bar.width);
+    assertTest(Math.abs(Number(marker[1]) - (barX + barW / 2)) <= 0.01, `anchor x ${marker[1]}`);
+    assertTest(Math.abs(Number(marker[2]) - barY) <= 0.01, `anchor y ${marker[2]}`);
+    assertTest(Math.abs(stats.marker.cx - (barX + barW / 2)) <= 0.01, "marker cx");
+    const inner = marker[3];
+    assertTest(inner.includes('class="gr-best-halo" r="13"'), "halo");
+    assertTest(inner.includes('class="gr-best-ping" r="8"'), "ping");
+    assertTest(inner.includes('class="gr-best-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z"'), "star path");
+    for (const tag of svg.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*)>/g)) {
+      const attrs = parseAttrs(tag[2]);
+      const classes = (attrs.class || "").split(/\s+/).filter(Boolean);
+      if (classes.some((token) => token.startsWith("gr-best-"))) {
+        assertTest(attrs.transform === undefined, `${classes[0]} has transform attribute`);
+      }
+    }
+    assertTest(
+      svg.includes(".gr-best-halo,.gr-best-ping,.gr-best-star{transform-box:fill-box;transform-origin:50% 50%}"),
+      "origin rule",
+    );
+    assertTest(
+      [...svg.matchAll(/transform-origin\s*:\s*([^;}]+)/g)].every((m) => m[1].trim() === "50% 50%"),
+      "non 50% origin",
+    );
+    assertTest(svg.includes("@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.12);opacity:.7}}"), "breathe keyframes");
+    assertTest(svg.includes("@keyframes gr-ping{0%{transform:scale(.8);opacity:.7}40%,100%{transform:scale(2.4);opacity:0}}"), "ping keyframes");
+    assertTest(!/@keyframes\s+gr-best-(?:halo|ping)/.test(svg), "old keyframes remain");
+    assertTest(!/@keyframes\s+gr-[^{]+\{[^}]*(?:translate|rotate|stroke-dashoffset)/.test(svg), "disallowed keyframe property");
+    return "star group anchored to bar centre/top, symmetric shapes, scale/opacity only";
+  });
+
+  await record("font root, text floor and footnote", () => {
+    const { svg } = buildSvg(realFixture());
+    assertTest(svg.match(new RegExp(`font-family="${FONT_STACK.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`)), "root font missing");
+    assertTest((svg.match(/font-family/g) || []).length === 1, "font-family copied");
+    assertTest(!/\.ag-text\{font-family/.test(svg), "old per-group font remains");
+    const textTags = [...svg.matchAll(/<text\b([^>]*)>/g)];
+    assertTest(textTags.length > 0, "no text tags");
+    for (const tag of textTags) {
+      assertTest(!/font-family/i.test(tag[1]), "text overrides root font");
+    }
+    const style = svg.match(/<style>([\s\S]*?)<\/style>/)?.[1] || "";
+    const sizes = [...style.matchAll(/font-size:([\d.]+)px/g)].map((m) => Number(m[1]));
+    assertTest(sizes.length > 0 && sizes.every((size) => size >= 14), "text below 14 units");
+    const note = svg.match(/<text[^>]*data-note="outlier"[^>]*>([^<]*)<\/text>/);
+    assertTest(note && note[1] === "Nov 26 alone is 29 of 45 (64%) of Thursday's total.", "note text");
+    return "one root stack inherited by every text, minimum size 14, clear footnote";
   });
 
   await record("reduced motion", () => {
@@ -1806,10 +2305,10 @@ async function runTests() {
     assertTest(!/<animate(?=[\s/>])|<animateTransform/.test(svg), "SMIL still present");
     const reduced = svg.match(/@media \(prefers-reduced-motion: reduce\)\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
     assertTest(reduced && /animation:none/.test(reduced[1]), "missing reduced-motion block");
-    assertTest(reduced[1].includes(".gr-best-halo") && reduced[1].includes(".gr-best-ping"), "classes not stopped");
-    const opacities = [...(svg.match(/@keyframes gr-best-halo\{([\s\S]*?)\}\s*(?=@keyframes|@media)/)?.[1] || "").matchAll(/opacity:([.\d]+)/g)].map((m) => Number(m[1]));
-    assertTest(opacities.length >= 2 && Math.max(...opacities) - Math.min(...opacities) <= 0.15, "halo brightness");
-    return "only halo (7s, 12% swell) and ping (6s) animate; reduced motion stops both";
+    assertTest(reduced[1].includes('[class*="gr-best-"]'), "star classes not stopped");
+    assertTest(svg.includes(".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}"), "halo timing");
+    assertTest(svg.includes(".gr-best-ping{animation:gr-ping 6s ease-out infinite}"), "ping timing");
+    return "breathe (7s) and ping (6s) stopped by reduced motion; star stays put";
   });
 
   await record("trend modes and sheen", () => {
@@ -1820,7 +2319,8 @@ async function runTests() {
     const none = buildSvg(realFixture(), { trend: "none" });
     assertTest(!/class="ag-trend/.test(none.svg) && !none.svg.includes("Line:"), "none still draws");
     const sheen = buildSvg(realFixture(), { sheen: true });
-    assertTest(sheen.svg.includes('class="ag-sheen"') && sheen.svg.includes("@keyframes gr-sheen"), "sheen missing");
+    assertTest(sheen.svg.includes('class="ag-sheen"') && sheen.svg.includes("@keyframes ag-sheen"), "sheen missing");
+    assertTest(sheen.svg.includes("@media (prefers-reduced-motion: reduce){[class*=\"gr-best-\"],.ag-sheen{animation:none}}"), "sheen reduced");
     assertTest(!ma7.svg.includes("ag-sheen"), "sheen on by default");
     assertTest(ma7.stats.trend.partialRanges.length === 2, "two partial runs");
     return "ma7 (6 dashed segs), ma3 (2), none; sheen opt-in";
