@@ -1,358 +1,182 @@
-Plan: Self-hosted animated Contribution Activity graph
-Why it's missing
+Plan: Fix the quiet-stretch count and the best-day star animation
 
-The hosted activity-graph service has a known problem: an open issue on the project reports it stopped working, with commenters saying the site it relied on was no longer reachable. I haven't tested your exact URL, so confirm it in Step 1. The fix is the same as for your galaxy, city and aquarium: draw the graph yourself in a workflow and commit the SVG, so it doesn't depend on a third-party server.
+I checked your new screenshot first. The data side now reconciles, so what's left is narrower:
 
-This also explains why your other stats widgets may flicker. The public stats instances are known to hit API rate limits and downtime, which shows up as broken images. You asked for everything else to stay unchanged, so I'm not touching them, but it's worth knowing.
+Check	Result
+Bars add up to the total	4 3 5 1 4 2 2 1 2 7 2 2 1 2 1 3 1 1 4 3 5 2 4 2 3 2 1 1 1 1 = 73 ✓
+Daily average	73 ÷ 30 = 2.4 ✓
+vs prior 30	(73 − 63) ÷ 63 = +16% ✓
+Best day	7 on Dec 8, with the violet bar, number and date numeral all on the same column ✓
+Best 7 days	Dec 17–23 = 4+3+5+2+4+2+3 = 23 ✓
+Window	Nov 29 – Dec 28, 30 numerals, Data through Dec 28 ✓
 
-Scope
-New: scripts/build-activity-graph.mjs, .github/workflows/activity-graph.yml, assets/activity-graph.svg, and one README block placed right after your GitHub Stats section.
-One exception: the dead activity-graph image in the stats section gets removed, since this replaces it. If you'd rather leave it, skip Step 7.
-Unchanged: every other widget, section, workflow and asset.
-Step 1: Confirm the cause (3 min)
+The remaining problems are the quiet-stretch row, the star animation, and one extra bug I found: the weekday footnote.
 
-Open the old activity-graph image URL from your README in a browser tab. A 404, 5xx, timeout or error page confirms the service is the problem. Note whether that image sits inside a table cell next to other widgets, because that affects Step 7.
+Only scripts/build-activity-graph.mjs changes. The workflow, README and other cards stay as they are. I haven't run any of this.
 
-Step 2: What the graph shows
+Part A: Longest quiet stretch
+Why the row looks wrong
 
-One wide card (viewBox 960×320):
+The row reads None, active every day. For the last 30 days that's correct, since all 30 days have contributions. But the row is useless for a profile that is active daily right now, and it ignores the weeks before Nov 23 when you had long gaps. The weekday panel already uses 90 days, so the two panels disagree about what "recent" means. I read "fix the count" as "make this number meaningful and provably correct". If you meant something else, tell me.
 
-Element	Design
-Header	CONTRIBUTION ACTIVITY · LAST 90 DAYS (left), and 20 contributions · 5 active days · best day 13 (right), computed from the window, with example numbers
-Daily bars	Thin bars of raw daily counts, in muted blue #3984FF at about 35% opacity
-Trend line	A 7-day rolling average, smoothed, in cyan #42D9FF with a soft blue gradient fill below it
-Peak marker	A violet #9270FF dot on the best day, with a small label like Best · Nov 5 · 13
-Axes	4 to 5 dashed horizontal gridlines with labels, and date ticks every 2 weeks
-Frame	Card #101827, border #202C40, text #F5F7FF and #9BA8BD
-
-I chose 90 days over the original 31 because your calendar is sparse. A short window would be mostly flat. The range is one constant (WINDOW_DAYS), so you can switch to 30 or 365.
-
-Axis scaling. Set the y-axis maximum to a round number (1, 2, 5 steps), with a floor of 5, so a single contribution doesn't fill the whole chart. The trend line uses monotone smoothing, so it never dips below zero.
-
-Empty window. If there are no contributions, draw a flat baseline and the note No contributions in this window instead of a blank card.
-
-Step 3: Data script
-
-scripts/build-activity-graph.mjs (Node 20, no dependencies):
-
-Query the calendar via GraphQL with the workflow token:
-graphql
-query($login: String!) {
-  user(login: $login) {
-    contributionsCollection {
-      contributionCalendar {
-        weeks { contributionDays { date contributionCount } }
-      }
+Definition (one rule, written down in the code)
+A quiet day has a count of 0.
+A stretch is a maximal run of consecutive quiet days.
+The longest is the one with the most days. On ties, the most recent wins.
+It's computed on the same 90-day array as the weekday panel, and the row label says so.
+js
+function longestQuiet(days) {                         // 90 entries, ascending, contiguous
+  let best = null, start = null;
+  days.forEach((d, i) => {
+    if (d.count === 0 && start === null) start = i;
+    const last = i === days.length - 1;
+    if (start !== null && (d.count !== 0 || last)) {
+      const end = d.count === 0 ? i : i - 1;
+      const run = { len: end - start + 1, from: days[start].date, to: days[end].date,
+                    beganBeforeWindow: start === 0, ongoing: end === days.length - 1 };
+      if (!best || run.len >= best.len) best = run;   // >= keeps the most recent on ties
+      start = null;
     }
-  }
+  });
+  return best;                                        // null when there are no quiet days
 }
-Flatten the days, keep the last WINDOW_DAYS, and compute the 7-day average, total, active days, and best day.
-Write assets/activity-graph.svg. If the API call fails, exit without writing, so the last good file stays live.
+What it displays
 
-Public contributions only, unless you add a personal access token. Dates follow GitHub's calendar (UTC).
+Two lines, like the "vs previous 30" row:
 
-Step 4: Animation
+Situation	Row
+Normal	Longest quiet stretch · 90 days then 37 days · Oct 4 – Nov 9
+Began before the window	37+ days then up to Nov 9. The + means it started before the window, so the real length is at least this.
+Still going	9 days so far then Dec 20 – Dec 28 · ongoing
+None in 90 days	None in 90 days
 
-Everything shares one master cycle (about 10 seconds) so the pieces stay in sync, using SMIL with matching dur and repeatCount="indefinite".
+The numbers above are examples, not your data. QUIET_SCOPE = 90 is the default, and 30 restores the old scope.
 
-Phase	Share of cycle	Look
-Intro	0 to 6%	Gridlines and labels fade in
-Bars rise	2 to 22%	Each bar grows up from the baseline, rippling left to right
-Line draws	8 to 30%	The trend line draws left to right, with a glowing head dot following it, and the area fades in
-Peak	30 to 36%	The violet marker pops with one soft ring, and the label fades in
-Hold	to 88%	The full resting graph
-Fade out	88 to 96%	Bars and line recede
-Idle	96 to 100%	A short empty beat
-xml
-<path id="ag-line" d="…" pathLength="1" fill="none" stroke="#42D9FF" stroke-width="2.5"
-      stroke-dasharray="1" stroke-dashoffset="1">
-  <animate attributeName="stroke-dashoffset" dur="10s" repeatCount="indefinite"
-    values="1;1;0;0;1;1" keyTimes="0;.08;.30;.88;.96;1"/>
-</path>
-<g transform="translate(x,BASE)">   <!-- one per bar, origin on the baseline -->
-  <animateTransform attributeName="transform" additive="sum" type="scale"
-    dur="10s" repeatCount="indefinite"
-    values="1 0;1 0;1 1;1 1;1 0;1 0" keyTimes="0;.02;.12;.88;.96;1"/>
-  <rect x="-3" y="-H" width="6" height="H" rx="2"/>
-</g>
+Checks
+Check	Rule
+Length	len = to − from + 1, and every day inside the range has count 0
+Maximal	The day before from and the day after to, if they're in the data, have count above 0
+Longest	No other run is longer
+Flags	+ shows only if the run touches day 1 of the data, and ongoing only if it touches the last day
+Case	Expected
+All 90 days active	None in 90 days
+All zero	90+ days · ongoing
+One zero day in the middle	1 day
+Two equal runs	The later one
+Run touching the first day	N+
+Run touching the last day	so far · ongoing
+Part B: The best-day star animation
+What I can and can't see
 
-The script computes each bar's start so the ripple spreads across the first 10% of the cycle. I haven't run this code in browsers, so Step 8 checks it. Use a single keyTimes list per element rather than separate begin delays, so nothing drifts.
+In your still, the star sits exactly on the top of the Dec 8 bar. So the misalignment appears only while it animates, which a screenshot can't show. The plan therefore reproduces it first and then fixes the cause, instead of guessing.
 
-Scroll behavior. Same limit as the city card: GitHub strips JavaScript, so a README image can't wait until you scroll to it. This graph replays on a loop, so you'll catch a rise within seconds of arriving. The "hold" frame is the finished graph, so it's complete even without animation.
+Most likely causes, in order
+#	Cause	Symptom
+1	A CSS transform animation on an element that also has a transform="translate(…)" attribute. The animation replaces the attribute.	The star or ring jumps toward the top-left corner while animating
+2	transform-origin written in pixels inside a translated group, so the offset is applied twice	The ring grows around the wrong point and drifts away from the bar
+3	transform-box: fill-box not honoured by some browser (Safari is the usual suspect)	The ring appears to fly out from the card's top-left
+4	An animated shape that isn't centred on its own origin (a star path with uneven spikes, or a halo drawn off-centre)	The ring is concentric with the star in one browser and offset in another
+Step B1: Reproduce deterministically (local, 20 min)
 
-Reduced motion. SVG animation ignores that setting, so the speeds stay gentle and nothing flashes.
-
-Step 5: Text and size
-
-System fonts only. Header 14px, summary numbers 16px, ticks 12px, annotation 13px. On a 390px phone the card scales to about 40%, so the ticks get small. The headline numbers stay readable. Target file size is under 40 KB.
-
-Step 6: Workflow
-
-Create .github/workflows/activity-graph.yml:
-
-yaml
-name: Activity Graph
-on:
-  schedule:
-    - cron: "0 20 * * *"   # 01:30 IST, after your other jobs
-  workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: activity-graph
-  cancel-in-progress: true
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build activity graph
-        run: node scripts/build-activity-graph.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USERNAME: Arjun07707
-      - name: Commit
-        run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add assets/activity-graph.svg
-          git diff --cached --quiet || git commit -m "chore: update activity graph [skip ci]"
-          git pull --rebase
-          git push
-
-The staggered time and git pull --rebase avoid collisions with your other jobs. [skip ci] keeps these commits from retriggering the snake workflow.
-
-Step 7: README changes
-Run the workflow once first so assets/activity-graph.svg exists.
-Remove the old activity-graph <img>. If it was in a table cell, remove or merge that cell so no blank gap is left.
-Add this block immediately after the GitHub Stats section, before whatever follows it:
-html
-<!-- ACTIVITY-GRAPH:START -->
-<div align="center">
-
-### Contribution Activity
-
-<img src="./assets/activity-graph.svg" alt="Animated chart of Arjun07707's daily contributions and 7-day trend over the last 90 days" width="100%">
-
-</div>
-<!-- ACTIVITY-GRAPH:END -->
-
-Match the heading style of your other sections. Back up the README first.
-
-Step 8: Verify
-[ ] The workflow runs green and commits only assets/activity-graph.svg
-[ ] Opening the SVG directly shows the bars rising, the line drawing, the peak popping, then holding and replaying
-[ ] Bar heights and the best day match your real calendar (check one or two dates against your profile)
-[ ] The summary numbers match the window, and the label says "last 90 days"
-[ ] The empty-window message renders correctly (test by temporarily setting WINDOW_DAYS to 1)
-[ ] Nothing flickers, and the hold frame looks complete
-[ ] It's readable at phone width, and loads after a hard refresh (Ctrl+Shift+R)
-[ ] The README diff shows only the new block and the removed dead image
-Risks
-Sparse data: with about 20 contributions a year, a 90-day chart will have a few short bars and a mostly flat trend line. That's accurate, and it fills in as you commit.
-Window labels: this card covers 90 days, while your other cards use the last year. The label states the window so the numbers aren't confusing.
-SMIL support: some mobile apps may show a still frame, so the hold frame needs to look right on its own.
-Caching: GitHub may show the old image for a few minutes.
-Rollback: revert the commit and the README block.
-Order and effort
-Confirm the dead widget (3 min)
-Static chart with real numbers, no animation (45 min)
-Add the data script and smoothing (40 min)
-Master-cycle animation (45 min)
-Workflow and README (15 min)
-
-If you paste the activity-graph line from your README, and say whether it sits inside a table, I'll give you the exact removal edit.
-
-contribution graph and contribution city is totally different things i need the detailed plan for animated contribution graph
-
-Plan: Animated Contribution Graph (separate from the city)
-
-Agreed, they're separate things. This graph is its own card with its own script, workflow and SVG. It never reads or edits build-city-card.mjs, the radar or the city workflow. It's the line/area chart that your old activity-graph widget used to draw, rebuilt so it can't break. This is a fuller version of my last plan, with exact geometry, timing and a local preview step.
-
-Scope
-New: scripts/build-activity-graph.mjs, .github/workflows/activity-graph.yml, assets/activity-graph.svg, and one README block after your GitHub Stats section.
-One removal: the dead activity-graph image in the stats section (skip this if you want to keep it).
-Unchanged: the city, snake, every other widget and section.
-Step 1: Confirm the old widget is dead (3 min)
-
-Open its URL from your README in a browser tab. A 404, 5xx or timeout confirms it. Note whether it sits in a table cell, because that affects the removal in Step 8.
-
-Step 2: Design spec (viewBox 960×340)
-Zone	Coordinates	Content
-Header	y=34	CONTRIBUTION GRAPH · LAST 30 DAYS left (14px, letter-spaced), summary right: total · active days · best day (16px)
-Plot	x 56 to 936, y 76 to 292	Gridlines, bars, line, area, points
-X axis	y=316	A date tick every 7 days, Today at the right end
-Y axis	x=48, right-aligned	4 to 5 round tick labels
-
-Colours use your cosmic tokens: card #101827, border #202C40, text #F5F7FF and #9BA8BD, daily bars #3984FF at about 35%, trend line and head dot #42D9FF, area gradient #3984FF fading to transparent, peak marker #9270FF.
-
-Window. The old widget showed 31 days, so I'd default to WINDOW_DAYS = 30. With about 20 contributions in a year, 30 days will be mostly flat with a few points. Set it to 90 for a fuller shape. The window is stated in the header either way.
-
-Geometry:
+Playwright can drive Chromium, Firefox and WebKit. For each, pause every animation at several times and measure where the shapes are.
 
 js
-const P = { x0: 56, x1: 936, y0: 76, y1: 292 };
-const X = i => P.x0 + (i / (n - 1)) * (P.x1 - P.x0);
-const Y = v => P.y1 - (v / yMax) * (P.y1 - P.y0);
-Step 3: Data and maths
-
-Query the calendar with the workflow token:
-
-graphql
-query($login: String!) {
-  user(login: $login) {
-    contributionsCollection {
-      contributionCalendar {
-        weeks { contributionDays { date contributionCount } }
-      }
-    }
+import { chromium, firefox, webkit } from 'playwright';
+const times = [0, 0.5, 1, 2, 3.5, 5, 6.9];
+for (const engine of [chromium, firefox, webkit]) {
+  const browser = await engine.launch(), page = await browser.newPage();
+  await page.goto('file://' + svgPath);
+  for (const t of times) {
+    const m = await page.evaluate(t => {
+      document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; });
+      const c = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+      return { bar: c('[data-best]'), star: c('.gr-best-star'), halo: c('.gr-best-halo'), ping: c('.gr-best-ping') };
+    }, t);
+    console.log(engine.name(), t, m);
   }
+  await browser.close();
 }
-Piece	Rule
-Window	Flatten the days, keep the last WINDOW_DAYS
-Bars	Raw daily counts
-Trend line	7-day rolling average, smoothed with a monotone cubic (Fritsch–Carlson) so it never dips below zero
-yMax	Next round number (1, 2, 5, 10…) above the max, with a floor of 5, so one contribution doesn't fill the chart
-Summary	Total, active days (count above 0), best day with its date
-Empty window	Flat baseline plus the note No contributions in this window
 
-If the API call fails, the script exits without writing, so the last good SVG stays live. Public contributions only, unless you add a personal access token. Days follow GitHub's calendar (UTC).
+The pass condition is that star, halo and ping share one centre at every time (within 0.5 px), the star's x equals the bar's x, and none of them moves from its t=0 position. The first engine and time that disagrees tells you which cause it is. This is a developer check, so don't put it in the daily workflow. It downloads several hundred MB of browsers.
 
-Step 4: Script structure
+If you attach assets/activity-graph.svg, I can run this check here and tell you which engine misbehaves.
 
-Keep it one file of small functions: fetchCalendar(), windowDays(), rolling7(), niceScale(), monotonePath(), buildSvg(), and writeIfChanged(). Use only system fonts. Prefix every class and id with ag-.
+Step B2: The fix pattern
 
-Step 5: Animation (10-second master loop)
+Static position on an outer group, animation on inner shapes that are drawn around (0,0):
 
-All elements use the same dur="10s" and repeatCount="indefinite", each with its own keyTimes, so nothing drifts.
-
-Phase	Share of cycle	Look
-Grid in	0 to 6%	Gridlines and labels fade in
-Bars rise	2 to 22%	Bars grow from the baseline, rippling left to right
-Line draws	8 to 34%	Trend line draws left to right, with a glowing head dot at the tip
-Points	as the line passes	Each active day's dot pops when the line reaches it
-Area	20 to 38%	Gradient fill fades in under the line
-Peak	36 to 44%	A violet marker with one soft ring, then a label like Best · Nov 5 · 13
-Hold	to 88%	The finished graph
-Fade out	88 to 96%	Everything recedes
-Idle	96 to 100%	A short empty beat before the next draw
-js
-const T = 10, DRAW = [0.08, 0.34];
-const reach = i => DRAW[0] + (DRAW[1] - DRAW[0]) * i / (n - 1);   // when the line reaches day i
 xml
-<!-- line: draws on, holds, retracts -->
-<path id="ag-line" d="…" pathLength="1" fill="none" stroke="#42D9FF" stroke-width="2.5"
-      stroke-dasharray="1" stroke-dashoffset="1">
-  <animate attributeName="stroke-dashoffset" dur="10s" repeatCount="indefinite"
-    values="1;1;0;0;1;1" keyTimes="0;.08;.34;.88;.96;1"/>
-</path>
-
-<!-- head dot rides the same path, using the same fractions -->
-<circle r="4" fill="#42D9FF">
-  <animateMotion dur="10s" repeatCount="indefinite" calcMode="linear"
-    path="…same d…" keyPoints="0;0;1;1;0;0" keyTimes="0;.08;.34;.88;.96;1"/>
-  <animate attributeName="opacity" dur="10s" repeatCount="indefinite"
-    values="0;0;1;1;0;0" keyTimes="0;.08;.10;.34;.36;1"/>
-</circle>
-
-<!-- one bar: origin sits on the baseline so it grows upward -->
-<g transform="translate(x,292)">
-  <animateTransform attributeName="transform" additive="sum" type="scale"
-    dur="10s" repeatCount="indefinite"
-    values="1 0;1 0;1 1;1 1;1 0;1 0" keyTimes="0;.02;.12;.88;.96;1"/>
-  <rect x="-3" y="-h" width="6" height="h" rx="2" fill="#3984FF" fill-opacity=".35"/>
+<g class="gr-best" transform="translate(299.4,257.2)">           <!-- position only, never animated -->
+  <circle class="gr-best-halo" r="13" fill="url(#gr-halo)"/>
+  <circle class="gr-best-ping" r="8" fill="none" stroke="#B8A2FF" stroke-width="1.5"/>
+  <path class="gr-best-star" fill="#B8A2FF"
+        d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z"/>    <!-- symmetric about the origin -->
 </g>
+css
+.gr-best-halo, .gr-best-ping, .gr-best-star { transform-box: fill-box; transform-origin: 50% 50%; }
+.gr-best-halo { animation: gr-breathe 7s ease-in-out infinite }
+.gr-best-ping { animation: gr-ping 6s ease-out infinite }
+@keyframes gr-breathe { 0%,100% { transform: scale(1); opacity: .45 } 50% { transform: scale(1.12); opacity: .7 } }
+@keyframes gr-ping { 0% { transform: scale(.8); opacity: .7 } 40%,100% { transform: scale(2.4); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { [class*="gr-best-"] { animation: none } }
 
-The script fills in per-bar and per-dot keyTimes from reach(i). I haven't run this in browsers, so Step 7 tests it. The hold frame is the complete graph, so a viewer whose app doesn't run SVG animation still sees it finished.
+Rules the script follows:
 
-Scroll behavior. A README image can't wait until you scroll to it, because GitHub strips JavaScript. The loop replays, so you catch a draw within seconds of arriving. Hover tooltips aren't possible either, so the best day is a fixed label. SVG animation ignores the reduced-motion setting, so speeds stay gentle and nothing flashes.
+Keyframes use scale and opacity only, never translate or rotate.
+No transform attribute on any animated element. Only the outer group has one.
+Every animated shape is symmetric about its own origin, so the bounding-box centre is always (0,0).
+No pixel transform-origin values, only 50% 50% with fill-box.
+The star's centre is (barX, barTop), both read from the same bar object used to draw the bar, so they can't drift apart.
+Step B3: Fallback if WebKit still misbehaves
 
-Step 6: Workflow
+Animate the ring's r and opacity with SMIL (<animate>), which needs no transform origin at all. The cost is that SMIL ignores the reduced-motion setting for that one ring, so only do this if the CSS version still fails in Safari. I haven't tested either path in a browser.
 
-Create .github/workflows/activity-graph.yml:
+Step B4: Build-time guards
+Check	Rule
+No attribute clash	No element whose class starts gr-best- has a transform= attribute
+Origin rule	The only transform-origin value used is 50% 50%, and every one comes with fill-box
+Centred shapes	Each animated shape's geometric centre is (0,0) in its group
+Anchor	The group's translate equals the best bar's (cx, top) to within 0.01
+Keyframes	@keyframes gr-* contain only transform: scale(...) and opacity
+Part C: A bug I found in your screenshot
 
-yaml
-name: Activity Graph
-on:
-  schedule:
-    - cron: "0 20 * * *"   # 01:30 IST, after your other jobs
-  workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: activity-graph
-  cancel-in-progress: true
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build contribution graph
-        run: node scripts/build-activity-graph.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USERNAME: Arjun07707
-      - name: Commit
-        run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add assets/activity-graph.svg
-          git diff --cached --quiet || git commit -m "chore: update contribution graph [skip ci]"
-          git pull --rebase
-          git push
+The footnote under the weekday heading, Includes Nov 26 (29) +4 more, appears to be drawn in a serif font and smaller than the rest. The text element is missing the font family. The wording is also unclear: "+4 more" doesn't say what is being counted.
 
-The staggered time and git pull --rebase avoid collisions with your other jobs. [skip ci] keeps these commits from retriggering the snake workflow.
+Fix	Detail
+Font	Set font-family once on the root <svg> so every <text> inherits it, and remove the per-element copies
+Size	Every text is at least 14 units
+Wording	Nov 26 alone is 29 of 42 (69%) of Thursday's total. The numbers come from the data. Show it only when one day is at least 35% of that weekday's total and at least 5 contributions.
+Guard	After building, every <text> must have an effective font family from the stack and a size of at least 14, or the build fails
 
-Step 7: Preview locally first
+My arithmetic for the example: with 13 Thursdays in your 90-day window and an average of 3.2, Thursday's total is about 42, and 29 of 42 is 69%. The script uses the real totals.
 
-Add a --sample flag that renders with fake daily data (for example, 30 days with a few spikes) and writes the SVG to the same path. Then:
+Part D: Extra audit rows
 
-Open the SVG in a browser tab and tune the look and timing before you involve Actions.
-Run xmllint --noout assets/activity-graph.svg to confirm it's valid.
-Check the file size is under about 40 KB.
-Test the edge cases: all zeros, a single non-zero day, and a very large spike.
-Step 8: README changes
-Run the workflow once so the SVG exists.
-Remove the old activity-graph <img>. If it was in a table cell, remove or merge that cell so no gap is left.
-Add this block right after the GitHub Stats section:
-html
-<!-- CONTRIBUTION-GRAPH:START -->
-<div align="center">
+Add these to the self-audit you already have:
 
-### Contribution Graph
-
-<img src="./assets/activity-graph.svg" alt="Animated line and bar chart of Arjun07707's daily contributions over the last 30 days" width="100%">
-
-</div>
-<!-- CONTRIBUTION-GRAPH:END -->
-
-Match the heading style of your other sections, and back up the README first.
-
-Step 9: Verify
-[ ] The workflow runs green and commits only assets/activity-graph.svg
-[ ] The animation plays in order: bars rise, line draws, points pop as the line reaches them, peak marker, hold, fade, replay
-[ ] The head dot stays on the line the whole way
-[ ] Two or three bar heights and the best day match your real calendar
-[ ] The header window and summary numbers are correct
-[ ] The empty-window case shows the note, not a blank card
-[ ] Nothing flickers, and the hold frame looks complete
-[ ] It loads on your live profile after a hard refresh (Ctrl+Shift+R) and is readable on a phone
-[ ] The README diff shows only the new block and the removed dead image
+Check	Rule
+Quiet stretch	Recomputed independently from the SVG's own data-count attributes and compared with the displayed value
+Star anchor	The star's translate equals the best bar's centre-x and top-y
+Fonts	Every <text> inherits the root font family and is at least 14 units
+Footnote	The outlier note's numbers equal maxDay and weekdayTotal
+Part E: Ship and verify
+Commit the script change and run Activity Graph from the Actions tab. The existing steps commit the new SVG.
+Hard-refresh your profile (Ctrl+Shift+R). GitHub may cache the old image for a few minutes.
+To roll back, revert the commit and rerun the workflow.
+[ ] The quiet-stretch row shows a length, a date range and the right flag, and the 90-day label is visible
+[ ] You can find that stretch in your own profile's contribution graph: the days inside it are all empty, and the days on either side are not
+[ ] Record 30 seconds of the star: the halo, ring and star stay centred on the bar top, in Chrome, Firefox and Safari
+[ ] The Playwright check passes at all seven times in all three engines
+[ ] The weekday footnote is in the same font as everything else, and its wording is clear
+[ ] Reduced motion on gives a still graph, with the star in place
+[ ] The README diff is empty
 Risks
-Sparse data: a 30-day window will look quiet. That's accurate, and 90 days gives it more shape.
-Window labels: this card covers a short window, while other cards cover the last year. The header states the window so the numbers aren't confusing.
-SMIL support: some mobile apps may show a still frame, which is why the hold frame is the finished graph.
-Caching: GitHub may show the old image for a few minutes.
-Rollback: revert the commit and the README block.
-Order and effort
-Confirm the dead widget (3 min)
-Static chart with sample data (45 min)
-Real data, smoothing and edge cases (40 min)
-Animation timeline (45 min)
-Workflow and README (15 min)
+Quiet stretch scope: if you wanted it for the 30-day window, set QUIET_SCOPE = 30, but the row will keep saying "None" while you're active daily.
+Safari: it's the browser most likely to differ, so test it on a real device if you can.
+Unseen code: I haven't seen how the star is built, so Step B1 finds the real cause before any change.
+Effort
+Quiet-stretch function, tests and layout (35 min)
+Reproduce with Playwright (20 min)
+Restructure the star markup and CSS (30 min)
+Font fix and footnote wording (15 min)
+Guards, run and verify (30 min)
