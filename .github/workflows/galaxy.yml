@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "scripts/generate-galaxy.mjs"
+      - "scripts/lib/galaxy.mjs"
       - ".github/workflows/galaxy.yml"
 
 permissions:

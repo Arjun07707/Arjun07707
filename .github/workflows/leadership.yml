@@ -3,7 +3,11 @@ name: Leadership
 on:
   push:
     branches: [main]
-    paths: [data/leadership.json, scripts/build-leadership.mjs]
+    paths:
+      - data/leadership.json
+      - scripts/build-leadership.mjs
+      - scripts/lib/galaxy.mjs
+      - .github/workflows/leadership.yml
   workflow_dispatch:
 
 permissions:
