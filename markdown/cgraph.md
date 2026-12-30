@@ -1,131 +1,111 @@
-Plan: Galaxy animations for the contribution graph elements
+Exact plan: Animate the card elements (tested on your SVG)
 
-This changes only the animation of individual graphic elements. The card itself never fades, moves or pulses. I haven't seen your current SVG or script and haven't run any of this, so the plan replaces whatever animation CSS exists with one set. If the card still has a card-level animation, step 1 finds and removes it.
+I tested the plan on your attached SVG in a scratch copy, rendering it in Chromium. Your files are untouched. Firefox, Safari and GitHub's image proxy are not tested.
 
-Your screenshot reconciles with the numbers, so nothing in the data needs to change:
+What I found in your file
+Check	Result
+Bars	30 bars sum to 73. Every bar's centre is its data-x and its top is 350 − 15 × count.
+Best-day star	At translate(280.8 245), exactly the Dec 8 bar's centre and top.
+Existing star animation	Only the halo (opacity) and the ping ring (scale). Across 9 times from 0 to 23.9 s, the star, halo and ping centres moved 0.00 px. I see no drift in Chromium. If you still see it, it's in Safari or Firefox, which I couldn't run.
+Font bug	The Includes Nov 26 (29) +4 more note sits outside <g class="ag-text">, so it has no font family and renders in serif. Your latest screenshot shows this is already fixed in a newer build.
+Version	This file is older than your latest screenshot. Its window is Nov 29–Dec 28, it says "+16%", and the quiet-stretch row says "None".
 
-The bars add up to 73.
-73 vs 67 is +9%.
-The average is 2.4.
-Dec 8 is the best day.
+Because the file is older, the coordinates below belong to this window. The script must compute them from the daily data and not hard-code them.
 
-Only scripts/build-activity-graph.mjs changes. The layout, text, colours, numbers, weekday panel, highlights, workflow and README stay as they are.
+Tested results on the prototype
+Test	Result
+Reduced-motion render vs your original	0 differing pixels
+Text geometry at 7 times	Identical
+Text pixels at 6 times (including 1 px around each glyph, with every animation on)	0 of 255 change
+Schedule at 8 times	Matches the table below
+Most things moving at once	2 (at t = 2 s, tile 1 plus the chart wave)
+File size	28.2 KB to 37.5 KB
 
-1. Ground rules
-No text ever animates. No animation on <text>, or on any group that contains <text>.
-No card-level animation. The root <svg>, background rect and card border rect have none.
-The first frame is the finished card. Anything that appears during animation has an invisible base state, so a still image looks the same as today.
-Only a few things move at once. Opacity swings are at most 0.5, and no cycle is shorter than 3 s, so nothing flashes.
-Reduced motion gives a still card. All animation is CSS, so prefers-reduced-motion switches it off.
-2. The animation set
-Element	Motion	Cycle	Default
-Trend line	A short bright streak travels along the line, with the line itself always visible. It runs over the solid part only, not the dashed end points, so it doesn't imply certainty there.	12 s, 4 s travel, then rest	On
-Bar tops	As the streak passes each bar, that bar's top edge lights up briefly. It's a thin lit edge, not a dot, so it can't be mistaken for a data point.	Synced to the streak	On
-Best-day star	Slow twinkle (scale 1 to 1.08), a breathing halo, and one ping ring each time the streak reaches Dec 8	5 s / 7 s / 12 s	On
-Best-day bar	A soft violet glow behind the bar breathes in phase with the halo	7 s	On
-Background stars	The existing small sparkles twinkle with different periods, between 50% and 100% opacity	5 to 11 s	On
-Weekend columns	The 4 shaded bands (Dec 6–7 style) breathe slightly, alternating	16 s	On
-Nebula glow	Drifts about 10 units, very slowly	40 s	On
-Thursday bar (weekday panel)	Faint glow, no movement	7 s	On
-Stat tile borders	A thin light travels once around each tile's border, one tile at a time	4 s each, 16 s loop	Optional, off by default
-3. Choreography (12 s master cycle)
-0 to 4 s: the streak crosses the line, and bar tops light up as it passes.
-About 1 s: it reaches Dec 8 and the star pings.
-4 to 12 s: the line is still. Only the star, the glows and the background stars keep going slowly.
+I also checked frames at t = 2.5 s and t = 13 s by eye. The streak, tile ring, weekday glints and sparkle all sit where intended.
 
-Because everything keys off one cycle, there are never more than three moving things at once.
+Changes from my earlier plan
+The existing gr-best-halo and gr-best-ping are left exactly as they are, since they're aligned.
+There are 2 row dividers in Highlights (y = 508 and 536), not 3.
+The streak and rings use <path>, not <polyline> or <rect>, so pathLength is reliable.
+One 24 s clock
+Time (s)	What moves
+0–4	Chart streak, with bar-top glints following it
+2–5, 5–8, 8–11, 11–14	Tile rings: Total, Active Days, Best Day, Daily Average
+6–9.5	Best-7-days band
+12–14.8	Weekday bar glints, Mon to Sun
+15–19	Divider glint, then the two row glints
+19–24	Rest, with only the slow ambient items
+Exact elements for this file
+Element	Geometry	Delay
+Tile rings	Paths on each tile border: x = 24, 205, 386, 567; y = 56; 169 × 88; r = 10. Tile 3 is violet #B8A2FF, the rest #5B9BFF. Each has a wider, fainter glow twin.	2, 5, 8, 11
+Best Day sparkle	4-point star at translate(532 80), violet, invisible at base	8
+Trend streak	The solid #gr-trend points as a <path>: M144.3 305 L167 311.4 … to 667.7 326.4, 534.8 px long	0
+Bar glints	23 rects, 8 × 3, at each bar's x and y, for bar indices 3–26 except the best bar	see below
+Best-7 band	x=474.3 y=200 width=159.3 height=150, fill #9270FF. This is Dec 17–23, sum 23, recomputed from the bars.	6
+Weekday glints	7 rects, 18 × 3, at the weekday bars: x = 38.1, 84.4, 130.7, 177, 223.3, 269.6, 315.9. Thursday's is lavender.	12.0 to 14.4 in 0.4 steps
+Divider glints	M24 442H736, M368 508H736, M368 536H736	15, 16, 17
+Weekend bands	The existing 9 rects breathe from .06 to .10 over 16 s	alternate −0 s and −8 s
+Nebula	The existing group at line 7 drifts by (8, −5) over 40 s	none
+Background dots	Every third of the 24 dots twinkles, with periods of 5.3, 6.7, 7.9, 9.1 and 11.3 s	negative, staggered
+Cross-sparkles	The 3 existing groups pulse from .5 to .95 opacity over 8 s	negative, staggered
 
-4. Data-driven timing
+Bar-glint delay formula. The streak's head reaches path fraction f = s_i / L at t = 4 × (f + 0.03) / 1.22. Bar i's delay is max(0, t − 0.24), where s_i is the cumulative path length at that bar and L = 534.8. The 0.24 s is when the glint peaks, so it peaks as the head arrives.
 
-The delays come from the real chart, so the streak and the bar highlights stay locked together.
-
-Take the solid trend points (indices 3 to 26 of 30).
-Compute the cumulative path length s[i] of that subpath.
-Bar i gets animation-delay = 4.0 × (s[i] − s[3]) / (s[26] − s[3]) − 0.15 seconds, written inline.
-The best-day ping uses the same formula for its bar.
-
-Bars 0 to 2 and 27 to 29 get no highlight, matching the dashed line ends.
-
-5. Markup and CSS
-
-Streak. Duplicate the solid subpath with pathLength="1":
-
+Where each piece goes in the file (z-order)
+CSS: before the existing @media rule, and extend that rule.
+Rings and sparkle: right after the 4th tile <rect>.
+Band: right after the last .ag-weekend rect.
+Bar glints and streak: right after the last .ag-trend-partial polyline.
+Weekday glints: after the last .ag-week-bar.
+Divider and row glints: after the line at y = 536.
+CSS (as tested)
 css
-.gr-a-comet, .gr-a-comet-glow { fill:none; stroke-linecap:round;
-  stroke-dasharray:.09 1.2; stroke-dashoffset:.12 }
-.gr-a-comet      { stroke:#CFF6FF; stroke-width:2.5; animation:gr-comet 12s linear infinite }
-.gr-a-comet-glow { stroke:#42D9FF; stroke-width:7; opacity:.28; animation:gr-comet 12s linear infinite }
-@keyframes gr-comet { 0%{stroke-dashoffset:.12} 33%{stroke-dashoffset:-1.1} 100%{stroke-dashoffset:-1.1} }
+.gr-a-comet,.gr-a-comet-glow{fill:none;stroke-linecap:round;stroke-dasharray:.09 1.2;stroke-dashoffset:.12;animation:gr-comet 24s linear infinite}
+.gr-a-comet{stroke:#CFF6FF;stroke-width:2.5}.gr-a-comet-glow{stroke:#42D9FF;stroke-width:7;opacity:.28}
+@keyframes gr-comet{0%{stroke-dashoffset:.12}16.667%{stroke-dashoffset:-1.1}100%{stroke-dashoffset:-1.1}}
+.gr-a-cap,.gr-a-wcap{opacity:0;animation:gr-cap 24s linear infinite}
+@keyframes gr-cap{0%{opacity:0}1%{opacity:.75}4.5%{opacity:0}100%{opacity:0}}
+.gr-a-ring,.gr-a-ring-glow{fill:none;stroke-linecap:round;stroke-dasharray:.14 1.2;stroke-dashoffset:.16;animation:gr-ring 24s linear infinite}
+.gr-a-ring-glow{stroke-width:5;opacity:.22}.gr-a-ring{stroke-width:1.5;opacity:.85}
+@keyframes gr-ring{0%{stroke-dashoffset:.16}12.5%{stroke-dashoffset:-1.1}100%{stroke-dashoffset:-1.1}}
+.gr-a-glint{fill:none;stroke:#5B9BFF;stroke-width:1.5;stroke-linecap:round;opacity:.8;stroke-dasharray:.12 1.2;stroke-dashoffset:.14;animation:gr-glint 24s linear infinite}
+@keyframes gr-glint{0%{stroke-dashoffset:.14}8%{stroke-dashoffset:-1.1}100%{stroke-dashoffset:-1.1}}
+.gr-a-band{opacity:0;animation:gr-band 24s ease-in-out infinite}
+@keyframes gr-band{0%{opacity:0}6%{opacity:.14}12%{opacity:.14}18%{opacity:0}100%{opacity:0}}
+.gr-a-spark{opacity:0;animation:gr-spark 6s ease-in-out infinite}
+@keyframes gr-spark{0%,100%{transform:scale(.7);opacity:0}50%{transform:scale(1.05);opacity:.9}}
+.gr-a-wk{animation:gr-wk 16s ease-in-out infinite}@keyframes gr-wk{0%,100%{opacity:.06}50%{opacity:.1}}
+.gr-a-neb{animation:gr-neb 40s ease-in-out infinite}@keyframes gr-neb{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-5px)}}
+.gr-a-tw{animation:gr-tw 7s ease-in-out infinite}@keyframes gr-tw{0%,100%{opacity:1}50%{opacity:.35}}
+.gr-a-twg{animation:gr-twg 8s ease-in-out infinite}@keyframes gr-twg{0%,100%{opacity:.5}50%{opacity:.95}}
+@media (prefers-reduced-motion: reduce){.gr-best-halo,.gr-best-ping,[class*="gr-a-"]{animation:none !important}}
 
-The gap (1.2) is longer than the path, so no second dash ever appears. The start and end offsets keep the round caps off the path when it's resting.
+Why the dash numbers matter: the gap (1.2) is longer than the path, so only one streak shows. The start and end offsets keep the round caps off the path while it rests.
 
-Bar tops.
-
-xml
-<rect class="gr-a-cap" x="…" y="barTop" width="barW" height="3" rx="1.5" fill="#CFF6FF" style="animation-delay:1.84s"/>
-css
-.gr-a-cap { opacity:0; animation:gr-cap 12s linear infinite }
-@keyframes gr-cap { 0%{opacity:0} 2%{opacity:.75} 9%{opacity:0} 100%{opacity:0} }
-
-Best-day star. Everything is drawn around (0,0) inside one translated group. The default transform origin is then already the star's centre in every browser, so no fill-box is needed. That's more robust than my earlier plan.
-
-css
-.gr-a-halo { opacity:.45; animation:gr-breathe 7s ease-in-out infinite }
-.gr-a-ping { opacity:0;   animation:gr-ping 12s ease-out infinite }   /* delay inline */
-.gr-a-star { animation:gr-twinkle 5s ease-in-out infinite }
-@keyframes gr-breathe { 0%,100%{transform:scale(1);opacity:.45} 50%{transform:scale(1.12);opacity:.7} }
-@keyframes gr-ping    { 0%{transform:scale(.8);opacity:.7} 20%,100%{transform:scale(2.4);opacity:0} }
-@keyframes gr-twinkle { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.08);opacity:.85} }
-
-The keyframes use scale and opacity only. No animated element has a transform= attribute.
-
-Background stars. Each is a shape drawn at (0,0) inside a translated group. They get one scale .8 to 1.1 and opacity .5 to 1 keyframe, with periods from {5.3, 6.7, 7.9, 9.1, 11.3} s and negative delays so they don't pulse together.
-
-Weekend columns, nebula, Thursday glow. Opacity-only breathing. The nebula group contains only the gradient ellipse and drifts with a small translate, back to its start at 0% and 100%.
-
-Reduced motion:
-
-css
-@media (prefers-reduced-motion: reduce) { [class*="gr-a-"] { animation:none !important } }
-
-The streak, bar tops and ping have an invisible base state, so the still card matches today's.
-
-6. Guards (build fails if any breaks)
+Build guards (add to the script)
 Check	Rule
-No text animation	No animated element is a <text> or has a <text> descendant
-No card animation	The root <svg> and the background and border rects have none
-Allowed properties	Keyframes use only opacity, scale, stroke-dashoffset and the nebula's translate
-Anchors	The star group's translate equals the best bar's (cx, top) to within 0.01
-Timing	Bar delays are monotonic and sit inside 0 to 4 s
-Data untouched	The existing audit still passes: bars carry data-date and data-count, and the totals and stats are unchanged
-Size	Under 150 KB
-7. Tests (developer-only, not in the daily workflow)
-Frame-0 equality: render the new SVG and the current SVG at t=0 with Playwright and compare pixels. The result should be identical.
-Text stays still: pause all animations at t = 0, 1, 2.5, 6, 9 s. For every <text> bounding box, the pixels must be identical at all times.
-Alignment: at those times, the centres of the star, halo and ping must be equal. The star's x must equal the best bar's x, in Chromium, Firefox and WebKit.
-Sync: at t = 2 s, the highlighted bar tops must sit under the streak's head.
-8. Ship and verify
-Commit the script change and run Activity Graph from the Actions tab.
-Hard-refresh your profile (Ctrl+Shift+R), since GitHub caches images.
-Watch for 30 seconds:
+No text animation	No animated element is a <text> or contains one
+No card animation	The root, background and card border rects have none
+Ring geometry	Each ring path matches its tile rect
+Band range	Band dates equal the printed "Best 7 days" row
+Glint geometry	Each glint's x, width and top equal its bar's
+Allowed keyframes	Only opacity, scale, stroke-dashoffset, and the nebula's translate
+Existing audit	The data-date and data-count audit still passes
+Font	The root <svg> carries the font-family, so .ag-note can't fall back to serif
+Ship and verify
+Change scripts/build-activity-graph.mjs, commit, and run Activity Graph from the Actions tab.
+Hard-refresh (Ctrl+Shift+R), since GitHub caches images.
+Watch one full 24 s cycle, in Chrome plus Firefox and Safari if you can:
 [ ] The text never moves or fades
-[ ] The streak travels once per 12 s and bar tops light up as it passes
-[ ] The star stays on top of the Dec 8 bar the whole time
-[ ] Nothing looks like a flashing light
-[ ] Reduced motion gives a still card
+[ ] The star stays on the Dec 8 bar in every browser
+[ ] The still card and reduced-motion card look as they do today
 [ ] The README diff is empty
 To roll back, revert the commit and rerun the workflow.
 Risks
-Busy look: if it feels like too much, set the weekend, nebula and Thursday items to off. The streak, star and background stars are the core.
-Safari: it's the browser most likely to differ, so check it on a real device.
-Unseen code: I haven't seen your current animation code, so step 1 is to list every existing animation rule and remove any that targets text or a whole group.
-One thing I noticed but did not touch
-
-The x-axis month labels Nov and Dec overlap at the bottom left and read "NovDec". It's a label collision, not an animation issue, so I left it out of scope. I can write a separate plan for it if you want.
-
+Safari and Firefox: untested here, and Safari is the most likely to differ.
+Cosmetic edge: the weekday glints are 3 px high with rounded corners on bars whose corners are rounder. That leaves a roughly 0.6 px overhang at the corners.
+Too busy: if it feels like too much, drop the nebula, divider and row glints first.
 Effort
-Audit and remove old animation rules (20 min)
-Streak and bar-top timing from the data (40 min)
-Star, glows and background stars (30 min)
-Guards and Playwright tests (40 min)
-Run and verify (20 min)
+Port the generator logic into the script (60 min)
+Guards (30 min)
+Run, check in 3 browsers (30 min)
