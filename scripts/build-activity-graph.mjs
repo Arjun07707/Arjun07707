@@ -14,7 +14,33 @@ const STREAK_FILE = new URL("../assets/streak-card.svg", import.meta.url);
 const WINDOW_DAYS = 30;
 const CONTEXT_DAYS = 90;
 const DAY_MS = 86400000;
-const SIZE_LIMIT = 150 * 1024;
+const SIZE_LIMIT = 80 * 1024;
+const BEST_FX = process.env.BEST_FX !== "false";
+const BEST_STYLE = process.env.BEST_STYLE === "star" ? "star" : "atom";
+const BEST = {
+  haloR: 22,
+  ringRx: 16,
+  ringRy: 6,
+  electronR: 1.8,
+  orbitR: 15,
+  flareHalf: 14,
+  nucleusR: 5.5,
+  highlightR: 2,
+  footprint: 22,
+  clearance: 8,
+  pulseWidth: 3,
+  pulseDash: 0.2,
+  pulseGap: 2,
+  pulseStart: 0.2,
+  pulseEnd: -1,
+  pulseClimb: 0.55,
+  haloCycle: 7,
+  flareCycle: 7,
+  pulseCycle: 7,
+  ringCycle: 9,
+  orbitCycle: 8,
+  rayCycle: 30,
+};
 const FONT_STACK = "'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
 const STAR_PERIODS = [4.7, 5.3, 6.1, 6.7, 7.4, 8.2, 8.9, 9.7];
 const ANIM_CYCLE = 24;
@@ -58,6 +84,7 @@ const TILE_LABEL_Y = 80;
 const TILE_VALUE_Y = 114;
 const TILE_SUB_Y = 136;
 const VALUE_Y = 180;
+const PEAK_Y = 195;
 const DAY_Y = 374;
 const MONTH_Y = 394;
 const LEGEND_Y = 424;
@@ -90,6 +117,7 @@ const TYPE = {
   month: 14,
   legend: 14,
   footnote: 14,
+  peak: 15,
   insightHeading: 14,
   insightLabel: 14,
   insightValue: 15,
@@ -589,6 +617,7 @@ const TEXT_STYLES = {
   month: { size: TYPE.month, weight: 600, fill: THEME.sub, cls: "ag-month" },
   legend: { size: TYPE.legend, weight: 500, fill: THEME.sub, cls: "ag-legend" },
   footnote: { size: TYPE.footnote, weight: 500, fill: THEME.sub, cls: "ag-footnote" },
+  peak: { size: TYPE.peak, weight: 600, fill: THEME.peak, cls: "ag-peak" },
   insightHeading: { size: TYPE.insightHeading, weight: 600, fill: THEME.sub, spacing: 1, cls: "ag-insight-heading" },
   insightLabel: { size: TYPE.insightLabel, weight: 500, fill: THEME.sub, cls: "ag-insight-label" },
   insightValue: { size: TYPE.insightValue, weight: 700, fill: THEME.text, cls: "ag-insight-value" },
@@ -678,6 +707,68 @@ function findTextOverlaps(boxes) {
   return problems;
 }
 
+function boxDistance(x, y, box) {
+  const dx = Math.max(box.x0 - x, 0, x - box.x1);
+  const dy = Math.max(box.y0 - y, 0, y - box.y1);
+  return Math.hypot(dx, dy);
+}
+
+function boxesOverlap(a, b) {
+  return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+}
+
+function previewLabelBox(placement, width, size) {
+  const x0 =
+    placement.anchor === "end"
+      ? placement.x - width
+      : placement.anchor === "middle"
+        ? placement.x - width / 2
+        : placement.x;
+  return { x0, x1: x0 + width, y0: placement.y - size * 0.78, y1: placement.y + size * 0.22 };
+}
+
+/**
+ * cgraphu.md: keep the peak label above the marker when it clears the 22-unit
+ * footprint, otherwise move it beside the marker. The label must stay inside
+ * the plot and clear every text box already registered.
+ */
+function placePeakLabel(peakX, width, marker, boxes) {
+  const size = TYPE.peak;
+  const clearance = BEST.footprint + BEST.clearance;
+  const sideGap = clearance + 0.6;
+  const half = width / 2;
+  const above = {
+    x: Math.min(Math.max(peakX, PLOT.x0 + half), PLOT.x1 - half),
+    y: PEAK_Y,
+    anchor: "middle",
+    side: "above",
+  };
+  const fits = (placement, gap = clearance + 0.2) => {
+    const box = previewLabelBox(placement, width, size);
+    if (box.x0 < PLOT.x0 || box.x1 > PLOT.x1) return false;
+    if (boxDistance(marker.x, marker.y, box) < gap) return false;
+    return !boxes.some((other) => boxesOverlap(box, other));
+  };
+
+  if (fits(above)) return above;
+
+  const sideY = marker.y + size * 0.3;
+  const right = { x: marker.x + sideGap, y: sideY, anchor: "start", side: "right" };
+  if (fits(right)) return right;
+
+  const left = { x: marker.x - sideGap, y: sideY, anchor: "end", side: "left" };
+  if (fits(left)) return left;
+
+  const below = {
+    x: Math.min(Math.max(peakX, PLOT.x0 + half), PLOT.x1 - half),
+    y: Math.min(marker.y + BEST.footprint + BEST.clearance + size, BASE - 2),
+    anchor: "middle",
+    side: "below",
+  };
+  if (fits(below)) return below;
+  return above;
+}
+
 function starField(seedText, textBoxes) {
   const random = mulberry32(hash(`${seedText}-stars`));
   const zones = [
@@ -734,24 +825,9 @@ function starField(seedText, textBoxes) {
   };
 }
 
-function animationCss({ hasBest, hasTrend, timeline }) {
+function animationCss({ hasBest, hasTrend, timeline, bestCss = "", bestStyle = BEST_STYLE }) {
   const rules = [];
   const keyframes = [];
-  if (hasBest) {
-    rules.push(".gr-best-halo,.gr-best-ping,.gr-best-star{transform-box:fill-box;transform-origin:50% 50%}");
-    rules.push(".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}");
-    rules.push(".gr-best-ping{animation:gr-ping 6s ease-out infinite}");
-    rules.push(".gr-best-star{animation:gr-star-spin 9s linear infinite}");
-    keyframes.push(
-      "@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.16);opacity:.85}}",
-    );
-    keyframes.push(
-      "@keyframes gr-ping{0%{transform:scale(.75);opacity:.85}40%,100%{transform:scale(2.8);opacity:0}}",
-    );
-    keyframes.push(
-      "@keyframes gr-star-spin{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(45deg) scale(1.16)}100%{transform:rotate(90deg) scale(1)}}",
-    );
-  }
   rules.push(".gr-a-cloud-blue{animation:gr-neb-blue 38s ease-in-out infinite}");
   rules.push(".gr-a-cloud-violet{animation:gr-neb-violet 46s ease-in-out infinite}");
   rules.push(".gr-a-cloud-cyan{animation:gr-neb-cyan 52s ease-in-out infinite}");
@@ -802,14 +878,6 @@ function animationCss({ hasBest, hasTrend, timeline }) {
   keyframes.push("@keyframes gr-dash{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-10}}");
   rules.push(".gr-a-thu{opacity:0;animation:gr-thu 7s ease-in-out infinite}");
   keyframes.push("@keyframes gr-thu{0%,100%{opacity:.2}50%{opacity:.5}}");
-  if (hasBest && hasTrend) {
-    rules.push(
-      ".gr-a-flare{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:gr-flare 24s ease-out infinite}",
-    );
-    keyframes.push(
-      "@keyframes gr-flare{0%{transform:scale(.2) rotate(0deg);opacity:0}1.6%{transform:scale(1.05) rotate(45deg);opacity:.9}6%{transform:scale(1.55) rotate(90deg);opacity:0}100%{transform:scale(1.55) rotate(90deg);opacity:0}}",
-    );
-  }
   if (hasTrend && timeline) {
     rules.push(
       ".gr-a-comet,.gr-a-comet-echo,.gr-a-comet-echo-2,.gr-a-comet-glow{fill:none;stroke-linecap:round;stroke-dasharray:.09 1.2;stroke-dashoffset:.12;animation:gr-comet 24s linear infinite}",
@@ -827,23 +895,79 @@ function animationCss({ hasBest, hasTrend, timeline }) {
     keyframes.push(waveKeyframes(timeline));
     keyframes.push(waveFadeKeyframes(timeline));
   }
-  const reduced = `@media (prefers-reduced-motion: reduce){.gr-best-halo,.gr-best-ping,.gr-best-star,[class*="gr-a-"]{animation:none !important}}`;
-  return `${rules.join("")}${keyframes.join("")}${reduced}`;
+  const bestReduced =
+    bestStyle === "star"
+      ? ".gr-best-halo,.gr-best-flare,.gr-best-climb,.gr-best-rays"
+      : ".gr-best-halo,.gr-best-flare,.gr-best-climb,.gr-best-ring,.gr-best-orbit";
+  const reduced = `@media (prefers-reduced-motion: reduce){${bestReduced},[class*="gr-a-"]{animation:none !important}}`;
+  return `${rules.join("")}${keyframes.join("")}${bestCss}${reduced}`;
 }
 
-function drawBestMarker(cx, cy, flareDelay, withFlare) {
-  const halo = `<circle class="gr-best-halo" r="13" fill="url(#gr-halo)"/>`;
-  const ping = `<circle class="gr-best-ping" r="8" fill="none" stroke="${THEME.peak}" stroke-width="2"/>`;
-  const star = `<path class="gr-best-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z" fill="${THEME.peak}"/>`;
-  const flare = withFlare
-    ? `<g class="gr-a-flare" style="animation-delay:${f2(flareDelay)}s"><line x1="-15" y1="0" x2="15" y2="0" stroke="#CFF6FF" stroke-width="1.5"/><line x1="0" y1="-15" x2="0" y2="15" stroke="#CFF6FF" stroke-width="1.5"/><circle cx="0" cy="0" r="2" fill="${THEME.peak}"/></g>`
+function bestCss(style = BEST_STYLE, peakFraction = 0, fx = BEST_FX) {
+  if (!fx) return "";
+  const peak = `${f(peakFraction * 100)}%`;
+  const ringRules =
+    style === "star"
+      ? `.gr-best-rays{animation:gr-best-rays ${BEST.rayCycle}s linear infinite}`
+      : `.gr-best-ring{animation:gr-best-ring ${BEST.ringCycle}s ease-in-out infinite}` +
+        `.gr-best-ring.r2{animation-delay:-3s}` +
+        `.gr-best-ring.r3{animation-delay:-6s}` +
+        `.gr-best-orbit{animation:gr-best-spin ${BEST.orbitCycle}s linear infinite}`;
+  const rules =
+    `.gr-best-halo,.gr-best-flare,${style === "star" ? ".gr-best-rays" : ".gr-best-ring,.gr-best-orbit"}{transform-box:fill-box;transform-origin:center}` +
+    `.gr-best-halo{animation:gr-best-halo ${BEST.haloCycle}s ease-in-out infinite}` +
+    `.gr-best-flare{animation:gr-best-flare ${BEST.flareCycle}s ease-in-out infinite}` +
+    `.gr-best-climb{animation:gr-best-climb ${BEST.pulseCycle}s linear infinite}` +
+    ringRules;
+  const keyframes =
+    `@keyframes gr-best-halo{0%,38%,70%,100%{opacity:.45;transform:scale(1)}${peak}{opacity:.9;transform:scale(1.35)}}` +
+    `@keyframes gr-best-flare{0%,40%,64%,100%{opacity:.75;transform:scale(1)}${peak}{opacity:1;transform:scale(1.7)}}` +
+    `@keyframes gr-best-climb{0%{stroke-dashoffset:${BEST.pulseStart}}${f(BEST.pulseClimb * 100)}%{stroke-dashoffset:${BEST.pulseEnd}}100%{stroke-dashoffset:${BEST.pulseEnd}}}` +
+    (style === "star"
+      ? `@keyframes gr-best-rays{to{transform:rotate(360deg)}}`
+      : `@keyframes gr-best-ring{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.35)}}` +
+        `@keyframes gr-best-spin{to{transform:rotate(360deg)}}`);
+  return rules + keyframes;
+}
+
+function bestPulse(baseY, cy, x, fx = BEST_FX) {
+  const stem = baseY - cy;
+  const frontTravel = (BEST.pulseDash - BEST.pulseEnd) * stem;
+  const peakFraction = stem > 0 ? BEST.pulseClimb * (stem / frontTravel) : 0;
+  const markup = fx
+    ? `<line class="gr-best-climb" x1="${f2(x)}" y1="${f2(baseY)}" x2="${f2(x)}" y2="${f2(cy)}" pathLength="1" stroke="#BFE9FF" stroke-width="${BEST.pulseWidth}" stroke-linecap="butt" stroke-dasharray="${BEST.pulseDash} ${BEST.pulseGap}" stroke-dashoffset="${BEST.pulseStart}"/>`
     : "";
+  return { markup, peakFraction, stemHeight: stem };
+}
+
+function drawBestMarker(cx, cy, style = BEST_STYLE, peakFraction = 0, fx = BEST_FX) {
+  const halo = `<circle class="gr-best-halo" r="${BEST.haloR}" fill="url(#gr-halo)"/>`;
+  const rings =
+    style === "star"
+      ? `<g class="gr-best-rays">${[0, 45, 90, 135, 180, 225, 270, 315]
+          .map((angle) => {
+            const long = angle % 90 === 0;
+            const length = long ? 20 : 15;
+            const radians = (angle * Math.PI) / 180;
+            return `<line x1="0" y1="0" x2="${f2(Math.cos(radians) * length)}" y2="${f2(Math.sin(radians) * length)}" stroke="#EAF8FF" stroke-width="${long ? 1.6 : 1.3}" stroke-linecap="round" opacity="${long ? 0.95 : 0.8}"/>`;
+          })
+          .join("")}</g>`
+      : `<g transform="rotate(0)"><ellipse class="gr-best-ring" rx="${BEST.ringRx}" ry="${BEST.ringRy}" fill="none" stroke="${THEME.peak}" stroke-opacity=".75" stroke-width="1"/></g>` +
+        `<g transform="rotate(60)"><ellipse class="gr-best-ring r2" rx="${BEST.ringRx}" ry="${BEST.ringRy}" fill="none" stroke="${THEME.peak}" stroke-opacity=".75" stroke-width="1"/></g>` +
+        `<g transform="rotate(120)"><ellipse class="gr-best-ring r3" rx="${BEST.ringRx}" ry="${BEST.ringRy}" fill="none" stroke="${THEME.peak}" stroke-opacity=".75" stroke-width="1"/></g>` +
+        `<g class="gr-best-orbit"><circle r="18" fill="none"/><circle cx="${BEST.orbitR}" r="${BEST.electronR}" fill="#EAF8FF"/><circle cx="-${BEST.orbitR}" r="${BEST.electronR}" fill="#EAF8FF"/></g>`;
+  const flare = `<path class="gr-best-flare" fill="#FFFFFF" d="M0,-${BEST.flareHalf} Q1,-1 ${BEST.flareHalf},0 Q1,1 0,${BEST.flareHalf} Q-1,1 -${BEST.flareHalf},0 Q-1,-1 0,-${BEST.flareHalf}Z"/>`;
+  const nucleus =
+    style === "star"
+      ? `<circle r="3.6" fill="#EAF8FF"/><circle r="${BEST.highlightR}" fill="#FFFFFF"/>`
+      : `<circle r="${BEST.nucleusR}" fill="${THEME.violet}"/><circle r="${BEST.highlightR}" fill="#E6DCFF"/>`;
   return {
-    markup: `<g class="gr-best" transform="translate(${f2(cx)},${f2(cy)})">${halo}${ping}${star}${flare}</g>`,
+    markup: `<g id="gr-best" transform="translate(${f2(cx)},${f2(cy)})">${halo}${rings}${flare}${nucleus}</g>`,
     defs:
-      `<radialGradient id="gr-halo" cx="0" cy="0" r="13" gradientUnits="userSpaceOnUse">` +
-      `<stop offset="0" stop-color="${THEME.peak}" stop-opacity=".55"/>` +
-      `<stop offset="1" stop-color="${THEME.peak}" stop-opacity="0"/></radialGradient>`,
+      `<radialGradient id="gr-halo" cx="0" cy="0" r="${BEST.haloR}" gradientUnits="userSpaceOnUse">` +
+      `<stop offset="0" stop-color="${THEME.violet}" stop-opacity=".55"/>` +
+      `<stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>`,
+    css: bestCss(style, peakFraction, fx),
   };
 }
 
@@ -964,6 +1088,8 @@ function buildSvg(rawDays, options = {}) {
   const quietScope = [30, 90].includes(Number(options.quietScope))
     ? Number(options.quietScope)
     : QUIET_SCOPE;
+  const bestFx = typeof options.bestFx === "boolean" ? options.bestFx : BEST_FX;
+  const bestStyle = options.bestStyle === "star" || options.bestStyle === "atom" ? options.bestStyle : BEST_STYLE;
   const win = days.slice(-WINDOW_DAYS);
   const prev = days.slice(-60, -WINDOW_DAYS);
   const countDays = win.length;
@@ -1246,17 +1372,10 @@ function buildSvg(rawDays, options = {}) {
 
   let bestDefs = "";
   let bestMarkup = "";
+  let bestCssText = "";
+  let peakMarkup = "";
+  let peakLabel = null;
   let marker = null;
-  if (hasBest) {
-    // Same bar geometry that drew the best bar anchors the star group.
-    const cx = drawnBestBar ? drawnBestBar.cx : X(stats.bestIndex);
-    const cy = drawnBestBar ? drawnBestBar.top : Y(stats.bestValue);
-    const flareDelay = trendTimeline ? trendTimeline.barDelayFor(stats.bestIndex) : 0;
-    const drawn = drawBestMarker(cx, cy, flareDelay, Boolean(trendTimeline));
-    bestDefs = drawn.defs;
-    bestMarkup = drawn.markup;
-    marker = { cx, cy, index: stats.bestIndex, date: stats.bestDate, count: stats.bestValue };
-  }
 
   const legendTrend =
     trend.kind === "ma3" ? " · Line: 3-day average." : trend.kind === "ma7" ? " · Line: 7-day average." : "";
@@ -1426,6 +1545,54 @@ function buildSvg(rawDays, options = {}) {
     )
     .join("");
 
+  if (hasBest) {
+    // Same bar geometry that drew the best bar anchors the atom group.
+    const barCx = drawnBestBar ? drawnBestBar.cx : X(stats.bestIndex);
+    const cx = Math.min(Math.max(barCx, PLOT.x0 + BEST.footprint), PLOT.x1 - BEST.footprint);
+    const cy = drawnBestBar ? drawnBestBar.top : Y(stats.bestValue);
+    const label = `Best · ${formatDate(stats.bestDate)} · ${stats.bestValue}`;
+    const labelWidth = estimateTextWidth(label, TYPE.peak);
+    if (labelWidth > PLOT.x1 - PLOT.x0) problems.push("peak label is wider than the plot");
+    const placement = placePeakLabel(cx, labelWidth, { x: cx, y: cy }, registry.boxes);
+    const labelBox = registry.add("peak", label, {
+      x: placement.x,
+      y: placement.y,
+      anchor: placement.anchor,
+      container: { x0: PLOT.x0, x1: PLOT.x1 },
+    });
+    peakLabel = {
+      text: label,
+      x: placement.x,
+      y: placement.y,
+      anchor: placement.anchor,
+      side: placement.side,
+      x0: labelBox.x0,
+      x1: labelBox.x1,
+      y0: labelBox.y0,
+      y1: labelBox.y1,
+    };
+    peakMarkup = `<text x="${f(placement.x)}" y="${f(placement.y)}" class="ag-peak"${placement.anchor === "start" ? "" : ` text-anchor="${placement.anchor}"`}>${escapeXml(label)}</text>`;
+    const pulse = bestPulse(BASE, cy, barCx, bestFx);
+    const drawn = drawBestMarker(cx, cy, bestStyle, pulse.peakFraction, bestFx);
+    bestDefs = drawn.defs;
+    bestMarkup = `${pulse.markup}${drawn.markup}`;
+    bestCssText = drawn.css;
+    marker = {
+      cx,
+      cy,
+      barCx,
+      index: stats.bestIndex,
+      date: stats.bestDate,
+      count: stats.bestValue,
+      style: bestStyle,
+      animated: bestFx,
+      footprint: BEST.footprint,
+      peakFraction: pulse.peakFraction,
+      stemHeight: pulse.stemHeight,
+      labelSide: placement.side,
+    };
+  }
+
   const starSvg = starField(`${days[0].date}-${days[days.length - 1].date}-${stats.total}`, registry.boxes);
   for (const point of starSvg.violations) {
     problems.push(`decor at ${f(point.x)},${f(point.y)} is inside the plot or a text box`);
@@ -1436,6 +1603,8 @@ function buildSvg(rawDays, options = {}) {
     hasBest,
     hasTrend: trend.kind !== "none",
     timeline: trendTimeline,
+    bestCss: bestCssText,
+    bestStyle,
   });
   const historyMarkup = days
     .map(
@@ -1456,6 +1625,7 @@ function buildSvg(rawDays, options = {}) {
     `.ag-month{font-size:${TYPE.month}px;font-weight:600;fill:${THEME.sub}}` +
     `.ag-legend{font-size:${TYPE.legend}px;font-weight:500;fill:${THEME.sub}}` +
     `.ag-footnote{font-size:${TYPE.footnote}px;font-weight:500;fill:${THEME.sub}}` +
+    `.ag-peak{font-size:${TYPE.peak}px;font-weight:600;fill:${THEME.peak}}` +
     `.ag-insight-heading{font-size:${TYPE.insightHeading}px;font-weight:600;fill:${THEME.sub};letter-spacing:1px}` +
     `.ag-insight-label{font-size:${TYPE.insightLabel}px;font-weight:500;fill:${THEME.sub}}` +
     `.ag-insight-value{font-size:${TYPE.insightValue}px;font-weight:700;fill:${THEME.text};font-variant-numeric:tabular-nums}` +
@@ -1487,7 +1657,7 @@ function buildSvg(rawDays, options = {}) {
 
   const trendWord = trend.kind === "ma3" ? "3-day" : "7-day";
   const trendSentence = trend.kind === "none" ? "" : ` The line is the ${trendWord} centred moving average.`;
-  const description = `Last ${countDays} complete days of contributions for ${USERNAME} (${rangeText}): ${stats.total} total across ${stats.active} active days. Bars show daily contributions.${trendSentence} The best day is marked with a violet star. Weekday averages cover ${formatRange(days)}.`;
+  const description = `Last ${countDays} complete days of contributions for ${USERNAME} (${rangeText}): ${stats.total} total across ${stats.active} active days. Bars show daily contributions.${trendSentence} The best day is marked with a glowing violet ${bestStyle}. Weekday averages cover ${formatRange(days)}.`;
 
   const dividerShapes = monthDividers
     .map(
@@ -1538,6 +1708,7 @@ ${weekdayNote}
 ${headerText}
 ${tileText.join("\n")}
 ${chartText.join("\n")}
+${peakMarkup}
 ${valuesText.join("\n")}
 ${dayText.join("\n")}
 ${monthText.join("\n")}
@@ -1574,11 +1745,13 @@ ${historyMarkup}
     valuesVisible,
     hasBest,
     marker,
+    peakLabel,
     monthLabels,
     monthDividers,
     rangeText,
     quietScope,
     quietStretch,
+    textBoxes: registry.boxes,
   };
   auditSvg(svg, context, problems, options);
   if (problems.length > 0) throw new Error(`checks failed: ${problems.join("; ")}`);
@@ -1598,6 +1771,7 @@ ${historyMarkup}
       size: svg.length,
       range: rangeText,
       marker,
+      peakLabel,
       trend,
       valuesVisible,
       monthLabels,
@@ -1631,6 +1805,30 @@ function textNodes(svg, className) {
     }
   }
   return nodes;
+}
+
+function extractGroup(svg, startNeedle) {
+  const needle = svg.indexOf(startNeedle);
+  if (needle < 0) return null;
+  const start = svg.lastIndexOf("<g", needle);
+  if (start < 0) return null;
+  let depth = 0;
+  let index = start;
+  while (index < svg.length) {
+    const nextOpen = svg.indexOf("<g", index);
+    const nextClose = svg.indexOf("</g>", index);
+    if (nextClose < 0) break;
+    if (nextOpen >= 0 && nextOpen < nextClose) {
+      const after = svg[nextOpen + 2];
+      if (after === " " || after === ">" || after === "\n" || after === "\t") depth += 1;
+      index = nextOpen + 2;
+    } else {
+      depth -= 1;
+      index = nextClose + 4;
+      if (depth === 0) return { start, end: index, text: svg.slice(start, index) };
+    }
+  }
+  return null;
 }
 
 function attrNumber(attrs, key) {
@@ -1736,22 +1934,119 @@ function auditSvg(svg, ctx, problems, options) {
       }
       if (bestBar.fill !== THEME.violet) problems.push(`best bar fill ${bestBar.fill} is not violet`);
       if (bestBar["data-best"] !== "true") problems.push("best bar is missing data-best");
-      const markerMatch = svg.match(/<g class="gr-best" transform="translate\(([^)]+)\)">([\s\S]*?)<\/g>/);
-      if (!markerMatch) problems.push("missing best star cap");
+      const markerGroup = extractGroup(svg, 'id="gr-best"');
+      if (!markerGroup) problems.push("missing best-day marker");
       else {
-        const [markerX, markerY] = markerMatch[1].split(/[,\s]+/).map(Number);
+        const openTag = markerGroup.text.match(/^<g\b([^>]*)>/);
+        const markerAttrs = parseAttrs(openTag?.[1] || "");
+        const translateMatch = (markerAttrs.transform || "").match(/^translate\(\s*([-\d.]+)(?:[,\s]+)([-\d.]+)\s*\)$/);
+        const [markerX, markerY] = translateMatch
+          ? [Number(translateMatch[1]), Number(translateMatch[2])]
+          : [NaN, NaN];
         const barCenter = attrNumber(bestBar, "x") + attrNumber(bestBar, "width") / 2;
         const barTop = attrNumber(bestBar, "y");
-        if (!Number.isFinite(markerX) || Math.abs(markerX - barCenter) > 0.01) {
-          problems.push(`star anchor x ${markerX} != best bar center ${barCenter}`);
+        const expectedX = Math.min(
+          Math.max(barCenter, PLOT.x0 + BEST.footprint),
+          PLOT.x1 - BEST.footprint,
+        );
+        if (!Number.isFinite(markerX) || Math.abs(markerX - expectedX) > 0.01) {
+          problems.push(`best marker x ${markerX} != clamped bar center ${expectedX}`);
         }
         if (!Number.isFinite(markerY) || Math.abs(markerY - barTop) > 0.01) {
-          problems.push(`star anchor y ${markerY} != best bar top ${barTop}`);
+          problems.push(`best marker y ${markerY} != best bar top ${barTop}`);
         }
-        const inner = markerMatch[2];
-        if (!inner.includes("gr-best-star")) problems.push("star cap has no star path");
-        for (const required of ["gr-best-halo", "gr-best-ping", "gr-best-star"]) {
-          if (!inner.includes(required)) problems.push(`star cap misses ${required}`);
+        if (
+          markerX - BEST.footprint < PLOT.x0 - 0.5 ||
+          markerX + BEST.footprint > PLOT.x1 + 0.5
+        ) {
+          problems.push(`best marker ${markerX} leaves the plot`);
+        }
+        const style = ctx.marker?.style || BEST_STYLE;
+        const animated = ctx.marker?.animated !== false;
+        const inner = markerGroup.text;
+        const required = ["gr-best-halo", "gr-best-flare"];
+        if (style === "star") required.push("gr-best-rays");
+        else required.push("gr-best-ring", "gr-best-orbit");
+        for (const className of required) {
+          if (!new RegExp(`class="[^"]*\\b${className}\\b`).test(inner)) {
+            problems.push(`best marker misses ${className}`);
+          }
+        }
+        if (!inner.includes(`class="gr-best-halo" r="${BEST.haloR}"`)) {
+          problems.push("best halo radius is wrong");
+        }
+        if (style === "atom") {
+          const rings = [...inner.matchAll(/class="gr-best-ring([^"]*)"/g)];
+          if (rings.length !== 3) problems.push(`expected 3 atom rings, found ${rings.length}`);
+          if (rings.filter((match) => /\br2\b/.test(match[1])).length !== 1) {
+            problems.push("atom ring r2 phase class missing");
+          }
+          if (rings.filter((match) => /\br3\b/.test(match[1])).length !== 1) {
+            problems.push("atom ring r3 phase class missing");
+          }
+          for (const angle of [0, 60, 120]) {
+            if (!inner.includes(`transform="rotate(${angle})"`)) {
+              problems.push(`atom ring wrapper rotate(${angle}) missing`);
+            }
+          }
+          if (!inner.includes(`cx="${BEST.orbitR}" r="${BEST.electronR}"`) || !inner.includes(`cx="-${BEST.orbitR}"`)) {
+            problems.push("atom electron pair missing");
+          }
+          if (!inner.includes(`r="${BEST.nucleusR}" fill="${THEME.violet}"`)) {
+            problems.push("atom nucleus missing");
+          }
+        } else if (/class="gr-best-ring/.test(inner)) {
+          problems.push("star marker still contains atom rings");
+        }
+        if (/gr-best-ping|gr-best-star/.test(inner)) {
+          problems.push("old star marker classes remain");
+        }
+        const pulses = tagsWithClass(svg, "line", "gr-best-climb");
+        if (animated) {
+          if (pulses.length !== 1) problems.push(`expected 1 best stem pulse, found ${pulses.length}`);
+          if (pulses.length === 1) {
+            const pulse = pulses[0];
+            near(attrNumber(pulse, "x1"), barCenter, "pulse x1");
+            near(attrNumber(pulse, "x2"), barCenter, "pulse x2");
+            near(attrNumber(pulse, "y1"), BASE, "pulse y1");
+            near(attrNumber(pulse, "y2"), barTop, "pulse y2");
+            if (pulse.pathLength !== "1") problems.push("pulse misses pathLength=\"1\"");
+            if (pulse.stroke !== "#BFE9FF") problems.push(`pulse stroke ${pulse.stroke} is wrong`);
+            if (attrNumber(pulse, "stroke-width") !== BEST.pulseWidth) problems.push("pulse width is wrong");
+            if (pulse["stroke-dasharray"] !== `${BEST.pulseDash} ${BEST.pulseGap}`) {
+              problems.push("pulse dash pattern is wrong");
+            }
+            if (Number(pulse["stroke-dashoffset"]) !== BEST.pulseStart) {
+              problems.push("pulse starting offset is wrong");
+            }
+          }
+        } else if (pulses.length > 0) {
+          problems.push("static best marker still draws the stem pulse");
+        }
+        const clearanceLimit = BEST.footprint + BEST.clearance;
+        for (const box of ctx.textBoxes || []) {
+          const distance = boxDistance(markerX, markerY, box);
+          if (distance < clearanceLimit - 1e-9) {
+            problems.push(
+              `best marker footprint is ${distance.toFixed(1)} from ${box.role} "${box.text}" (needs ${clearanceLimit})`,
+            );
+          }
+        }
+        for (const tileX of TILE_X) {
+          const tileBox = { x0: tileX, x1: tileX + TILE.w, y0: TILE.y, y1: TILE.y + TILE.h };
+          const distance = boxDistance(markerX, markerY, tileBox);
+          if (distance < clearanceLimit - 1e-9) {
+            problems.push(`best marker footprint is ${distance.toFixed(1)} from a stat tile (needs ${clearanceLimit})`);
+          }
+        }
+        const edge = BEST.footprint + BEST.clearance;
+        if (
+          markerX - edge < 0 ||
+          markerX + edge > CANVAS.w ||
+          markerY - edge < 0 ||
+          markerY + edge > CANVAS.h
+        ) {
+          problems.push("best marker footprint leaves the card");
         }
       }
     }
@@ -1759,20 +2054,21 @@ function auditSvg(svg, ctx, problems, options) {
       const attrs = parseAttrs(tag[2]);
       const classTokens = (attrs.class || "").split(/\s+/).filter(Boolean);
       if (classTokens.some((token) => token.startsWith("gr-best-")) && attrs.transform !== undefined) {
-        problems.push(`animated star element has a transform attribute: ${tag[0]}`);
+        problems.push(`animated marker element has a transform attribute: ${tag[0]}`);
       }
     }
-    const markerInner = svg.match(/<g class="gr-best"[^>]*>([\s\S]*?)<\/g>/)?.[1] || "";
+    const markerGroupForCenters = extractGroup(svg, 'id="gr-best"');
+    const markerInner = markerGroupForCenters ? markerGroupForCenters.text : "";
     for (const tag of markerInner.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*)\/?>/g)) {
       const name = tag[1];
       const attrs = parseAttrs(tag[2]);
       const classTokens = (attrs.class || "").split(/\s+/).filter(Boolean);
       if (!classTokens.some((token) => token.startsWith("gr-best-"))) continue;
-      if (name === "circle") {
+      if (name === "circle" || name === "ellipse") {
         const cx = attrs.cx === undefined ? 0 : Number(attrs.cx);
         const cy = attrs.cy === undefined ? 0 : Number(attrs.cy);
         if (Math.abs(cx) > 1e-9 || Math.abs(cy) > 1e-9) {
-          problems.push(`${classTokens[0]} circle is not centred on (0,0): (${cx},${cy})`);
+          problems.push(`${classTokens[0]} ${name} is not centred on (0,0): (${cx},${cy})`);
         }
       } else if (name === "path") {
         const numbers = (attrs.d || "").match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
@@ -1791,7 +2087,40 @@ function auditSvg(svg, ctx, problems, options) {
     }
   } else {
     if (bestBars.length > 0) problems.push("zero window still has a violet best bar");
-    if (/class="gr-best(?:-|")/.test(svg)) problems.push("zero window still has a star cap");
+    if (svg.includes('id="gr-best"') || /class="gr-best(?:-|")/.test(svg)) {
+      problems.push("zero window still has a best marker");
+    }
+    if (tagsWithClass(svg, "line", "gr-best-climb").length > 0) {
+      problems.push("zero window still has a best stem pulse");
+    }
+  }
+  const peakNodes = textNodes(svg, "ag-peak");
+  if (ctx.hasBest) {
+    if (peakNodes.length !== 1) problems.push(`expected 1 peak label, found ${peakNodes.length}`);
+    else if (ctx.peakLabel) {
+      const node = peakNodes[0];
+      if (node.text !== ctx.peakLabel.text) {
+        problems.push(`peak label "${node.text}" != "${ctx.peakLabel.text}"`);
+      }
+      const labelX0 =
+        ctx.peakLabel.anchor === "end"
+          ? ctx.peakLabel.x - estimateTextWidth(ctx.peakLabel.text, TYPE.peak)
+          : ctx.peakLabel.anchor === "middle"
+            ? ctx.peakLabel.x - estimateTextWidth(ctx.peakLabel.text, TYPE.peak) / 2
+            : ctx.peakLabel.x;
+      const labelX1 = labelX0 + estimateTextWidth(ctx.peakLabel.text, TYPE.peak);
+      if (labelX0 < PLOT.x0 - 0.5 || labelX1 > PLOT.x1 + 0.5) {
+        problems.push(`peak label leaves the plot (${labelX0.toFixed(1)}..${labelX1.toFixed(1)})`);
+      }
+      if (ctx.marker) {
+        const gap = boxDistance(ctx.marker.cx, ctx.marker.cy, ctx.peakLabel);
+        if (gap < BEST.footprint + BEST.clearance - 1e-9) {
+          problems.push(`peak label sits ${gap.toFixed(1)} from the marker (needs ${BEST.footprint + BEST.clearance})`);
+        }
+      }
+    }
+  } else if (peakNodes.length > 0) {
+    problems.push("zero window still has a peak label");
   }
 
   // Values and numerals.
@@ -2214,6 +2543,8 @@ function auditSvg(svg, ctx, problems, options) {
   // Animation allowlist, timing, text/card guards and reduced motion.
   if (/<animate(?=[\s/>])|<animateTransform\b/.test(svg)) problems.push("SMIL animation is not allowed");
   const hasTrend = ctx.trend.kind !== "none";
+  const markerStyle = ctx.marker?.style || BEST_STYLE;
+  const markerAnimated = ctx.hasBest && ctx.marker?.animated !== false;
   const allowedAnimated = [
     "gr-a-cloud-blue",
     "gr-a-cloud-violet",
@@ -2253,13 +2584,17 @@ function auditSvg(svg, ctx, problems, options) {
     "gr-dash",
     "gr-thu",
   ];
-  if (ctx.hasBest) {
-    allowedAnimated.push("gr-best-halo", "gr-best-ping", "gr-best-star");
-    expectedKeyframes.push("gr-breathe", "gr-ping", "gr-star-spin");
-  }
-  if (ctx.hasBest && hasTrend) {
-    allowedAnimated.push("gr-a-flare");
-    expectedKeyframes.push("gr-flare");
+  if (markerAnimated) {
+    const markerClasses =
+      markerStyle === "star"
+        ? ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-rays"]
+        : ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-ring", "gr-best-orbit"];
+    const markerKeyframes =
+      markerStyle === "star"
+        ? ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-rays"]
+        : ["gr-best-halo", "gr-best-flare", "gr-best-climb", "gr-best-ring", "gr-best-spin"];
+    allowedAnimated.push(...markerClasses);
+    expectedKeyframes.push(...markerKeyframes);
   }
   if (hasTrend) {
     allowedAnimated.push(
@@ -2284,7 +2619,7 @@ function auditSvg(svg, ctx, problems, options) {
   for (const name of keyframeNames) {
     if (!expectedKeyframes.includes(name)) problems.push(`unexpected @keyframes ${name}`);
   }
-  const transformToken = /^(?:scale\(\s*-?[\d.]+\s*\)|rotate\(\s*-?[\d.]+deg\s*\)|translateX\(\s*-?[\d.]+px\s*\)|translate\(\s*-?[\d.]+(?:px)?\s*,\s*-?[\d.]+(?:px)?\s*\))$/;
+  const transformToken = /^(?:scale\(\s*-?[\d.]+\s*\)|scaleX\(\s*-?[\d.]+\s*\)|rotate\(\s*-?[\d.]+deg\s*\)|translateX\(\s*-?[\d.]+px\s*\)|translate\(\s*-?[\d.]+(?:px)?\s*,\s*-?[\d.]+(?:px)?\s*\))$/;
   for (const name of keyframeNames) {
     if (!name.startsWith("gr-")) continue;
     const body = keyframeBody(styleText, name);
@@ -2308,8 +2643,8 @@ function auditSvg(svg, ctx, problems, options) {
             problems.push(`@keyframes ${name} has invalid opacity "${value}"`);
           }
         } else if (property === "transform") {
-          const tokens = value.match(/(?:scale|rotate|translateX?|translate)\([^)]*\)/g) || [];
-          const leftover = value.replace(/(?:scale|rotate|translateX?|translate)\([^)]*\)/g, "").trim();
+          const tokens = value.match(/(?:scaleX?|rotate|translateX?|translate)\([^)]*\)/g) || [];
+          const leftover = value.replace(/(?:scaleX?|rotate|translateX?|translate)\([^)]*\)/g, "").trim();
           if (!tokens.length || leftover || !tokens.every((token) => transformToken.test(token))) {
             problems.push(`@keyframes ${name} has disallowed transform "${value}"`);
           }
@@ -2375,21 +2710,37 @@ function auditSvg(svg, ctx, problems, options) {
     ".gr-a-thu{opacity:0;animation:gr-thu 7s ease-in-out infinite}",
     "@keyframes gr-thu{0%,100%{opacity:.2}50%{opacity:.5}}",
   ];
-  if (ctx.hasBest) {
-    requiredCss.push(
-      ".gr-best-halo,.gr-best-ping,.gr-best-star{transform-box:fill-box;transform-origin:50% 50%}",
-      ".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}",
-      ".gr-best-ping{animation:gr-ping 6s ease-out infinite}",
-      ".gr-best-star{animation:gr-star-spin 9s linear infinite}",
-      "@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.16);opacity:.85}}",
-      "@keyframes gr-ping{0%{transform:scale(.75);opacity:.85}40%,100%{transform:scale(2.8);opacity:0}}",
-      "@keyframes gr-star-spin{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(45deg) scale(1.16)}100%{transform:rotate(90deg) scale(1)}}",
-    );
-  }
-  if (ctx.hasBest && hasTrend) {
-    requiredCss.push(
-      ".gr-a-flare{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:gr-flare 24s ease-out infinite}",
-    );
+  if (markerAnimated) {
+    const peak = `${f((ctx.marker?.peakFraction ?? 0) * 100)}%`;
+    if (markerStyle === "star") {
+      requiredCss.push(
+        ".gr-best-halo,.gr-best-flare,.gr-best-rays{transform-box:fill-box;transform-origin:center}",
+        `.gr-best-halo{animation:gr-best-halo ${BEST.haloCycle}s ease-in-out infinite}`,
+        `.gr-best-flare{animation:gr-best-flare ${BEST.flareCycle}s ease-in-out infinite}`,
+        `.gr-best-climb{animation:gr-best-climb ${BEST.pulseCycle}s linear infinite}`,
+        `.gr-best-rays{animation:gr-best-rays ${BEST.rayCycle}s linear infinite}`,
+        `@keyframes gr-best-halo{0%,38%,70%,100%{opacity:.45;transform:scale(1)}${peak}{opacity:.9;transform:scale(1.35)}}`,
+        `@keyframes gr-best-flare{0%,40%,64%,100%{opacity:.75;transform:scale(1)}${peak}{opacity:1;transform:scale(1.7)}}`,
+        `@keyframes gr-best-climb{0%{stroke-dashoffset:${BEST.pulseStart}}${f(BEST.pulseClimb * 100)}%{stroke-dashoffset:${BEST.pulseEnd}}100%{stroke-dashoffset:${BEST.pulseEnd}}}`,
+        "@keyframes gr-best-rays{to{transform:rotate(360deg)}}",
+      );
+    } else {
+      requiredCss.push(
+        ".gr-best-halo,.gr-best-flare,.gr-best-ring,.gr-best-orbit{transform-box:fill-box;transform-origin:center}",
+        `.gr-best-halo{animation:gr-best-halo ${BEST.haloCycle}s ease-in-out infinite}`,
+        `.gr-best-flare{animation:gr-best-flare ${BEST.flareCycle}s ease-in-out infinite}`,
+        `.gr-best-climb{animation:gr-best-climb ${BEST.pulseCycle}s linear infinite}`,
+        `.gr-best-ring{animation:gr-best-ring ${BEST.ringCycle}s ease-in-out infinite}`,
+        ".gr-best-ring.r2{animation-delay:-3s}",
+        ".gr-best-ring.r3{animation-delay:-6s}",
+        `.gr-best-orbit{animation:gr-best-spin ${BEST.orbitCycle}s linear infinite}`,
+        `@keyframes gr-best-halo{0%,38%,70%,100%{opacity:.45;transform:scale(1)}${peak}{opacity:.9;transform:scale(1.35)}}`,
+        `@keyframes gr-best-flare{0%,40%,64%,100%{opacity:.75;transform:scale(1)}${peak}{opacity:1;transform:scale(1.7)}}`,
+        `@keyframes gr-best-climb{0%{stroke-dashoffset:${BEST.pulseStart}}${f(BEST.pulseClimb * 100)}%{stroke-dashoffset:${BEST.pulseEnd}}100%{stroke-dashoffset:${BEST.pulseEnd}}}`,
+        "@keyframes gr-best-ring{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.35)}}",
+        "@keyframes gr-best-spin{to{transform:rotate(360deg)}}",
+      );
+    }
   }
   if (hasTrend) {
     requiredCss.push(
@@ -2874,14 +3225,11 @@ function auditSvg(svg, ctx, problems, options) {
   } else if (sweeps.length || scans.length || baseGlints.length) {
     problems.push("TREND=none still draws wave overlays");
   }
-  const bestPingTags = tagsWithClass(svg, "circle", "gr-best-ping");
-  if (ctx.hasBest) {
-    if (bestPingTags.length !== 1) problems.push(`expected 1 best-day ping, found ${bestPingTags.length}`);
-    if (bestPingTags.length === 1 && bestPingTags[0].style) {
-      problems.push("best-day ping should stay on the base clock, not an inline delay");
-    }
-  } else if (bestPingTags.length > 0) {
-    problems.push("zero window still has a best-day ping");
+  if (tagsWithClass(svg, "circle", "gr-best-ping").length > 0) {
+    problems.push("old best-day ping remains");
+  }
+  if (tagsWithClass(svg, "path", "gr-best-star").length > 0) {
+    problems.push("old best-day star remains");
   }
 
   const reducedMatch = styleText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
@@ -2891,13 +3239,22 @@ function auditSvg(svg, ctx, problems, options) {
     if (!reducedMatch[1].includes('[class*="gr-a-"]')) {
       problems.push("reduced-motion block misses the gr-a animation classes");
     }
+    const bestMoving =
+      markerStyle === "star"
+        ? [".gr-best-halo", ".gr-best-flare", ".gr-best-climb", ".gr-best-rays"]
+        : [".gr-best-halo", ".gr-best-flare", ".gr-best-climb", ".gr-best-ring", ".gr-best-orbit"];
+    for (const selector of bestMoving) {
+      if (!reducedMatch[1].includes(selector)) {
+        problems.push(`reduced-motion block misses ${selector}`);
+      }
+    }
   }
 
   if (/NaN|undefined|Infinity/.test(svg)) problems.push("non-finite value in SVG");
   if (/<script|foreignObject|<filter|mix-blend-mode|<image|@import/i.test(svg)) {
     problems.push("unsafe or unsupported SVG feature");
   }
-  if (svg.length >= SIZE_LIMIT) problems.push(`SVG is ${svg.length} bytes, over 150 KB`);
+  if (svg.length >= SIZE_LIMIT) problems.push(`SVG is ${svg.length} bytes, over ${SIZE_LIMIT / 1024} KB`);
   try {
     checkXmlStructure(svg);
   } catch (error) {
@@ -2982,7 +3339,16 @@ async function runTests() {
     assertTest(stats.active === 30 && stats.consistency === 100, `active ${stats.active}, consistency ${stats.consistency}`);
     assertTest(stats.delta === "+44% vs prior 30", `delta "${stats.delta}"`);
     assertTest(stats.bestIndex === 0 && stats.bestDate === "2026-11-28" && stats.bestValue === 8, "best day");
-    assertTest(stats.marker.cx === PLOT.x0 && Math.abs(stats.marker.cy - (BASE - 8 * stats.unit)) < 1e-9, "star cap");
+    assertTest(stats.peakLabel !== null && stats.peakLabel.side === "above", `peak label ${stats.peakLabel?.side}`);
+    assertTest(
+      boxDistance(stats.marker.cx, stats.marker.cy, stats.peakLabel) >= BEST.footprint + BEST.clearance - 1e-9,
+      "peak label too close to marker",
+    );
+    assertTest(
+      Math.abs(stats.marker.cx - (PLOT.x0 + BEST.footprint)) < 1e-9 &&
+        Math.abs(stats.marker.cy - (BASE - 8 * stats.unit)) < 1e-9,
+      "best marker anchor",
+    );
     assertTest(Math.abs(stats.trend.values[0] - 5) < 1e-9, `line starts ${stats.trend.values[0]}`);
     assertTest(svg.includes("Bars: contributions per day (add up to 79) · Line: 7-day average."), "legend");
     assertTest(svg.includes("Nov 28 – Dec 27") && svg.includes("Data through Dec 27"), "range/footnote");
@@ -2994,13 +3360,17 @@ async function runTests() {
     assertTest(svg.includes("Most active: Thursday · avg 3.5 a day"), "weekday caption");
     assertTest((svg.match(/class="ag-value/g) || []).length === 30, "30 values");
     assertTest((svg.match(/class="ag-day/g) || []).length === 30, "30 numerals");
-    assertTest(!/Today|gr-best-ring|ag-sheen|<animate/i.test(svg), "old wording/motion remains");
+    assertTest(!/Today|gr-best-ping|gr-best-star|gr-a-flare|ag-sheen|<animate/i.test(svg), "old wording/motion remains");
     assertTest(
-      svg.includes('class="gr-best-halo"') &&
-        svg.includes('class="gr-best-ping"') &&
-        svg.includes('class="gr-best-star"'),
-      "best star marker missing",
+      svg.includes('id="gr-best"') &&
+        svg.includes('class="gr-best-halo" r="22"') &&
+        svg.includes('class="gr-best-flare"') &&
+        svg.includes('class="gr-best-climb"') &&
+        svg.includes('class="gr-best-ring"') &&
+        svg.includes('class="gr-best-orbit"'),
+      "best atom marker missing",
     );
+    assertTest(svg.includes('class="ag-peak"') && svg.includes(">Best · Nov 28 · 8<"), "peak label missing");
     assertTest(
       svg.includes('class="gr-a-comet"') &&
         svg.includes('class="gr-a-comet-echo"') &&
@@ -3012,7 +3382,7 @@ async function runTests() {
     assertTest(svg.includes('class="gr-a-neb"') && svg.includes('class="gr-a-ring"'), "clock motion missing");
     assertTest(stats.monthDividers.length === 1 && stats.monthDividers[0].date === "2026-12-01", "Dec divider");
     assertTest(stats.monthLabels.map((m) => m.text).join(",") === "Nov,Dec", "month row");
-    return "79 total, 30 numerals, best bar/star Nov 28, line at 5.0, full motion set on";
+    return "79 total, 31 text rows incl. peak label, best atom Nov 28, line at 5.0, full motion set on";
   });
 
   await record("plan bar reading", () => {
@@ -3028,14 +3398,57 @@ async function runTests() {
       counts[index] = 20;
       const { stats, svg } = withWindow(counts);
       assertTest(stats.marker !== null, "marker missing");
-      assertTest(Math.abs(stats.marker.cx - (PLOT.x0 + (index / 29) * (PLOT.x1 - PLOT.x0))) < 1e-9, "x");
-      assertTest(stats.marker.cy - 8 >= 0 && stats.marker.cx - 8 >= 0 && stats.marker.cx + 8 <= CANVAS.w, "clipped");
+      const rawX = PLOT.x0 + (index / 29) * (PLOT.x1 - PLOT.x0);
+      const expectedX = Math.min(Math.max(rawX, PLOT.x0 + BEST.footprint), PLOT.x1 - BEST.footprint);
+      assertTest(Math.abs(stats.marker.cx - expectedX) < 1e-9, `x ${stats.marker.cx} != ${expectedX}`);
+      assertTest(
+        stats.marker.cx - BEST.footprint >= PLOT.x0 - 0.5 &&
+          stats.marker.cx + BEST.footprint <= PLOT.x1 + 0.5,
+        "marker footprint leaves the plot",
+      );
+      assertTest(stats.marker.barCx === rawX || Math.abs(stats.marker.barCx - rawX) < 1e-9, "pulse stays on bar centre");
+      assertTest(stats.peakLabel !== null, "peak label missing");
+      assertTest(
+        stats.peakLabel.x0 >= PLOT.x0 - 0.5 && stats.peakLabel.x1 <= PLOT.x1 + 0.5,
+        `peak label ${stats.peakLabel.x0}..${stats.peakLabel.x1}`,
+      );
       assertTest((svg.match(/ag-best-bar/g) || []).length === 1, "violet bar");
       assertTest(!svg.includes('class="gr-a-cap"'), "caps on dashed end bars");
-      const ping = svg.match(/<circle class="gr-best-ping" r="8"[^>]*\/>/);
-      assertTest(ping && !/style=/.test(ping[0]), "edge ping should use its base 6s clock");
     }
-    return "star sits on the edge bar, inside the card; ping keeps its base clock";
+    return "marker clamps inside the plot at both edges; peak label stays inside plot";
+  });
+
+  await record("best day at top of scale moves label beside", () => {
+    const counts = Array(WINDOW_DAYS).fill(0);
+    counts[15] = 25;
+    const { stats, svg } = withWindow(counts);
+    assertTest(stats.marker !== null, "marker missing");
+    assertTest(stats.marker.cy <= 226, `marker y ${stats.marker.cy}`);
+    assertTest(stats.peakLabel !== null, "peak label missing");
+    assertTest(stats.peakLabel.side !== "above", `label stayed ${stats.peakLabel.side}`);
+    const gap = boxDistance(stats.marker.cx, stats.marker.cy, stats.peakLabel);
+    assertTest(gap >= BEST.footprint + BEST.clearance - 1e-9, `label gap ${gap}`);
+    assertTest(
+      stats.peakLabel.x0 >= PLOT.x0 - 0.5 && stats.peakLabel.x1 <= PLOT.x1 + 0.5,
+      "label leaves plot",
+    );
+    const labelNode = textNodes(svg, "ag-peak")[0];
+    assertTest(labelNode && labelNode.text === stats.peakLabel.text, "peak label text missing");
+    return `label moved ${stats.peakLabel.side} with ${gap.toFixed(1)} clearance`;
+  });
+
+  await record("best day with 1 contribution", () => {
+    const counts = Array(WINDOW_DAYS).fill(0);
+    counts[14] = 1;
+    const { stats, svg } = withWindow(counts);
+    assertTest(stats.bestValue === 1 && stats.bestIndex === 14, "best day");
+    assertTest(stats.marker !== null, "marker missing");
+    assertTest(stats.marker.cy > 280, `marker y ${stats.marker.cy}`);
+    assertTest(stats.marker.stemHeight > 20, `stem ${stats.marker.stemHeight}`);
+    assertTest(svg.includes('class="gr-best-climb"'), "short pulse missing");
+    const pulse = tagsWithClass(svg, "line", "gr-best-climb")[0];
+    assertTest(pulse && Number(pulse["stroke-width"]) === 3, "pulse width missing");
+    return `low marker y ${stats.marker.cy.toFixed(1)}, short ${stats.marker.stemHeight.toFixed(1)}-unit pulse visible`;
   });
 
   await record("tied best days", () => {
@@ -3045,6 +3458,7 @@ async function runTests() {
     const { stats, svg } = withWindow(counts);
     assertTest(stats.bestIndex === 20, `best index ${stats.bestIndex}`);
     assertTest(/class="ag-bar ag-best-bar" data-best="true" data-index="20"/.test(svg), "latest bar not violet");
+    assertTest(Math.abs(stats.marker.cx - (PLOT.x0 + (20 / 29) * (PLOT.x1 - PLOT.x0))) < 1e-9, "marker x");
     return "latest tied day wins";
   });
 
@@ -3207,53 +3621,101 @@ async function runTests() {
     return "all-active, all-zero, single, tie, start/end flags and 30-day scope";
   });
 
-  await record("star animation structure and guards", () => {
+  await record("best atom marker structure and guards", () => {
     const { svg, stats } = withWindow(Array.from({ length: 30 }, (_, i) => (i === 7 ? 12 : 1)));
-    const marker = svg.match(/<g class="gr-best" transform="translate\(([-\d.]+),([-\d.]+)\)">([\s\S]*?)<\/g>/);
-    assertTest(marker, "star group missing");
+    const group = extractGroup(svg, 'id="gr-best"');
+    assertTest(group, "atom group missing");
+    const openTag = parseAttrs(group.text.match(/^<g\b([^>]*)>/)?.[1] || "");
+    const translate = (openTag.transform || "").match(/^translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)$/);
+    assertTest(translate, `atom transform "${openTag.transform}"`);
     const bar = parseAttrs(svg.match(/<rect class="ag-bar ag-best-bar"[^>]*>/)?.[0] || "");
     assertTest(bar["data-best"] === "true", "best bar misses data-best");
     const barX = Number(bar.x);
     const barY = Number(bar.y);
     const barW = Number(bar.width);
-    assertTest(Math.abs(Number(marker[1]) - (barX + barW / 2)) <= 0.01, `anchor x ${marker[1]}`);
-    assertTest(Math.abs(Number(marker[2]) - barY) <= 0.01, `anchor y ${marker[2]}`);
+    assertTest(Math.abs(Number(translate[1]) - (barX + barW / 2)) <= 0.01, `anchor x ${translate[1]}`);
+    assertTest(Math.abs(Number(translate[2]) - barY) <= 0.01, `anchor y ${translate[2]}`);
     assertTest(Math.abs(stats.marker.cx - (barX + barW / 2)) <= 0.01, "marker cx");
-    const inner = marker[3];
-    assertTest(inner.includes('class="gr-best-halo" r="13"'), "halo");
-    assertTest(inner.includes('class="gr-best-ping" r="8"'), "ping");
-    assertTest(inner.includes('class="gr-best-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z"'), "star path");
-    assertTest(inner.includes('class="gr-a-flare"'), "best flare missing");
-    for (const tag of svg.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*)>/g)) {
-      const attrs = parseAttrs(tag[2]);
-      const classes = (attrs.class || "").split(/\s+/).filter(Boolean);
-      if (classes.some((token) => token.startsWith("gr-a-"))) {
-        assertTest(attrs.transform === undefined, `${classes[0]} has transform attribute`);
-      }
+    assertTest(Math.abs(stats.marker.cy - barY) <= 0.01, "marker cy");
+    const inner = group.text;
+    assertTest(inner.includes('class="gr-best-halo" r="22" fill="url(#gr-halo)"'), "halo geometry");
+    assertTest(svg.includes('id="gr-halo"') && svg.includes(`stop-color="${THEME.violet}"`), "halo gradient missing");
+    assertTest(
+      (inner.match(/class="gr-best-ring(?: r[23])?" rx="16" ry="6" fill="none" stroke="#B8A2FF" stroke-opacity="\.75"/g) || []).length === 3,
+      "atom rings geometry",
+    );
+    assertTest(
+      [0, 60, 120].every((angle) => inner.includes(`<g transform="rotate(${angle})"><ellipse class="gr-best-ring`)),
+      "atom ring tilts",
+    );
+    assertTest(
+      inner.includes('class="gr-best-orbit"') &&
+        (inner.match(/cx="(?:-)?15" r="1\.8" fill="#EAF8FF"/g) || []).length === 2,
+      "electron pair",
+    );
+    assertTest(
+      inner.includes('class="gr-best-flare" fill="#FFFFFF" d="M0,-14 Q1,-1 14,0 Q1,1 0,14 Q-1,1 -14,0 Q-1,-1 0,-14Z"'),
+      "flare geometry",
+    );
+    assertTest(inner.includes('r="5.5" fill="#9270FF"') && inner.includes('r="2" fill="#E6DCFF"'), "nucleus");
+    assertTest(!/gr-best-ping|gr-best-star/.test(inner), "old star marker classes remain");
+    const pulse = tagsWithClass(svg, "line", "gr-best-climb");
+    assertTest(pulse.length === 1, `stem pulse count ${pulse.length}`);
+    if (pulse[0]) {
+      assertTest(
+        Number(pulse[0].x1) === Number(pulse[0].x2) && Math.abs(Number(pulse[0].x1) - (barX + barW / 2)) < 0.01,
+        "pulse x",
+      );
+      assertTest(Math.abs(Number(pulse[0].y1) - BASE) < 0.01 && Math.abs(Number(pulse[0].y2) - barY) < 0.01, "pulse y");
+      assertTest(pulse[0].stroke === "#BFE9FF" && pulse[0]["stroke-width"] === "3", "pulse stroke");
+      assertTest(pulse[0].pathLength === "1" && pulse[0]["stroke-dasharray"] === "0.2 2", "pulse dash");
+      assertTest(Number(pulse[0]["stroke-dashoffset"]) === BEST.pulseStart && !pulse[0].style, "pulse clock");
     }
-    assertTest(
-      svg.includes(".gr-best-halo,.gr-best-ping,.gr-best-star{transform-box:fill-box;transform-origin:50% 50%}"),
-      "best fill-box origin missing",
-    );
-    assertTest(svg.includes(".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}"), "halo base/timing");
-    assertTest(svg.includes(".gr-best-ping{animation:gr-ping 6s ease-out infinite}"), "ping base/timing");
-    assertTest(svg.includes(".gr-best-star{animation:gr-star-spin 9s linear infinite}"), "star spin timing");
-    assertTest(svg.includes("@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.16);opacity:.85}}"), "breathe keyframes");
-    assertTest(svg.includes("@keyframes gr-ping{0%{transform:scale(.75);opacity:.85}40%,100%{transform:scale(2.8);opacity:0}}"), "ping keyframes");
-    assertTest(
-      svg.includes("@keyframes gr-star-spin{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(45deg) scale(1.16)}100%{transform:rotate(90deg) scale(1)}}"),
-      "star spin keyframes",
-    );
-    assertTest(!svg.includes("@keyframes gr-twinkle"), "old twinkle keyframes remain");
+    assertTest(svg.includes(".gr-best-halo{animation:gr-best-halo 7s ease-in-out infinite}"), "halo timing");
+    assertTest(svg.includes(".gr-best-flare{animation:gr-best-flare 7s ease-in-out infinite}"), "flare timing");
+    assertTest(svg.includes(".gr-best-climb{animation:gr-best-climb 7s linear infinite}"), "pulse timing");
+    assertTest(svg.includes(".gr-best-ring{animation:gr-best-ring 9s ease-in-out infinite}"), "ring timing");
+    assertTest(svg.includes(".gr-best-ring.r2{animation-delay:-3s}"), "ring r2 phase");
+    assertTest(svg.includes(".gr-best-ring.r3{animation-delay:-6s}"), "ring r3 phase");
+    assertTest(svg.includes(".gr-best-orbit{animation:gr-best-spin 8s linear infinite}"), "orbit timing");
+    assertTest(svg.includes("@keyframes gr-best-ring{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.35)}}"), "ring keyframes");
+    assertTest(svg.includes("@keyframes gr-best-spin{to{transform:rotate(360deg)}}"), "orbit keyframes");
+    const peak = `${f(stats.marker.peakFraction * 100)}%`;
+    assertTest(svg.includes(`${peak}{opacity:.9;transform:scale(1.35)`), "halo peak sync");
+    assertTest(svg.includes(`${peak}{opacity:1;transform:scale(1.7)`), "flare peak sync");
+    assertTest(!/@keyframes gr-(?:breathe|ping|star-spin|flare)\b/.test(svg), "old marker keyframes remain");
     assertTest(!svg.includes("gr-a-best-glow") && !svg.includes("gr-a-week-glow"), "old glow extras remain");
     const bestOverlay = svg.match(/<rect class="gr-a-bar" data-index="7"[^>]*\/>/);
     assertTest(bestOverlay, "best bar should still get the full-bar light overlay");
-    assertTest(svg.includes('<rect class="gr-a-bar" data-index="8"'), "neighbour bar light missing");
-    const flare = svg.match(/<g class="gr-a-flare" style="animation-delay:([-\d.]+)s">/);
-    assertTest(flare, "flare delay missing");
-    const ping = svg.match(/<circle class="gr-best-ping"[^>]*\/>/);
-    assertTest(ping && !/style=/.test(ping[0]), "ping should keep its base 6s clock");
-    return "star group anchored to bar top, spinning with flare, base clocks and guards hold";
+    assertTest(!/class="gr-best-(?:halo|flare|ring|orbit)[^"]*"[^>]*transform=/.test(svg), "animated marker transform attr");
+    return "atom anchored to bar top with pulse, rings, electrons, flare and synced CSS clocks";
+  });
+
+  await record("best star style and FX kill switch", () => {
+    const counts = Array.from({ length: 30 }, (_, i) => (i === 7 ? 12 : 1));
+    const star = withWindow(counts, "2026-12-27", { bestStyle: "star" });
+    const starGroup = extractGroup(star.svg, 'id="gr-best"');
+    assertTest(starGroup, "star group missing");
+    assertTest(starGroup.text.includes('class="gr-best-rays"'), "star rays missing");
+    assertTest(!/class="gr-best-(?:ring|orbit)/.test(starGroup.text), "star still has atom rings");
+    assertTest((starGroup.text.match(/<line\b/g) || []).length === 8, "star should have eight rays");
+    assertTest(star.svg.includes(".gr-best-rays{animation:gr-best-rays 30s linear infinite}"), "star ray timing");
+    assertTest(star.svg.includes("@keyframes gr-best-rays{to{transform:rotate(360deg)}}"), "star ray keyframes");
+    assertTest(!star.svg.includes("@keyframes gr-best-ring") && !star.svg.includes("@keyframes gr-best-spin"), "star atom keyframes");
+    assertTest(
+      star.svg.includes(".gr-best-halo,.gr-best-flare,.gr-best-climb,.gr-best-rays,[class*=\"gr-a-\"]{animation:none !important}"),
+      "star reduced-motion selector",
+    );
+
+    const still = withWindow(counts, "2026-12-27", { bestFx: false });
+    assertTest(still.stats.marker && still.stats.marker.animated === false, "still marker flag");
+    const stillGroup = extractGroup(still.svg, 'id="gr-best"');
+    assertTest(stillGroup && stillGroup.text.includes('rx="16"') && stillGroup.text.includes('r="5.5"'), "still atom incomplete");
+    assertTest(tagsWithClass(still.svg, "line", "gr-best-climb").length === 0, "static marker still draws pulse");
+    assertTest(!/@keyframes gr-best-/.test(still.svg), "static marker still has keyframes");
+    assertTest(!/animation:gr-best-/.test(still.svg), "static marker still has animation rules");
+    assertTest(!/NaN|undefined|Infinity/.test(still.svg), "static marker has invalid value");
+    return "star rays rotate 30s; BEST_FX=false leaves a complete static atom with no pulse";
   });
 
   await record("clock animation set and timing", () => {
@@ -3330,10 +3792,11 @@ async function runTests() {
       "gr-barlight",
       "gr-wave",
       "gr-wave-fade",
-      "gr-flare",
-      "gr-breathe",
-      "gr-ping",
-      "gr-star-spin",
+      "gr-best-halo",
+      "gr-best-flare",
+      "gr-best-climb",
+      "gr-best-ring",
+      "gr-best-spin",
     ]) {
       assertTest(svg.includes(`@keyframes ${keyframe}{`), `missing ${keyframe}`);
     }
@@ -3531,14 +3994,19 @@ async function runTests() {
     const reduced = svg.match(/@media \(prefers-reduced-motion: reduce\)\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
     assertTest(reduced && /animation:none/.test(reduced[1]), "missing reduced-motion block");
     assertTest(reduced[1].includes('[class*="gr-a-"]'), "gr-a classes not stopped");
-    assertTest(reduced[1].includes(".gr-best-halo,.gr-best-ping,.gr-best-star"), "best marker not stopped");
     assertTest(
-      svg.includes(".gr-best-halo,.gr-best-ping,.gr-best-star,[class*=\"gr-a-\"]{animation:none !important}"),
+      reduced[1].includes(".gr-best-halo,.gr-best-flare,.gr-best-climb,.gr-best-ring,.gr-best-orbit"),
+      "best marker not stopped",
+    );
+    assertTest(
+      svg.includes(".gr-best-halo,.gr-best-flare,.gr-best-climb,.gr-best-ring,.gr-best-orbit,[class*=\"gr-a-\"]{animation:none !important}"),
       "reduced motion selector",
     );
-    assertTest(svg.includes(".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}"), "halo timing");
-    assertTest(svg.includes(".gr-best-ping{animation:gr-ping 6s ease-out infinite}"), "ping timing");
-    assertTest(svg.includes(".gr-best-star{animation:gr-star-spin 9s linear infinite}"), "star timing");
+    assertTest(svg.includes(".gr-best-halo{animation:gr-best-halo 7s ease-in-out infinite}"), "halo timing");
+    assertTest(svg.includes(".gr-best-flare{animation:gr-best-flare 7s ease-in-out infinite}"), "flare timing");
+    assertTest(svg.includes(".gr-best-climb{animation:gr-best-climb 7s linear infinite}"), "pulse timing");
+    assertTest(svg.includes(".gr-best-ring{animation:gr-best-ring 9s ease-in-out infinite}"), "ring timing");
+    assertTest(svg.includes(".gr-best-orbit{animation:gr-best-spin 8s linear infinite}"), "orbit timing");
     assertTest(svg.includes(".gr-a-band{opacity:0;animation:gr-band 24s ease-in-out infinite}"), "band base/timing");
     assertTest(svg.includes(".gr-a-spark{opacity:0;animation:gr-spark 6s ease-in-out infinite}"), "spark base/timing");
     assertTest(svg.includes(".gr-a-twash{opacity:0;animation:gr-twash 6s ease-in-out infinite}"), "tile wash base");
