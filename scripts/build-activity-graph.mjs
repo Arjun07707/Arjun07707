@@ -14,12 +14,13 @@ const STREAK_FILE = new URL("../assets/streak-card.svg", import.meta.url);
 const WINDOW_DAYS = 30;
 const CONTEXT_DAYS = 90;
 const DAY_MS = 86400000;
-const SIZE_LIMIT = 70 * 1024;
+const SIZE_LIMIT = 150 * 1024;
 const FONT_STACK = "'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
+const STAR_PERIODS = [5.3, 6.7, 7.9, 9.1, 11.3];
 
 const TREND = ["ma7", "ma3", "none"].includes(process.env.TREND) ? process.env.TREND : "ma7";
 const VALUE_ROW = process.env.VALUE_ROW !== "false";
-const LINE_SHEEN = process.env.LINE_SHEEN === "true";
+const TILE_LIGHT = process.env.TILE_LIGHT === "true";
 const QUIET_SCOPE = Number(process.env.QUIET_SCOPE) === 30 ? 30 : 90;
 
 // Layout: one grid for every element, from cgraph.md.
@@ -684,8 +685,10 @@ function starField(seedText, textBoxes) {
     const point = pick();
     if (!point) break;
     positions.push(point);
+    const duration = STAR_PERIODS[index % STAR_PERIODS.length];
+    const delay = -(0.4 + ((index * 1.73) % (duration - 0.4)));
     tiny.push(
-      `<circle cx="${f(point.x)}" cy="${f(point.y)}" r="${f(0.6 + random() * 0.9)}" fill="${THEME.text}" fill-opacity="${f(0.18 + random() * 0.3)}"/>`,
+      `<g transform="translate(${f(point.x)},${f(point.y)})"><circle class="gr-a-bg-star" cx="0" cy="0" r="${f(0.6 + random() * 0.9)}" fill="${THEME.text}" fill-opacity="${f(0.18 + random() * 0.3)}" style="animation-duration:${duration}s;animation-delay:${delay.toFixed(2)}s"/></g>`,
     );
   }
   const bright = [];
@@ -694,8 +697,11 @@ function starField(seedText, textBoxes) {
     if (!point) break;
     positions.push(point);
     const size = 1.5 + random() * 0.5;
+    const starIndex = 24 + index;
+    const duration = STAR_PERIODS[starIndex % STAR_PERIODS.length];
+    const delay = -(0.4 + ((starIndex * 1.73) % (duration - 0.4)));
     bright.push(
-      `<g opacity="0.5"><line x1="${f(point.x - size * 2.2)}" y1="${f(point.y)}" x2="${f(point.x + size * 2.2)}" y2="${f(point.y)}" stroke="${THEME.text}" stroke-width="0.6"/><line x1="${f(point.x)}" y1="${f(point.y - size * 2.2)}" x2="${f(point.x)}" y2="${f(point.y + size * 2.2)}" stroke="${THEME.text}" stroke-width="0.6"/><circle cx="${f(point.x)}" cy="${f(point.y)}" r="${f(size)}" fill="${THEME.cyan}"/></g>`,
+      `<g transform="translate(${f(point.x)},${f(point.y)})" opacity="0.5"><g class="gr-a-bg-star" style="animation-duration:${duration}s;animation-delay:${delay.toFixed(2)}s"><line x1="${f(-size * 2.2)}" y1="0" x2="${f(size * 2.2)}" y2="0" stroke="${THEME.text}" stroke-width="0.6"/><line x1="0" y1="${f(-size * 2.2)}" x2="0" y2="${f(size * 2.2)}" stroke="${THEME.text}" stroke-width="0.6"/><circle cx="0" cy="0" r="${f(size)}" fill="${THEME.cyan}"/></g></g>`,
     );
   }
   return {
@@ -705,43 +711,78 @@ function starField(seedText, textBoxes) {
   };
 }
 
-function animationCss({ hasBest, sheen }) {
-  if (!hasBest && !sheen) return "";
+function animationCss({ hasBest, hasTrend, tileLight }) {
   const rules = [];
   const keyframes = [];
-  const reducedSelectors = [];
+  if (hasTrend) {
+    rules.push(".gr-a-comet,.gr-a-comet-glow{fill:none;stroke-linecap:round;stroke-dasharray:.09 1.2;stroke-dashoffset:.12}");
+    rules.push(".gr-a-comet{stroke:#CFF6FF;stroke-width:2.5;animation:gr-comet 12s linear infinite}");
+    rules.push(".gr-a-comet-glow{stroke:#42D9FF;stroke-width:7;opacity:.28;animation:gr-comet 12s linear infinite}");
+    keyframes.push("@keyframes gr-comet{0%{stroke-dashoffset:.12}33%{stroke-dashoffset:-1.1}100%{stroke-dashoffset:-1.1}}");
+    rules.push(".gr-a-cap{opacity:0;animation:gr-cap 12s linear infinite}");
+    keyframes.push("@keyframes gr-cap{0%{opacity:0}2%{opacity:.75}9%{opacity:0}100%{opacity:0}}");
+  }
   if (hasBest) {
-    rules.push(".gr-best-halo,.gr-best-ping,.gr-best-star{transform-box:fill-box;transform-origin:50% 50%}");
-    rules.push(".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}");
-    rules.push(".gr-best-ping{animation:gr-ping 6s ease-out infinite}");
-    keyframes.push(
-      "@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.12);opacity:.7}}",
-    );
-    keyframes.push(
-      "@keyframes gr-ping{0%{transform:scale(.8);opacity:.7}40%,100%{transform:scale(2.4);opacity:0}}",
-    );
-    reducedSelectors.push('[class*="gr-best-"]');
+    rules.push(".gr-a-halo{opacity:.45;animation:gr-breathe 7s ease-in-out infinite}");
+    rules.push(".gr-a-best-glow{opacity:.45;animation:gr-breathe 7s ease-in-out infinite}");
+    rules.push(".gr-a-ping{opacity:0;animation:gr-ping 12s ease-out infinite}");
+    rules.push(".gr-a-star{animation:gr-twinkle 5s ease-in-out infinite}");
+    keyframes.push("@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.12);opacity:.7}}");
+    keyframes.push("@keyframes gr-ping{0%{transform:scale(.8);opacity:.7}20%,100%{transform:scale(2.4);opacity:0}}");
+    keyframes.push("@keyframes gr-twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.85}}");
   }
-  if (sheen) {
-    rules.push(".ag-sheen{animation:ag-sheen 9s linear infinite}");
-    keyframes.push("@keyframes ag-sheen{from{stroke-dashoffset:.15}to{stroke-dashoffset:-1.15}}");
-    reducedSelectors.push(".ag-sheen");
+  rules.push(".gr-a-bg-star{animation:gr-bg-star 5.3s ease-in-out infinite}");
+  keyframes.push("@keyframes gr-bg-star{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.1);opacity:1}}");
+  rules.push(".gr-a-weekend{animation:gr-weekend 16s ease-in-out infinite}");
+  keyframes.push("@keyframes gr-weekend{0%,100%{opacity:.06}50%{opacity:.085}}");
+  rules.push(".gr-a-nebula{animation:gr-nebula 40s ease-in-out infinite}");
+  keyframes.push("@keyframes gr-nebula{0%,100%{transform:translate(0px,0px);opacity:1}50%{transform:translate(10px,-4px);opacity:.85}}");
+  rules.push(".gr-a-week-glow{opacity:.2;animation:gr-week-glow 7s ease-in-out infinite}");
+  keyframes.push("@keyframes gr-week-glow{0%,100%{opacity:.2}50%{opacity:.3}}");
+  if (tileLight) {
+    rules.push(".gr-a-tile-light{fill:none;stroke:#CFF6FF;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:.08 1.2;stroke-dashoffset:.12;opacity:0;animation:gr-tile-light 16s linear infinite}");
+    keyframes.push("@keyframes gr-tile-light{0%{opacity:0;stroke-dashoffset:.12}2%{opacity:.45}25%{opacity:.45;stroke-dashoffset:-1.1}26%,100%{opacity:0;stroke-dashoffset:-1.1}}");
   }
-  const reduced = `@media (prefers-reduced-motion: reduce){${reducedSelectors.join(",")}{animation:none}}`;
+  const reduced = `@media (prefers-reduced-motion: reduce){[class*="gr-a-"]{animation:none !important}}`;
   return `${rules.join("")}${keyframes.join("")}${reduced}`;
 }
 
-function drawBestMarker(cx, cy) {
-  const halo = `<circle class="gr-best-halo" r="13" fill="url(#gr-halo)"/>`;
-  const ping = `<circle class="gr-best-ping" r="8" fill="none" stroke="${THEME.peak}" stroke-width="1.5"/>`;
-  const star = `<path class="gr-best-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z" fill="${THEME.peak}"/>`;
+function drawBestMarker(cx, cy, pingDelay) {
+  const halo = `<circle class="gr-a-halo" r="13" fill="url(#gr-halo)"/>`;
+  const ping = `<circle class="gr-a-ping" r="8" fill="none" stroke="${THEME.peak}" stroke-width="1.5" style="animation-delay:${f2(pingDelay)}s"/>`;
+  const star = `<path class="gr-a-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z" fill="${THEME.peak}"/>`;
   return {
     markup: `<g class="gr-best" transform="translate(${f2(cx)},${f2(cy)})">${halo}${ping}${star}</g>`,
     defs:
       `<radialGradient id="gr-halo" cx="0" cy="0" r="13" gradientUnits="userSpaceOnUse">` +
       `<stop offset="0" stop-color="${THEME.peak}" stop-opacity=".45"/>` +
-      `<stop offset="1" stop-color="${THEME.peak}" stop-opacity="0"/></radialGradient>`,
+      `<stop offset="1" stop-color="${THEME.peak}" stop-opacity="0"/></radialGradient>` +
+      `<radialGradient id="gr-a-bar-glow"><stop offset="0" stop-color="${THEME.violet}" stop-opacity=".6"/>` +
+      `<stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>`,
   };
+}
+
+function buildTrendTimeline(solidFrom, solidTo, renderedPoints) {
+  const start = solidFrom;
+  const end = solidTo;
+  const cumulative = new Map();
+  let total = 0;
+  renderedPoints.forEach((point, offset) => {
+    const index = start + offset;
+    if (offset > 0) {
+      const previous = renderedPoints[offset - 1];
+      total += Math.hypot(point.x - previous.x, point.y - previous.y);
+    }
+    cumulative.set(index, total);
+  });
+  const fractionFor = (index) => {
+    if (index <= start) return 0;
+    if (index >= end) return 1;
+    const distance = cumulative.get(index);
+    return total > 0 && distance !== undefined ? distance / total : 0;
+  };
+  const delayFor = (index) => Number(f2(4.0 * fractionFor(index) - 0.15));
+  return { start, end, total, cumulative, fractionFor, delayFor };
 }
 
 function polylinePoints(points) {
@@ -779,7 +820,7 @@ function buildSvg(rawDays, options = {}) {
   const days = validateDays(rawDays);
   const trendKind = ["ma7", "ma3", "none"].includes(options.trend) ? options.trend : TREND;
   const valueRowFlag = options.valueRow ?? VALUE_ROW;
-  const sheen = options.sheen ?? LINE_SHEEN;
+  const tileLight = options.tileLight ?? TILE_LIGHT;
   const quietScope = [30, 90].includes(Number(options.quietScope))
     ? Number(options.quietScope)
     : QUIET_SCOPE;
@@ -877,6 +918,11 @@ function buildSvg(rawDays, options = {}) {
     tileShapes.push(
       `<rect x="${x}" y="${TILE.y}" width="${TILE.w}" height="${TILE.h}" rx="10" fill="${THEME.bg2}" stroke="${THEME.border}"/>`,
     );
+    if (tileLight) {
+      tileShapes.push(
+        `<rect class="gr-a-tile-light" data-tile="${tile.key}" x="${x}" y="${TILE.y}" width="${TILE.w}" height="${TILE.h}" rx="10" pathLength="1" fill="none" stroke="#CFF6FF" stroke-width="1.2" stroke-linecap="round" style="animation-delay:${index * 4}s"/>`,
+      );
+    }
     tileText.push(
       registry.markup("tileLabel", tile.label, { x: x + TILE.pad, y: TILE_LABEL_Y, container }),
       registry.markup("tileValue", tile.value, {
@@ -913,14 +959,24 @@ function buildSvg(rawDays, options = {}) {
 
   const slot = countDays > 1 ? (PLOT.x1 - PLOT.x0) / (countDays - 1) : PLOT.x1 - PLOT.x0;
   const weekendShapes = [];
+  let weekendBand = -1;
+  let inWeekendBand = false;
   win.forEach((day, index) => {
     const weekday = weekdayIndex(day.date);
-    if (weekday < 5) return;
+    if (weekday < 5) {
+      inWeekendBand = false;
+      return;
+    }
+    if (!inWeekendBand) {
+      weekendBand += 1;
+      inWeekendBand = true;
+    }
     const x0 = Math.max(PLOT.x0, X(index) - slot / 2);
     const x1 = Math.min(PLOT.x1, X(index) + slot / 2);
     if (x1 <= x0) return;
+    const alternate = weekendBand % 2 === 1 ? ' style="animation-delay:-8s"' : "";
     weekendShapes.push(
-      `<rect class="ag-weekend" data-date="${day.date}" x="${f(x0)}" y="${PLOT.y0}" width="${f(x1 - x0)}" height="${PLOT_HEIGHT}" fill="${THEME.sub}" opacity="0.06"/>`,
+      `<rect class="ag-weekend gr-a-weekend" data-date="${day.date}" x="${f(x0)}" y="${PLOT.y0}" width="${f(x1 - x0)}" height="${PLOT_HEIGHT}" fill="${THEME.sub}" opacity="0.06"${alternate}/>`,
     );
   });
 
@@ -931,7 +987,13 @@ function buildSvg(rawDays, options = {}) {
     const height = day.count * unit;
     const top = BASE - height;
     const cx = X(index);
-    if (isBest) drawnBestBar = { cx, top };
+    if (isBest) {
+      drawnBestBar = { cx, top };
+      const glowRy = Math.max(12, height / 2 + 6);
+      barShapes.push(
+        `<g transform="translate(${f2(cx)},${f2(top + height / 2)})"><ellipse class="gr-a-best-glow" cx="0" cy="0" rx="15" ry="${f2(glowRy)}" fill="url(#gr-a-bar-glow)"/></g>`,
+      );
+    }
     barShapes.push(
       `<rect class="ag-bar${isBest ? " ag-best-bar" : ""}"${isBest ? ' data-best="true"' : ""} data-index="${index}" data-date="${day.date}" data-count="${day.count}" data-x="${f(cx)}" x="${f2(cx - barWidth / 2)}" y="${f2(top)}" width="${barWidth}" height="${f(height)}" rx="2" fill="${isBest ? THEME.violet : "url(#ag-bar)"}" fill-opacity="${isBest ? "0.95" : "0.72"}"/>`,
     );
@@ -985,6 +1047,8 @@ function buildSvg(rawDays, options = {}) {
   const trend = trendSpec(win, trendKind);
   let areaMarkup = "";
   let trendMarkup = "";
+  let trendTimeline = null;
+  const barCapShapes = [];
   if (trend.kind !== "none") {
     const points = trend.values.map((value, index) => ({ x: X(index), y: Y(value) }));
     const areaPath = `M ${f(points[0].x)} ${f(BASE)} ${points
@@ -992,14 +1056,25 @@ function buildSvg(rawDays, options = {}) {
       .join(" ")} L ${f(points[points.length - 1].x)} ${f(BASE)} Z`;
     areaMarkup = `<path class="ag-area" d="${areaPath}" fill="url(#ag-area)"/>`;
     const solid = points.slice(trend.solidFrom, trend.solidTo + 1);
-    trendMarkup += `<polyline id="gr-trend" class="ag-trend" data-from="${trend.solidFrom}" data-to="${trend.solidTo}" points="${polylinePoints(solid)}" fill="none" stroke="${THEME.cyan}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const solidPoints = solid.map((point) => ({ x: Number(f(point.x)), y: Number(f(point.y)) }));
+    const solidPointsString = polylinePoints(solidPoints);
+    trendTimeline = buildTrendTimeline(trend.solidFrom, trend.solidTo, solidPoints);
+    trendMarkup += `<polyline id="gr-trend" class="ag-trend" data-from="${trend.solidFrom}" data-to="${trend.solidTo}" points="${solidPointsString}" fill="none" stroke="${THEME.cyan}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     for (const [from, to] of trend.partialRanges) {
       const part = points.slice(from, to + 1);
       trendMarkup += `<polyline class="ag-trend ag-trend-partial" data-from="${from}" data-to="${to}" points="${polylinePoints(part)}" fill="none" stroke="${THEME.cyan}" stroke-width="2.5" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/>`;
     }
-    if (sheen) {
-      trendMarkup += `<polyline class="ag-sheen" data-from="0" data-to="${countDays - 1}" points="${polylinePoints(points)}" fill="none" stroke="#FFFFFF" stroke-opacity=".32" stroke-width="4" pathLength="1" stroke-dasharray=".12 1" stroke-linecap="round"/>`;
-    }
+    trendMarkup += `<polyline class="gr-a-comet-glow" points="${solidPointsString}" pathLength="1" fill="none" stroke-linejoin="round"/>`;
+    trendMarkup += `<polyline class="gr-a-comet" points="${solidPointsString}" pathLength="1" fill="none" stroke-linejoin="round"/>`;
+    win.forEach((day, index) => {
+      if (index < trendTimeline.start || index > trendTimeline.end || day.count <= 0) return;
+      const height = day.count * unit;
+      const top = BASE - height;
+      const cx = X(index);
+      barCapShapes.push(
+        `<rect class="gr-a-cap" data-index="${index}" x="${f2(cx - barWidth / 2)}" y="${f2(top)}" width="${barWidth}" height="3" rx="1.5" fill="#CFF6FF" style="animation-delay:${f2(trendTimeline.delayFor(index))}s"/>`,
+      );
+    });
   }
 
   let bestDefs = "";
@@ -1009,10 +1084,11 @@ function buildSvg(rawDays, options = {}) {
     // Same bar geometry that drew the best bar anchors the star group.
     const cx = drawnBestBar ? drawnBestBar.cx : X(stats.bestIndex);
     const cy = drawnBestBar ? drawnBestBar.top : Y(stats.bestValue);
-    const drawn = drawBestMarker(cx, cy);
+    const pingDelay = trendTimeline ? trendTimeline.delayFor(stats.bestIndex) : 0;
+    const drawn = drawBestMarker(cx, cy, pingDelay);
     bestDefs = drawn.defs;
     bestMarkup = drawn.markup;
-    marker = { cx, cy, index: stats.bestIndex, date: stats.bestDate, count: stats.bestValue };
+    marker = { cx, cy, index: stats.bestIndex, date: stats.bestDate, count: stats.bestValue, pingDelay };
   }
 
   const legendTrend =
@@ -1057,12 +1133,18 @@ function buildSvg(rawDays, options = {}) {
       })
     : "";
   const weekdayBarShapes = [];
+  const weekdayGlowShapes = [];
   const weekdayValueText = [];
   const weekdayLabelText = [];
   weekdays.averages.forEach((avg, index) => {
     const center = WEEKDAY_PANEL.x0 + weekdaySlot * (index + 0.5);
     const isTop = weekdays.topIndices.includes(index);
     const height = weekdays.maxAvg > 0 && avg > 0 ? (avg / weekdays.maxAvg) * WEEKDAY_BAR_MAX : 0;
+    if (index === 3 && height > 0) {
+      weekdayGlowShapes.push(
+        `<g transform="translate(${f2(center)},${f2(WEEKDAY_BASE - height / 2)})"><ellipse class="gr-a-week-glow" cx="0" cy="0" rx="24" ry="${f2(Math.max(12, height / 2 + 8))}" fill="url(#gr-week-glow)"/></g>`,
+      );
+    }
     weekdayBarShapes.push(
       `<rect class="ag-week-bar${isTop ? " ag-week-bar-top" : ""}" data-weekday="${index}" data-occ="${weekdays.occurrences[index]}" data-total="${weekdays.totals[index]}" data-avg="${weekdays.averages[index]}" x="${f(center - 9)}" y="${f(WEEKDAY_BASE - height)}" width="18" height="${f(height)}" rx="3" fill="${isTop ? THEME.violet : THEME.blue}" opacity="${isTop ? "0.9" : "0.35"}"/>`,
     );
@@ -1151,7 +1233,7 @@ function buildSvg(rawDays, options = {}) {
   }
   problems.push(...findTextOverlaps(registry.boxes));
 
-  const animations = animationCss({ hasBest, sheen: sheen && trend.kind !== "none" });
+  const animations = animationCss({ hasBest, hasTrend: trend.kind !== "none", tileLight });
   const historyMarkup = days
     .map(
       (day) =>
@@ -1192,7 +1274,8 @@ function buildSvg(rawDays, options = {}) {
     `<linearGradient id="ag-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME.blue}" stop-opacity="0.28"/><stop offset="0.55" stop-color="${THEME.violet}" stop-opacity="0.12"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></linearGradient>` +
     `<radialGradient id="ag-neb-blue"><stop offset="0" stop-color="#3984FF" stop-opacity="${NEBULA_OPACITY.blue}"/><stop offset="1" stop-color="#3984FF" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="ag-neb-violet"><stop offset="0" stop-color="${THEME.violet}" stop-opacity="${NEBULA_OPACITY.violet}"/><stop offset="1" stop-color="${THEME.violet}" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="ag-neb-cyan"><stop offset="0" stop-color="${THEME.cyan}" stop-opacity="${NEBULA_OPACITY.cyan}"/><stop offset="1" stop-color="${THEME.cyan}" stop-opacity="0"/></radialGradient>${bestDefs}</defs>`;
+    `<radialGradient id="ag-neb-cyan"><stop offset="0" stop-color="${THEME.cyan}" stop-opacity="${NEBULA_OPACITY.cyan}"/><stop offset="1" stop-color="${THEME.cyan}" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="gr-week-glow"><stop offset="0" stop-color="${THEME.blue}" stop-opacity=".55"/><stop offset="1" stop-color="${THEME.blue}" stop-opacity="0"/></radialGradient>${bestDefs}</defs>`;
 
   const trendWord = trend.kind === "ma3" ? "3-day" : "7-day";
   const trendSentence = trend.kind === "none" ? "" : ` The line is the ${trendWord} centred moving average.`;
@@ -1211,7 +1294,7 @@ function buildSvg(rawDays, options = {}) {
 ${style}
 ${defs}
 <rect x="0.5" y="0.5" width="${CANVAS.w - 1}" height="${CANVAS.h - 1}" rx="18" fill="url(#ag-bg)"/>
-<g><ellipse cx="180" cy="320" rx="260" ry="150" fill="url(#ag-neb-blue)"/><ellipse cx="610" cy="112" rx="230" ry="130" fill="url(#ag-neb-violet)"/><ellipse cx="690" cy="350" rx="180" ry="100" fill="url(#ag-neb-cyan)"/></g>
+<g class="gr-a-nebula"><ellipse cx="180" cy="320" rx="260" ry="150" fill="url(#ag-neb-blue)"/><ellipse cx="610" cy="112" rx="230" ry="130" fill="url(#ag-neb-violet)"/><ellipse cx="690" cy="350" rx="180" ry="100" fill="url(#ag-neb-cyan)"/></g>
 ${starSvg.svg}
 <rect x="0.5" y="0.5" width="${CANVAS.w - 1}" height="${CANVAS.h - 1}" rx="18" fill="none" stroke="url(#ag-border)" stroke-width="1"/>
 ${tileShapes.join("")}
@@ -1221,9 +1304,11 @@ ${gridShapes.join("")}
 ${dividerShapes}
 ${areaMarkup}
 ${barShapes.join("")}
+${barCapShapes.join("")}
 ${trendMarkup}
 ${bestMarkup}
 <line x1="${WEEKDAY_PANEL.x0}" x2="${WEEKDAY_PANEL.x1}" y1="${WEEKDAY_BASE}" y2="${WEEKDAY_BASE}" stroke="${THEME.border}" opacity="0.6"/>
+${weekdayGlowShapes.join("")}
 ${weekdayBarShapes.join("")}
 <line x1="${CONTENT_MIN}" x2="${CONTENT_MAX}" y1="${DIVIDER_Y}" y2="${DIVIDER_Y}" stroke="${THEME.border}"/>
 ${highlightRules}
@@ -1264,8 +1349,9 @@ ${historyMarkup}
     scale,
     unit,
     trend,
+    trendTimeline,
     valuesVisible,
-    sheen: sheen && trend.kind !== "none",
+    tileLight,
     hasBest,
     marker,
     monthLabels,
@@ -1443,8 +1529,8 @@ function auditSvg(svg, ctx, problems, options) {
           problems.push(`star anchor y ${markerY} != best bar top ${barTop}`);
         }
         const inner = markerMatch[2];
-        if (!inner.includes("gr-best-star")) problems.push("star cap has no star path");
-        for (const required of ["gr-best-halo", "gr-best-ping", "gr-best-star"]) {
+        if (!inner.includes("gr-a-star")) problems.push("star cap has no star path");
+        for (const required of ["gr-a-halo", "gr-a-ping", "gr-a-star"]) {
           if (!inner.includes(required)) problems.push(`star cap misses ${required}`);
         }
       }
@@ -1452,8 +1538,8 @@ function auditSvg(svg, ctx, problems, options) {
     for (const tag of svg.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*)>/g)) {
       const attrs = parseAttrs(tag[2]);
       const classTokens = (attrs.class || "").split(/\s+/).filter(Boolean);
-      if (classTokens.some((token) => token.startsWith("gr-best-")) && attrs.transform !== undefined) {
-        problems.push(`animated star element has a transform attribute: ${tag[0]}`);
+      if (classTokens.some((token) => token.startsWith("gr-a-")) && attrs.transform !== undefined) {
+        problems.push(`animated element has a transform attribute: ${tag[0]}`);
       }
     }
     const markerInner = svg.match(/<g class="gr-best"[^>]*>([\s\S]*?)<\/g>/)?.[1] || "";
@@ -1461,7 +1547,7 @@ function auditSvg(svg, ctx, problems, options) {
       const name = tag[1];
       const attrs = parseAttrs(tag[2]);
       const classTokens = (attrs.class || "").split(/\s+/).filter(Boolean);
-      if (!classTokens.some((token) => token.startsWith("gr-best-"))) continue;
+      if (!classTokens.some((token) => token.startsWith("gr-a-"))) continue;
       if (name === "circle") {
         const cx = attrs.cx === undefined ? 0 : Number(attrs.cx);
         const cy = attrs.cy === undefined ? 0 : Number(attrs.cy);
@@ -1485,7 +1571,9 @@ function auditSvg(svg, ctx, problems, options) {
     }
   } else {
     if (bestBars.length > 0) problems.push("zero window still has a violet best bar");
-    if (/class="gr-best(?:-|")/.test(svg)) problems.push("zero window still has a star cap");
+    if (/class="gr-best"/.test(svg) || /class="gr-a-(?:halo|ping|star|best-glow)"/.test(svg)) {
+      problems.push("zero window still has a star cap or best-day glow");
+    }
   }
 
   // Values and numerals.
@@ -1551,10 +1639,11 @@ function auditSvg(svg, ctx, problems, options) {
 
   // Trend and dashes.
   const trendPolys = tagsWithClass(svg, "polyline", "ag-trend");
-  const sheenPolys = tagsWithClass(svg, "polyline", "ag-sheen");
+  const comets = tagsWithClass(svg, "polyline", "gr-a-comet");
+  const cometGlows = tagsWithClass(svg, "polyline", "gr-a-comet-glow");
   if (ctx.trend.kind === "none") {
     if (trendPolys.length > 0) problems.push("TREND=none still draws a trend line");
-    if (sheenPolys.length > 0) problems.push("TREND=none still draws a sheen");
+    if (comets.length > 0 || cometGlows.length > 0) problems.push("TREND=none still draws a comet");
   } else {
     const { radius, solidFrom, solidTo, partialRanges } = ctx.trend;
     const recomputed = movingAverage(counts, radius);
@@ -1595,9 +1684,15 @@ function auditSvg(svg, ctx, problems, options) {
     if (solidSegments !== WINDOW_DAYS - 1 - 2 * radius) {
       problems.push(`solid trend has ${solidSegments} segments, expected ${WINDOW_DAYS - 1 - 2 * radius}`);
     }
-    if (ctx.sheen) {
-      if (sheenPolys.length !== 1) problems.push(`expected 1 sheen path, found ${sheenPolys.length}`);
-    } else if (sheenPolys.length > 0) problems.push("sheen rendered while LINE_SHEEN is off");
+    if (comets.length !== 1) problems.push(`expected 1 comet path, found ${comets.length}`);
+    if (cometGlows.length !== 1) problems.push(`expected 1 comet glow path, found ${cometGlows.length}`);
+    if (solids[0]) {
+      for (const [label, comet] of [["comet", comets[0]], ["comet glow", cometGlows[0]]]) {
+        if (!comet) continue;
+        if (comet.points !== solids[0].points) problems.push(`${label} does not duplicate the solid trend subpath`);
+        if (comet.pathLength !== "1") problems.push(`${label} is missing pathLength="1"`);
+      }
+    }
   }
 
   // Tiles.
@@ -1869,42 +1964,37 @@ function auditSvg(svg, ctx, problems, options) {
     }
   }
 
-  // Animation allowlist, star guards and reduced motion.
+  // Animation allowlist, timing, text/card guards and reduced motion.
   if (/<animate(?=[\s/>])|<animateTransform\b/.test(svg)) problems.push("SMIL animation is not allowed");
+  const hasTrend = ctx.trend.kind !== "none";
   const allowedAnimated = [];
-  if (ctx.hasBest) allowedAnimated.push("gr-best-halo", "gr-best-ping");
-  if (ctx.sheen) allowedAnimated.push("ag-sheen");
   const expectedKeyframes = [];
-  if (ctx.hasBest) expectedKeyframes.push("gr-breathe", "gr-ping");
-  if (ctx.sheen) expectedKeyframes.push("ag-sheen");
-  const keyframeNames = [...styleText.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)\s*\{/g)].map((m) => m[1]);
-  if (expectedKeyframes.length === 0) {
-    if (keyframeNames.length > 0) problems.push("static graph still has @keyframes");
-  } else {
-    for (const name of expectedKeyframes) {
-      if (!keyframeNames.includes(name)) problems.push(`missing @keyframes ${name}`);
-    }
-    for (const name of keyframeNames) {
-      if (!expectedKeyframes.includes(name)) problems.push(`unexpected @keyframes ${name}`);
-    }
+  if (hasTrend) {
+    allowedAnimated.push("gr-a-comet", "gr-a-comet-glow", "gr-a-cap");
+    expectedKeyframes.push("gr-comet", "gr-cap");
   }
   if (ctx.hasBest) {
-    if (!/\.gr-best-halo,\.gr-best-ping,\.gr-best-star\{transform-box:fill-box;transform-origin:50% 50%\}/.test(styleText)) {
-      problems.push("star shapes must use fill-box with a 50% 50% origin");
-    }
+    allowedAnimated.push("gr-a-halo", "gr-a-ping", "gr-a-star", "gr-a-best-glow");
+    expectedKeyframes.push("gr-breathe", "gr-ping", "gr-twinkle");
   }
-  for (const match of styleText.matchAll(/transform-origin\s*:\s*([^;}]+)/g)) {
-    if (match[1].trim().replace(/\s+/g, " ") !== "50% 50%") {
-      problems.push(`transform-origin "${match[1].trim()}" is not 50% 50%`);
-    }
+  allowedAnimated.push("gr-a-bg-star", "gr-a-weekend", "gr-a-nebula", "gr-a-week-glow");
+  expectedKeyframes.push("gr-bg-star", "gr-weekend", "gr-nebula", "gr-week-glow");
+  if (ctx.tileLight) {
+    allowedAnimated.push("gr-a-tile-light");
+    expectedKeyframes.push("gr-tile-light");
   }
-  for (const match of styleText.matchAll(/transform-box\s*:\s*([^;}]+)/g)) {
-    if (match[1].trim() !== "fill-box") problems.push(`transform-box "${match[1].trim()}" is not fill-box`);
+  const keyframeNames = [...styleText.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)\s*\{/g)].map((m) => m[1]);
+  if (keyframeNames.length !== expectedKeyframes.length) {
+    problems.push(`expected ${expectedKeyframes.length} keyframes, found ${keyframeNames.length}`);
   }
-  for (const match of styleText.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (/transform-origin\s*:/.test(match[2]) && !/transform-box\s*:\s*fill-box/.test(match[2])) {
-      problems.push(`transform-origin without fill-box in ${match[1].trim()}`);
-    }
+  for (const name of expectedKeyframes) {
+    if (!keyframeNames.includes(name)) problems.push(`missing @keyframes ${name}`);
+  }
+  for (const name of keyframeNames) {
+    if (!expectedKeyframes.includes(name)) problems.push(`unexpected @keyframes ${name}`);
+  }
+  if (/transform-box|transform-origin/.test(styleText)) {
+    problems.push("animated shapes must rely on their local (0,0) origin, not transform-box/origin");
   }
   for (const name of keyframeNames) {
     if (!name.startsWith("gr-")) continue;
@@ -1916,7 +2006,25 @@ function auditSvg(svg, ctx, problems, options) {
     }
     for (const stop of stops) {
       for (const declaration of stop[2].split(";").map((part) => part.trim()).filter(Boolean)) {
-        if (!/^(?:transform\s*:\s*scale\([^)]*\)|opacity\s*:\s*[\d.]+)$/.test(declaration)) {
+        const match = declaration.match(/^([A-Za-z-]+)\s*:\s*(.+)$/);
+        if (!match) {
+          problems.push(`@keyframes ${name} has unreadable declaration "${declaration}"`);
+          continue;
+        }
+        const property = match[1].trim();
+        const value = match[2].trim();
+        if (property === "opacity") {
+          const number = Number(value);
+          if (!Number.isFinite(number) || number < 0 || number > 1) {
+            problems.push(`@keyframes ${name} has invalid opacity "${value}"`);
+          }
+        } else if (/^transform\s*:\s*scale\(\s*-?[\d.]+\s*\)$/.test(property + ":" + value)) {
+          // scale-only transform, allowed
+        } else if (/^transform\s*:\s*translate\(\s*-?[\d.]+px\s*,\s*-?[\d.]+px\s*\)$/.test(property + ":" + value)) {
+          if (name !== "gr-nebula") problems.push(`@keyframes ${name} uses translate; only the nebula may`);
+        } else if (property === "stroke-dashoffset" && /^-?[\d.]+$/.test(value)) {
+          // dash travel, allowed
+        } else {
           problems.push(`@keyframes ${name} has disallowed declaration "${declaration}"`);
         }
       }
@@ -1937,28 +2045,270 @@ function auditSvg(svg, ctx, problems, options) {
       movingClasses.push(name);
       if (!allowedAnimated.includes(name)) problems.push(`animation on .${name} is not allowed`);
     }
-    for (const match of rule.body.matchAll(/animation\s*:\s*([A-Za-z0-9_-]+)/g)) {
+    for (const match of rule.body.matchAll(/animation\s*:\s*([A-Za-z0-9_-]+)\s+([\d.]+)s/g)) {
       if (!keyframeNames.includes(match[1])) problems.push(`animation ${match[1]} has no @keyframes`);
+      if (Number(match[2]) < 3) problems.push(`animation ${match[1]} cycle ${match[2]}s is shorter than 3s`);
     }
   }
   for (const name of allowedAnimated) {
     if (!movingClasses.includes(name)) problems.push(`.${name} has no animation rule`);
   }
   if (ctx.hasBest) {
-    if (!/\.gr-best-halo\{animation:gr-breathe 7s/.test(styleText)) problems.push("halo is not 7s");
-    if (!/\.gr-best-ping\{[^}]*animation:gr-ping 6s/.test(styleText)) problems.push("ping is not 6s");
+    if (!styleText.includes(".gr-a-halo{opacity:.45;animation:gr-breathe 7s ease-in-out infinite}")) {
+      problems.push("halo is not 7s");
+    }
+    if (!styleText.includes(".gr-a-best-glow{opacity:.45;animation:gr-breathe 7s ease-in-out infinite}")) {
+      problems.push("best-day bar glow is not 7s in phase with halo");
+    }
+    if (!styleText.includes(".gr-a-ping{opacity:0;animation:gr-ping 12s ease-out infinite}")) {
+      problems.push("ping is not 12s");
+    }
+    if (!styleText.includes(".gr-a-star{animation:gr-twinkle 5s ease-in-out infinite}")) {
+      problems.push("star twinkle is not 5s");
+    }
   }
-  const reducedMatch = styleText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
-  if (expectedKeyframes.length > 0) {
-    if (!reducedMatch) problems.push("missing reduced-motion block");
+
+  // Walk the element tree: no animated text, no animated ancestors of text and no card animation.
+  const animatedElements = [];
+  const animatedClassSet = new Set(allowedAnimated);
+  const stack = [];
+  const tagRegex = /<(\/?)([A-Za-z][A-Za-z0-9:_-]*)((?:\s[^<>]*?)?)(\/?)>/g;
+  for (const match of svg.matchAll(tagRegex)) {
+    const closing = match[1] === "/";
+    const name = match[2];
+    const attrText = (match[3] || "").replace(/\/\s*$/, "");
+    const selfClosing = match[4] === "/" || match[0].endsWith("/>");
+    if (closing) {
+      stack.pop();
+      continue;
+    }
+    const attrs = parseAttrs(attrText);
+    const classes = (attrs.class || "").split(/\s+/).filter(Boolean);
+    const animatedClasses = classes.filter((token) => token.startsWith("gr-a-"));
+    const inlineAnimation = /(?:^|;)\s*animation(?:-name)?\s*:/.test(attrs.style || "");
+    const hasAnimation = animatedClasses.length > 0 || inlineAnimation;
+    const parentAnimated = stack.some((entry) => entry.animated);
+    if (name.toLowerCase() === "text" && (hasAnimation || parentAnimated)) {
+      problems.push("a <text> element is animated");
+    }
+    if (name.toLowerCase() === "svg" && hasAnimation) problems.push("root <svg> is animated");
+    if (
+      name.toLowerCase() === "rect" &&
+      (attrs.fill === "url(#ag-bg)" || attrs.stroke === "url(#ag-border)") &&
+      hasAnimation
+    ) {
+      problems.push("card background or border rect is animated");
+    }
+    if (hasAnimation) {
+      for (const token of animatedClasses) {
+        if (!animatedClassSet.has(token)) problems.push(`animated class .${token} is not allowed`);
+      }
+      animatedElements.push({
+        name,
+        attrs,
+        classes: animatedClasses,
+        insideTranslatedGroup: stack.some(
+          (entry) => entry.name.toLowerCase() === "g" && /^translate\(/.test(entry.attrs.transform || ""),
+        ),
+      });
+    }
+    if (!selfClosing) stack.push({ name, attrs, animated: hasAnimation });
+  }
+  const byClass = (className) => animatedElements.filter((element) => element.classes.includes(className));
+
+  for (const element of animatedElements) {
+    if (element.attrs.transform !== undefined) {
+      problems.push(`animated element has a transform attribute: <${element.name}>`);
+    }
+    for (const declaration of (element.attrs.style || "").split(";").map((part) => part.trim()).filter(Boolean)) {
+      const match = declaration.match(/^([A-Za-z-]+)\s*:\s*(.+)$/);
+      if (!match) {
+        problems.push(`animated element has unreadable inline style "${declaration}"`);
+        continue;
+      }
+      const property = match[1].toLowerCase();
+      const value = match[2].trim();
+      if (!["animation-duration", "animation-delay"].includes(property)) {
+        problems.push(`animated element has unexpected inline style ${property}`);
+      } else if (!/^-?[\d.]+s$/.test(value)) {
+        problems.push(`animated element has invalid inline ${property} "${value}"`);
+      }
+    }
+  }
+
+  const bgStars = byClass("gr-a-bg-star");
+  if (bgStars.length === 0) problems.push("no animated background stars");
+  const starPeriods = new Set();
+  const starDelays = new Set();
+  for (const element of bgStars) {
+    const style = element.attrs.style || "";
+    const durationMatch = style.match(/animation-duration:([\d.]+)s/);
+    const delayMatch = style.match(/animation-delay:(-?[\d.]+)s/);
+    if (!durationMatch || !delayMatch) {
+      problems.push("background star misses inline duration or delay");
+      continue;
+    }
+    const duration = Number(durationMatch[1]);
+    const delay = Number(delayMatch[1]);
+    if (!STAR_PERIODS.includes(duration)) problems.push(`background star period ${duration}s is not allowed`);
+    if (!(delay < 0 && delay >= -duration - 1e-9)) {
+      problems.push(`background star delay ${delay}s is not negative within its period`);
+    }
+    if (!element.insideTranslatedGroup) problems.push("background star is not drawn inside a translated group");
+    if (element.name.toLowerCase() === "circle") {
+      const cx = element.attrs.cx === undefined ? 0 : Number(element.attrs.cx);
+      const cy = element.attrs.cy === undefined ? 0 : Number(element.attrs.cy);
+      if (Math.abs(cx) > 1e-9 || Math.abs(cy) > 1e-9) {
+        problems.push(`background star circle is not centred on (0,0): (${cx},${cy})`);
+      }
+    }
+    starPeriods.add(duration);
+    starDelays.add(delay);
+  }
+  if (starPeriods.size !== STAR_PERIODS.length) problems.push("background stars do not use every allowed period");
+  if (starDelays.size < 2) problems.push("background stars share one delay");
+
+  const weekendBands = byClass("gr-a-weekend");
+  let weekendBandIndex = -1;
+  let previousWeekendDate = null;
+  weekendBands.forEach((element) => {
+    const date = element.attrs["data-date"];
+    if (!previousWeekendDate || daysBetween(previousWeekendDate, date) !== 1) weekendBandIndex += 1;
+    previousWeekendDate = date;
+    const expectedDelay = weekendBandIndex % 2 === 1 ? -8 : null;
+    const match = (element.attrs.style || "").match(/animation-delay:(-?[\d.]+)s/);
+    const delay = match ? Number(match[1]) : null;
+    if (delay !== expectedDelay) {
+      problems.push(`weekend band ${weekendBandIndex} (${date}) delay ${delay} is not alternating`);
+    }
+  });
+
+  const nebula = svg.match(/<g class="gr-a-nebula">([\s\S]*?)<\/g>/);
+  if (!nebula) problems.push("missing nebula group");
+  else if (/<(?!\/?ellipse\b)[A-Za-z]/.test(nebula[1])) {
+    problems.push("nebula group must contain only gradient ellipses");
+  }
+
+  const bestGlows = byClass("gr-a-best-glow");
+  if (ctx.hasBest && bestGlows.length !== 1) {
+    problems.push(`expected 1 best-day bar glow, found ${bestGlows.length}`);
+  }
+  if (!ctx.hasBest && bestGlows.length > 0) problems.push("zero window still has a best-day bar glow");
+
+  const thursdayHasBar = ctx.weekdays.averages[3] > 0;
+  const weekGlows = byClass("gr-a-week-glow");
+  if (thursdayHasBar && weekGlows.length !== 1) {
+    problems.push(`expected 1 Thursday glow, found ${weekGlows.length}`);
+  }
+  if (!thursdayHasBar && weekGlows.length > 0) problems.push("Thursday glow shown with no Thursday activity");
+
+  const tileLights = byClass("gr-a-tile-light");
+  if (ctx.tileLight) {
+    if (tileLights.length !== 4) problems.push(`expected 4 tile border lights, found ${tileLights.length}`);
+    tileLights.forEach((element, index) => {
+      const match = (element.attrs.style || "").match(/animation-delay:([\d.]+)s/);
+      if (!match || Number(match[1]) !== index * 4) problems.push(`tile border light ${index} delay is wrong`);
+      if (element.attrs.pathLength !== "1") problems.push(`tile border light ${index} misses pathLength="1"`);
+    });
+  } else if (tileLights.length > 0) {
+    problems.push("tile border lights rendered while off by default");
+  }
+
+  // Data-driven streak timing: recompute cumulative length from the rendered solid polyline.
+  const solidTrendTag = tagsWithClass(svg, "polyline", "ag-trend").find(
+    (attrs) => !(attrs.class || "").split(/\s+/).includes("ag-trend-partial"),
+  );
+  const solidTrendPoints = solidTrendTag
+    ? (solidTrendTag.points || "")
+        .trim()
+        .split(/\s+/)
+        .map((pair) => pair.split(",").map(Number))
+    : [];
+  const solidFrom = solidTrendTag ? attrNumber(solidTrendTag, "data-from") : 0;
+  const solidTo = solidTrendTag ? attrNumber(solidTrendTag, "data-to") : 0;
+  const solidLengths = new Map();
+  let solidTotal = 0;
+  solidTrendPoints.forEach(([x, y], offset) => {
+    const index = solidFrom + offset;
+    if (offset > 0) {
+      const [prevX, prevY] = solidTrendPoints[offset - 1];
+      solidTotal += Math.hypot(x - prevX, y - prevY);
+    }
+    solidLengths.set(index, solidTotal);
+  });
+  const expectedBarDelay = (index) => {
+    if (!hasTrend || !solidTrendTag) return 0;
+    if (index <= solidFrom) return -0.15;
+    if (index >= solidTo) return 3.85;
+    const distance = solidLengths.get(index);
+    return solidTotal > 0 && distance !== undefined ? Number(f2((4 * distance) / solidTotal - 0.15)) : -0.15;
+  };
+  const capElements = byClass("gr-a-cap");
+  const expectedCapIndices = [];
+  if (hasTrend) {
+    for (let index = solidFrom; index <= solidTo; index += 1) {
+      if (counts[index] > 0) expectedCapIndices.push(index);
+    }
+  }
+  if (capElements.length !== expectedCapIndices.length) {
+    problems.push(`expected ${expectedCapIndices.length} bar caps, found ${capElements.length}`);
+  }
+  const capDelays = [];
+  for (const index of expectedCapIndices) {
+    const cap = capElements.find((element) => attrNumber(element.attrs, "data-index") === index);
+    if (!cap) {
+      problems.push(`missing bar cap for index ${index}`);
+      continue;
+    }
+    const bar = barAttrs[index];
+    if (!bar) continue;
+    near(attrNumber(cap.attrs, "x"), attrNumber(bar, "x"), `bar cap ${index} x`);
+    near(attrNumber(cap.attrs, "y"), attrNumber(bar, "y"), `bar cap ${index} y`);
+    near(attrNumber(cap.attrs, "width"), attrNumber(bar, "width"), `bar cap ${index} width`);
+    if (attrNumber(cap.attrs, "height") !== 3) problems.push(`bar cap ${index} is not 3 units tall`);
+    if (cap.attrs.rx !== "1.5") problems.push(`bar cap ${index} rx is not 1.5`);
+    if (cap.attrs.fill !== "#CFF6FF") problems.push(`bar cap ${index} fill is not #CFF6FF`);
+    const delayMatch = (cap.attrs.style || "").match(/animation-delay:(-?[\d.]+)s/);
+    if (!delayMatch) {
+      problems.push(`bar cap ${index} misses inline animation-delay`);
+      continue;
+    }
+    const delay = Number(delayMatch[1]);
+    const expected = expectedBarDelay(index);
+    if (Math.abs(delay - expected) > 0.011) {
+      problems.push(`bar cap ${index} delay ${delay} != ${expected}`);
+    }
+    if (delay < -0.151 || delay > 4) {
+      problems.push(`bar cap ${index} delay ${delay} sits outside the 0..4s travel window`);
+    }
+    capDelays.push(delay);
+  }
+  for (let index = 1; index < capDelays.length; index += 1) {
+    if (capDelays[index] < capDelays[index - 1] - 1e-9) {
+      problems.push("bar cap delays are not monotonic");
+    }
+  }
+  const pingTags = tagsWithClass(svg, "circle", "gr-a-ping");
+  if (ctx.hasBest) {
+    if (pingTags.length !== 1) problems.push(`expected 1 best-day ping, found ${pingTags.length}`);
     else {
-      if (!/animation\s*:\s*none/.test(reducedMatch[1])) problems.push("reduced-motion block is not static");
-      if (ctx.hasBest && !reducedMatch[1].includes('[class*="gr-best-"]')) {
-        problems.push("reduced-motion block misses the star classes");
+      const match = (pingTags[0].style || "").match(/animation-delay:(-?[\d.]+)s/);
+      const delay = match ? Number(match[1]) : null;
+      const expected = expectedBarDelay(ctx.marker.index);
+      if (delay === null || Math.abs(delay - expected) > 0.011) {
+        problems.push(`best-day ping delay ${delay} != ${expected}`);
       }
-      if (ctx.sheen && !reducedMatch[1].includes(".ag-sheen")) {
-        problems.push("reduced-motion block misses .ag-sheen");
-      }
+    }
+  } else if (pingTags.length > 0) {
+    problems.push("zero window still has a best-day ping");
+  }
+
+  const reducedMatch = styleText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
+  if (!reducedMatch) problems.push("missing reduced-motion block");
+  else {
+    if (!/animation\s*:\s*none/.test(reducedMatch[1])) problems.push("reduced-motion block is not static");
+    if (!reducedMatch[1].includes('[class*="gr-a-"]')) {
+      problems.push("reduced-motion block misses the gr-a animation classes");
     }
   }
 
@@ -1966,7 +2316,7 @@ function auditSvg(svg, ctx, problems, options) {
   if (/<script|foreignObject|<filter|mix-blend-mode|<image|@import/i.test(svg)) {
     problems.push("unsafe or unsupported SVG feature");
   }
-  if (svg.length >= SIZE_LIMIT) problems.push(`SVG is ${svg.length} bytes, over 70 KB`);
+  if (svg.length >= SIZE_LIMIT) problems.push(`SVG is ${svg.length} bytes, over 150 KB`);
   try {
     checkXmlStructure(svg);
   } catch (error) {
@@ -2063,10 +2413,13 @@ async function runTests() {
     assertTest(svg.includes("Most active: Thursday · avg 3.5 a day"), "weekday caption");
     assertTest((svg.match(/class="ag-value/g) || []).length === 30, "30 values");
     assertTest((svg.match(/class="ag-day/g) || []).length === 30, "30 numerals");
-    assertTest(!/Today|Comet|gr-comet|gr-best-ring|<animate/i.test(svg), "old wording/motion remains");
+    assertTest(!/Today|gr-best-ring|gr-best-halo|ag-sheen|<animate/i.test(svg), "old wording/motion remains");
+    assertTest(svg.includes('class="gr-a-comet"') && svg.includes('class="gr-a-comet-glow"'), "streak missing");
+    assertTest((svg.match(/class="gr-a-cap"/g) || []).length === 24, "bar caps");
+    assertTest(svg.includes('class="gr-a-nebula"') && svg.includes('class="gr-a-week-glow"'), "ambient motion missing");
     assertTest(stats.monthDividers.length === 1 && stats.monthDividers[0].date === "2026-12-01", "Dec divider");
     assertTest(stats.monthLabels.map((m) => m.text).join(",") === "Nov,Dec", "month row");
-    return "79 total, 30 numerals, best bar/star Nov 28, line at 5.0, outlier noted";
+    return "79 total, 30 numerals, best bar/star Nov 28, line at 5.0, streak and ambient motion on";
   });
 
   await record("plan bar reading", () => {
@@ -2085,8 +2438,12 @@ async function runTests() {
       assertTest(Math.abs(stats.marker.cx - (PLOT.x0 + (index / 29) * (PLOT.x1 - PLOT.x0))) < 1e-9, "x");
       assertTest(stats.marker.cy - 8 >= 0 && stats.marker.cx - 8 >= 0 && stats.marker.cx + 8 <= CANVAS.w, "clipped");
       assertTest((svg.match(/ag-best-bar/g) || []).length === 1, "violet bar");
+      assertTest(!svg.includes('class="gr-a-cap"'), "caps on dashed end bars");
+      const ping = svg.match(/<circle class="gr-a-ping"[^>]*style="animation-delay:([-\d.]+)s"/);
+      const expectedDelay = index === 0 ? -0.15 : 3.85;
+      assertTest(ping && Math.abs(Number(ping[1]) - expectedDelay) < 0.001, "edge ping delay");
     }
-    return "star sits on the edge bar, inside the card";
+    return "star sits on the edge bar, inside the card; edge ping clamps to solid endpoints";
   });
 
   await record("tied best days", () => {
@@ -2104,12 +2461,14 @@ async function runTests() {
     assertTest(stats.total === 0, "total");
     assertTest(stats.trend.values.every((value) => value === 0), "trend not flat");
     assertTest(!svg.includes('class="gr-best') && !svg.includes("ag-best-bar"), "star on empty graph");
-    assertTest(!/@keyframes|animation\s*:/.test(svg), "animations on empty graph");
+    assertTest(!/class="gr-a-(?:halo|ping|star|best-glow|cap)"/.test(svg), "best/bar animation on empty graph");
+    assertTest(svg.includes("@keyframes gr-nebula") && svg.includes("@keyframes gr-comet"), "ambient/trend animation missing");
+    assertTest(svg.includes('[class*="gr-a-"]{animation:none !important}'), "reduced motion missing");
     assertTest(svg.includes("No contributions in this window"), "empty note");
     assertTest(svg.includes("No activity in the last 90 days"), "weekday empty");
     assertTest(svg.includes("0.0") && svg.includes("no active days"), "zero tiles");
     assertTest(!svg.includes("NaN"), "NaN");
-    return "flat line, no star, empty note, static";
+    return "flat line, no star/caps, ambient motion, empty note";
   });
 
   await record("API lag fails and keeps old SVG", async () => {
@@ -2257,29 +2616,75 @@ async function runTests() {
     assertTest(Math.abs(Number(marker[2]) - barY) <= 0.01, `anchor y ${marker[2]}`);
     assertTest(Math.abs(stats.marker.cx - (barX + barW / 2)) <= 0.01, "marker cx");
     const inner = marker[3];
-    assertTest(inner.includes('class="gr-best-halo" r="13"'), "halo");
-    assertTest(inner.includes('class="gr-best-ping" r="8"'), "ping");
-    assertTest(inner.includes('class="gr-best-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z"'), "star path");
+    assertTest(inner.includes('class="gr-a-halo" r="13"'), "halo");
+    assertTest(inner.includes('class="gr-a-ping" r="8"'), "ping");
+    assertTest(inner.includes('class="gr-a-star" d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z"'), "star path");
     for (const tag of svg.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*)>/g)) {
       const attrs = parseAttrs(tag[2]);
       const classes = (attrs.class || "").split(/\s+/).filter(Boolean);
-      if (classes.some((token) => token.startsWith("gr-best-"))) {
+      if (classes.some((token) => token.startsWith("gr-a-"))) {
         assertTest(attrs.transform === undefined, `${classes[0]} has transform attribute`);
       }
     }
-    assertTest(
-      svg.includes(".gr-best-halo,.gr-best-ping,.gr-best-star{transform-box:fill-box;transform-origin:50% 50%}"),
-      "origin rule",
-    );
-    assertTest(
-      [...svg.matchAll(/transform-origin\s*:\s*([^;}]+)/g)].every((m) => m[1].trim() === "50% 50%"),
-      "non 50% origin",
-    );
+    assertTest(!svg.includes("transform-box") && !svg.includes("transform-origin"), "old fill-box origin remains");
     assertTest(svg.includes("@keyframes gr-breathe{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.12);opacity:.7}}"), "breathe keyframes");
-    assertTest(svg.includes("@keyframes gr-ping{0%{transform:scale(.8);opacity:.7}40%,100%{transform:scale(2.4);opacity:0}}"), "ping keyframes");
-    assertTest(!/@keyframes\s+gr-best-(?:halo|ping)/.test(svg), "old keyframes remain");
-    assertTest(!/@keyframes\s+gr-[^{]+\{[^}]*(?:translate|rotate|stroke-dashoffset)/.test(svg), "disallowed keyframe property");
-    return "star group anchored to bar centre/top, symmetric shapes, scale/opacity only";
+    assertTest(svg.includes("@keyframes gr-ping{0%{transform:scale(.8);opacity:.7}20%,100%{transform:scale(2.4);opacity:0}}"), "ping keyframes");
+    assertTest(svg.includes("@keyframes gr-twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.85}}"), "twinkle keyframes");
+    assertTest(svg.includes('class="gr-a-best-glow"'), "best-day bar glow missing");
+    assertTest(svg.includes(".gr-a-best-glow{opacity:.45;animation:gr-breathe 7s ease-in-out infinite}"), "best-day glow base/phase");
+    assertTest(svg.includes(".gr-a-week-glow{opacity:.2;animation:gr-week-glow 7s ease-in-out infinite}"), "Thursday glow base/timing");
+    const capDelay = svg.match(/<rect class="gr-a-cap" data-index="7"[^>]*style="animation-delay:([-\d.]+)s"/);
+    const pingDelay = svg.match(/<circle class="gr-a-ping"[^>]*style="animation-delay:([-\d.]+)s"/);
+    assertTest(capDelay && pingDelay && capDelay[1] === pingDelay[1], "ping delay does not match its bar cap");
+    return "star group anchored to bar centre/top, local origin, ping synced to streak";
+  });
+
+  await record("galaxy animation set and timing", () => {
+    const counts = Array(WINDOW_DAYS).fill(1);
+    counts[0] = 0;
+    counts[9] = 7;
+    counts[10] = 0;
+    counts[29] = 0;
+    const { svg, stats } = withWindow(counts);
+    assertTest(stats.bestIndex === 9, `best ${stats.bestIndex}`);
+    const caps = [...svg.matchAll(/<rect class="gr-a-cap"[^>]*\/>/g)].map((match) => parseAttrs(match[0]));
+    assertTest(caps.length === 23, `caps ${caps.length}`);
+    assertTest(
+      caps.every((cap) => {
+        const index = Number(cap["data-index"]);
+        return index >= 3 && index <= 26 && index !== 10;
+      }),
+      "cap outside solid range or on a zero bar",
+    );
+    const delays = caps.map((cap) => Number(cap.style.match(/animation-delay:([-\d.]+)s/)?.[1]));
+    assertTest(delays.every((delay) => delay >= -0.151 && delay <= 3.851), "cap delay range");
+    assertTest(delays.every((delay, index) => index === 0 || delay >= delays[index - 1] - 1e-9), "cap delay order");
+    assertTest(Math.abs(delays[0] + 0.15) < 0.001 && Math.abs(delays[delays.length - 1] - 3.85) < 0.001, "cap endpoints");
+    const ping = svg.match(/<circle class="gr-a-ping"[^>]*style="animation-delay:([-\d.]+)s"/);
+    const bestCap = caps.find((cap) => Number(cap["data-index"]) === 9);
+    const bestCapDelay = bestCap?.style.match(/animation-delay:([-\d.]+)s/)?.[1];
+    assertTest(ping && bestCapDelay && ping[1] === bestCapDelay, "ping sync");
+    for (const keyframe of ["gr-comet", "gr-cap", "gr-breathe", "gr-ping", "gr-twinkle", "gr-bg-star", "gr-weekend", "gr-nebula", "gr-week-glow"]) {
+      assertTest(svg.includes(`@keyframes ${keyframe}{`), `missing ${keyframe}`);
+    }
+    const bgStyles = [...svg.matchAll(/class="gr-a-bg-star"[^>]*style="([^"]*)"/g)].map((match) => match[1]);
+    assertTest(bgStyles.length >= 25, `background stars ${bgStyles.length}`);
+    for (const style of bgStyles) {
+      const duration = Number(style.match(/animation-duration:([\d.]+)s/)?.[1]);
+      const delay = Number(style.match(/animation-delay:(-?[\d.]+)s/)?.[1]);
+      assertTest(STAR_PERIODS.includes(duration), `star period ${duration}`);
+      assertTest(delay < 0 && delay >= -duration, `star delay ${delay}`);
+    }
+    assertTest(svg.includes('class="gr-a-best-glow"') && svg.includes('class="gr-a-week-glow"'), "glow missing");
+    assertTest(svg.includes('<g class="gr-a-nebula"><ellipse'), "nebula group missing");
+    assertTest((svg.match(/class="ag-weekend gr-a-weekend"/g) || []).length > 1, "weekend bands missing");
+    assertTest(!/<text[^>]*class="[^"]*gr-a-/.test(svg), "animated text class");
+    const bgRect = parseAttrs(svg.match(/<rect[^>]*fill="url\(#ag-bg\)"[^>]*>/)?.[0] || "");
+    const borderRect = parseAttrs(svg.match(/<rect[^>]*stroke="url\(#ag-border\)"[^>]*>/)?.[0] || "");
+    for (const rect of [bgRect, borderRect]) {
+      assertTest(!rect.class && !rect.style, "card rect animation");
+    }
+    return "streak/caps synced, ping on best bar, star/glow/ambient motion and guards hold";
   });
 
   await record("font root, text floor and footnote", () => {
@@ -2305,25 +2710,37 @@ async function runTests() {
     assertTest(!/<animate(?=[\s/>])|<animateTransform/.test(svg), "SMIL still present");
     const reduced = svg.match(/@media \(prefers-reduced-motion: reduce\)\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/);
     assertTest(reduced && /animation:none/.test(reduced[1]), "missing reduced-motion block");
-    assertTest(reduced[1].includes('[class*="gr-best-"]'), "star classes not stopped");
-    assertTest(svg.includes(".gr-best-halo{animation:gr-breathe 7s ease-in-out infinite}"), "halo timing");
-    assertTest(svg.includes(".gr-best-ping{animation:gr-ping 6s ease-out infinite}"), "ping timing");
-    return "breathe (7s) and ping (6s) stopped by reduced motion; star stays put";
+    assertTest(reduced[1].includes('[class*="gr-a-"]'), "gr-a classes not stopped");
+    assertTest(svg.includes('[class*="gr-a-"]{animation:none !important}'), "reduced motion not important");
+    assertTest(svg.includes(".gr-a-halo{opacity:.45;animation:gr-breathe 7s ease-in-out infinite}"), "halo timing");
+    assertTest(svg.includes(".gr-a-ping{opacity:0;animation:gr-ping 12s ease-out infinite}"), "ping timing");
+    assertTest(svg.includes(".gr-a-star{animation:gr-twinkle 5s ease-in-out infinite}"), "twinkle timing");
+    assertTest(svg.includes(".gr-a-cap{opacity:0;animation:gr-cap 12s linear infinite}"), "cap base/timing");
+    assertTest(svg.includes(".gr-a-ping{opacity:0;animation:gr-ping 12s ease-out infinite}"), "ping base state");
+    return "all gr-a animations off under reduced motion; transient elements stay invisible";
   });
 
-  await record("trend modes and sheen", () => {
+  await record("trend modes and tile border light", () => {
     const ma7 = buildSvg(realFixture());
     assertTest(ma7.stats.trend.kind === "ma7" && ma7.stats.trend.values.length === 30, "ma7");
+    assertTest(ma7.svg.includes('class="gr-a-comet"') && ma7.svg.includes('class="gr-a-comet-glow"'), "ma7 comet");
     const ma3 = buildSvg(realFixture(), { trend: "ma3" });
     assertTest(ma3.stats.trend.kind === "ma3" && ma3.stats.trend.radius === 1, "ma3");
+    assertTest(ma3.svg.includes('data-from="1" data-to="28"'), "ma3 solid range");
     const none = buildSvg(realFixture(), { trend: "none" });
     assertTest(!/class="ag-trend/.test(none.svg) && !none.svg.includes("Line:"), "none still draws");
-    const sheen = buildSvg(realFixture(), { sheen: true });
-    assertTest(sheen.svg.includes('class="ag-sheen"') && sheen.svg.includes("@keyframes ag-sheen"), "sheen missing");
-    assertTest(sheen.svg.includes("@media (prefers-reduced-motion: reduce){[class*=\"gr-best-\"],.ag-sheen{animation:none}}"), "sheen reduced");
-    assertTest(!ma7.svg.includes("ag-sheen"), "sheen on by default");
+    assertTest(!/gr-a-comet|gr-a-cap|@keyframes gr-(?:comet|cap)/.test(none.svg), "trend animation without line");
+    assertTest(none.svg.includes("@keyframes gr-nebula"), "ambient motion lost");
+    assertTest(!ma7.svg.includes("gr-a-tile-light") && !ma7.svg.includes("@keyframes gr-tile-light"), "tile light on by default");
+    const light = buildSvg(realFixture(), { tileLight: true });
+    assertTest((light.svg.match(/class="gr-a-tile-light"/g) || []).length === 4, "tile lights missing");
+    assertTest(light.svg.includes("@keyframes gr-tile-light"), "tile light keyframes missing");
+    for (const delay of [0, 4, 8, 12]) {
+      assertTest(light.svg.includes(`style="animation-delay:${delay}s"`), `tile light delay ${delay}s missing`);
+    }
+    assertTest(light.svg.includes('[class*="gr-a-"]{animation:none !important}'), "tile light reduced motion");
     assertTest(ma7.stats.trend.partialRanges.length === 2, "two partial runs");
-    return "ma7 (6 dashed segs), ma3 (2), none; sheen opt-in";
+    return "ma7 (6 dashed segs), ma3 (2), none; tile border light opt-in 16s loop";
   });
 
   await record("weekday tie and equal", () => {
@@ -2350,11 +2767,17 @@ async function runTests() {
 
   await record("weekend shading and positions", () => {
     const { svg, stats } = buildSvg(realFixture());
-    const weekend = [...svg.matchAll(/class="ag-weekend" data-date="([^"]+)"/g)].map((m) => m[1]);
+    const weekend = [...svg.matchAll(/class="ag-weekend gr-a-weekend" data-date="([^"]+)"/g)].map((m) => m[1]);
     assertTest(weekend[0] === "2026-11-28" && weekend[1] === "2026-11-29", `first shaded ${weekend.slice(0, 2)}`);
     assertTest(weekend.every((date) => [5, 6].includes(weekdayIndex(date))), "non-weekend shaded");
     assertTest(stats.total === 79 && weekend.length > 0, "weekend count");
-    return `${weekend.length} weekend days shaded, first two are Nov 28–29`;
+    const bands = [...svg.matchAll(/<rect class="ag-weekend gr-a-weekend"[^>]*\/>/g)].map((m) => m[0]);
+    const bandDelays = bands.map((tag) => tag.match(/animation-delay:(-?[\d.]+)s/)?.[1] ?? null);
+    assertTest(bandDelays[0] === null && bandDelays[1] === null, "first weekend band not one phase");
+    assertTest(bandDelays[2] === "-8" && bandDelays[3] === "-8", "second weekend band not one phase");
+    const alternateBands = (svg.match(/<rect class="ag-weekend gr-a-weekend"[^>]*animation-delay:-8s/g) || []).length;
+    assertTest(alternateBands > 0 && alternateBands < weekend.length, "weekend bands not alternating");
+    return `${weekend.length} weekend days shaded in alternating bands, first two are Nov 28–29`;
   });
 
   await record("samples build and pass checks", () => {
