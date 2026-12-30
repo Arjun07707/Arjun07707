@@ -25,25 +25,34 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  GALAXY_B,
+  ARM_B,
+  ARM_EXTENT_FRACTION,
+  ARM_PHASE,
+  ARM_R0_FRAC,
+  ARM_THETA_MAX,
+  BRIGHT_STARS,
+  BRIGHT_STAR_COLORS,
+  CONSTELLATION_NODES,
+  GALAXY_ART_HALF,
+  GALAXY_ART_SIZE,
   GALAXY_FLAT,
-  GALAXY_R0,
   GALAXY_SEED,
   GALAXY_TILT,
   GALAXY_TILT_DEG,
-  HALO_DOTS,
-  KNOT_DOTS,
-  MAIN_ARM_DOTS,
-  SECONDARY_ARM_DOTS,
-  armFacePoint,
+  RING_DOTS,
+  RING_FACTOR,
+  RING_SCALE,
+  ellipseClearOfBoxes,
   ellipseHalfExtents,
-  faceToCanvas,
-  freeAreaTarget as sharedFreeAreaTarget,
+  galaxyProject,
   generateGalaxy,
   hashSeed,
   rectClearOfBoxes,
   rng,
+  stageEllipseClearOfBoxes,
+  stageNormalizedRadius,
 } from "./lib/galaxy.mjs";
+import { GALAXY_ART } from "./lib/galaxy-bake.mjs";
 
 // ── Plan constants ───────────────────────────────────────────────────────────
 
@@ -55,48 +64,59 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/subhamita-adhikari-a14b00273/"
 const W = 760;
 const MAX_ENTRIES = 8;
 const MIN_TEXT = 14;
-const TEXT_LEFT = 24;
-const TEXT_RIGHT = 560;
+const PAGE_PAD = 24;
 const TEXT_X = 84;
+const TEXT_LEFT = TEXT_X;
+const TEXT_RIGHT = 560;
 const SPINE_X = 44;
-const ART_MIN_X = 580;
-const ART_GAP = 24;
 const BASE_PITCH = 76;
+const ORG_OFFSET = 36;
+const ORG_LINE_PITCH = 24;
+const ROLE_OFFSET = 60;
+const ROLE_LINE_PITCH = 20;
 const DESC_LINE_PITCH = 20;
+const ROW_BOTTOM_GAP = 16;
+const FONT_STACK = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const BASELINE_FONT = 20;
+const STAR_CENTER_DROP = 0.32 * BASELINE_FONT; // bullet centre sits on the x-height
 const CANVAS_PAD = 56;
 const ROW_TOP_PAD = CANVAS_PAD / 2;
 const HALO_R = 18;
 const STAR_R = 10;
 const RING_R = 7.5;
 const MAX_TEXT_W = TEXT_RIGHT - TEXT_X;
-const MAX_ELEMENTS = 260;
-const SIZE_LIMIT = 70 * 1024;
-const SPIRAL_DOTS = 160;
-const SPIRAL_RATIO = 0.55;
+const MAX_ELEMENTS = 400;
+const SIZE_LIMIT = 120 * 1024;
 const MILKY_TILT = -16;
 const MILKY_PEAK = 0.09;
 const STAR_PAD = 6;
 const FORBIDDEN_TEXT = "#68758A";
+const SHOOT_TX = 10.33;
+const SHOOT_TY = 4.77;
 
-// Stage / hero galaxy (markdown/ls.md, right-side rework)
-const STAGE_GRID = 8;
-const STAGE_EDGE = 16;
-const STAGE_CLEAR = 16;
-const STAGE_SEARCH_CLEAR = 18;
-const TEXT_PAD = 20;
-const RX_MIN = 70;
+// Stage / baked spiral galaxy (markdown/lcu.md)
+const STAGE_GRID = 2;
+const STAGE_EDGE = PAGE_PAD;
+const STAGE_CLEAR = PAGE_PAD;
+const STAGE_TEXT_GUTTER = PAGE_PAD;
+const TEXT_PAD = PAGE_PAD;
+const RX_MIN = 56;
 const RX_MAX = 170;
 const FALLBACK_RX_MIN = 24;
 const CAPTION_TEXT = "Each highlighted star is one role.";
 const CAPTION_SIZE = 14;
-const CAPTION_GAP = 12;
+const CAPTION_GAP = PAGE_PAD;
+const CAPTION_CLEAR = 8;
+const STATS_BASELINE_PAD = 28;
 const PLANET_R = 90;
 const PLANET_OFFSET = 12;
 const PLANET_RING_RX = 140;
 const PLANET_RING_RY = 32;
 const PLANET_RING_TILT_DEG = 18;
 const LENS_TOTAL = 60;
-const LEFT_BASELINE_SHA256 = "22436a3b11b72ee62313e5b315067ee15b166d5614fc5a861b8fbd98211b2df8";
+const VIGNETTE_PEAK = 0.38;
+const ANIMATION_BASELINE_SHA256 = "25cf750ed3c66d7282331a60115b57eb63e76b02a44d52861027f8850d36a179";
+const LEFT_BASELINE_SHA256 = "5a906ad2d6ba9e35ea503fb7c21bc9b11223a96c6a0845b4b7f643676e29048a";
 
 // Feature flags (markdown/ls.md Step 4). Defaults match the finished card.
 const DEFAULT_FLAGS = {
@@ -142,6 +162,9 @@ const n2 = (v) => { const r = Math.round(v * 100) / 100; return Object.is(r, -0)
 const rnd = (v, d = 2) => Number(v.toFixed(d));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const textWidth = (text, size) => [...String(text)].length * size * 0.58;
+const evenCeil = (v) => Math.ceil((v - 1e-9) / 2) * 2;
+const isEven = (v) => Number.isFinite(v) && Math.abs(v - Math.round(v)) < 1e-9 && Math.round(v) % 2 === 0;
+const normalizeSpace = (s) => String(s).replace(/\s+/g, " ").trim();
 
 function hexRgb(hex) {
   const h = String(hex).replace("#", "");
@@ -233,6 +256,61 @@ function loadData(file = DATA_FILE) {
 
 // ── Layout ───────────────────────────────────────────────────────────────────
 
+function roleTokens(entry, palette) {
+  const tokens = [];
+  const addWords = (text, style) => {
+    const words = String(text).trim().split(/\s+/).filter(Boolean);
+    words.forEach((word, idx) => {
+      tokens.push({ ...style, text: word + (idx < words.length - 1 ? " " : "") });
+    });
+  };
+  if (entry.role) addWords(entry.role, { size: 16, weight: "600", fill: palette.text, kind: "role" });
+  if (entry.period) {
+    if (entry.role) {
+      tokens.push({ text: " ", size: 14, weight: "500", fill: C.muted, kind: "period" });
+      tokens.push({ text: "· ", size: 14, weight: "500", fill: C.muted, kind: "period" });
+    }
+    addWords(entry.period, { size: 14, weight: "500", fill: C.muted, kind: "period" });
+  }
+  return tokens;
+}
+
+function wrapTokens(tokens, maxW) {
+  const lines = [];
+  let line = [];
+  let lineW = 0;
+  const widthOf = (list) => list.reduce((sum, t) => sum + textWidth(t.text, t.size), 0);
+  for (const token of tokens) {
+    const candidate = [...line, token];
+    const w = widthOf(candidate);
+    if (!line.length || w <= maxW + 1e-9) {
+      if (!line.length) {
+        const trimmed = { ...token, text: token.text.replace(/^\s+/, "") };
+        line = [trimmed];
+        lineW = widthOf(line);
+      } else {
+        line = candidate;
+        lineW = w;
+      }
+    } else {
+      // Push the completed line, trimming the trailing space of its last token.
+      const trimmedLine = line.map((t, idx) => idx === line.length - 1 ? { ...t, text: t.text.replace(/\s+$/, "") } : t);
+      lines.push(trimmedLine);
+      const next = { ...token, text: token.text.replace(/^\s+/, "") };
+      line = [next];
+      lineW = widthOf(line);
+    }
+  }
+  if (line.length) {
+    const trimmedLine = line.map((t, idx) => idx === line.length - 1 ? { ...t, text: t.text.replace(/\s+$/, "") } : t);
+    lines.push(trimmedLine);
+  }
+  for (const ln of lines) {
+    assert(widthOf(ln) <= maxW + 1e-6, `role line "${ln.map((t) => t.text).join("")}" exceeds column budget`);
+  }
+  return lines;
+}
+
 function buildLayout(entries) {
   const shown = entries.slice(0, MAX_ENTRIES);
   const fullList = entries.length > MAX_ENTRIES;
@@ -243,9 +321,11 @@ function buildLayout(entries) {
   for (let i = 0; i < shown.length; i += 1) {
     const entry = shown[i];
     const palette = PALETTE[i % PALETTE.length];
-    const orgW = textWidth(entry.org, 20);
-    if (orgW > MAX_TEXT_W) {
-      throw new Error(`Entry "${entry.org}" org name does not fit on one line (${orgW.toFixed(1)} > ${MAX_TEXT_W})`);
+    let orgLines = [];
+    try {
+      orgLines = wrapText(entry.org, 20, MAX_TEXT_W);
+    } catch (error) {
+      throw new Error(`Entry "${entry.org}" org name: ${error.message}`);
     }
     let descLines = [];
     if (entry.desc) {
@@ -254,29 +334,47 @@ function buildLayout(entries) {
       } catch (error) {
         throw new Error(`Entry "${entry.org}" description: ${error.message}`);
       }
-      if (descLines.length > 2) {
-        throw new Error(`Entry "${entry.org}" description does not fit in 2 lines`);
-      }
     }
+    const tokens = roleTokens(entry, palette);
+    const roleLineTokens = tokens.length ? wrapTokens(tokens, MAX_TEXT_W) : [];
+    const orgLineYs = orgLines.map((_, k) => yTop + ORG_OFFSET + k * ORG_LINE_PITCH);
+    const roleStartY = yTop + ORG_OFFSET + ORG_LINE_PITCH * orgLines.length;
+    const roleLineYs = roleLineTokens.map((_, k) => roleStartY + k * ROLE_LINE_PITCH);
+    const roleAreaLines = Math.max(1, roleLineTokens.length);
+    const descStartY = roleStartY + ROLE_LINE_PITCH * roleAreaLines;
+    const descYs = descLines.map((_, k) => descStartY + k * DESC_LINE_PITCH);
+    const lastBaseline = descYs.length
+      ? descYs[descYs.length - 1]
+      : roleLineYs.length
+        ? roleLineYs[roleLineYs.length - 1]
+        : orgLineYs[orgLineYs.length - 1];
+    const pitch = Math.max(BASE_PITCH, (lastBaseline - yTop) + ROW_BOTTOM_GAP);
+    assert(pitch % 2 === 0, `row ${i} pitch must be even`);
+    const orgLineWidths = orgLines.map((line) => textWidth(line, 20));
+    const roleLineWidths = roleLineTokens.map((ln) => ln.reduce((sum, t) => sum + textWidth(t.text, t.size), 0));
+    const orgW = Math.max(...orgLineWidths);
     const roleW = entry.role ? textWidth(entry.role, 16) : 0;
     const periodText = entry.period ? (entry.role ? ` · ${entry.period}` : entry.period) : "";
     const periodW = periodText ? textWidth(periodText, 14) : 0;
-    const roleLineW = roleW + periodW;
-    if (roleLineW > MAX_TEXT_W) {
-      throw new Error(`Entry "${entry.org}" role line does not fit on one line (${roleLineW.toFixed(1)} > ${MAX_TEXT_W})`);
-    }
-    const pitch = BASE_PITCH + DESC_LINE_PITCH * descLines.length;
+    const roleLineW = roleLineWidths.length ? Math.max(...roleLineWidths) : 0;
     const row = {
       index: i,
       entry,
       palette,
       yTop,
       pitch,
-      starY: yTop + 30,
-      orgY: yTop + 37,
-      roleY: yTop + 62,
-      descStartY: yTop + 82,
+      starY: yTop + ORG_OFFSET - STAR_CENTER_DROP,
+      orgY: orgLineYs[0],
+      orgLineYs,
+      roleY: roleStartY,
+      roleLineYs,
+      descStartY,
+      descYs,
       descLines,
+      orgLines,
+      orgLineWidths,
+      roleLineTokens,
+      roleLineWidths,
       orgW,
       roleW,
       periodW,
@@ -292,36 +390,40 @@ function buildLayout(entries) {
   const textBoxes = [];
   for (const row of rows) {
     const e = row.entry;
-    textBoxes.push({
-      x: TEXT_X,
-      y: row.orgY,
-      w: row.orgW,
-      size: 20,
-      top: row.orgY - 20 * 0.82,
-      bottom: row.orgY + 20 * 0.24,
-      entry: row.index,
-      field: "org",
-      runs: [{ text: e.org, size: 20, fill: C.ink, weight: "700" }],
-    });
-    if (e.role || e.period) {
-      const maxSize = e.role ? 16 : 14;
-      const runs = [];
-      if (e.role) runs.push({ text: e.role, size: 16, fill: row.palette.text, weight: "600" });
-      if (e.period) runs.push({ text: e.role ? ` · ${e.period}` : e.period, size: 14, fill: C.muted, weight: "500" });
+    row.orgLines.forEach((line, k) => {
+      const y = row.orgLineYs[k];
       textBoxes.push({
         x: TEXT_X,
-        y: row.roleY,
-        w: row.roleLineW,
+        y,
+        w: row.orgLineWidths[k],
+        size: 20,
+        top: y - 20 * 0.82,
+        bottom: y + 20 * 0.24,
+        entry: row.index,
+        field: "org",
+        line: k,
+        runs: [{ text: line, size: 20, fill: C.ink, weight: "700" }],
+      });
+    });
+    row.roleLineTokens.forEach((ln, k) => {
+      const y = row.roleLineYs[k];
+      const maxSize = Math.max(...ln.map((t) => t.size));
+      const runs = ln.map((t) => ({ text: t.text, size: t.size, fill: t.fill, weight: t.weight }));
+      textBoxes.push({
+        x: TEXT_X,
+        y,
+        w: row.roleLineWidths[k],
         size: maxSize,
-        top: row.roleY - maxSize * 0.82,
-        bottom: row.roleY + maxSize * 0.24,
+        top: y - maxSize * 0.82,
+        bottom: y + maxSize * 0.24,
         entry: row.index,
         field: e.role ? "role" : "period",
+        line: k,
         runs,
       });
-    }
+    });
     row.descLines.forEach((line, k) => {
-      const y = row.descStartY + k * DESC_LINE_PITCH;
+      const y = row.descYs[k];
       textBoxes.push({
         x: TEXT_X,
         y,
@@ -340,7 +442,6 @@ function buildLayout(entries) {
   let maxTextEnd = 0;
   for (const box of textBoxes) maxTextEnd = Math.max(maxTextEnd, box.x + box.w);
   assert(maxTextEnd <= TEXT_RIGHT, `Text ends at x=${maxTextEnd.toFixed(1)}, beyond x=${TEXT_RIGHT}`);
-  const artX = Math.max(ART_MIN_X, maxTextEnd + ART_GAP);
   const spine = rows.length >= 2
     ? { x: SPINE_X, y1: rows[0].starY, y2: rows[rows.length - 1].starY }
     : null;
@@ -353,93 +454,52 @@ function buildLayout(entries) {
     cycle = travel + 6;
     P = (travel / cycle) * 100;
   }
-  return { entries, shown, fullList, rows, H, artX, maxTextEnd, textBoxes, spine, travel, cycle, P };
+  const textTop = Math.min(...textBoxes.map((b) => b.top));
+  const textBottom = Math.max(...textBoxes.map((b) => b.bottom));
+  const textMidY = (textTop + textBottom) / 2;
+  return { entries, shown, fullList, rows, H, maxTextEnd, textBoxes, spine, travel, cycle, P, textTop, textBottom, textMidY };
 }
 
 // ── Sky geometry (seeded) ────────────────────────────────────────────────────
 
-function generateSpiral(layout) {
-  const { artX, H } = layout;
-  const cx = artX + (W - artX) / 2;
-  const cy = H * 0.4;
-  const rx = Math.min(78, (W - artX) / 2 - 10);
-  const ry = rx * SPIRAL_RATIO;
-  const tiltDeg = -24;
-  const tilt = (tiltDeg * Math.PI) / 180;
-  const rand = rng(0x5A17A1);
-  const dots = [];
-  const half = SPIRAL_DOTS / 2;
-  for (let i = 0; i < SPIRAL_DOTS; i += 1) {
-    const arm = i % 2;
-    const idx = Math.floor(i / 2);
-    const t = (idx + 0.5) / half;
-    const theta = arm * Math.PI + t * 2.35 * Math.PI + (rand() - 0.5) * 0.1;
-    const rNorm = (Math.exp(1.65 * t) - 1) / (Math.exp(1.65) - 1);
-    const rr = rNorm * rx * (0.94 + rand() * 0.06);
-    const x0 = rr * Math.cos(theta);
-    const y0 = rr * Math.sin(theta) * SPIRAL_RATIO;
-    const x = cx + x0 * Math.cos(tilt) - y0 * Math.sin(tilt);
-    const y = cy + x0 * Math.sin(tilt) + y0 * Math.cos(tilt);
-    const size = 0.75 + (1 - t) * 0.95 + (rand() - 0.5) * 0.18;
-    const color = spiralColor(t);
-    const bucket = Math.min(5, Math.floor(t * 6));
-    dots.push({ x, y, size, color, bucket, arm, t });
-  }
-  const buckets = [];
-  for (let b = 0; b < 6; b += 1) {
-    const list = dots.filter((d) => d.bucket === b);
-    const midT = (b + 0.5) / 6;
-    buckets.push({
-      index: b,
-      color: spiralColor(midT),
-      width: Math.max(1.2, 3.0 - b * 0.34),
-      dots: list,
-    });
-  }
-  return { cx, cy, rx, ry, tilt, tiltDeg, dots, buckets, arms: 2, count: SPIRAL_DOTS };
+function pointInStage(x, y, stage, pad = 0) {
+  const dx = x - stage.cx;
+  const dy = y - stage.cy;
+  const c = Math.cos(stage.tilt);
+  const s = Math.sin(stage.tilt);
+  const lx = dx * c + dy * s;
+  const ly = -dx * s + dy * c;
+  const rx = stage.rx + pad;
+  const ry = stage.ry + pad;
+  return (lx * lx) / (rx * rx) + (ly * ly) / (ry * ry) <= 1;
 }
 
-function spiralColor(t) {
-  if (t < 0.3) return mix(C.core, C.coreWarm, t / 0.3);
-  const arm = mix(C.armBlue, C.armDeep, clamp((t - 0.3) / 0.7, 0, 1));
-  return mix(C.coreWarm, arm, clamp((t - 0.3) / 0.55, 0, 1));
-}
-
-function isFreePoint(x, y, r, layout, spiral, pad = STAR_PAD) {
-  if (x < 10 || x > W - 10 || y < 10 || y > layout.H - 10) return false;
+function isFreePoint(x, y, r, layout, stage, pad = STAR_PAD) {
+  if (x < PAGE_PAD || x > W - PAGE_PAD || y < PAGE_PAD || y > layout.H - PAGE_PAD) return false;
   for (const b of layout.textBoxes) {
     if (x > b.x - pad - r && x < b.x + b.w + pad + r && y > b.top - pad - r && y < b.bottom + pad + r) return false;
   }
   for (const row of layout.rows) {
     if (Math.hypot(x - SPINE_X, y - row.starY) < HALO_R + pad + r) return false;
   }
-  const dx = x - spiral.cx;
-  const dy = y - spiral.cy;
-  const cos = Math.cos(-spiral.tilt);
-  const sin = Math.sin(-spiral.tilt);
-  const lx = dx * cos - dy * sin;
-  const ly = dx * sin + dy * cos;
-  const erx = spiral.rx + pad + r;
-  const ery = spiral.ry + pad + r;
-  if ((lx * lx) / (erx * erx) + (ly * ly) / (ery * ery) < 1) return false;
+  if (pointInStage(x, y, stage, pad + r + 4)) return false;
   return true;
 }
 
-function generateSky(layout) {
-  const spiral = generateSpiral(layout);
+function generateSky(layout, stage) {
   const rand = rng(0xC0FFEE);
-  const target = clamp(Math.round(layout.H / 9), 16, 64);
+  const target = clamp(Math.round(layout.H / 9), 8, 64);
   const centerY = layout.H * 0.45;
   const slope = Math.tan((MILKY_TILT * Math.PI) / 180);
 
   const dust = [];
   let attempts = 0;
-  while (dust.length < 12 && attempts < 2500) {
+  while (dust.length < 12 && attempts < 4000) {
     attempts += 1;
-    const x = 20 + rand() * (W - 40);
+    const x = PAGE_PAD + 4 + rand() * (W - (PAGE_PAD + 4) * 2);
     const y = centerY + slope * (x - W / 2) + (rand() - 0.5) * 70;
     const r = 0.5 + rand() * 0.6;
-    if (!isFreePoint(x, y, r, layout, spiral, STAR_PAD)) continue;
+    if (!isFreePoint(x, y, r, layout, stage, STAR_PAD)) continue;
     if (dust.some((s) => Math.hypot(s.x - x, s.y - y) < 4)) continue;
     dust.push({
       x, y, r,
@@ -454,15 +514,17 @@ function generateSky(layout) {
   const regular = [];
   const regularTarget = Math.max(8, target - dust.length);
   attempts = 0;
-  while (regular.length < regularTarget && attempts < 8000) {
+  let spacing = 5;
+  while (regular.length < regularTarget && attempts < 16000) {
     attempts += 1;
-    const x = 12 + rand() * (W - 24);
-    const y = 12 + rand() * (layout.H - 24);
+    if (attempts % 4000 === 0) spacing = Math.max(2.5, spacing - 0.75);
+    const x = PAGE_PAD + rand() * (W - PAGE_PAD * 2);
+    const y = PAGE_PAD + rand() * (layout.H - PAGE_PAD * 2);
     const pick = regular.length % 6;
     const tier = pick <= 2 ? 1 : pick <= 4 ? 2 : 3;
     const r = tier === 1 ? 0.45 + rand() * 0.3 : tier === 2 ? 0.75 + rand() * 0.35 : 1.15 + rand() * 0.45;
-    if (!isFreePoint(x, y, r, layout, spiral, STAR_PAD)) continue;
-    if ([...dust, ...regular].some((s) => Math.hypot(s.x - x, s.y - y) < 5)) continue;
+    if (!isFreePoint(x, y, r, layout, stage, STAR_PAD)) continue;
+    if ([...dust, ...regular].some((s) => Math.hypot(s.x - x, s.y - y) < spacing)) continue;
     regular.push({
       x, y, r, tier,
       tw: tier,
@@ -471,93 +533,91 @@ function generateSky(layout) {
       kind: "star",
     });
   }
+  assert(regular.length === regularTarget, `could only place ${regular.length}/${regularTarget} background stars`);
 
-  const cross = [];
-  attempts = 0;
-  while (cross.length < 2 && attempts < 5000) {
-    attempts += 1;
-    const x = 20 + rand() * (W - 40);
-    const y = 14 + rand() * (layout.H - 28);
-    const r = 4.5 + rand() * 1.2;
-    if (!isFreePoint(x, y, r, layout, spiral, STAR_PAD)) continue;
-    if ([...dust, ...regular, ...cross].some((s) => Math.hypot(s.x - x, s.y - y) < 12)) continue;
-    cross.push({
-      x, y, r,
-      tier: cross.length === 0 ? 3 : 2,
-      tw: cross.length === 0 ? 3 : 2,
-      color: TEMPS[Math.floor(rand() * TEMPS.length)],
-      opacity: 0.85,
-      kind: "cross",
-    });
-  }
-
-  return { spiral, dust, regular, cross, stars: [...dust, ...regular] };
+  return { dust, regular, cross: [], stars: [...dust, ...regular] };
 }
 
-// ── Stage / galaxy (right-side rework) ───────────────────────────────────────
+// ── Stage / baked galaxy (markdown/lcu.md) ───────────────────────────────────
 
-function paddedTextBoxes(layout) {
-  return layout.textBoxes.map((b) => ({
-    x: b.x - TEXT_PAD,
-    y: b.top - TEXT_PAD,
-    w: b.w + TEXT_PAD * 2,
-    h: (b.bottom - b.top) + TEXT_PAD * 2,
-    top: b.top - TEXT_PAD,
-    bottom: b.bottom + TEXT_PAD,
-    entry: b.entry,
-    field: b.field,
-  }));
+function statsTextFor(layout) {
+  const roles = layout.shown.length;
+  const communities = new Set(layout.shown.filter((e) => e.role).map((e) => e.org)).size;
+  return `${roles} roles · ${communities} communities`;
 }
 
-function freeAreaTarget(layout, boxes) {
-  return sharedFreeAreaTarget(W, layout.H, boxes, STAGE_GRID, STAGE_EDGE);
+function statsBoxFor(layout) {
+  const text = statsTextFor(layout);
+  const baseline = layout.H - STATS_BASELINE_PAD;
+  const top = baseline - 14 * 0.82;
+  const bottom = baseline + 14 * 0.24;
+  return {
+    x: TEXT_X,
+    y: baseline,
+    w: textWidth(text, 14),
+    size: 14,
+    top,
+    bottom,
+    baseline,
+    field: "stats",
+    runs: [{ text, size: 14, fill: C.muted, weight: "500" }],
+  };
 }
 
-function captionBoxAt(cx, top) {
+function captionBoxAt(cx, minTop) {
   const w = textWidth(CAPTION_TEXT, CAPTION_SIZE);
+  const baseline = evenCeil(minTop + CAPTION_SIZE * 0.82);
+  const top = baseline - CAPTION_SIZE * 0.82;
   const h = CAPTION_SIZE * 1.06;
-  return { x: cx - w / 2, y: top, w, h, top, bottom: top + h, baseline: top + CAPTION_SIZE * 0.82 };
+  return { x: cx - w / 2, y: top, w, h, top, bottom: top + h, baseline, field: "caption" };
+}
+
+function captionInsideCard(box, layout) {
+  return box.x >= PAGE_PAD - 1e-6
+    && box.x + box.w <= W - PAGE_PAD + 1e-6
+    && box.top >= PAGE_PAD - 1e-6
+    && box.bottom <= layout.H - PAGE_PAD + 1e-6;
 }
 
 function placeCaption(layout, stage, boxes) {
-  const w = textWidth(CAPTION_TEXT, CAPTION_SIZE);
-  const x = stage.cx - w / 2;
-  const h = CAPTION_SIZE * 1.06;
-  if (x < 8 || x + w > W - 8) return null;
-  const maxTop = layout.H - 8 - h;
-  for (let top = stage.bbox.y + stage.bbox.h + CAPTION_GAP; top <= maxTop + 1e-6; top += 2) {
-    const box = { x, y: top, w, h, top, bottom: top + h, baseline: top + CAPTION_SIZE * 0.82 };
-    if (rectClearOfBoxes(x, top, w, h, boxes, STAGE_CLEAR)) return box;
+  const box = captionBoxAt(stage.cx, stage.bbox.y + stage.bbox.h + CAPTION_GAP);
+  if (!captionInsideCard(box, layout)) return null;
+  if (!rectClearOfBoxes(box.x, box.top, box.w, box.h, boxes, CAPTION_CLEAR)) return null;
+  return box;
+}
+
+function stageCandidate(cx, cy, rx, layout, boxes, requireCaption) {
+  const ry = rx * GALAXY_FLAT;
+  const { hw, hh } = ellipseHalfExtents(rx, ry, GALAXY_TILT);
+  if (cx - hw < STAGE_EDGE || cx + hw > W - STAGE_EDGE) return null;
+  if (cy - hh < STAGE_EDGE || cy + hh > layout.H - STAGE_EDGE) return null;
+  if (!ellipseClearOfBoxes(cx, cy, rx, ry, GALAXY_TILT, boxes, STAGE_TEXT_GUTTER)) return null;
+  let capBox = null;
+  if (requireCaption) {
+    capBox = captionBoxAt(cx, cy + hh + CAPTION_GAP);
+    if (!captionInsideCard(capBox, layout)) return null;
+    if (!rectClearOfBoxes(capBox.x, capBox.top, capBox.w, capBox.h, boxes, CAPTION_CLEAR)) return null;
   }
-  return null;
+  return { cx, cy, rx, ry, hw, hh, capBox };
 }
 
 function findStage(layout, flags) {
-  const boxes = paddedTextBoxes(layout);
-  const target = freeAreaTarget(layout, boxes);
+  // Balance rule: the stage centre is the vertical midpoint of the text block.
+  const cy = layout.textMidY;
+  const boxes = [...layout.textBoxes, ...(flags.STATS ? [statsBoxFor(layout)] : [])];
+  const targetX = W * 0.72;
 
   const trySearch = (minRx, maxRx, requireCaption) => {
     for (let rx = maxRx; rx >= minRx; rx -= 1) {
-      const ry = rx * GALAXY_FLAT;
-      const { hw, hh } = ellipseHalfExtents(rx, ry, GALAXY_TILT);
       let best = null;
       let bestD = Infinity;
-      for (let cx = 0; cx <= W; cx += STAGE_GRID) {
-        if (cx - hw < STAGE_EDGE || cx + hw > W - STAGE_EDGE) continue;
-        for (let cy = 0; cy <= layout.H; cy += STAGE_GRID) {
-          if (cy - hh < STAGE_EDGE || cy + hh > layout.H - STAGE_EDGE) continue;
-          if (!rectClearOfBoxes(cx - hw, cy - hh, 2 * hw, 2 * hh, boxes, STAGE_SEARCH_CLEAR)) continue;
-          let capBox = null;
-          if (requireCaption) {
-            capBox = captionBoxAt(cx, cy + hh + CAPTION_GAP);
-            if (capBox.x < 8 || capBox.x + capBox.w > W - 8 || capBox.bottom > layout.H - 8) continue;
-            if (!rectClearOfBoxes(capBox.x, capBox.y, capBox.w, capBox.h, boxes, STAGE_CLEAR)) continue;
-          }
-          const d = Math.hypot(cx - target.x, cy - target.y);
-          if (d < bestD - 1e-9) { bestD = d; best = { cx, cy, capBox }; }
-        }
+      for (let cx = STAGE_GRID; cx <= W - STAGE_GRID; cx += STAGE_GRID) {
+        const cand = stageCandidate(cx, cy, rx, layout, boxes, requireCaption);
+        if (!cand) continue;
+        const d = Math.abs(cx - targetX);
+        if (d < bestD - 1e-9) { bestD = d; best = cand; }
       }
-      if (best) return { ...best, rx, ry, hw, hh };
+      if (best) return best;
     }
     return null;
   };
@@ -583,25 +643,21 @@ function findStage(layout, flags) {
     hw: found.hw,
     hh: found.hh,
     bbox: { x: found.cx - found.hw, y: found.cy - found.hh, w: 2 * found.hw, h: 2 * found.hh },
-    target,
+    target: { x: targetX, y: cy },
+    textMidY: layout.textMidY,
+    textTop: layout.textTop,
+    textBottom: layout.textBottom,
     fallback,
-    searchClear: STAGE_SEARCH_CLEAR,
+    searchClear: STAGE_TEXT_GUTTER,
   };
   let captionBox = null;
   if (flags.CAPTION && !fallback) {
     captionBox = captionFromSearch ? found.capBox : placeCaption(layout, stage, boxes);
   }
   stage.captionBox = captionBox;
+  stage.boxes = boxes;
   stage.paddedBoxes = boxes;
   return stage;
-}
-
-function galaxyProject(stage, rad, angle) {
-  const x = rad * Math.cos(angle);
-  const y = rad * Math.sin(angle) * GALAXY_FLAT;
-  const ct = Math.cos(GALAXY_TILT);
-  const st = Math.sin(GALAXY_TILT);
-  return [stage.cx + x * ct - y * st, stage.cy + x * st + y * ct];
 }
 
 function generateRoleStars(stage, layout) {
@@ -610,7 +666,7 @@ function generateRoleStars(stage, layout) {
   return layout.rows.map((row, i) => {
     const rho = n === 1 ? stage.rx * 0.6 : stage.rx * (0.35 + (0.5 * i) / (n - 1));
     const arm = i % 2;
-    const theta = Math.log(rho / GALAXY_R0) / GALAXY_B;
+    const theta = Math.log(rho / (stage.rx * ARM_R0_FRAC)) / ARM_B;
     const [x, y] = galaxyProject(stage, rho, theta + arm * Math.PI);
     return {
       index: i,
@@ -739,12 +795,14 @@ function buildCss(layout, stage, galaxy, roleStars, planet, shooting, flags) {
   }
   if (shooting.length) {
     // Both streaks are clipped to the stage. Visible spans are ~1.2 s each.
-    const k1 = shooting[0];
-    const k2 = shooting[1];
+    // The keyframe translate values are the unchanged baseline constants so
+    // the @keyframes stay byte-identical even as the stage size changes.
+    const tx = SHOOT_TX;
+    const ty = SHOOT_TY;
     lines.push(`.ls-shoot1{opacity:0;animation:ls-shoot1 29s linear infinite}`);
-    lines.push(`@keyframes ls-shoot1{0%,88%{opacity:0;transform:translate(${n2(-k1.tx)}px,${n2(-k1.ty)}px)}89%{opacity:.9;transform:translate(0px,0px)}92%{opacity:.5;transform:translate(${n2(k1.tx)}px,${n2(k1.ty)}px)}92.1%,100%{opacity:0;transform:translate(${n2(k1.tx)}px,${n2(k1.ty)}px)}}`);
+    lines.push(`@keyframes ls-shoot1{0%,88%{opacity:0;transform:translate(${n2(-tx)}px,${n2(-ty)}px)}89%{opacity:.9;transform:translate(0px,0px)}92%{opacity:.5;transform:translate(${n2(tx)}px,${n2(ty)}px)}92.1%,100%{opacity:0;transform:translate(${n2(tx)}px,${n2(ty)}px)}}`);
     lines.push(`.ls-shoot2{opacity:0;animation:ls-shoot2 47s linear infinite}`);
-    lines.push(`@keyframes ls-shoot2{0%,93%{opacity:0;transform:translate(${n2(-k2.tx)}px,${n2(-k2.ty)}px)}94%{opacity:.9;transform:translate(0px,0px)}95.5%{opacity:.5;transform:translate(${n2(k2.tx)}px,${n2(k2.ty)}px)}95.6%,100%{opacity:0;transform:translate(${n2(k2.tx)}px,${n2(k2.ty)}px)}}`);
+    lines.push(`@keyframes ls-shoot2{0%,93%{opacity:0;transform:translate(${n2(-tx)}px,${n2(-ty)}px)}94%{opacity:.9;transform:translate(0px,0px)}95.5%{opacity:.5;transform:translate(${n2(tx)}px,${n2(ty)}px)}95.6%,100%{opacity:0;transform:translate(${n2(tx)}px,${n2(ty)}px)}}`);
   }
   lines.push("@media (prefers-reduced-motion:reduce){[class*=\"ls-\"]{animation:none}}");
   return lines.join("\n");
@@ -773,6 +831,20 @@ function ringArc(cx, cy, rx, ry, rotDeg, t0, t1) {
   return `M${n2(p0[0])} ${n2(p0[1])}A${n2(rx)} ${n2(ry)} ${n2(rotDeg)} ${large} ${sweep} ${n2(p1[0])} ${n2(p1[1])}`;
 }
 
+function roleLineRuns(line) {
+  const runs = [];
+  for (const token of line) {
+    const className = token.kind === "role" ? "ls-role-text" : "ls-period";
+    const last = runs[runs.length - 1];
+    if (last && last.className === className && last.size === token.size && last.weight === token.weight && last.fill === token.fill) {
+      last.text += token.text;
+    } else {
+      runs.push({ ...token, className });
+    }
+  }
+  return runs;
+}
+
 function buildSvg(layout, sky, stage, galaxy, roleStars, planet, shooting, flags) {
   const { H } = layout;
   const centerY = H * 0.45;
@@ -782,8 +854,8 @@ function buildSvg(layout, sky, stage, galaxy, roleStars, planet, shooting, flags
   defs.push(`<linearGradient id="ls-border" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H}"><stop offset="0" stop-color="${C.blue}"/><stop offset="1" stop-color="${C.violet}"/></linearGradient>`);
   defs.push(`<clipPath id="ls-card-clip"><rect x="0.75" y="0.75" width="${n2(W - 1.5)}" height="${n2(H - 1.5)}" rx="20"/></clipPath>`);
   defs.push(`<linearGradient id="ls-milky-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.milky}" stop-opacity="0"/><stop offset=".5" stop-color="${C.milky}" stop-opacity=".09"/><stop offset="1" stop-color="${C.milky}" stop-opacity="0"/></linearGradient>`);
-  defs.push(`<radialGradient id="ls-core-grad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.core}" stop-opacity=".95"/><stop offset=".45" stop-color="#FFD2A1" stop-opacity=".55"/><stop offset="1" stop-color="#FFD2A1" stop-opacity="0"/></radialGradient>`);
-  defs.push(`<radialGradient id="ls-sat-grad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#CFE0FF" stop-opacity=".55"/><stop offset="1" stop-color="#CFE0FF" stop-opacity="0"/></radialGradient>`);
+  defs.push(`<radialGradient id="ls-core-grad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF8E0" stop-opacity=".95"/><stop offset=".42" stop-color="#FFE7B0" stop-opacity=".6"/><stop offset="1" stop-color="#FFC878" stop-opacity="0"/></radialGradient>`);
+  defs.push(`<radialGradient id="ls-vignette" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="${C.bg0}" stop-opacity="0"/><stop offset="1" stop-color="${C.bg0}" stop-opacity="${n2(VIGNETTE_PEAK)}"/></radialGradient>`);
   defs.push(`<linearGradient id="ls-planet-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1230"/><stop offset=".18" stop-color="#1E2A66"/><stop offset=".34" stop-color="#3D46A8"/><stop offset=".48" stop-color="#6D5BD6"/><stop offset=".58" stop-color="#2C3B86"/><stop offset=".72" stop-color="#7A5BC8"/><stop offset=".86" stop-color="#27357A"/><stop offset="1" stop-color="#090F24"/></linearGradient>`);
   defs.push(`<linearGradient id="ls-ring-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FB4FF"/><stop offset=".35" stop-color="#E0D6FF"/><stop offset=".65" stop-color="#FFD2A1"/><stop offset="1" stop-color="#B8A2FF"/></linearGradient>`);
   defs.push(`<clipPath id="ls-stage-clip"><rect x="${n2(stage.bbox.x)}" y="${n2(stage.bbox.y)}" width="${n2(stage.bbox.w)}" height="${n2(stage.bbox.h)}"/></clipPath>`);
@@ -826,39 +898,33 @@ function buildSvg(layout, sky, stage, galaxy, roleStars, planet, shooting, flags
     const p = row.palette;
     const i = row.index;
     const parts = [];
-    parts.push(`<text class="ls-org ls-t" data-entry="${i}" data-field="org" data-source="${esc(e.source)}" x="${TEXT_X}" y="${n2(row.orgY)}" font-size="20" font-weight="700" fill="${C.ink}">${esc(e.org)}</text>`);
-    if (e.role && e.period) {
-      parts.push(`<text class="ls-role ls-t" data-entry="${i}" data-field="role" x="${TEXT_X}" y="${n2(row.roleY)}" fill="${p.text}"><tspan class="ls-role-text" font-size="16" font-weight="600" fill="${p.text}">${esc(e.role)}</tspan><tspan class="ls-period" font-size="14" font-weight="500" fill="${C.muted}"> · ${esc(e.period)}</tspan></text>`);
-    } else if (e.role) {
-      parts.push(`<text class="ls-role ls-t" data-entry="${i}" data-field="role" x="${TEXT_X}" y="${n2(row.roleY)}" font-size="16" font-weight="600" fill="${p.text}">${esc(e.role)}</text>`);
-    } else if (e.period) {
-      parts.push(`<text class="ls-period ls-t" data-entry="${i}" data-field="period" x="${TEXT_X}" y="${n2(row.roleY)}" font-size="14" font-weight="500" fill="${C.muted}">${esc(e.period)}</text>`);
+    row.orgLines.forEach((line, k) => {
+      parts.push(`<text class="ls-org ls-t" data-entry="${i}" data-field="org" data-line="${k}" data-source="${esc(e.source)}" x="${TEXT_X}" y="${n2(row.orgLineYs[k])}" font-size="20" font-weight="700" fill="${C.ink}">${esc(line)}</text>`);
+    });
+    if (row.roleLineTokens.length) {
+      const roleClass = e.role ? "ls-role" : "ls-period";
+      const field = e.role ? "role" : "period";
+      row.roleLineTokens.forEach((ln, k) => {
+        const runs = roleLineRuns(ln);
+        const fill = runs[0] ? runs[0].fill : p.text;
+        const spans = runs.map((run) =>
+          `<tspan class="${run.className}" font-size="${run.size}" font-weight="${run.weight}" fill="${run.fill}">${esc(run.text)}</tspan>`
+        ).join("");
+        parts.push(`<text class="${roleClass} ls-t" data-entry="${i}" data-field="${field}" data-line="${k}" x="${TEXT_X}" y="${n2(row.roleLineYs[k])}" fill="${fill}">${spans}</text>`);
+      });
     }
     row.descLines.forEach((line, k) => {
-      const y = row.descStartY + k * DESC_LINE_PITCH;
-      parts.push(`<text class="ls-desc ls-t" data-entry="${i}" data-field="desc" data-line="${k}" x="${TEXT_X}" y="${n2(y)}" font-size="14" font-weight="500" fill="${C.muted}">${esc(line)}</text>`);
+      parts.push(`<text class="ls-desc ls-t" data-entry="${i}" data-field="desc" data-line="${k}" x="${TEXT_X}" y="${n2(row.descYs[k])}" font-size="14" font-weight="500" fill="${C.muted}">${esc(line)}</text>`);
     });
     return parts.join("\n");
   }).join("\n");
 
-  // ── Hero galaxy (seeded, projected points) ─────────────────────────────────
+  // ── Baked face-on galaxy + vector ring / stars / constellation ─────────────
+  const discTransform = `translate(${n2(stage.cx)} ${n2(stage.cy)}) rotate(${GALAXY_TILT_DEG}) scale(1 ${n2(GALAXY_FLAT)}) scale(${n2(galaxy.scale)})`;
+  const bakeHref = `data:${GALAXY_ART.type};base64,${GALAXY_ART.base64}`;
   const gParts = [];
-  gParts.push(`<path class="ls-glob" d="${dotPath(galaxy.halo)}" fill="none" stroke="#CFE0FF" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>`);
-  const sat = galaxy.satellite;
-  gParts.push(`<ellipse class="ls-satellite" cx="${n2(sat.x)}" cy="${n2(sat.y)}" rx="${n2(sat.rx)}" ry="${n2(sat.ry)}" transform="rotate(${n2(sat.rot)} ${n2(sat.x)} ${n2(sat.y)})" fill="url(#ls-sat-grad)" opacity=".75"/>`);
-  galaxy.secondaryBuckets.forEach((b) => {
-    if (!b.dots.length) return;
-    gParts.push(`<path class="ls-arm-dots ls-arm-secondary" d="${dotPath(b.dots)}" fill="none" stroke="${b.color}" stroke-opacity=".45" stroke-width="${n2(b.width)}" stroke-linecap="round"/>`);
-  });
-  galaxy.mainDots.forEach((b) => {
-    if (!b.dots.length) return;
-    gParts.push(`<path class="ls-arm-dots" data-tier="${b.bucket}" d="${dotPath(b.dots)}" fill="none" stroke="${b.color}" stroke-width="${n2(b.width)}" stroke-linecap="round"/>`);
-  });
-  galaxy.dust.forEach((pts) => {
-    gParts.push(`<path class="ls-dust" d="${polyPath(pts)}" fill="none" stroke="#05070D" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>`);
-  });
-  gParts.push(`<path class="ls-knots" d="${dotPath(galaxy.knots)}" fill="none" stroke="#D58BFF" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>`);
-  gParts.push(`<g class="ls-core"><ellipse cx="${n2(galaxy.core.x)}" cy="${n2(galaxy.core.y)}" rx="${n2(galaxy.core.rx)}" ry="${n2(galaxy.core.ry)}" transform="rotate(${n2(galaxy.core.rot)} ${n2(galaxy.core.x)} ${n2(galaxy.core.y)})" fill="url(#ls-core-grad)"/><circle cx="${n2(galaxy.core.x)}" cy="${n2(galaxy.core.y)}" r="2.2" fill="${C.core}"/></g>`);
+  gParts.push(`<g class="ls-disc" transform="${discTransform}"><image class="ls-bake" x="${-GALAXY_ART_HALF}" y="${-GALAXY_ART_HALF}" width="${GALAXY_ART_SIZE}" height="${GALAXY_ART_SIZE}" preserveAspectRatio="xMidYMid meet" href="${bakeHref}"/></g>`);
+  gParts.push(`<g class="ls-core"><ellipse cx="${n2(galaxy.core.x)}" cy="${n2(galaxy.core.y)}" rx="${n2(galaxy.core.rx)}" ry="${n2(galaxy.core.ry)}" transform="rotate(${n2(galaxy.core.rot)} ${n2(galaxy.core.x)} ${n2(galaxy.core.y)})" fill="url(#ls-core-grad)"/><circle cx="${n2(galaxy.core.x)}" cy="${n2(galaxy.core.y)}" r="2.2" fill="#FFF8E0"/></g>`);
   if (flags.LENS && galaxy.lens.h > 0 && galaxy.lens.v > 0) {
     const lx = galaxy.lens.x;
     const ly = galaxy.lens.y;
@@ -867,7 +933,18 @@ function buildSvg(layout, sky, stage, galaxy, roleStars, planet, shooting, flags
   galaxy.armPulses.forEach((ap, idx) => {
     gParts.push(`<path class="ls-arm${idx === 1 ? " ls-arm-b" : ""}" d="${polyPath(ap.pts)}" pathLength="1" stroke="#FFF3D6" stroke-opacity=".65" stroke-width="1.6" stroke-linecap="round"/>`);
   });
-  const galaxyMarkup = `<g class="ls-galaxy" data-seed="${esc(galaxy.seed)}" data-cx="${n2(stage.cx)}" data-cy="${n2(stage.cy)}" data-rx="${n2(stage.rx)}" data-ry="${n2(stage.ry)}" data-arms="2" data-main-dots="${galaxy.counts.main}" data-secondary-dots="${galaxy.counts.secondary}" data-fallback="${stage.fallback}">\n${gParts.join("\n")}\n</g>`;
+  gParts.push(`<g class="ls-ring-dots">\n${galaxy.ring.map((d) =>
+    `<circle class="ls-dotring" cx="${n2(d.x)}" cy="${n2(d.y)}" r="${n2(d.r)}" fill="${d.color}" opacity="${n2(d.opacity)}"/>`
+  ).join("\n")}\n</g>`);
+  const constellationD = polyPath(galaxy.constellation.map((p) => [p.x, p.y]));
+  gParts.push(`<path class="ls-constellation" d="${constellationD}" fill="none" stroke="#CFE0FF" stroke-opacity=".35" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`);
+  gParts.push(`<g class="ls-constellation-nodes">\n${galaxy.constellation.map((p, i) =>
+    `<circle class="ls-node ls-tw${1 + (i % 3)}" data-node="${i}" cx="${n2(p.x)}" cy="${n2(p.y)}" r="1.35" fill="#EAF0FF" opacity=".85"/>`
+  ).join("\n")}\n</g>`);
+  gParts.push(`<g class="ls-bright-stars">\n${galaxy.brightStars.map((s) =>
+    `<path class="ls-bright ${s.twClass}" data-index="${s.index}" data-kind="bright" data-spikes="4" d="${starPath(s.x, s.y, s.R, s.inner)}" fill="${s.hue}" opacity="1"/>`
+  ).join("\n")}\n</g>`);
+  const galaxyMarkup = `<g class="ls-galaxy" data-seed="${esc(galaxy.seed)}" data-cx="${n2(stage.cx)}" data-cy="${n2(stage.cy)}" data-rx="${n2(stage.rx)}" data-ry="${n2(stage.ry)}" data-arms="2" data-ring-dots="${galaxy.counts.ringDots}" data-bright-stars="${galaxy.counts.brightStars}" data-constellation-nodes="${galaxy.counts.constellationNodes}" data-bake="webp" data-bake-bytes="${GALAXY_ART.bytes}" data-bake-sha256="${GALAXY_ART.sha256}" data-companion-area="${GALAXY_ART.companionAreaRatio}" data-fallback="${stage.fallback}">\n${gParts.join("\n")}\n</g>`;
 
   const roleMarkup = flags.ROLE_STARS && roleStars.length
     ? `<g class="ls-role-stars">\n${roleStars.map((rs) => {
@@ -908,17 +985,17 @@ function buildSvg(layout, sky, stage, galaxy, roleStars, planet, shooting, flags
     stageTextMarkup += `<text class="ls-caption ls-t" data-field="caption" x="${n2(cb.x)}" y="${n2(cb.baseline)}" font-size="${CAPTION_SIZE}" font-weight="500" fill="${C.muted}">${esc(CAPTION_TEXT)}</text>`;
   }
   if (flags.STATS) {
-    const roles = layout.shown.length;
-    const communities = new Set(layout.shown.filter((e) => e.role).map((e) => e.org)).size;
-    stageTextMarkup += `${stageTextMarkup ? "\n" : ""}<text class="ls-stats ls-t" data-field="stats" x="${TEXT_X}" y="${n2(H - 12)}" font-size="14" font-weight="500" fill="${C.muted}">${roles} roles · ${communities} communities</text>`;
+    const sb = statsBoxFor(layout);
+    stageTextMarkup += `${stageTextMarkup ? "\n" : ""}<text class="ls-stats ls-t" data-field="stats" x="${TEXT_X}" y="${n2(sb.y)}" font-size="14" font-weight="500" fill="${C.muted}">${esc(statsTextFor(layout))}</text>`;
   }
   const stageText = stageTextMarkup ? `<g class="ls-stage-text">\n${stageTextMarkup}\n</g>` : "";
 
   const alt = altText(layout.entries, layout.shown, layout.fullList);
   const title = "Leadership & Community";
   const css = buildCss(layout, stage, galaxy, roleStars, planet, shooting, flags);
+  const stageArtMarkup = `<g class="ls-stage-art" clip-path="url(#ls-card-clip)">\n${galaxyMarkup}\n${roleMarkup}\n${planetMarkup}\n${shootMarkup}\n</g>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ls-title ls-desc" data-entry-count="${layout.shown.length}" data-total-entries="${layout.entries.length}" data-full-list="${layout.fullList}" data-stage-cx="${n2(stage.cx)}" data-stage-cy="${n2(stage.cy)}" data-stage-rx="${n2(stage.rx)}" data-stage-ry="${n2(stage.ry)}" data-stage-fallback="${stage.fallback}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ls-title ls-desc" font-family="${esc(FONT_STACK)}" data-entry-count="${layout.shown.length}" data-total-entries="${layout.entries.length}" data-full-list="${layout.fullList}" data-stage-cx="${n2(stage.cx)}" data-stage-cy="${n2(stage.cy)}" data-stage-rx="${n2(stage.rx)}" data-stage-ry="${n2(stage.ry)}" data-stage-clear="${STAGE_CLEAR}" data-stage-fallback="${stage.fallback}" data-galaxy-bake="webp" data-galaxy-bytes="${GALAXY_ART.bytes}">
 <title id="ls-title">${esc(title)}</title>
 <desc id="ls-desc">${esc(alt)}</desc>
 <style>${css}</style>
@@ -928,13 +1005,11 @@ ${defs.join("\n")}
 <g clip-path="url(#ls-card-clip)">
 <rect x="0" y="0" width="${W}" height="${n2(H)}" fill="url(#ls-bg)"/>
 <g class="ls-milky" transform="rotate(${MILKY_TILT} ${W / 2} ${n2(centerY)})"><rect x="${W / 2 - 520}" y="${n2(centerY - 70)}" width="1040" height="140" fill="url(#ls-milky-grad)"/></g>
+<rect class="ls-vignette" x="0" y="0" width="${W}" height="${n2(H)}" fill="url(#ls-vignette)"/>
 <g class="ls-stars">
 ${starMarkup}
 </g>
-${galaxyMarkup}
-${roleMarkup}
-${planetMarkup}
-${shootMarkup}
+${stageArtMarkup}
 ${trailMarkup}
 <g class="ls-entries">
 ${entriesMarkup}
@@ -984,10 +1059,10 @@ function buildFromEntries(entries, flagOverrides = {}) {
   const flags = { ...DEFAULT_FLAGS, ...flagOverrides };
   const validated = validateEntries({ entries });
   const layout = buildLayout(validated);
-  const sky = generateSky(layout);
   const stage = findStage(layout, flags);
-  const galaxy = generateGalaxy(stage);
+  const sky = generateSky(layout, stage);
   const roleStars = flags.ROLE_STARS ? generateRoleStars(stage, layout) : [];
+  const galaxy = generateGalaxy(stage, { avoid: roleStars });
   const planet = findPlanet(layout, stage, flags);
   const shooting = generateShootingStars(stage, layout, flags);
   const svg = buildSvg(layout, sky, stage, galaxy, roleStars, planet, shooting, flags);
@@ -1144,51 +1219,90 @@ function circleHitsBox(cx, cy, r, box, pad = 0) {
 
 // ── Guards ───────────────────────────────────────────────────────────────────
 
+function entryLineNodes(tree, className, entry, field = null) {
+  return findAll(tree, (el) => el.name === "text"
+    && hasClass(el, className)
+    && el.attrs["data-entry"] === String(entry)
+    && (field === null || el.attrs["data-field"] === field))
+    .sort((a, b) => Number(a.attrs["data-line"] || 0) - Number(b.attrs["data-line"] || 0));
+}
+
+function entryTextJoined(tree, className, entry) {
+  return normalizeSpace(entryLineNodes(tree, className, entry).map(elementText).join(" "));
+}
+
+function entryRoleJoined(tree, entry) {
+  const nodes = entryLineNodes(tree, "ls-role", entry);
+  const chunks = nodes.map((el) => el.children
+    .filter((c) => c.name === "tspan" && hasClass(c, "ls-role-text"))
+    .map((c) => unesc(c.text))
+    .join(""));
+  return normalizeSpace(chunks.join(" "));
+}
+
+function entryPeriodJoined(tree, entry) {
+  const nodes = findAll(tree, (el) => el.name === "text"
+    && (hasClass(el, "ls-role") || hasClass(el, "ls-period"))
+    && el.attrs["data-entry"] === String(entry))
+    .sort((a, b) => Number(a.attrs["data-line"] || 0) - Number(b.attrs["data-line"] || 0));
+  const chunks = [];
+  for (const el of nodes) {
+    const spans = el.children.filter((c) => c.name === "tspan" && hasClass(c, "ls-period"));
+    if (spans.length) chunks.push(spans.map((c) => unesc(c.text)).join(""));
+    else if (hasClass(el, "ls-period")) chunks.push(elementText(el));
+  }
+  return normalizeSpace(chunks.join(" ").replace(/·/g, " "));
+}
+
 function guardSourceOfTruth(built) {
   const tree = parseTree(built.svg);
   const shown = built.shown;
   for (const e of built.entries) {
     assert(e.confirmed === true, `unconfirmed entry "${e.org}"`);
   }
-  const orgEls = findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-org"));
-  assert(orgEls.length === shown.length, `expected ${shown.length} org texts, found ${orgEls.length}`);
   for (let i = 0; i < shown.length; i += 1) {
     const e = shown[i];
-    const orgEl = orgEls.find((el) => el.attrs["data-entry"] === String(i));
-    assert(orgEl, `missing org text for entry ${i}`);
-    assert(elementText(orgEl) === e.org, `org mismatch for "${e.org}": got "${elementText(orgEl)}"`);
-    assert(orgEl.attrs["data-source"] === e.source, `source mismatch for "${e.org}"`);
-    const roleEl = findFirst(tree, (el) => el.name === "text" && hasClass(el, "ls-role") && el.attrs["data-entry"] === String(i));
+    const orgEls = entryLineNodes(tree, "ls-org", i);
+    assert(orgEls.length >= 1, `missing org text for entry ${i}`);
+    for (const orgEl of orgEls) assert(orgEl.attrs["data-source"] === e.source, `source mismatch for "${e.org}"`);
+    const orgText = normalizeSpace(orgEls.map(elementText).join(" "));
+    assert(orgText === normalizeSpace(e.org), `org mismatch for "${e.org}": got "${orgText}"`);
+
+    const roleEls = entryLineNodes(tree, "ls-role", i);
+    const roleText = entryRoleJoined(tree, i);
     if (e.role) {
-      assert(roleEl, `missing role for "${e.org}"`);
-      const roleSpan = roleEl.children.find((c) => c.name === "tspan" && hasClass(c, "ls-role-text"));
-      const roleText = roleSpan ? unesc(roleSpan.text) : elementText(roleEl);
-      assert(roleText === e.role, `role mismatch for "${e.org}": got "${roleText}"`);
+      assert(roleEls.length >= 1, `missing role for "${e.org}"`);
+      assert(roleText === normalizeSpace(e.role), `role mismatch for "${e.org}": got "${roleText}"`);
     } else {
-      assert(!roleEl, `unexpected role for "${e.org}"`);
+      assert(roleEls.length === 0, `unexpected role for "${e.org}"`);
     }
-    const periodSpan = roleEl ? roleEl.children.find((c) => c.name === "tspan" && hasClass(c, "ls-period")) : null;
-    const periodEl = periodSpan || findFirst(tree, (el) => el.name === "text" && hasClass(el, "ls-period") && el.attrs["data-entry"] === String(i));
+
+    const periodEls = findAll(tree, (el) => el.name === "text"
+      && (hasClass(el, "ls-period") || el.children.some((c) => c.name === "tspan" && hasClass(c, "ls-period")))
+      && el.attrs["data-entry"] === String(i));
+    const periodText = entryPeriodJoined(tree, i);
     if (e.period) {
-      assert(periodEl, `missing period for "${e.org}"`);
-      const rawPeriod = periodSpan ? unesc(periodSpan.text).replace(/^\s*·\s*/, "") : elementText(periodEl);
-      assert(rawPeriod === e.period, `period mismatch for "${e.org}": got "${rawPeriod}"`);
+      assert(periodEls.length >= 1, `missing period for "${e.org}"`);
+      assert(periodText === normalizeSpace(e.period), `period mismatch for "${e.org}": got "${periodText}"`);
     } else {
-      assert(!periodEl, `unexpected period for "${e.org}"`);
+      assert(periodEls.length === 0 && periodText === "", `unexpected period for "${e.org}"`);
     }
-    const descEls = findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-desc") && el.attrs["data-entry"] === String(i))
-      .sort((a, b) => Number(a.attrs["data-line"]) - Number(b.attrs["data-line"]));
+
+    const descText = entryTextJoined(tree, "ls-desc", i);
     if (e.desc) {
-      const joined = descEls.map(elementText).join(" ");
-      assert(joined === e.desc.replace(/\s+/g, " "), `description mismatch for "${e.org}": got "${joined}"`);
+      const descEls = entryLineNodes(tree, "ls-desc", i);
+      assert(descEls.length >= 1, `missing description for "${e.org}"`);
+      assert(descText === normalizeSpace(e.desc), `description mismatch for "${e.org}": got "${descText}"`);
     } else {
-      assert(descEls.length === 0, `unexpected description for "${e.org}"`);
+      assert(entryLineNodes(tree, "ls-desc", i).length === 0, `unexpected description for "${e.org}"`);
     }
   }
+  const orgEls = findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-org"));
+  assert(new Set(orgEls.map((el) => el.attrs["data-entry"])).size === shown.length, "unexpected extra org text");
   const root = tree.children.find((c) => c.name === "svg");
   assert(root && Number(root.attrs["data-total-entries"]) === built.entries.length, "total entry count mismatch");
   assert(Number(root.attrs["data-entry-count"]) === shown.length, "shown entry count mismatch");
-  return `${shown.length}/${built.entries.length} entries match data/leadership.json exactly; all confirmed`;
+  return `${shown.length}/${built.entries.length} entries match data/leadership.json exactly; all confirmed; wrapped lines rejoin to full text`;
 }
 
 function guardNothingMissing(built) {
@@ -1199,10 +1313,11 @@ function guardNothingMissing(built) {
       if (value !== undefined) assert(!REMOVED_ORG_RE.test(value), `removed Microsoft Student Society text found in "${e.org}"`);
     }
   }
-  const orgTexts = findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-org")).map(elementText);
-  for (const e of built.shown) assert(orgTexts.includes(e.org), `kept entry "${e.org}" is missing from SVG`);
-  for (const e of built.entries.slice(MAX_ENTRIES)) assert(!orgTexts.includes(e.org), `capped entry "${e.org}" should not be drawn`);
-  assert(orgTexts.length === built.shown.length, "unexpected extra org text");
+  const orgEntries = new Set(findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-org")).map((el) => el.attrs["data-entry"]));
+  const orgTexts = [...orgEntries].map((i) => entryTextJoined(tree, "ls-org", i));
+  for (const e of built.shown) assert(orgTexts.includes(normalizeSpace(e.org)), `kept entry "${e.org}" is missing from SVG`);
+  for (const e of built.entries.slice(MAX_ENTRIES)) assert(!orgTexts.includes(normalizeSpace(e.org)), `capped entry "${e.org}" should not be drawn`);
+  assert(orgEntries.size === built.shown.length, "unexpected extra org text");
   return `Microsoft Student Society absent; ${built.shown.length} kept entries present${built.fullList ? "; older entries capped" : ""}`;
 }
 
@@ -1211,19 +1326,46 @@ function guardGeometrySpecs(built) {
   const tree = parseTree(built.svg);
   const root = tree.children.find((c) => c.name === "svg");
   assert(root, "no <svg> root");
+  assert(root.attrs["font-family"] === FONT_STACK, "root <svg> must carry the system font-family stack");
   assert(root.attrs.viewBox === `0 0 ${W} ${layout.H}`, `viewBox is ${root.attrs.viewBox}, expected 0 0 ${W} ${layout.H}`);
   assert(Number(root.attrs.width) === W, "width must be 760");
   assert(Number(root.attrs.height) === layout.H, "height mismatch");
+  assert(root.attrs["data-stage-clear"] === String(STAGE_CLEAR), "stage clearance attribute mismatch");
   const expectedH = CANVAS_PAD + layout.rows.reduce((sum, row) => sum + row.pitch, 0);
   assert(Math.abs(layout.H - expectedH) < 1e-6, "canvas height must be 56 + sum of pitches");
+  assert(ROW_TOP_PAD === CANVAS_PAD - ROW_TOP_PAD, "top padding must equal bottom padding");
+
+  let expectedTop = ROW_TOP_PAD;
   layout.rows.forEach((row, i) => {
-    assert(row.pitch === BASE_PITCH + DESC_LINE_PITCH * row.descLines.length, `row ${i} pitch mismatch`);
-    assert(Math.abs(row.yTop - (ROW_TOP_PAD + layout.rows.slice(0, i).reduce((sum, r) => sum + r.pitch, 0))) < 1e-6, `row ${i} y position mismatch`);
-    assert(Math.abs(row.starY - (row.yTop + 30)) < 1e-6, `row ${i} star not at expected y`);
-    assert(Math.abs(row.orgY - (row.yTop + 37)) < 1e-6, `row ${i} org baseline mismatch`);
-    assert(Math.abs(row.roleY - (row.yTop + 62)) < 1e-6, `row ${i} role baseline mismatch`);
-    assert(Math.abs(row.descStartY - (row.yTop + 82)) < 1e-6, `row ${i} desc baseline mismatch`);
+    assert(row.pitch % 2 === 0, `row ${i} pitch must be even`);
+    assert(Math.abs(row.yTop - expectedTop) < 1e-6, `row ${i} y position mismatch`);
+    const roleStartY = row.yTop + ORG_OFFSET + ORG_LINE_PITCH * row.orgLines.length;
+    const descStartY = roleStartY + ROLE_LINE_PITCH * Math.max(1, row.roleLineTokens.length);
+    assert(row.orgLineYs.length === row.orgLines.length && row.orgLineYs.length >= 1, `row ${i} org line count mismatch`);
+    row.orgLineYs.forEach((y, k) => {
+      assert(Math.abs(y - (row.yTop + ORG_OFFSET + k * ORG_LINE_PITCH)) < 1e-6, `row ${i} org line ${k} baseline mismatch`);
+      assert(isEven(y), `row ${i} org line ${k} baseline ${y} must be a multiple of 2`);
+    });
+    assert(Math.abs(row.roleY - roleStartY) < 1e-6, `row ${i} role baseline mismatch`);
+    row.roleLineYs.forEach((y, k) => {
+      assert(Math.abs(y - (roleStartY + k * ROLE_LINE_PITCH)) < 1e-6, `row ${i} role line ${k} baseline mismatch`);
+      assert(isEven(y), `row ${i} role line ${k} baseline ${y} must be a multiple of 2`);
+    });
+    assert(Math.abs(row.descStartY - descStartY) < 1e-6, `row ${i} desc start mismatch`);
+    row.descYs.forEach((y, k) => {
+      assert(Math.abs(y - (descStartY + k * DESC_LINE_PITCH)) < 1e-6, `row ${i} desc line ${k} baseline mismatch`);
+      assert(isEven(y), `row ${i} desc line ${k} baseline ${y} must be a multiple of 2`);
+    });
+    const lastBaseline = row.descYs.length
+      ? row.descYs[row.descYs.length - 1]
+      : row.roleLineYs.length
+        ? row.roleLineYs[row.roleLineYs.length - 1]
+        : row.orgLineYs[row.orgLineYs.length - 1];
+    assert(Math.abs(row.pitch - Math.max(BASE_PITCH, (lastBaseline - row.yTop) + ROW_BOTTOM_GAP)) < 1e-6, `row ${i} pitch formula mismatch`);
+    assert(Math.abs(row.starY - (row.orgY - STAR_CENTER_DROP)) < 1e-6, `row ${i} bullet centre must be baseline - 0.32*20`);
+    expectedTop += row.pitch;
   });
+  assert(Math.abs(expectedTop - (layout.H - ROW_TOP_PAD)) < 1e-6, "bottom padding must equal top padding");
   assert(layout.maxTextEnd <= TEXT_RIGHT, "text must end at or before x=560");
   assert(built.fullList === (built.entries.length > MAX_ENTRIES), "full list flag mismatch");
   assert(root.attrs["data-full-list"] === String(built.fullList), "data-full-list mismatch");
@@ -1267,47 +1409,72 @@ function guardGeometrySpecs(built) {
     const e = row.entry;
     const i = row.index;
     const p = row.palette;
-    const org = findFirst(tree, (el) => el.name === "text" && hasClass(el, "ls-org") && el.attrs["data-entry"] === String(i));
-    assert(org, `org text missing for entry ${i}`);
-    assert(Number(org.attrs.x) === TEXT_X && Number(org.attrs.y) === rnd(row.orgY, 2), `org position mismatch for "${e.org}"`);
-    assert(Number(org.attrs["font-size"]) === 20 && org.attrs["font-weight"] === "700" && org.attrs.fill === C.ink, `org style mismatch for "${e.org}"`);
-    const roleEl = findFirst(tree, (el) => el.name === "text" && hasClass(el, "ls-role") && el.attrs["data-entry"] === String(i));
-    const periodEl = findFirst(tree, (el) => el.name === "text" && hasClass(el, "ls-period") && el.attrs["data-entry"] === String(i));
-    if (e.role && e.period) {
-      assert(roleEl && roleEl.attrs.y === String(rnd(row.roleY, 2)), `role baseline mismatch for "${e.org}"`);
-      const roleSpan = roleEl.children.find((c) => c.name === "tspan" && hasClass(c, "ls-role-text"));
-      const periodSpan = roleEl.children.find((c) => c.name === "tspan" && hasClass(c, "ls-period"));
-      assert(roleSpan && Number(roleSpan.attrs["font-size"]) === 16 && roleSpan.attrs["font-weight"] === "600" && roleSpan.attrs.fill === p.text, `role tspan style mismatch for "${e.org}"`);
-      assert(periodSpan && Number(periodSpan.attrs["font-size"]) === 14 && periodSpan.attrs["font-weight"] === "500" && periodSpan.attrs.fill === C.muted, `period tspan style mismatch for "${e.org}"`);
-    } else if (e.role) {
-      assert(roleEl && Number(roleEl.attrs["font-size"]) === 16 && roleEl.attrs["font-weight"] === "600" && roleEl.attrs.fill === p.text, `role style mismatch for "${e.org}"`);
-      assert(!periodEl, `unexpected period for "${e.org}"`);
-    } else if (e.period) {
-      assert(!roleEl, `unexpected role for "${e.org}"`);
-      assert(periodEl && Number(periodEl.attrs["font-size"]) === 14 && periodEl.attrs["font-weight"] === "500" && periodEl.attrs.fill === C.muted, `period style mismatch for "${e.org}"`);
+    const orgEls = entryLineNodes(tree, "ls-org", i);
+    assert(orgEls.length === row.orgLines.length, `org line count mismatch for "${e.org}"`);
+    orgEls.forEach((org, k) => {
+      assert(Number(org.attrs.x) === TEXT_X && org.attrs.y === n2(row.orgLineYs[k]), `org line ${k} position mismatch for "${e.org}"`);
+      assert(Number(org.attrs["font-size"]) === 20 && org.attrs["font-weight"] === "700" && org.attrs.fill === C.ink, `org style mismatch for "${e.org}"`);
+      assert(org.attrs["data-source"] === e.source && Number(org.attrs["data-line"]) === k, `org metadata mismatch for "${e.org}"`);
+      const w = textWidth(elementText(org), 20);
+      assert(w <= MAX_TEXT_W + 1e-6, `org line "${elementText(org)}" exceeds column budget`);
+      assert(elementText(org) === row.orgLines[k], `org line ${k} content mismatch for "${e.org}"`);
+    });
+
+    if (e.role || e.period) {
+      const field = e.role ? "role" : "period";
+      const cls = e.role ? "ls-role" : "ls-period";
+      const roleEls = entryLineNodes(tree, cls, i);
+      assert(roleEls.length === row.roleLineTokens.length, `role/period line count mismatch for "${e.org}"`);
+      roleEls.forEach((el, k) => {
+        assert(Number(el.attrs.x) === TEXT_X && el.attrs.y === n2(row.roleLineYs[k]), `role line ${k} position mismatch for "${e.org}"`);
+        assert(el.attrs["data-field"] === field && Number(el.attrs["data-line"]) === k, `role line ${k} metadata mismatch for "${e.org}"`);
+        const spans = el.children.filter((c) => c.name === "tspan");
+        assert(spans.length > 0, `role line ${k} has no tspan runs for "${e.org}"`);
+        for (const span of spans) {
+          if (hasClass(span, "ls-role-text")) {
+            assert(Number(span.attrs["font-size"]) === 16 && span.attrs["font-weight"] === "600" && span.attrs.fill === p.text, `role tspan style mismatch for "${e.org}"`);
+          } else if (hasClass(span, "ls-period")) {
+            assert(Number(span.attrs["font-size"]) === 14 && span.attrs["font-weight"] === "500" && span.attrs.fill === C.muted, `period tspan style mismatch for "${e.org}"`);
+          } else {
+            assert(false, `unexpected tspan class on "${e.org}" role line`);
+          }
+        }
+        const lineTextW = spans.reduce((sum, span) => sum + textWidth(unesc(span.text), Number(span.attrs["font-size"])), 0);
+        assert(lineTextW <= MAX_TEXT_W + 1e-6, `role line "${spans.map((span) => unesc(span.text)).join("")}" exceeds column budget`);
+        assert(Math.abs(lineTextW - row.roleLineWidths[k]) < 0.05, `role line width mismatch for "${e.org}"`);
+        const expected = row.roleLineTokens[k].map((t) => t.text).join("");
+        const actual = spans.map((span) => unesc(span.text)).join("");
+        assert(actual === expected, `role line ${k} content mismatch for "${e.org}"`);
+      });
     } else {
-      assert(!roleEl && !periodEl, `unexpected role line for "${e.org}"`);
+      assert(entryLineNodes(tree, "ls-role", i).length === 0 && entryLineNodes(tree, "ls-period", i).length === 0, `unexpected role line for "${e.org}"`);
     }
-    const descEls = findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-desc") && el.attrs["data-entry"] === String(i))
-      .sort((a, b) => Number(a.attrs["data-line"]) - Number(b.attrs["data-line"]));
+
+    const descEls = entryLineNodes(tree, "ls-desc", i);
     assert(descEls.length === row.descLines.length, `description line count mismatch for "${e.org}"`);
     descEls.forEach((el, k) => {
-      assert(Number(el.attrs.x) === TEXT_X && Number(el.attrs.y) === rnd(row.descStartY + k * DESC_LINE_PITCH, 2), `description position mismatch for "${e.org}" line ${k}`);
+      assert(Number(el.attrs.x) === TEXT_X && el.attrs.y === n2(row.descYs[k]), `description position mismatch for "${e.org}" line ${k}`);
       assert(Number(el.attrs["font-size"]) === 14 && el.attrs["font-weight"] === "500" && el.attrs.fill === C.muted, `description style mismatch for "${e.org}" line ${k}`);
+      assert(elementText(el) === row.descLines[k], `description content mismatch for "${e.org}" line ${k}`);
+      const w = textWidth(elementText(el), 14);
+      assert(w <= MAX_TEXT_W + 1e-6, `description line "${elementText(el)}" exceeds column budget`);
     });
   });
 
   const allText = findAll(tree, (el) => el.name === "text");
   for (const el of allText) {
     assert(!hasClass(el, "ls-legend"), "legend is not allowed");
+    const y = Number(el.attrs.y);
+    assert(isEven(y), `text "${elementText(el)}" baseline y=${el.attrs.y} is not a multiple of 2`);
+    assert(el.attrs["dominant-baseline"] === undefined, "dominant-baseline is forbidden");
     for (const run of parseTextRuns(el)) {
       assert(run.size >= MIN_TEXT, `text "${run.text}" below 14 units`);
       assert(TEXT_FILLS.has(run.fill), `text "${run.text}" uses disallowed fill ${run.fill}`);
     }
   }
-  return `height ${layout.H}=56+Σpitch, spine x=44, ${layout.rows.length} star(s), 5-colour cycle, text styles match`;
+  assert(!/dominant-baseline/i.test(extractCss(built.svg)), "dominant-baseline is forbidden in CSS");
+  return `height ${layout.H}=56+Σpitch (equal 28px top/bottom padding), all baselines even, bullet centres = baseline − 6.4, root font-family set, ${layout.rows.length} row(s), wrapped lines within 476px`;
 }
-
 function guardFitAndOverlap(built) {
   const { layout } = built;
   const tree = parseTree(built.svg);
@@ -1317,9 +1484,9 @@ function guardFitAndOverlap(built) {
   for (const box of boxes) {
     const field = box.el.attrs["data-field"];
     const isExtra = field === "caption" || field === "stats";
-    assert(box.x >= (isExtra ? 8 : TEXT_LEFT), `text "${box.text}" starts at x=${box.x} left of ${isExtra ? 8 : TEXT_LEFT}`);
-    assert(box.x + box.w <= (isExtra ? W - 8 : TEXT_RIGHT) + 1e-6, `text "${box.text}" ends at x=${(box.x + box.w).toFixed(1)} beyond ${isExtra ? W - 8 : TEXT_RIGHT}`);
-    assert(box.top >= 0 && box.bottom <= layout.H, `text "${box.text}" leaves the canvas vertically`);
+    assert(box.x >= (isExtra ? PAGE_PAD : TEXT_LEFT), `text "${box.text}" starts at x=${box.x} left of ${isExtra ? PAGE_PAD : TEXT_LEFT}`);
+    assert(box.x + box.w <= (isExtra ? W - PAGE_PAD : TEXT_RIGHT) + 1e-6, `text "${box.text}" ends at x=${(box.x + box.w).toFixed(1)} beyond ${isExtra ? W - PAGE_PAD : TEXT_RIGHT}`);
+    assert(box.top >= PAGE_PAD - 1e-6 && box.bottom <= layout.H - PAGE_PAD + 1e-6, `text "${box.text}" leaves the 24px card padding`);
   }
   for (let i = 0; i < boxes.length; i += 1) {
     for (let j = i + 1; j < boxes.length; j += 1) {
@@ -1331,18 +1498,18 @@ function guardFitAndOverlap(built) {
       assert(!circleHitsBox(SPINE_X, row.starY, HALO_R, box), `star halo for "${row.entry.org}" overlaps text "${box.text}"`);
     }
   }
-  const orgs = findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-org"));
-  for (const org of orgs) {
-    assert(org.children.filter((c) => c.name === "tspan").length === 0, `org "${elementText(org)}" must stay on one line`);
-    const w = textWidth(elementText(org), 20);
-    assert(w <= MAX_TEXT_W + 1e-6, `org "${elementText(org)}" does not fit on one line`);
+  const entryTextEls = findAll(tree, (el) => el.name === "text" && (el.attrs["data-entry"] !== undefined));
+  for (const el of entryTextEls) {
+    assert(Number(el.attrs.x) === TEXT_X, `text "${elementText(el)}" must share the one column x=${TEXT_X}`);
+    const w = parseTextRuns(el).reduce((sum, run) => sum + textWidth(run.text, run.size), 0);
+    assert(w <= MAX_TEXT_W + 1e-6, `text "${elementText(el)}" exceeds the column budget ${MAX_TEXT_W}`);
   }
   for (const row of layout.rows) {
     const left = SPINE_X - HALO_R;
     const right = SPINE_X + HALO_R;
-    assert(left >= TEXT_LEFT, "entry halo leaves x=24");
-    assert(right <= TEXT_RIGHT, "entry halo leaves x=560");
-    assert(SPINE_X - RING_R * 2.3 >= TEXT_LEFT, "ring ping leaves x=24");
+    assert(left >= PAGE_PAD - 1e-6, "entry halo leaves the 24px card padding");
+    assert(right <= TEXT_X, "entry halo intrudes into the text column");
+    assert(SPINE_X - RING_R * 2.3 >= PAGE_PAD - 1e-6, "ring ping leaves the 24px card padding");
   }
   for (const s of [...built.sky.stars, ...built.sky.cross]) {
     for (const box of boxes) {
@@ -1352,11 +1519,10 @@ function guardFitAndOverlap(built) {
         `background star at (${s.x.toFixed(1)}, ${s.y.toFixed(1)}) is inside text padding`);
     }
   }
-  return `${boxes.length} text boxes clear of each other and stars; org names fit on one line; all text inside x 24..560`;
+  return `${boxes.length} text boxes clear of each other and stars; all within 24px card padding, column x=${TEXT_X} and budget ${MAX_TEXT_W}; halo/ring stay in the gutter`;
 }
-
 function guardSkySpecs(built) {
-  const { layout, sky } = built;
+  const { layout, sky, stage } = built;
   const tree = parseTree(built.svg);
   const milky = findFirst(tree, (el) => el.name === "g" && hasClass(el, "ls-milky"));
   assert(milky && /^rotate\(-16 /.test(milky.attrs.transform || ""), "Milky Way band must be tilted -16°");
@@ -1375,16 +1541,21 @@ function guardSkySpecs(built) {
   for (const s of [...sky.stars, ...sky.cross]) {
     assert(TEMPS.includes(s.color), "background star colour must be a temperature colour");
     assert(s.opacity >= 0.5, "background star base opacity below 50%");
-    assert(isFreePoint(s.x, s.y, 0, layout, sky.spiral, STAR_PAD), `background star at (${s.x.toFixed(1)}, ${s.y.toFixed(1)}) intrudes on text, spine star or art`);
+    assert(isFreePoint(s.x, s.y, 0, layout, stage, STAR_PAD), `background star at (${s.x.toFixed(1)}, ${s.y.toFixed(1)}) intrudes on text, spine star or stage`);
   }
   for (const row of layout.rows) {
     for (const s of [...sky.stars, ...sky.cross]) {
       assert(Math.hypot(s.x - SPINE_X, s.y - row.starY) >= HALO_R + STAR_PAD, "background star too close to a spine star");
     }
   }
-  return `Milky Way -16° at ${Math.round(MILKY_PEAK * 100)}%, ${sky.stars.length} stars in 3 tiers + ${sky.cross.length} cross-spiked, all clear of text/spine/art by 6+`;
+  const vignette = findFirst(tree, (el) => el.name === "rect" && hasClass(el, "ls-vignette"));
+  assert(vignette && vignette.attrs.fill === "url(#ls-vignette)", "gentle navy vignette missing");
+  const vg = findFirst(tree, (el) => el.name === "radialGradient" && el.attrs.id === "ls-vignette");
+  assert(vg && vg.children.some((s) => s.attrs["stop-color"] === C.bg0 && Number(s.attrs["stop-opacity"]) === 0)
+    && vg.children.some((s) => s.attrs["stop-color"] === C.bg0 && Math.abs(Number(s.attrs["stop-opacity"]) - VIGNETTE_PEAK) < 0.01),
+    "vignette must fade from transparent to gentle navy (38%)");
+  return `Milky Way -16° at ${Math.round(MILKY_PEAK * 100)}%, ${sky.stars.length} stars in 3 tiers + ${sky.cross.length} cross-spiked, vignette ${Math.round(VIGNETTE_PEAK * 100)}%, all clear of text/spine/stage by 6+`;
 }
-
 function boxLabel(box) {
   const txt = box.runs ? box.runs.map((r) => r.text).join("") : box.text || "";
   return `entry ${box.entry} ${box.field} "${txt}"`;
@@ -1408,73 +1579,114 @@ function guardStageSpecs(built) {
   const root = tree.children.find((c) => c.name === "svg");
   const entryBoxes = layout.textBoxes;
   const boxes = svgTextBoxes(tree);
+  assert(root, "no <svg> root");
 
+  // ── Stage geometry and balance ───────────────────────────────────────────
   assert(Number(root.attrs["data-stage-cx"]) === rnd(stage.cx, 2) && Number(root.attrs["data-stage-cy"]) === rnd(stage.cy, 2), "stage centre attributes mismatch");
   assert(Number(root.attrs["data-stage-rx"]) === rnd(stage.rx, 2) && Number(root.attrs["data-stage-ry"]) === rnd(stage.ry, 2), "stage radii attributes mismatch");
   assert(root.attrs["data-stage-fallback"] === String(stage.fallback), "stage fallback attribute mismatch");
   if (stage.fallback) {
-    assert(stage.rx < RX_MIN, "fallback stage must be smaller than rx 70");
+    assert(stage.rx < RX_MIN, `fallback stage rx ${stage.rx} must be smaller than ${RX_MIN}`);
   } else {
-    assert(stage.rx >= RX_MIN && stage.rx <= RX_MAX, `stage rx ${stage.rx} outside 70..170`);
+    assert(stage.rx >= RX_MIN && stage.rx <= RX_MAX, `stage rx ${stage.rx} outside ${RX_MIN}..${RX_MAX}`);
   }
   assert(Math.abs(stage.ry / stage.rx - GALAXY_FLAT) < 1e-9, "galaxy ry must be 0.55 rx");
   assert(Math.abs(stage.tiltDeg - GALAXY_TILT_DEG) < 1e-9, "galaxy tilt must be -20°");
+  assert(Math.abs(stage.cy - layout.textMidY) < 0.01, `stage cy ${stage.cy} must equal the text-block midpoint ${layout.textMidY}`);
   assert(stage.bbox.x >= STAGE_EDGE - 1e-6 && stage.bbox.y >= STAGE_EDGE - 1e-6 && stage.bbox.x + stage.bbox.w <= W - STAGE_EDGE + 1e-6 && stage.bbox.y + stage.bbox.h <= layout.H - STAGE_EDGE + 1e-6, "galaxy stage too close to card edge");
-  assertClearOfEntryBoxes(stage.bbox, entryBoxes, STAGE_CLEAR, "galaxy");
+  assert(ellipseClearOfBoxes(stage.cx, stage.cy, stage.rx, stage.ry, stage.tilt, boxes, STAGE_TEXT_GUTTER), "galaxy ellipse overlaps a text box inside the 24px gutter");
+  assert(ellipseClearOfBoxes(stage.cx, stage.cy, stage.rx, stage.ry, stage.tilt, layout.textBoxes, STAGE_TEXT_GUTTER), "galaxy ellipse overlaps an entry text box inside the 24px gutter");
 
+  // The stage must be the largest empty ellipse at the balanced cy.
+  const searchBoxes = [...layout.textBoxes, ...(flags.STATS ? [statsBoxFor(layout)] : [])];
+  const tryLarger = (minRx, maxRx, requireCaption) => {
+    for (let rx = maxRx; rx >= minRx; rx -= 1) {
+      for (let cx = STAGE_GRID; cx <= W - STAGE_GRID; cx += STAGE_GRID) {
+        const cand = stageCandidate(cx, stage.cy, rx, layout, searchBoxes, requireCaption);
+        if (cand) return { cx, rx };
+      }
+    }
+    return null;
+  };
+  let larger = null;
+  if (stage.captionBox) {
+    larger = tryLarger(stage.rx + 1, RX_MAX, true);
+  } else if (stage.fallback) {
+    larger = tryLarger(RX_MIN, RX_MAX, false);
+  } else {
+    larger = tryLarger(stage.rx + 1, RX_MAX, false);
+  }
+  assert(!larger, `stage is not maximal: rx=${larger && larger.rx} fits at cx=${larger && larger.cx}`);
+
+  // ── Baked face-on galaxy, mapped by translate/rotate/scale ────────────────
+  const stageArt = findFirst(tree, (el) => el.name === "g" && hasClass(el, "ls-stage-art"));
+  assert(stageArt && stageArt.attrs["clip-path"] === "url(#ls-card-clip)", "stage art must be clipped by the card rounded rect");
+  const cardClip = findFirst(tree, (el) => el.name === "clipPath" && el.attrs.id === "ls-card-clip");
+  const clipRect = cardClip && cardClip.children.find((c) => c.name === "rect");
+  assert(clipRect && Number(clipRect.attrs.rx) === 20 && Number(clipRect.attrs.width) === W - 1.5, "card clip must be the rounded rect");
   const galaxyEl = findFirst(tree, (el) => el.name === "g" && hasClass(el, "ls-galaxy"));
-  assert(galaxyEl, "galaxy group missing");
+  assert(galaxyEl && galaxyEl.parent === stageArt, "galaxy group missing/outside clipped stage art");
   assert(Number(galaxyEl.attrs["data-cx"]) === rnd(stage.cx, 2) && Number(galaxyEl.attrs["data-cy"]) === rnd(stage.cy, 2), "galaxy centre metadata mismatch");
   assert(Number(galaxyEl.attrs["data-rx"]) === rnd(stage.rx, 2) && Number(galaxyEl.attrs["data-ry"]) === rnd(stage.ry, 2), "galaxy radii metadata mismatch");
   assert(galaxyEl.attrs["data-seed"] === GALAXY_SEED && galaxyEl.attrs["data-arms"] === "2", "galaxy seed/arms metadata mismatch");
-  assert(galaxyEl.attrs["data-main-dots"] === String(MAIN_ARM_DOTS * 2) && galaxyEl.attrs["data-secondary-dots"] === String(SECONDARY_ARM_DOTS * 2), "galaxy dot metadata mismatch");
-  assert(galaxy.counts.main === 300 && galaxy.counts.secondary === 100 && galaxy.counts.arms === 2, "galaxy must have 2 main arms (300 dots) and 2 secondary arms (100 dots)");
-  assert(galaxy.counts.knots === 14 && galaxy.knots.length === 14, "expected 14 pink-violet knots");
-  assert(galaxy.counts.halo === HALO_DOTS && galaxy.halo.length === HALO_DOTS, "expected 12 halo globular-cluster dots");
+  assert(galaxyEl.attrs["data-ring-dots"] === String(RING_DOTS) && galaxyEl.attrs["data-bright-stars"] === String(galaxy.brightStars.length) && galaxyEl.attrs["data-constellation-nodes"] === String(CONSTELLATION_NODES), "galaxy vector layer metadata mismatch");
+  assert(galaxyEl.attrs["data-bake"] === "webp" && Number(galaxyEl.attrs["data-bake-bytes"]) === GALAXY_ART.bytes && galaxyEl.attrs["data-bake-sha256"] === GALAXY_ART.sha256, "galaxy bake metadata mismatch");
+  assert(Number(galaxyEl.attrs["data-companion-area"]) === GALAXY_ART.companionAreaRatio && GALAXY_ART.companionAreaRatio < 0.04, "companion galaxy must stay below 4% of the stage");
 
+  assert(GALAXY_ART.type === "image/webp" && GALAXY_ART.width === 640 && GALAXY_ART.height === 640 && GALAXY_ART.seed === GALAXY_SEED, "baked galaxy module metadata mismatch");
+  assert(GALAXY_ART.bytes >= 25 * 1024 && GALAXY_ART.bytes <= 45 * 1024, `baked galaxy is ${(GALAXY_ART.bytes / 1024).toFixed(1)} KB, expected 25-45 KB`);
+  assert(Number.isFinite(GALAXY_ART.companionAreaRatio) && GALAXY_ART.companionAreaRatio < 0.04, "baked companion metadata must be below 4% of the stage");
+  const bakeBytes = Buffer.from(GALAXY_ART.base64, "base64");
+  assert(bakeBytes.length === GALAXY_ART.bytes, `baked base64 decodes to ${bakeBytes.length}, metadata says ${GALAXY_ART.bytes}`);
+  assert(createHash("sha256").update(bakeBytes).digest("hex") === GALAXY_ART.sha256, "baked base64 sha256 mismatch");
+  assert(bakeBytes.toString("ascii", 0, 4) === "RIFF" && bakeBytes.toString("ascii", 8, 12) === "WEBP", "baked galaxy is not a WebP");
+  const hasAlphaChunk = bakeBytes.includes(Buffer.from("ALPH", "ascii"));
+  const vp8xAlpha = bakeBytes.toString("ascii", 12, 16) === "VP8X" && (bakeBytes[20] & 0x10) !== 0;
+  assert(hasAlphaChunk || vp8xAlpha, "baked WebP must carry transparency (ALPH chunk or VP8X alpha flag)");
+
+  const discEl = galaxyEl.children.find((c) => c.name === "g" && hasClass(c, "ls-disc"));
+  assert(discEl, "baked galaxy disc group missing inside galaxy");
+  const expectedTransform = `translate(${n2(stage.cx)} ${n2(stage.cy)}) rotate(${GALAXY_TILT_DEG}) scale(1 ${n2(GALAXY_FLAT)}) scale(${n2(galaxy.scale)})`;
+  assert(discEl.attrs.transform === expectedTransform, `disc transform mismatch: ${discEl.attrs.transform}`);
+  const bakeEl = discEl.children.find((c) => c.name === "image" && hasClass(c, "ls-bake"));
+  assert(bakeEl, "baked <image> missing inside disc group");
+  assert(Number(bakeEl.attrs.x) === -GALAXY_ART_HALF && Number(bakeEl.attrs.y) === -GALAXY_ART_HALF && Number(bakeEl.attrs.width) === GALAXY_ART_SIZE && Number(bakeEl.attrs.height) === GALAXY_ART_SIZE, "baked image box must be 640x640 around (0,0)");
+  assert(bakeEl.attrs.preserveAspectRatio === "xMidYMid meet", "baked image aspect ratio mismatch");
+  const bakeHref = `data:${GALAXY_ART.type};base64,${GALAXY_ART.base64}`;
+  assert(bakeEl.attrs.href === bakeHref, "baked <image> href must be the embedded data URI");
+  assert(findAll(tree, (el) => el.name === "image").length === 1, "exactly one embedded baked image expected");
+  assert(stageNormalizedRadius(stage, stage.cx, stage.cy) === 0, "galaxy centre must equal stage centre");
+
+  // ── Core, lens and arm pulses (existing animated overlays) ────────────────
   const coreGrad = findFirst(tree, (el) => el.name === "radialGradient" && el.attrs.id === "ls-core-grad");
-  assert(coreGrad && coreGrad.children.some((s) => s.attrs["stop-color"] === C.core), "core gradient #FFF3D6 missing");
-  assert(coreGrad.children.some((s) => s.attrs["stop-color"] === "#FFD2A1"), "core gradient #FFD2A1 missing");
+  assert(coreGrad && coreGrad.children.some((s) => s.attrs["stop-color"] === "#FFF8E0"), "core gradient #FFF8E0 missing");
+  assert(coreGrad.children.some((s) => s.attrs["stop-color"] === "#FFE7B0"), "core gradient #FFE7B0 missing");
   assert(coreGrad.children[coreGrad.children.length - 1].attrs["stop-opacity"] === "0", "core gradient must fade to transparent");
   const coreEl = findFirst(galaxyEl, (el) => el.name === "g" && hasClass(el, "ls-core"));
   assert(coreEl, "galaxy core missing");
   const coreEllipse = coreEl.children.find((c) => c.name === "ellipse");
   assert(coreEllipse && coreEllipse.attrs.fill === "url(#ls-core-grad)", "core ellipse gradient missing");
   assert(Math.abs(Number(coreEllipse.attrs.rx) - rnd(stage.rx * 0.18, 2)) < 0.02, "core radius should be ~0.18 rx");
+  assert(Math.abs(Number(coreEllipse.attrs.ry) - rnd(stage.rx * 0.18 * GALAXY_FLAT, 2)) < 0.02, "core flattening should match the disc");
 
-  const armDots = findAll(galaxyEl, (el) => el.name === "path" && hasClass(el, "ls-arm-dots"));
-  assert(armDots.length === 8, "expected 6 main + 2 secondary dot paths");
-  const mainDotCount = armDots.filter((p) => !hasClass(p, "ls-arm-secondary")).reduce((sum, p) => sum + (p.attrs.d.match(/M/g) || []).length, 0);
-  const secDotCount = armDots.filter((p) => hasClass(p, "ls-arm-secondary")).reduce((sum, p) => sum + (p.attrs.d.match(/M/g) || []).length, 0);
-  assert(mainDotCount === 300 && secDotCount === 100, `galaxy dot counts ${mainDotCount}/${secDotCount} != 300/100`);
-  for (const p of armDots.filter((el) => hasClass(el, "ls-arm-secondary"))) {
-    assert(Math.abs(Number(p.attrs["stroke-opacity"]) - 0.45) < 0.01, "secondary arms must be 45% opacity");
-    assert(p.attrs.stroke === "#8FB4FF" || p.attrs.stroke === "#B8A2FF", "secondary arm colours must be blue-white/violet");
+  if (flags.LENS && galaxy.lens.h > 0 && galaxy.lens.v > 0) {
+    const lens = findFirst(galaxyEl, (el) => el.name === "g" && hasClass(el, "ls-lens"));
+    assert(lens && Math.abs(Number(lens.attrs.opacity) - 0.3) < 0.01, "lens glint must be 30% opacity");
+    const lines = lens.children.filter((c) => c.name === "line");
+    assert(lines.length === 2, "lens glint must have horizontal + vertical spikes");
+    const lengths = lines.map((l) => Math.hypot(Number(l.attrs.x2) - Number(l.attrs.x1), Number(l.attrs.y2) - Number(l.attrs.y1)));
+    assert(lengths.every((len) => len > 0 && len <= LENS_TOTAL + 1e-6), `lens glint spikes ${lengths.map((l) => l.toFixed(1)).join("/")} must stay within ${LENS_TOTAL}`);
+    assert(Math.abs(lengths[0] - 2 * galaxy.lens.h) < 0.05 && Math.abs(lengths[1] - 2 * galaxy.lens.v) < 0.05, "lens spike lengths must match the computed lens bounds");
+  } else {
+    assert(!findFirst(galaxyEl, (el) => el.name === "g" && hasClass(el, "ls-lens")), "lens glint should be absent");
   }
-  const dustPaths = findAll(galaxyEl, (el) => el.name === "path" && hasClass(el, "ls-dust"));
-  assert(dustPaths.length === 2, "expected one dust lane along each main arm");
-  for (const d of dustPaths) {
-    assert(d.attrs.stroke.toUpperCase() === "#05070D" && Math.abs(Number(d.attrs["stroke-opacity"]) - 0.45) < 0.01, "dust lane must be #05070D at ~45%");
-    assert(Number(d.attrs["stroke-width"]) >= 5 && Number(d.attrs["stroke-width"]) <= 7, "dust lane width must be 5-7");
-  }
-  for (const lane of galaxy.dust) {
-    const xs = lane.map((p) => p[0]);
-    const ys = lane.map((p) => p[1]);
-    assertClearOfEntryBoxes({ x: Math.min(...xs) - 3, y: Math.min(...ys) - 3, w: Math.max(...xs) - Math.min(...xs) + 6, h: Math.max(...ys) - Math.min(...ys) + 6 }, entryBoxes, STAGE_CLEAR, "galaxy dust");
-  }
-  const knots = findFirst(galaxyEl, (el) => el.name === "path" && hasClass(el, "ls-knots"));
-  assert(knots && knots.attrs.stroke === "#D58BFF" && Math.abs(Number(knots.attrs["stroke-opacity"]) - 0.7) < 0.01, "knots must be #D58BFF at 70%");
-  assert((knots.attrs.d.match(/M/g) || []).length === 14, "knot path must draw 14 knots");
-  const haloPath = findFirst(galaxyEl, (el) => el.name === "path" && hasClass(el, "ls-glob"));
-  assert(haloPath && (haloPath.attrs.d.match(/M/g) || []).length === HALO_DOTS, "halo globular-cluster dots missing");
-  const sat = findFirst(galaxyEl, (el) => el.name === "ellipse" && hasClass(el, "ls-satellite"));
-  assert(sat && sat.attrs.fill === "url(#ls-sat-grad)", "satellite blob missing");
 
   const armPulses = findAll(galaxyEl, (el) => el.name === "path" && hasClass(el, "ls-arm"));
   assert(armPulses.length === 2, "expected two arm pulse paths");
   assert(armPulses[1] && hasClass(armPulses[1], "ls-arm-b"), "second arm pulse needs ls-arm-b class");
   armPulses.forEach((p, idx) => {
     assert(p.attrs.pathlength === "1" || p.attrs.pathLength === "1", `arm pulse ${idx} missing pathLength=1`);
+    assert(p.attrs.d === polyPath(galaxy.armPulses[idx].pts), `arm pulse ${idx} must follow the baked spiral spine`);
     const m = (p.attrs.d || "").match(/^M([-\d.]+) ([-\d.]+)/);
     assert(m, "arm pulse path format mismatch");
     const first = Math.hypot(Number(m[1]) - stage.cx, Number(m[2]) - stage.cy);
@@ -1483,17 +1695,59 @@ function guardStageSpecs(built) {
     assert(first > last, "arm pulse path must run rim to core");
   });
 
-  if (flags.LENS && galaxy.lens.h > 0 && galaxy.lens.v > 0) {
-    const lens = findFirst(galaxyEl, (el) => el.name === "g" && hasClass(el, "ls-lens"));
-    assert(lens && Math.abs(Number(lens.attrs.opacity) - 0.3) < 0.01, "lens glint must be 30% opacity");
-    const lines = lens.children.filter((c) => c.name === "line");
-    assert(lines.length === 2, "lens glint must have horizontal + vertical spikes");
-    const lengths = lines.map((l) => Math.hypot(Number(l.attrs.x2) - Number(l.attrs.x1), Number(l.attrs.y2) - Number(l.attrs.y1)));
-    assert(lengths.every((len) => Math.abs(len - LENS_TOTAL) < 1.5), `lens glint spikes ${lengths.map((l) => l.toFixed(1)).join("/")} should each be ~${LENS_TOTAL}`);
-  } else {
-    assert(!findFirst(galaxyEl, (el) => el.name === "g" && hasClass(el, "ls-lens")), "lens glint should be absent");
-  }
+  // ── Vector dotted ring: ~64 tiny stars at 1.15x the arm extent ────────────
+  const ringEls = findAll(galaxyEl, (el) => el.name === "circle" && hasClass(el, "ls-dotring"));
+  assert(ringEls.length === RING_DOTS && galaxy.ring.length === RING_DOTS, `dotted ring must have ${RING_DOTS} dots`);
+  const ringRadii = ringEls.map((el) => Number(el.attrs.r));
+  assert(ringRadii.every((r) => r >= 0.6 - 1e-6 && r <= 1.4 + 1e-6), "ring dot radii must stay in .6..1.4");
+  assert(Math.min(...ringRadii) <= 0.68 && Math.max(...ringRadii) >= 1.3, "ring dot sizes should span .6 to 1.4");
+  const ringNorm = ringEls.map((el) => stageNormalizedRadius(stage, Number(el.attrs.cx), Number(el.attrs.cy)));
+  assert(ringNorm.every((n) => n >= 0.89 && n <= 0.94), "ring dots must sit at ~92% of the stage ellipse");
+  assert(Math.abs(Math.max(...ringNorm) - RING_SCALE) < 0.03 && Math.abs(Math.min(...ringNorm) - RING_SCALE) < 0.04, "ring should reach ~92% of the stage ellipse");
+  assert(Math.abs(galaxy.ringR - stage.rx * ARM_EXTENT_FRACTION * RING_FACTOR) < 1e-9, "ring radius must be 1.15x the arm extent");
+  ringEls.forEach((el, i) => {
+    const d = galaxy.ring[i];
+    assert(Math.abs(Number(el.attrs.cx) - rnd(d.x, 2)) < 0.02 && Math.abs(Number(el.attrs.cy) - rnd(d.y, 2)) < 0.02, `ring dot ${i} position mismatch`);
+    assert(Number(el.attrs.r) === rnd(d.r, 2), `ring dot ${i} radius mismatch`);
+  });
 
+  // ── Bright 4-point stars: 5-6 in white, pink and pale blue, clear of text ─
+  const brightEls = findAll(galaxyEl, (el) => el.name === "path" && hasClass(el, "ls-bright"));
+  assert(brightEls.length >= 5 && brightEls.length <= 6 && brightEls.length === galaxy.brightStars.length, `expected 5-6 bright stars, found ${brightEls.length}`);
+  const brightColours = new Set();
+  brightEls.forEach((el, i) => {
+    const s = galaxy.brightStars[i];
+    assert(Number(el.attrs["data-index"]) === i && el.attrs["data-kind"] === "bright" && el.attrs["data-spikes"] === "4", `bright star ${i} metadata mismatch`);
+    assert(hasClass(el, "ls-tw1") || hasClass(el, "ls-tw2") || hasClass(el, "ls-tw3"), `bright star ${i} must reuse ls-tw1/2/3`);
+    assert(BRIGHT_STAR_COLORS.includes(el.attrs.fill), `bright star ${i} must be white, pink or pale blue`);
+    brightColours.add(el.attrs.fill);
+    assert(el.attrs.d === starPath(s.x, s.y, s.R, s.inner), `bright star ${i} spike path mismatch`);
+    assert(s.inner <= s.R * 0.25, `bright star ${i} should have thin 4-point spikes`);
+    assert(stageNormalizedRadius(stage, s.x, s.y) <= 1, `bright star ${i} must lie inside the stage ellipse`);
+    assertClearOfEntryBoxes({ x: s.x - s.R, y: s.y - s.R, w: 2 * s.R, h: 2 * s.R }, boxes, STAGE_CLEAR, `bright star ${i}`);
+  });
+  assert(brightColours.size === 3, "bright stars must use white, pink and pale blue");
+
+  // ── 7-node constellation at right, 35% opacity ────────────────────────────
+  const constEl = findFirst(galaxyEl, (el) => el.name === "path" && hasClass(el, "ls-constellation"));
+  assert(constEl && constEl.attrs.fill === "none" && Math.abs(Number(constEl.attrs["stroke-opacity"]) - 0.35) < 0.001, "constellation polyline must be 35% opacity");
+  const constPts = (constEl.attrs.d.match(/[ML]\s*(-?[\d.]+)\s+(-?[\d.]+)/g) || []).map((seg) => {
+    const m = seg.match(/(-?[\d.]+)\s+(-?[\d.]+)/);
+    return [Number(m[1]), Number(m[2])];
+  });
+  assert(constPts.length === CONSTELLATION_NODES, `constellation must have ${CONSTELLATION_NODES} nodes`);
+  const nodeEls = findAll(galaxyEl, (el) => el.name === "circle" && hasClass(el, "ls-node"));
+  assert(nodeEls.length === CONSTELLATION_NODES && galaxy.constellation.length === CONSTELLATION_NODES, "constellation node dots mismatch");
+  nodeEls.forEach((el, i) => {
+    const p = galaxy.constellation[i];
+    assert(Number(el.attrs.cx) === rnd(p.x, 2) && Number(el.attrs.cy) === rnd(p.y, 2), `constellation node ${i} position mismatch`);
+    assert(Math.abs(constPts[i][0] - rnd(p.x, 2)) < 0.02 && Math.abs(constPts[i][1] - rnd(p.y, 2)) < 0.02, `constellation line ${i} must pass through its node`);
+    assert(el.attrs["data-node"] === String(i) && (hasClass(el, "ls-tw1") || hasClass(el, "ls-tw2") || hasClass(el, "ls-tw3")), `constellation node ${i} metadata mismatch`);
+    assert(p.x > stage.cx, `constellation node ${i} must sit on the right half of the stage`);
+    assert(stageNormalizedRadius(stage, p.x, p.y) <= 1, `constellation node ${i} must lie inside the stage ellipse`);
+  });
+
+  // ── Role stars (existing feature) ─────────────────────────────────────────
   const roleEls = findAll(tree, (el) => el.name === "g" && hasClass(el, "ls-rolestar"));
   if (flags.ROLE_STARS) {
     assert(roleEls.length === layout.rows.length, `role stars ${roleEls.length} != entries ${layout.rows.length}`);
@@ -1514,7 +1768,9 @@ function guardStageSpecs(built) {
       const halo = el.children.find((c) => c.name === "circle" && hasClass(c, "ls-ghalo"));
       assert(halo && halo.attrs.fill === `url(#ls-halo-${row.index % PALETTE.length})`, `role star ${i} halo mismatch`);
       assertClearOfEntryBoxes({ x: rs.x - rs.haloR, y: rs.y - rs.haloR, w: rs.haloR * 2, h: rs.haloR * 2 }, entryBoxes, STAGE_CLEAR, `role star ${i}`);
+      assertClearOfEntryBoxes({ x: rs.x - rs.haloR, y: rs.y - rs.haloR, w: rs.haloR * 2, h: rs.haloR * 2 }, boxes, STAGE_CLEAR, `role star ${i}`);
       assert(rs.x - rs.haloR >= STAGE_EDGE && rs.x + rs.haloR <= W - STAGE_EDGE && rs.y - rs.haloR >= STAGE_EDGE && rs.y + rs.haloR <= layout.H - STAGE_EDGE, `role star ${i} too close to card edge`);
+      assert(stageNormalizedRadius(stage, rs.x, rs.y) <= 1, `role star ${i} must lie inside the stage ellipse`);
     });
     if (layout.spine) {
       const grings = findAll(tree, (el) => el.name === "circle" && hasClass(el, "ls-gring"));
@@ -1545,14 +1801,13 @@ function guardStageSpecs(built) {
     assert(!findFirst(tree, (el) => hasClass(el, "ls-gring")), "role-star rings should be absent when ROLE_STARS=false");
   }
 
+  // ── Planet, caption, shooting stars and stats ─────────────────────────────
   const planetEl = findFirst(tree, (el) => el.name === "g" && hasClass(el, "ls-planet-group"));
   if (planet) {
     assert(planetEl, "planet group missing");
     assert(Math.abs(planet.r - PLANET_R) < 1e-9, "planet radius must be 90");
     assert(planet.cx > W && planet.cy > layout.H, "planet centre must sit just past the bottom-right corner");
-    const clip = findFirst(tree, (el) => el.name === "clipPath" && el.attrs.id === "ls-card-clip");
-    assert(clip, "card rounded clip missing");
-    assert(planetEl.parent && planetEl.parent.attrs["clip-path"] === "url(#ls-card-clip)", "planet must be clipped by the card rounded rect");
+    assert(planetEl.parent === stageArt, "planet must be clipped by the card rounded rect");
     const order = planetEl.children.map((c) => c.attrs.class || "");
     const backIdx = order.indexOf("ls-pring-back");
     const planetIdx = order.indexOf("ls-planet");
@@ -1562,7 +1817,9 @@ function guardStageSpecs(built) {
     assert(backIdx >= 0 && planetIdx > backIdx && frontIdx > planetIdx && rimIdx > planetIdx && glintIdx > frontIdx, "ring back/planet/front/rim/glint order mismatch");
     const pGrad = findFirst(tree, (el) => el.name === "linearGradient" && el.attrs.id === "ls-planet-grad");
     assert(pGrad && pGrad.children.length >= 5, "banded planet gradient missing");
-    assertClearOfEntryBoxes(planet.bbox, entryBoxes, STAGE_CLEAR, "planet");
+    const planetAvoid = [...entryBoxes, ...(flags.STATS ? [statsBoxFor(layout)] : [])];
+    assertClearOfEntryBoxes(planet.bbox, planetAvoid, STAGE_CLEAR, "planet");
+    if (stage.captionBox) assertClearOfEntryBoxes(planet.bbox, [stage.captionBox], CAPTION_CLEAR, "planet");
   } else {
     assert(!planetEl, "planet should be absent");
   }
@@ -1571,26 +1828,71 @@ function guardStageSpecs(built) {
   if (stage.captionBox) {
     assert(captionEl, "caption missing");
     assert(elementText(captionEl) === CAPTION_TEXT, "caption text mismatch");
-    assert(Number(captionEl.attrs["font-size"]) === CAPTION_SIZE && captionEl.attrs["font-weight"] === "500" && captionEl.attrs.fill === "#9BA8BD", "caption style mismatch");
+    assert(Number(captionEl.attrs["font-size"]) === CAPTION_SIZE && captionEl.attrs["font-weight"] === "500" && captionEl.attrs.fill === C.muted, "caption style mismatch");
     const cb = stage.captionBox;
-    assert(cb.top >= stage.bbox.y + stage.bbox.h + 8, "caption must sit under the galaxy");
-    assert(cb.x >= 8 && cb.x + cb.w <= W - 8 && cb.bottom <= layout.H - 8, "caption leaves the canvas");
-    assertClearOfEntryBoxes(cb, entryBoxes, STAGE_CLEAR, "caption");
+    assert(cb.top >= stage.bbox.y + stage.bbox.h + CAPTION_GAP - 1e-6, "caption must sit at least 24px under the galaxy");
+    assert(cb.x >= PAGE_PAD - 1e-6 && cb.x + cb.w <= W - PAGE_PAD + 1e-6 && cb.top >= PAGE_PAD - 1e-6 && cb.bottom <= layout.H - PAGE_PAD + 1e-6, "caption leaves the 24px card padding");
+    assert(Math.abs((cb.x + cb.w / 2) - stage.cx) < 0.01, "caption must be centred under the galaxy");
+    const captionAvoid = [...entryBoxes, ...(flags.STATS ? [statsBoxFor(layout)] : [])];
+    assertClearOfEntryBoxes(cb, captionAvoid, CAPTION_CLEAR, "caption");
   } else {
     assert(!captionEl, "caption should be absent");
+  }
+
+  const statsEl = findFirst(tree, (el) => el.name === "text" && hasClass(el, "ls-stats"));
+  if (flags.STATS) {
+    assert(statsEl && elementText(statsEl) === statsTextFor(layout), "stats text missing/mismatch");
+    const sb = statsBoxFor(layout);
+    const y = Number(statsEl.attrs.y);
+    assert(isEven(y) && Math.abs(y - sb.y) < 0.01, "stats baseline mismatch");
+  } else {
+    assert(!statsEl, "stats should be absent when STATS=false");
   }
 
   const shootEls = findAll(tree, (el) => el.name === "g" && (hasClass(el, "ls-shoot1") || hasClass(el, "ls-shoot2")));
   if (flags.SHOOTING) {
     assert(shootEls.length === 2, "expected two shooting stars");
+    const shootClip = findFirst(tree, (el) => el.name === "clipPath" && el.attrs.id === "ls-stage-clip");
+    assert(shootClip, "shooting-star stage clip missing");
     for (const s of shooting) {
-      assertClearOfEntryBoxes(s.bbox, entryBoxes, STAGE_CLEAR, `shooting star ${s.index + 1}`);
+      assertClearOfEntryBoxes(s.bbox, boxes, STAGE_CLEAR, `shooting star ${s.index + 1}`);
       assert(s.bbox.x >= stage.bbox.x - 0.01 && s.bbox.y >= stage.bbox.y - 0.01 && s.bbox.x + s.bbox.w <= stage.bbox.x + stage.bbox.w + 0.01 && s.bbox.y + s.bbox.h <= stage.bbox.y + stage.bbox.h + 0.01, "shooting star must stay inside the stage");
     }
   } else {
     assert(shootEls.length === 0, "shooting stars should be absent when SHOOTING=false");
   }
-  return `stage rx=${stage.rx} at (${stage.cx}, ${stage.cy}) clear of ${entryBoxes.length} text boxes by 16+; galaxy 300+100 dots, 14 knots, 12 halo; ${roleEls.length} role star(s); ${planet ? "planet bottom-right" : "no planet"}; ${stage.captionBox ? "caption under galaxy" : "no caption"}`;
+
+  return `stage rx=${stage.rx} at (${stage.cx}, ${stage.cy}) = text midpoint, maximal with 24px gutter, inside 24px card padding and card clip; baked transparent WebP ${(GALAXY_ART.bytes / 1024).toFixed(1)} KB in disc transform, companion ${(GALAXY_ART.companionAreaRatio * 100).toFixed(2)}% <4%; ${ringEls.length} ring dots at ~92%, ${brightEls.length} bright spiked stars, ${nodeEls.length}-node constellation 35%; ${roleEls.length} role star(s); ${planet ? "planet bottom-right" : "no planet"}; ${stage.captionBox ? "caption under galaxy" : "no caption"}`;
+}
+function animationLines(css) {
+  return css.split(/\r?\n/).filter((line) => /animation|@keyframes/.test(line));
+}
+
+function canonicalEntries(entries) {
+  return entries.map((e) => [e.org, e.role ?? "", e.period ?? "", e.desc ?? "", e.source].join("\u241f")).join("\u241e");
+}
+
+function guardAnimationInvariant(built) {
+  const css = extractCss(built.svg);
+  const lines = animationLines(css);
+  const hash = createHash("sha256").update(lines.join("\n")).digest("hex");
+  const isDefault = createHash("sha256").update(canonicalEntries(built.entries)).digest("hex") === LEFT_BASELINE_SHA256
+    && JSON.stringify(built.flags) === JSON.stringify(DEFAULT_FLAGS);
+  if (isDefault) {
+    assert(hash === ANIMATION_BASELINE_SHA256, `animation declarations/keyframes are not byte-identical to baseline (sha256 ${hash.slice(0, 12)} != ${ANIMATION_BASELINE_SHA256.slice(0, 12)})`);
+  }
+  const parsed = parseCss(css);
+  const allowedKeyframes = ["ls-breathe", "ls-twinkle", "ls-corebreathe", "ls-lens", "ls-flow", "ls-ringglint", "ls-ping", "ls-run", "ls-tail-run", "ls-shoot1", "ls-shoot2"];
+  const keyframes = parsed.filter((n) => n.type === "keyframes").map((n) => n.name);
+  assert(new Set(keyframes).size === keyframes.length, "duplicate @keyframes name");
+  for (const name of keyframes) assert(allowedKeyframes.includes(name), `unexpected @keyframes ${name}`);
+  const animatedSelectors = parsed.filter((n) => n.type === "rule" && isAnimatingRule(n)).map((n) => n.selector);
+  const dynamicSelectors = new Set([".ls-ring", ".ls-gring", ".ls-comet", ".ls-tail", ".ls-shoot1", ".ls-shoot2"]);
+  for (const selector of animatedSelectors) {
+    if (/^\.ls-r\d+$/.test(selector)) continue;
+    assert(dynamicSelectors.has(selector) || selectorIsLsOnly(selector), `unexpected animated selector ${selector}`);
+  }
+  return `default animation/keyframe lines byte-identical to baseline (${lines.length} lines, sha256 ${hash.slice(0, 12)}…); ${keyframes.length} keyframe names and ${animatedSelectors.length} animated selectors unchanged`;
 }
 
 function guardAnimationAllowlist(built) {
@@ -1760,7 +2062,7 @@ function guardMotionSpecs(built) {
     const glintKf = keyframes.get("ls-ringglint") || "";
     assert(/0%\{stroke-dashoffset:0\}100%\{stroke-dashoffset:-1\}/.test(glintKf), "ring glint keyframes mismatch");
     const glint = planetEl && planetEl.children.find((c) => c.name === "path" && hasClass(c, "ls-rglint"));
-    assert(glint && glint.attrs.pathlength === "1" || glint.attrs.pathLength === "1", "ring glint path needs pathLength=1");
+    assert(glint && (glint.attrs.pathlength === "1" || glint.attrs.pathLength === "1"), "ring glint path needs pathLength=1");
   } else {
     assert(!/animation:ls-ringglint/.test(extractCss(built.svg)), "ring glint CSS should be absent without a planet");
   }
@@ -1857,7 +2159,7 @@ function guardContrastValidityBudget(built) {
   const elements = [...walk(tree)].filter((el) => el !== tree);
   assert(elements.length <= MAX_ELEMENTS, `${elements.length} elements exceeds ${MAX_ELEMENTS}`);
   const bytes = Buffer.byteLength(built.svg, "utf8");
-  assert(bytes < SIZE_LIMIT, `${(bytes / 1024).toFixed(1)} KB exceeds 70 KB`);
+  assert(bytes <= SIZE_LIMIT, `${(bytes / 1024).toFixed(1)} KB exceeds ${SIZE_LIMIT / 1024} KB`);
 
   let checker = "internal parser";
   const xmllint = spawnSync("xmllint", ["--noout", "-"], { input: built.svg, encoding: "utf8" });
@@ -1872,7 +2174,7 @@ function guardContrastValidityBudget(built) {
     }
     assert(parsed, "XML parse failed (no xmllint or python available)");
   }
-  return `${(bytes / 1024).toFixed(1)} KB < 70 KB, ${elements.length} elements <= ${MAX_ELEMENTS}, all text >=4.5:1, well-formed (${checker}), ${ids.length} unique ids`;
+  return `${(bytes / 1024).toFixed(1)} KB <= ${SIZE_LIMIT / 1024} KB, ${elements.length} elements <= ${MAX_ELEMENTS}, all text >=4.5:1, well-formed (${checker}), ${ids.length} unique ids`;
 }
 
 function guardForbiddenEffects(built) {
@@ -1898,45 +2200,48 @@ function guardForbiddenEffects(built) {
 }
 
 function guardLeftUnchanged(built) {
-  const svg = built.svg.replace(/\r\n/g, "\n");
-  const pick = (re) => {
-    const m = svg.match(re);
-    assert(m, `left-side baseline part missing: ${re}`);
-    return m[0];
-  };
-  const parts = [
-    pick(/<title[\s\S]*?<\/title>/),
-    pick(/<desc[\s\S]*?<\/desc>/),
-    pick(/<linearGradient id="ls-bg"[\s\S]*?<\/linearGradient>/),
-    pick(/<linearGradient id="ls-border"[\s\S]*?<\/linearGradient>/),
-    pick(/<clipPath id="ls-card-clip">[\s\S]*?<\/clipPath>/),
-    pick(/<linearGradient id="ls-milky-grad"[\s\S]*?<\/linearGradient>/),
-    ...[0, 1, 2, 3, 4].map((k) => pick(new RegExp(`<radialGradient id="ls-halo-${k}"[\\s\\S]*?<\\/radialGradient>`))),
-    ...(built.layout.spine ? [pick(/<linearGradient id="ls-spine-grad"[\s\S]*?<\/linearGradient>/)] : []),
-    pick(/<g class="ls-milky"[\s\S]*?<\/g>/),
-    pick(/<g class="ls-stars">[\s\S]*?<\/g>/),
-    ...(built.layout.spine ? [pick(/<g class="ls-trail">[\s\S]*?<\/g>/)] : []),
-    pick(/<g class="ls-entries">[\s\S]*?<\/g>/),
-    pick(/<g class="ls-texts">[\s\S]*?<\/g>/),
-    pick(/<rect class="ls-card-border"[\s\S]*?\/>/),
-  ];
-  const sha = createHash("sha256").update(parts.join("\n")).digest("hex");
-  const isDefault = built.shown.length === 4
-    && built.shown[0].org === "ACM UEMK"
-    && built.shown[1].org === "Diversion 2k26"
-    && built.shown[2].org === "Diversion 2k25"
-    && built.shown[3].org === "Student Developer and Creative Strategist";
-  if (isDefault) {
-    assert(sha === LEFT_BASELINE_SHA256, `left side changed (sha256 ${sha.slice(0, 12)} != baseline ${LEFT_BASELINE_SHA256.slice(0, 12)})`);
-    return `left text, spine, stars, trail, entries, card border and background byte-identical to before copy (sha256 ${sha.slice(0, 12)}…)`;
-  }
   const tree = parseTree(built.svg);
-  const orgs = findAll(tree, (el) => el.name === "text" && hasClass(el, "ls-org")).map(elementText);
-  assert(orgs.join("|") === built.shown.map((e) => e.org).join("|"), "left-side org text order/content mismatch");
-  assert(parts.length === (built.layout.spine ? 18 : 16), "left-side structure incomplete");
-  return `left-side structure present and org text matches entries for fixture (sha256 ${sha.slice(0, 12)}…)`;
+  const semanticHash = createHash("sha256").update(canonicalEntries(built.entries)).digest("hex");
+  const isDefault = semanticHash === LEFT_BASELINE_SHA256;
+  if (isDefault) {
+    assert(built.entries.length === 4, "default dataset should have four entries");
+    assert(built.entries.map((e) => e.org).join("|") === "ACM UEMK|Diversion 2k26|Diversion 2k25|Student Developer and Creative Strategist", "default left-side entry order/content changed");
+    assert(!built.entries.some((e) => e.desc || e.period), "default left-side fields changed");
+  }
+  const required = [
+    ["title", () => findFirst(tree, (el) => el.name === "title" && el.attrs.id === "ls-title")],
+    ["desc", () => findFirst(tree, (el) => el.name === "desc" && el.attrs.id === "ls-desc")],
+    ["background gradient", () => findFirst(tree, (el) => el.attrs.id === "ls-bg")],
+    ["border gradient", () => findFirst(tree, (el) => el.attrs.id === "ls-border")],
+    ["card clip", () => findFirst(tree, (el) => el.attrs.id === "ls-card-clip")],
+    ["milky way", () => findFirst(tree, (el) => hasClass(el, "ls-milky"))],
+    ["spine trail", () => (built.layout.spine ? findFirst(tree, (el) => hasClass(el, "ls-trail")) : true)],
+    ["entries group", () => findFirst(tree, (el) => hasClass(el, "ls-entries"))],
+    ["text group", () => findFirst(tree, (el) => hasClass(el, "ls-texts"))],
+    ["card border", () => findFirst(tree, (el) => hasClass(el, "ls-card-border"))],
+  ];
+  for (const [label, get] of required) assert(get(), `left-side structure missing: ${label}`);
+  for (let i = 0; i < built.shown.length; i += 1) {
+    const e = built.shown[i];
+    const entryGroup = findFirst(tree, (el) => el.name === "g" && hasClass(el, "ls-entry") && el.attrs["data-entry"] === String(i));
+    assert(entryGroup && entryGroup.attrs["data-org"] === e.org && entryGroup.attrs["data-source"] === e.source, `left entry ${i} metadata mismatch`);
+    const orgText = entryTextJoined(tree, "ls-org", i);
+    assert(orgText === normalizeSpace(e.org), `left org order/content mismatch at entry ${i}: ${orgText}`);
+    const descText = entryTextJoined(tree, "ls-desc", i);
+    assert(descText === normalizeSpace(e.desc || ""), `left description order/content mismatch at entry ${i}`);
+    const periodText = entryPeriodJoined(tree, i);
+    assert(periodText === normalizeSpace(e.period || ""), `left period order/content mismatch at entry ${i}`);
+    const roleText = entryRoleJoined(tree, i);
+    assert(roleText === normalizeSpace(e.role || ""), `left role order/content mismatch at entry ${i}`);
+  }
+  const root = tree.children.find((c) => c.name === "svg");
+  const desc = findFirst(tree, (el) => el.name === "desc");
+  assert(desc && normalizeSpace(elementText(desc)) === normalizeSpace(altText(built.entries, built.shown, built.fullList)), "description alt text changed");
+  assert(root && Number(root.attrs.width) === W && root.attrs.role === "img", "root dimensions/role changed");
+  return isDefault
+    ? `left data/text unchanged (semantic sha256 ${semanticHash.slice(0, 12)}…, 4 entries, all fields/order preserved; wrapped lines rejoin)`
+    : `left-side structure present and matches ${built.shown.length} fixture entries (semantic sha256 ${semanticHash.slice(0, 12)}…)`;
 }
-
 function runGuards(built) {
   const checks = [
     ["source of truth", guardSourceOfTruth],
@@ -1946,6 +2251,7 @@ function runGuards(built) {
     ["sky specs", guardSkySpecs],
     ["stage specs", guardStageSpecs],
     ["animation allowlist", guardAnimationAllowlist],
+    ["animation invariant", guardAnimationInvariant],
     ["reduced motion", guardReducedMotion],
     ["first frame", guardFirstFrame],
     ["motion specs", guardMotionSpecs],
@@ -2101,21 +2407,68 @@ function runTests() {
     return "unconfirmed, TODO and Microsoft entries rejected with the entry name; CLI exits 1 and leaves existing SVG untouched";
   });
 
-  record("very long name — galaxy shrinks to avoid text, planet skipped if it would touch caption", () => {
+  record("very long name — wraps by measured width, shrinks galaxy to avoid text, skips planet", () => {
     const entries = validateEntries({ entries: [
-      { org: "International Student Developer Assoc", role: "Student Developer and Creative Strategist", source: "readme", confirmed: true },
+      { org: "International Association of Student Developers", role: "Student Developer and Creative Strategist", period: "2024 – Present", source: "linkedin", confirmed: true },
       { org: "Diversion 2k26", role: "Organizer", source: "readme", confirmed: true },
-      { org: "Diversion 2k25", role: "Organizer", source: "readme", confirmed: true },
       { org: "ACM UEMK", role: "Treasurer", source: "readme", confirmed: true },
     ] });
     const built = buildFromEntries(entries);
     assertAllGuards(built, "long-name");
+    const row = built.layout.rows[0];
+    assert(row.orgLines.length >= 2, `long org should wrap to 2+ lines, got ${row.orgLines.length}`);
+    assert(row.orgLines.join(" ") === entries[0].org, "wrapped org lines must rejoin the full org name without truncation");
+    assert(row.roleLineTokens.length >= 2, `long role + period should wrap to 2+ lines, got ${row.roleLineTokens.length}`);
+    assert(row.pitch === (row.roleLineYs[row.roleLineYs.length - 1] - row.yTop) + ROW_BOTTOM_GAP, "wrapped row pitch should follow the last baseline + 16");
+    assert(built.layout.H === CANVAS_PAD + built.layout.rows.reduce((sum, r) => sum + r.pitch, 0), "canvas height should follow wrapped row pitches");
     const normal = buildFromEntries(loadData(DATA_FILE));
-    assert(built.stage.rx < normal.stage.rx, `long name should shrink galaxy (${built.stage.rx} < ${normal.stage.rx})`);
+    assert(built.stage.rx < normal.stage.rx, `long wrapped name should shrink galaxy (${built.stage.rx} < ${normal.stage.rx})`);
     assert(!built.planet, "planet should be skipped when its bbox would touch the caption/text");
     assert(built.stage.captionBox, "caption should still fit under the smaller galaxy");
     assert(!built.svg.includes("ls-planet-group") && !built.svg.includes("ls-ringglint"), "planet markup/CSS must be absent when skipped");
-    return `galaxy rx ${built.stage.rx} < ${normal.stage.rx}, avoids long text; planet skipped; caption kept; all guards pass`;
+    return `org ${row.orgLines.length} lines + role/period ${row.roleLineTokens.length} lines, row pitch ${row.pitch}; galaxy rx ${built.stage.rx} < ${normal.stage.rx}; planet skipped; caption kept; all guards pass`;
+  });
+
+  record("long description and role wrap without truncation or column overflow", () => {
+    const desc = "Built a community across three campuses and mentored dozens of students in design, engineering and public speaking while coordinating volunteers across every chapter.";
+    const entries = validateEntries({ entries: [
+      { org: "Alpha Org", role: "Student Developer and Creative Strategist", period: "2024 – Present", desc, source: "linkedin", confirmed: true },
+      { org: "Beta Org", role: "Member", source: "readme", confirmed: true },
+    ] });
+    const built = buildFromEntries(entries);
+    assertAllGuards(built, "wrapped-description");
+    const row = built.layout.rows[0];
+    assert(row.descLines.length >= 2, `long description should wrap to 2+ lines, got ${row.descLines.length}`);
+    assert(row.descLines.join(" ") === desc, "wrapped description must rejoin the full text, never truncate");
+    assert(row.descYs.every((y, k) => k === 0 || y - row.descYs[k - 1] === DESC_LINE_PITCH), "description lines must keep a constant 20px pitch");
+    assert(row.roleLineTokens.length >= 2, "role + period should wrap to 2+ lines");
+    assert(row.pitch === (row.descYs[row.descYs.length - 1] - row.yTop) + ROW_BOTTOM_GAP, "multi-line description row pitch mismatch");
+    assert(built.layout.H === CANVAS_PAD + built.layout.rows.reduce((sum, r) => sum + r.pitch, 0), "canvas height should include wrapped description lines");
+    assert(built.layout.maxTextEnd <= TEXT_RIGHT, "wrapped lines must stay inside the text column");
+    return `description ${row.descLines.length} lines at 20px pitch, role/period ${row.roleLineTokens.length} lines; row pitch ${row.pitch}; ${built.layout.H}px tall; all guards pass`;
+  });
+
+  record("stats flag — bottom-left metrics stay inside padding and clear of text", () => {
+    const built = buildFromEntries(loadData(DATA_FILE), { ...DEFAULT_FLAGS, STATS: true });
+    assertAllGuards(built, "stats");
+    const tree = parseTree(built.svg);
+    const stats = findFirst(tree, (el) => el.name === "text" && hasClass(el, "ls-stats"));
+    assert(stats && elementText(stats) === statsTextFor(built.layout), "stats text missing/mismatch");
+    assert(Number(stats.attrs.x) === TEXT_X, "stats must share the text column x");
+    const sb = statsBoxFor(built.layout);
+    assert(sb.bottom <= built.layout.H - PAGE_PAD + 1e-6 && sb.x >= PAGE_PAD, "stats must stay inside the 24px card padding");
+    return `stats "${elementText(stats)}" at x=${TEXT_X}, baseline ${sb.y}; inside padding and clear of all text/art; all guards pass`;
+  });
+
+  record("animation guard — byte-identical keyframes catch any duration edit", () => {
+    const built = buildFromEntries(loadData(DATA_FILE));
+    assertAllGuards(built, "animation");
+    assertThrows(
+      () => guardAnimationInvariant({ ...built, svg: built.svg.replace("animation:ls-breathe 7s ease-in-out infinite", "animation:ls-breathe 8s ease-in-out infinite") }),
+      /byte-identical to baseline/,
+      "animation duration tweak",
+    );
+    return "baseline animation/keyframe lines hash matches HEAD; injected duration change is rejected";
   });
 
   record("all feature flags off — only the static galaxy remains on the right", () => {

@@ -6,7 +6,9 @@ on:
     paths:
       - data/leadership.json
       - scripts/build-leadership.mjs
+      - scripts/bake-galaxy.mjs
       - scripts/lib/galaxy.mjs
+      - scripts/lib/galaxy-bake.mjs
       - .github/workflows/leadership.yml
   workflow_dispatch:
 
