@@ -273,12 +273,6 @@ Astronomy taught me to think in scales I cannot see. Stars are fusion engines wi
 
 ## Connect With Me
 
-<p align="center">
-  <a href="https://www.linkedin.com/in/subhamita-adhikari-a14b00273/"><img src="https://img.shields.io/badge/-LinkedIn-202C40?style=flat-square&amp;logo=linkedin&amp;logoColor=42D9FF" height="24" alt="LinkedIn" /></a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/Arjun07707"><img src="https://img.shields.io/badge/-GitHub-202C40?style=flat-square&amp;logo=github&amp;logoColor=F5F7FF" height="24" alt="GitHub" /></a>
-</p>
-
 <!-- SOLAR-SYSTEM:START -->
 <a href="https://github.com/Arjun07707?tab=repositories">
   <img src="./assets/solar-system.svg" alt="Animated solar system: Subhamita's avatar as the sun, languages as planets, repositories as moons, recent pushes as comets" width="100%">
@@ -286,6 +280,14 @@ Astronomy taught me to think in scales I cannot see. Stars are fusion engines wi
 
 <sub>I am the Sun; my languages orbit as planets, my repositories drift as moons, and my latest commits blaze across the cosmos like comets.</sub>
 <!-- SOLAR-SYSTEM:END -->
+
+<p align="center">Open to learning, building and collaborating. Say hello.</p>
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/subhamita-adhikari-a14b00273"><img src="./assets/connect-linkedin.svg" width="260" alt="Connect with me on LinkedIn"></a>
+  &nbsp;
+  <a href="https://github.com/Arjun07707?tab=repositories"><img src="./assets/connect-github.svg" width="260" alt="See my GitHub repositories"></a>
+</p>
 
 <img src="assets/cosmic-footer.svg" width="100%" alt="Night-sky banner over Kolkata, 22.57° N 88.36° E: Ad astra" />
 

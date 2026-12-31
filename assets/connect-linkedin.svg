@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="72" viewBox="0 0 260 72" role="img" aria-label="LinkedIn: Let's connect" font-family="'Segoe UI',-apple-system,Arial,sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#05070D"/></linearGradient>
+<radialGradient id="neb"><stop stop-color="#42D9FF" stop-opacity=".34"/><stop offset="1" stop-color="#42D9FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="ball" cx=".34" cy=".3" r=".8"><stop stop-color="#FFFFFF"/><stop offset=".25" stop-color="#42D9FF"/><stop offset="1" stop-color="#0A0F1C"/></radialGradient>
+</defs>
+<style>
+.tw{animation:tw 5s ease-in-out infinite}
+.run{stroke-dasharray:.16 1.2;stroke-dashoffset:.18;animation:run 8s linear 0s infinite}
+.moon{animation:turn 9s linear infinite}
+@keyframes tw{50%{opacity:.3}}
+@keyframes run{0%{stroke-dashoffset:.18}35%,100%{stroke-dashoffset:-1.1}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tw,.run,.moon{animation:none}}
+</style>
+<path d="M17 1H243A16 16 0 0 1 259 17V55A16 16 0 0 1 243 71H17A16 16 0 0 1 1 55V17A16 16 0 0 1 17 1Z" fill="url(#bg)" stroke="#42D9FF" stroke-opacity=".45"/>
+<ellipse cx="44" cy="36" rx="70" ry="34" fill="url(#neb)"/>
+<circle class="tw" style="animation-delay:-0.0s" cx="196" cy="14" r="1.1" fill="#F5F7FF"/><circle class="tw" style="animation-delay:-1.1s" cx="232" cy="58" r="0.9" fill="#F5F7FF"/><circle class="tw" style="animation-delay:-2.2s" cx="214" cy="40" r="1.4" fill="#F5F7FF"/><circle class="tw" style="animation-delay:-3.3s" cx="178" cy="62" r="0.8" fill="#F5F7FF"/><circle class="tw" style="animation-delay:-4.4s" cx="246" cy="22" r="1" fill="#F5F7FF"/><circle class="tw" style="animation-delay:-5.5s" cx="160" cy="12" r="0.7" fill="#F5F7FF"/>
+<path class="run" d="M17 1H243A16 16 0 0 1 259 17V55A16 16 0 0 1 243 71H17A16 16 0 0 1 1 55V17A16 16 0 0 1 17 1Z" pathLength="1" fill="none" stroke="#42D9FF" stroke-width="2" stroke-linecap="round"/>
+<g transform="translate(40 36)"><circle r="19" fill="url(#ball)"/><circle r="4" fill="#F5F7FF"/><ellipse rx="12" ry="5" fill="none" stroke="#F5F7FF" stroke-width="1.5" transform="rotate(-25)"/><g class="moon"><circle cx="26" r="2.6" fill="#42D9FF"/></g></g>
+<text x="80" y="32" font-size="18" font-weight="700" fill="#F5F7FF">LinkedIn</text>
+<text x="80" y="53" font-size="14" fill="#9BA8BD">Let's connect</text>
+</svg>

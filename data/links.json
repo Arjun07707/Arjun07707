@@ -1,0 +1,4 @@
+[
+  { "id": "linkedin", "title": "LinkedIn", "sub": "Let's connect", "hue": "#42D9FF", "icon": "orbit" },
+  { "id": "github", "title": "GitHub", "sub": "See my repositories", "hue": "#9270FF", "icon": "code" }
+]
