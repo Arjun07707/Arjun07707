@@ -12,6 +12,8 @@ on:
       - "scripts/build-city-page.mjs"
       - "scripts/city-page.template.html"
       - "scripts/round-city.mjs"
+      - "scripts/add-city-impact.mjs"
+      - "data/impact.json"
       - ".github/workflows/profile-3d.yml"
 
 permissions:
@@ -49,6 +51,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
+
+      - name: Add the impact dashboard
+        run: node scripts/add-city-impact.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the scroll-triggered page
         run: |

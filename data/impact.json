@@ -1,0 +1,7 @@
+{
+  "projects": [
+    { "name": "Employee Management System", "repo": "employee_management", "demo": "https://employee-management-delta-jet.vercel.app" },
+    { "name": "AI Claims Ace", "repo": "AI-Claims-Ace", "demo": "" },
+    { "name": "InsurEase", "repo": "InsurEase", "demo": "" }
+  ]
+}

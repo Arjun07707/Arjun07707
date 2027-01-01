@@ -180,7 +180,7 @@ Every planet is a day with contributions. The asteroid devours them one by one.
 
 <h3>The City I Built This Year</h3>
 
-<img src="./assets/contribution-city.svg" alt="Animated 3D contribution city for Arjun07707" width="100%">
+<img src="./assets/contribution-city.svg" alt="Animated 3D contribution city for Arjun07707 with an engineering impact panel: featured projects, repositories, live demos and languages" width="100%">
 
 <sub>Every building is a day; taller means more contributions.</sub>
 
