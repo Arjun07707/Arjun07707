@@ -134,45 +134,11 @@ Selected work across product engineering, applied AI, and insurance workflows.
 <details>
   <summary><h2>🛠️ The Full Toolbox (click to expand)</h2></summary>
 
-  <br/>
-
-  <h3>💻 Programming Languages</h3>
-  <br/>
-  <p align="center">
-    <img src="assets/toolbox-languages.svg" width="100%" alt="Programming Languages badges" />
-  </p>
-
-  <br/>
-
-  <h3>🧰 Frameworks &amp; Libraries</h3>
-  <br/>
-  <p align="center">
-    <img src="assets/toolbox-frameworks.svg" width="100%" alt="Frameworks &amp; Libraries badges" />
-  </p>
-
-  <br/>
-
-  <h3>🗄️ Databases &amp; Cloud</h3>
-  <br/>
-  <p align="center">
-    <img src="assets/toolbox-data-cloud.svg" width="100%" alt="Databases &amp; Cloud badges" />
-  </p>
-
-  <br/>
-
-  <h3>🎨 Design &amp; Creative Tools</h3>
-  <br/>
-  <p align="center">
-    <img src="assets/toolbox-design.svg" width="100%" alt="Design &amp; Creative Tools badges" />
-  </p>
-
-  <br/>
-
-  <h3>🧰 Developer Tools</h3>
-  <br/>
-  <p align="center">
-    <img src="assets/toolbox-devtools.svg" width="100%" alt="Developer Tools badges" />
-  </p>
+<p align="center"><img src="./assets/toolbox-languages.svg" width="600" alt="Programming Languages: Python, Java, C, JavaScript, TypeScript, SQL, HTML, CSS"></p>
+<p align="center"><img src="./assets/toolbox-frameworks.svg" width="600" alt="Frameworks &amp; Libraries: React, Next.js, Node.js, Express.js, Tailwind CSS, NumPy, Pandas, Scikit-learn, TensorFlow"></p>
+<p align="center"><img src="./assets/toolbox-data-cloud.svg" width="600" alt="Databases &amp; Cloud: MySQL, MongoDB, GitHub Pages, Vercel"></p>
+<p align="center"><img src="./assets/toolbox-design.svg" width="600" alt="Design &amp; Creative Tools: Figma, Adobe Illustrator, Adobe Photoshop, Canva"></p>
+<p align="center"><img src="./assets/toolbox-devtools.svg" width="600" alt="Developer Tools: Git, GitHub, VS Code, Linux, Postman, Jupyter"></p>
 
 </details>
 

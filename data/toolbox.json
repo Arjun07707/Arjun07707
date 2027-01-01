@@ -2,7 +2,7 @@
   { "id": "languages", "title": "Programming Languages", "hue": "#5B9BFF", "items": [
     ["Python", "python"], ["Java", "devicon:java"], ["C", "c"], ["JavaScript", "javascript"],
     ["TypeScript", "typescript"], ["SQL", "sql"], ["HTML", "html5"], ["CSS", "css"]] },
-  { "id": "frameworks", "title": "Frameworks & Libraries", "hue": "#9270FF", "items": [
+  { "id": "frameworks", "cols": 3, "title": "Frameworks & Libraries", "hue": "#9270FF", "items": [
     ["React", "react"], ["Next.js", "nextdotjs"], ["Node.js", "nodedotjs"], ["Express.js", "express"],
     ["Tailwind CSS", "tailwindcss"], ["NumPy", "numpy"], ["Pandas", "pandas"], ["Scikit-learn", "scikitlearn"],
     ["TensorFlow", "tensorflow"]] },
@@ -11,7 +11,7 @@
   { "id": "design", "title": "Design & Creative Tools", "hue": "#FF9ACB", "items": [
     ["Figma", "figma"], ["Adobe Illustrator", "devicon:illustrator"], ["Adobe Photoshop", "devicon:photoshop"],
     ["Canva", "devicon:canva"]] },
-  { "id": "devtools", "title": "Developer Tools", "hue": "#B8A2FF", "items": [
+  { "id": "devtools", "cols": 3, "title": "Developer Tools", "hue": "#B8A2FF", "items": [
     ["Git", "git"], ["GitHub", "github"], ["VS Code", "devicon:vscode"], ["Linux", "linux"],
     ["Postman", "postman"], ["Jupyter", "jupyter"]] }
 ]
