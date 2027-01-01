@@ -1,6 +1,6 @@
 # Planet Registry
 
-Every planet is a day with contributions: **39 planets** across **147 contributions**.
+Every planet is a day with contributions: **40 planets** across **151 contributions**.
 
 | Planet | Date | Contributions | Level |
 | --- | --- | ---: | :---: |
@@ -43,5 +43,6 @@ Every planet is a day with contributions: **39 planets** across **147 contributi
 | Leluar | 2026-12-28 | 1 | 1 |
 | Hutaen | 2026-12-29 | 4 | 3 |
 | Gelial | 2026-12-30 | 7 | 4 |
+| Fanuon | 2026-12-31 | 4 | 3 |
 
 [Back to the profile](../README.md)
