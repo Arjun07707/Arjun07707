@@ -8,7 +8,7 @@
  *   node scripts/build-universe.mjs --sample   deterministic sample data
  *
  * The script exits before writing if any API request fails or if the layout
- * cannot be made collision-free, so the last good SVG stays live.
+ * cannot be read, so the last good SVG stays live.
  */
 
 import { readFileSync, writeFileSync, statSync } from "node:fs";
@@ -17,21 +17,15 @@ import { fileURLToPath } from "node:url";
 const W = 1200;
 const H = 420;
 const RX = 20; // card corner radius
-const CX = 810;
-const CY = 198;
-const STAR_CORE = 22;
+const CX = 815;
+const CY = 174;
+const ORBIT_STEPS = 120;
 const TEXT_RIGHT = 435;
-const MARGIN_X = 18;
-const MARGIN_Y = 16;
-const LABEL_GAP = 8;
-const LABEL_HALF_H = 18;
-const ORBIT_DURATION = 90;
-const ORBIT_STEPS = 72;
-const SEARCH_SAMPLES = 180;
 const SIZE_LIMIT = 400 * 1024;
 
 const OUTPUT = fileURLToPath(new URL("../assets/hero-galaxy.svg", import.meta.url));
 const ART = fileURLToPath(new URL("../assets-src/universe/", import.meta.url));
+const FONTS = fileURLToPath(new URL("../assets-src/fonts/", import.meta.url));
 const LOGIN = process.env.UNIVERSE_LOGIN || process.env.GITHUB_LOGIN || "Arjun07707";
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const SAMPLE = process.argv.includes("--sample");
@@ -50,8 +44,7 @@ const C = {
   goldBright: "#FFE3A3",
 };
 
-const FONT_SANS =
-  "'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
+const FONT_SANS = "Inter, 'Segoe UI', -apple-system, Arial, sans-serif";
 
 // The three repositories from the plan, in orbit order (inner -> outer).
 const PLANETS = [
@@ -62,7 +55,9 @@ const PLANETS = [
     rotation: 24,
     rim: C.blue,
     ring: false,
-    orbit: { name: "inner", rx: 108, ry: 58, tilt: -8, scaleMin: 0.88, scaleMax: 1.12 },
+    orbit: { rx: 112, ry: 48, tilt: -6, scaleMin: 0.86, scaleMax: 1.1 },
+    period: 44,
+    phase: 150,
   },
   {
     repo: "AI-Claims-Ace",
@@ -71,7 +66,9 @@ const PLANETS = [
     rotation: 18,
     rim: C.cyan,
     ring: true,
-    orbit: { name: "middle", rx: 142, ry: 78, tilt: 6, scaleMin: 0.85, scaleMax: 1.15 },
+    orbit: { rx: 214, ry: 88, tilt: -6, scaleMin: 0.84, scaleMax: 1.12 },
+    period: 68,
+    phase: 20,
   },
   {
     repo: "InsurEase",
@@ -80,14 +77,16 @@ const PLANETS = [
     rotation: 30,
     rim: C.violet,
     ring: false,
-    orbit: { name: "outer", rx: 172, ry: 82, tilt: -14, scaleMin: 0.82, scaleMax: 1.18 },
+    orbit: { rx: 318, ry: 126, tilt: -6, scaleMin: 0.82, scaleMax: 1.16 },
+    period: 100,
+    phase: 245,
   },
 ];
 
 const SAMPLE_DATA = {
   employee_management: { language: "TypeScript", commits: 16, hoursSinceCommit: 5 },
   "AI-Claims-Ace": { language: "TypeScript", commits: 7, hoursSinceCommit: 360 },
-  InsurEase: { language: "TypeScript", commits: 6, hoursSinceCommit: 720 },
+  InsurEase: { language: "TypeScript", commits: 0, total: 12, hoursSinceCommit: 9000 },
 };
 
 const nf = new Intl.NumberFormat("en-US");
@@ -131,24 +130,9 @@ function formatAge(hours) {
 
 function detailFor(planet, entry) {
   const commits = Math.max(0, Math.round(Number(entry.commits) || 0));
-  const noun = commits === 1 ? "commit" : "commits";
-  return `${entry.language} · ${nf.format(commits)} ${noun} · ${formatAge(entry.hoursSinceCommit)}`;
-}
-
-function labelMetrics(planet, entry) {
-  const name = planet.repo;
-  const detail = detailFor(planet, entry);
-  // Conservative text widths for the 16px / 12px label stack. The system
-  // sans fallback is never narrower than the measured Segoe UI advances.
-  const nameWidth = name.length * 9.2 + 8;
-  const detailWidth = detail.length * 5.6 + 10;
-  return {
-    name,
-    detail,
-    width: Math.max(nameWidth, detailWidth),
-    halfW: Math.max(nameWidth, detailWidth) / 2,
-    halfH: LABEL_HALF_H,
-  };
+  // A quiet project shows its lifetime count, which reads better than "0 commits".
+  const [count, period] = commits > 0 ? [commits, "/ 30d"] : [entry.total, "total"];
+  return `${entry.language} · ${nf.format(count)} commit${count === 1 ? "" : "s"} ${period}`;
 }
 
 function activity(entry) {
@@ -163,175 +147,16 @@ function activity(entry) {
   };
 }
 
-function orbitState(planet, entry, theta) {
+function orbitState(planet, theta) {
   const o = planet.orbit;
   const tilt = (o.tilt * Math.PI) / 180;
   const ex = o.rx * Math.cos(theta);
   const ey = o.ry * Math.sin(theta);
-  const x = ex * Math.cos(tilt) - ey * Math.sin(tilt);
-  const y = ex * Math.sin(tilt) + ey * Math.cos(tilt);
-  const yMax = Math.sqrt(
-    (o.rx * Math.sin(tilt)) ** 2 + (o.ry * Math.cos(tilt)) ** 2,
-  );
-  const depth = yMax > 0 ? Math.max(-1, Math.min(1, y / yMax)) : 0;
-  const scale = o.scaleMin + (o.scaleMax - o.scaleMin) * ((depth + 1) / 2);
-
-  const posX = CX + x;
-  const posY = CY + y;
-  const len = Math.hypot(x, y) || 1;
-  const ux = x / len;
-  const uy = y / len;
-
-  const ringRx = planet.ring ? planet.radius * 1.55 : 0;
-  const clearBase = planet.ring ? ringRx : planet.radius;
-  const clear = clearBase * scale;
-  const metrics = planet.metrics;
-  const support = Math.abs(ux) * metrics.halfW + Math.abs(uy) * metrics.halfH;
-  const distance = clear + LABEL_GAP + support;
-
   return {
-    x: posX,
-    y: posY,
-    scale,
-    clear,
-    ux,
-    uy,
-    label: {
-      x: posX + ux * distance,
-      y: posY + uy * distance,
-      halfW: metrics.halfW,
-      halfH: metrics.halfH,
-    },
+    x: CX + ex * Math.cos(tilt) - ey * Math.sin(tilt),
+    y: CY + ex * Math.sin(tilt) + ey * Math.cos(tilt),
+    scale: o.scaleMin + (o.scaleMax - o.scaleMin) * ((Math.sin(theta) + 1) / 2),
   };
-}
-
-function rectBox(label) {
-  return {
-    x0: label.x - label.halfW,
-    x1: label.x + label.halfW,
-    y0: label.y - label.halfH,
-    y1: label.y + label.halfH,
-  };
-}
-
-function boxesOverlap(a, b, pad = 4) {
-  return !(
-    a.x1 + pad < b.x0 ||
-    b.x1 + pad < a.x0 ||
-    a.y1 + pad < b.y0 ||
-    b.y1 + pad < a.y0
-  );
-}
-
-function rectCircleOverlap(box, cx, cy, r) {
-  const nx = Math.max(box.x0, Math.min(cx, box.x1));
-  const ny = Math.max(box.y0, Math.min(cy, box.y1));
-  return (nx - cx) ** 2 + (ny - cy) ** 2 < r * r;
-}
-
-function layoutIsValid(planets, phases) {
-  const N = SEARCH_SAMPLES;
-  for (let k = 0; k < N; k += 1) {
-    const t = k / N;
-    const states = planets.map((planet, i) =>
-      orbitState(planet, planet.entry, phases[i] + t * Math.PI * 2),
-    );
-
-    for (let i = 0; i < states.length; i += 1) {
-      const s = states[i];
-      const box = rectBox(s.label);
-
-      if (
-        box.x0 < MARGIN_X ||
-        box.x1 > W - MARGIN_X ||
-        box.y0 < MARGIN_Y ||
-        box.y1 > H - MARGIN_Y ||
-        box.x0 < TEXT_RIGHT
-      ) {
-        return false;
-      }
-
-      // Labels never cross the central star or its immediate corona.
-      if (rectCircleOverlap(box, CX, CY, STAR_CORE + 6)) return false;
-
-      // Planets keep clear of the central star.
-      if (Math.hypot(s.x - CX, s.y - CY) < STAR_CORE + s.clear + 2) return false;
-
-      for (let j = i + 1; j < states.length; j += 1) {
-        const other = states[j];
-        const otherBox = rectBox(other.label);
-
-        if (boxesOverlap(box, otherBox, 4)) return false;
-        if (Math.hypot(s.x - other.x, s.y - other.y) < s.clear + other.clear + 4) {
-          return false;
-        }
-        if (rectCircleOverlap(box, other.x, other.y, other.clear + 2)) return false;
-        if (rectCircleOverlap(otherBox, s.x, s.y, s.clear + 2)) return false;
-      }
-    }
-  }
-  return true;
-}
-
-function orbitBoundsValid(planet, pad = 0) {
-  for (let k = 0; k < 360; k += 1) {
-    const theta = (k / 360) * Math.PI * 2;
-    const s = orbitState(planet, planet.entry, theta);
-    const box = rectBox(s.label);
-    if (
-      box.x0 < TEXT_RIGHT + pad ||
-      box.x1 > W - MARGIN_X - pad ||
-      box.y0 < MARGIN_Y + pad ||
-      box.y1 > H - MARGIN_Y - pad
-    ) {
-      return false;
-    }
-  }
-  return true;
-}
-
-// The plan asks for resizing the orbits when the labels need more room. Shrink
-// only the axis that is out of bounds, keeping the planet radii untouched.
-function fitOrbits(planets) {
-  for (const planet of planets) {
-    let guard = 0;
-    while (guard < 120 && !orbitBoundsValid(planet, 1)) {
-      let horizontal = false;
-      let vertical = false;
-      for (let k = 0; k < 120; k += 1) {
-        const theta = (k / 120) * Math.PI * 2;
-        const s = orbitState(planet, planet.entry, theta);
-        const box = rectBox(s.label);
-        if (box.x0 < TEXT_RIGHT + 1 || box.x1 > W - MARGIN_X - 1) horizontal = true;
-        if (box.y0 < MARGIN_Y + 1 || box.y1 > H - MARGIN_Y - 1) vertical = true;
-      }
-      if (horizontal) planet.orbit.rx *= 0.98;
-      if (vertical) planet.orbit.ry *= 0.98;
-      if (!horizontal && !vertical) break;
-      guard += 1;
-    }
-    if (!orbitBoundsValid(planet, 0)) {
-      throw new Error(`${planet.repo} labels cannot fit inside the card even after resizing its orbit`);
-    }
-  }
-}
-
-function choosePhases(planets) {
-  const offsets = [0];
-  for (let d = 5; d <= 60; d += 5) offsets.push(d, -d);
-  const starts = [210, 240, 270, 180, 300, 150, 330, 120, 90, 30, 60, 0];
-
-  for (const start of starts) {
-    for (const d1 of offsets) {
-      for (const d2 of offsets) {
-        const degrees = [start, start + 120 + d1, start + 240 + d2];
-        const phases = degrees.map((deg) => ((deg % 360) + 360) % 360);
-        const radians = phases.map((deg) => (deg * Math.PI) / 180);
-        if (layoutIsValid(planets, radians)) return { degrees: phases, radians };
-      }
-    }
-  }
-  throw new Error("could not find a collision-free starting position for the planets");
 }
 
 async function api(path) {
@@ -351,36 +176,28 @@ async function api(path) {
 }
 
 function countFromLink(linkHeader, fallback) {
-  if (!linkHeader) return fallback;
-  const match = linkHeader.match(/<[^>]+[?&]page=(\d+)[^>]*>;\s*rel="last"/);
-  if (!match) return fallback;
-  const last = Number.parseInt(match[1], 10);
-  return Number.isFinite(last) ? last : fallback;
+  const match = linkHeader?.match(/<[^>]+[?&]page=(\d+)[^>]*>;\s*rel="last"/);
+  return match ? Number.parseInt(match[1], 10) : fallback;
 }
 
 async function fetchEntry(planet) {
   const slug = `${encodeURIComponent(LOGIN)}/${encodeURIComponent(planet.repo)}`;
-  const [languages, commits] = await Promise.all([
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [languages, latest, recent] = await Promise.all([
     api(`/repos/${slug}/languages`),
     api(`/repos/${slug}/commits?per_page=1`),
+    api(`/repos/${slug}/commits?per_page=1&since=${since}`),
   ]);
 
-  const top = Object.entries(languages.payload || {})
-    .filter(([, bytes]) => Number(bytes) > 0)
-    .sort((a, b) => b[1] - a[1])[0];
-  const language = top?.[0] || "Other";
-
-  const list = Array.isArray(commits.payload) ? commits.payload : [];
-  if (list.length === 0) throw new Error(`${planet.repo} has no commits`);
-  const first = list[0];
-  const committerDate = first.commit?.committer?.date || first.commit?.author?.date;
-  const when = Date.parse(committerDate);
+  const top = Object.entries(languages.payload || {}).sort((a, b) => b[1] - a[1])[0];
+  const first = latest.payload?.[0];
+  const when = Date.parse(first?.commit?.committer?.date || first?.commit?.author?.date);
   if (!Number.isFinite(when)) throw new Error(`${planet.repo} has no usable commit date`);
 
-  const total = countFromLink(commits.headers.get("link"), list.length);
   return {
-    language,
-    commits: Math.max(0, total),
+    language: top?.[0] || "Other",
+    commits: countFromLink(recent.headers.get("link"), recent.payload.length),
+    total: countFromLink(latest.headers.get("link"), latest.payload.length),
     hoursSinceCommit: Math.max(0, (Date.now() - when) / 3600000),
   };
 }
@@ -417,43 +234,31 @@ function percent(k, total) {
 function moverKeyframes(planet, phase) {
   const lines = [];
   for (let k = 0; k <= ORBIT_STEPS; k += 1) {
-    const theta = phase + (k / ORBIT_STEPS) * Math.PI * 2;
-    const s = orbitState(planet, planet.entry, theta);
-    lines.push(
-      `${percent(k, ORBIT_STEPS)} { transform: translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px) scale(${s.scale.toFixed(4)}); }`,
-    );
+    const s = orbitState(planet, phase + (k / ORBIT_STEPS) * Math.PI * 2);
+    lines.push(`${percent(k, ORBIT_STEPS)} { transform: translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px) scale(${s.scale.toFixed(4)}); }`);
   }
   return lines.join("\n      ");
 }
 
-function labelKeyframes(planet, phase) {
-  const lines = [];
-  for (let k = 0; k <= ORBIT_STEPS; k += 1) {
-    const theta = phase + (k / ORBIT_STEPS) * Math.PI * 2;
-    const s = orbitState(planet, planet.entry, theta);
-    lines.push(
-      `${percent(k, ORBIT_STEPS)} { transform: translate(${s.label.x.toFixed(2)}px, ${s.label.y.toFixed(2)}px); }`,
-    );
-  }
-  return lines.join("\n      ");
+// The lower half of an orbit is in front of the star, the upper half behind it.
+function depthKeyframes(phase, front) {
+  const turn = Math.PI * 2;
+  const isFront = (f) => Math.sin(phase + f * turn) >= 0;
+  const switches = [0, Math.PI]
+    .map((a) => ((((a - phase) % turn) + turn) % turn) / turn)
+    .sort((a, b) => a - b);
+  const at = (f, sample) => `${(f * 100).toFixed(3)}% { opacity: ${isFront(sample) === front ? 1 : 0}; }`;
+  return [at(0, 0.00001), ...switches.map((f) => at(f, f + 0.00001)), at(1, 0.99999)].join(" ");
 }
 
 function lightingKeyframes(planet, phase) {
   const raw = [];
   for (let k = 0; k <= ORBIT_STEPS; k += 1) {
-    const theta = phase + (k / ORBIT_STEPS) * Math.PI * 2;
-    const s = orbitState(planet, planet.entry, theta);
-    const dx = s.x - CX;
-    const dy = s.y - CY;
-    const toSun = (Math.atan2(-dy, -dx) * 180) / Math.PI;
-    raw.push(toSun - 180);
+    const s = orbitState(planet, phase + (k / ORBIT_STEPS) * Math.PI * 2);
+    raw.push((Math.atan2(CY - s.y, CX - s.x) * 180) / Math.PI - 180);
   }
-  const angles = unwrapAngles(raw);
-  return angles
-    .map(
-      (angle, k) =>
-        `${percent(k, ORBIT_STEPS)} { transform: rotate(${angle.toFixed(2)}deg); }`,
-    )
+  return unwrapAngles(raw)
+    .map((angle, k) => `${percent(k, ORBIT_STEPS)} { transform: rotate(${angle.toFixed(2)}deg); }`)
     .join("\n      ");
 }
 
@@ -525,7 +330,7 @@ function planetMarkup(planet, index, phase, textureSize = 256) {
       </g>`
     : "";
 
-  const start = orbitState(planet, planet.entry, phase);
+  const start = orbitState(planet, phase);
   const startLight =
     (Math.atan2(-(start.y - CY), -(start.x - CX)) * 180) / Math.PI - 180;
 
@@ -549,14 +354,22 @@ function planetMarkup(planet, index, phase, textureSize = 256) {
   </g>`;
 }
 
-function labelMarkup(planet, index, phase) {
-  const start = orbitState(planet, planet.entry, phase);
-  const { name, detail } = planet.metrics;
-  return `<g class="label-group label-${index}" transform="translate(${start.label.x.toFixed(2)} ${start.label.y.toFixed(2)})">
-    <text class="label-name-shadow" x="1" y="0" text-anchor="middle">${esc(name)}</text>
-    <text class="label-name" x="0" y="-1" text-anchor="middle">${esc(name)}</text>
-    <text class="label-detail-shadow" x="1" y="15" text-anchor="middle">${esc(detail)}</text>
-    <text class="label-detail" x="0" y="14" text-anchor="middle">${esc(detail)}</text>
+function cardMarkup(planet, index) {
+  const x = 452 + index * 246;
+  const size = 30 / 128;
+  const fresh = planet.activity.fresh
+    ? `<circle class="fresh" cx="214" cy="14" r="3.5" fill="${C.goldBright}"/>`
+    : "";
+  return `<g transform="translate(${x} 340)">
+    <rect width="234" height="60" rx="12" fill="#0A1124" fill-opacity="0.72" stroke="${planet.rim}" stroke-opacity="0.45"/>
+    <g transform="translate(27 30)">
+      <g clip-path="url(#card-planet)"><use href="#tex-${planet.texture}" transform="translate(-30 -15) scale(${size})"/></g>
+      <circle r="15" fill="url(#shade-${index})"/>
+      <circle r="15.5" fill="none" stroke="${planet.rim}" stroke-width="1.4"/>
+    </g>
+    <text class="card-name" x="52" y="26">${esc(planet.repo)}</text>
+    <text class="card-detail" x="52" y="45">${esc(planet.metrics.detail)}</text>
+    ${fresh}
   </g>`;
 }
 
@@ -579,7 +392,17 @@ function shootingStarMarkup(planet, freshIndex) {
   </g>`;
 }
 
-function buildSvg(planets, phases, textures, skyUri) {
+function fontFaces() {
+  return [400, 600, 700]
+    .map((weight) => {
+      const data = readFileSync(`${FONTS}Inter-${weight}.woff2`).toString("base64");
+      return `@font-face { font-family: "Inter"; font-weight: ${weight}; src: url(data:font/woff2;base64,${data}) format("woff2"); }`;
+    })
+    .join("\n    ");
+}
+
+function buildSvg(planets, textures, skyUri) {
+  const radians = planets.map((planet) => (planet.phase * Math.PI) / 180);
   const title = `Subhamita Adhikari - cinematic developer galaxy`;
   const description =
     `An animated galaxy where each planet is a GitHub repository: ` +
@@ -634,21 +457,20 @@ function buildSvg(planets, phases, textures, skyUri) {
   const orbitLines = planets
     .map(
       (planet, i) =>
-        `<ellipse cx="${CX}" cy="${CY}" rx="${planet.orbit.rx}" ry="${planet.orbit.ry}" transform="rotate(${planet.orbit.tilt} ${CX} ${CY})" fill="none" stroke="${C.muted}" stroke-opacity="${(0.26 - i * 0.04).toFixed(2)}" stroke-width="1" stroke-dasharray="2 7"/>`,
+        `<ellipse cx="${CX}" cy="${CY}" rx="${planet.orbit.rx}" ry="${planet.orbit.ry}" transform="rotate(${planet.orbit.tilt} ${CX} ${CY})" fill="none" stroke="${planet.rim}" stroke-opacity="${(0.34 - i * 0.05).toFixed(2)}" stroke-width="1"/>`,
     )
     .join("\n    ");
 
   const keyframes = planets
     .map(
       (planet, i) => `@keyframes mover-${i} {
-      ${moverKeyframes(planet, phases.radians[i])}
-    }
-    @keyframes label-${i} {
-      ${labelKeyframes(planet, phases.radians[i])}
+      ${moverKeyframes(planet, radians[i])}
     }
     @keyframes lighting-${i} {
-      ${lightingKeyframes(planet, phases.radians[i])}
+      ${lightingKeyframes(planet, radians[i])}
     }
+    @keyframes front-${i} { ${depthKeyframes(radians[i], true)} }
+    @keyframes back-${i} { ${depthKeyframes(radians[i], false)} }
     @keyframes surface-${i} {
       from { transform: translateX(0px); }
       to { transform: translateX(-${(planet.radius * 4).toFixed(2)}px); }
@@ -658,21 +480,27 @@ function buildSvg(planets, phases, textures, skyUri) {
 
   const moverRules = planets
     .map(
-      (planet, i) => `.planet-mover-${i} { animation: mover-${i} ${ORBIT_DURATION}s linear infinite; }
-    .label-${i} { animation: label-${i} ${ORBIT_DURATION}s linear infinite; }
-    .lighting-${i} { animation: lighting-${i} ${ORBIT_DURATION}s linear infinite; }
+      (planet, i) => `.planet-mover-${i} { animation: mover-${i} ${planet.period}s linear infinite; }
+    .lighting-${i} { animation: lighting-${i} ${planet.period}s linear infinite; }
+    .front-${i} { animation: front-${i} ${planet.period}s step-end infinite; }
+    .back-${i} { animation: back-${i} ${planet.period}s step-end infinite; }
     .surface-${i} { animation: surface-${i} ${planet.rotation}s linear infinite; }
     .particles-${i} { animation: particleSpin ${16 + i * 4}s linear infinite; }`,
     )
     .join("\n    ");
 
-  const planetVisuals = planets
-    .map((planet, i) => planetMarkup(planet, i, phases.radians[i], textures[planet.texture].w))
-    .join("\n  ");
+  const layer = (front) => {
+    const order = planets.map((_, i) => i);
+    if (!front) order.reverse();
+    return order
+      .map((i) => {
+        const visible = Math.sin(radians[i]) >= 0 === front ? 1 : 0;
+        return `<g class="${front ? "front" : "back"}-${i}" opacity="${visible}">${planetMarkup(planets[i], i, radians[i], textures[planets[i].texture].w)}</g>`;
+      })
+      .join("\n  ");
+  };
 
-  const labels = planets
-    .map((planet, i) => labelMarkup(planet, i, phases.radians[i]))
-    .join("\n  ");
+  const cards = planets.map(cardMarkup).join("\n  ");
 
   const shootPlanet = freshIndex >= 0 ? planets[freshIndex] : null;
   const shootRim = shootPlanet ? shootPlanet.rim : C.gold;
@@ -681,6 +509,7 @@ function buildSvg(planets, phases, textures, skyUri) {
   <title id="universe-title">${esc(title)}</title>
   <desc id="universe-desc">${esc(description)}</desc>
   <defs>
+    <clipPath id="card-planet"><circle r="15"/></clipPath>
     <clipPath id="card-clip"><rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="${RX}"/></clipPath>
     <radialGradient id="star-glow" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="${C.gold}" stop-opacity="0.42"/>
@@ -712,20 +541,21 @@ function buildSvg(planets, phases, textures, skyUri) {
     ${defsGradients}
     ${textureDefs}
     <style>
+    ${fontFaces()}
     svg { font-family: ${FONT_SANS}; }
-    .tag { font-size: 12px; font-weight: 600; fill: ${C.cyan}; letter-spacing: 3px; }
-    .h1 { font-size: 58px; font-weight: 700; fill: ${C.ink}; letter-spacing: 1px; }
-    .tagline { font-size: 21px; font-weight: 400; fill: ${C.muted}; letter-spacing: 0.3px; }
-    .intro { font-size: 15px; font-weight: 400; fill: ${C.dim}; letter-spacing: 0.4px; }
-    .legend { font-size: 12px; font-weight: 400; fill: ${C.dim}; }
-    .label-name { font-size: 16px; font-weight: 600; fill: #FFFFFF; }
-    .label-name-shadow { font-size: 16px; font-weight: 600; fill: #000000; opacity: 0.25; }
-    .label-detail { font-size: 12px; font-weight: 400; fill: ${C.ink}; opacity: 0.88; }
-    .label-detail-shadow { font-size: 12px; font-weight: 400; fill: #000000; opacity: 0.25; }
+    .tag { font-size: 13px; font-weight: 600; fill: ${C.cyan}; letter-spacing: 3px; }
+    .h1 { font-size: 50px; font-weight: 700; fill: ${C.ink}; }
+    .tagline { font-size: 20px; font-weight: 400; fill: #D3DBEC; }
+    .intro { font-size: 16px; font-weight: 600; fill: #B4C2DC; }
+    .legend { font-size: 13px; font-weight: 400; fill: #9FADCA; }
+    .card-name { font-size: 15px; font-weight: 600; fill: #FFFFFF; }
+    .card-detail { font-size: 12px; font-weight: 400; fill: #C3CEE3; }
+    .fresh { animation: freshGlow 4s ease-in-out infinite; }
+    @keyframes freshGlow { 50% { opacity: 0.35; } }
     .star { animation: starTwinkle var(--star-duration, 8s) ease-in-out infinite; animation-delay: var(--star-delay, 0s); }
     .sky-drift { animation: skyDrift 64s ease-in-out infinite alternate; }
     .star-breathe { animation: starBreathe 8s ease-in-out infinite; transform-origin: 0 0; transform-box: view-box; }
-    .planet-mover, .label-group, .lighting, .particles { transform-origin: 0 0; transform-box: view-box; }
+    .planet-mover, .lighting, .particles { transform-origin: 0 0; transform-box: view-box; }
     ${moverRules}
     @keyframes starTwinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.95; } }
     @keyframes skyDrift { from { transform: translate(0px, 0px); } to { transform: translate(-10px, -3px); } }
@@ -743,7 +573,7 @@ function buildSvg(planets, phases, textures, skyUri) {
     ${keyframes}
     @media (prefers-reduced-motion: reduce) {
       svg *, svg { animation: none !important; }
-      .shooting-star { opacity: 0 !important; }
+      .shooting-star { display: none; }
     }
     </style>
   </defs>
@@ -758,29 +588,30 @@ function buildSvg(planets, phases, textures, skyUri) {
     <g class="orbits">
     ${orbitLines}
     </g>
+    <g class="planets-back">
+  ${layer(false)}
+    </g>
     <g transform="translate(${CX} ${CY})">
       <g class="star-breathe" transform="scale(1)">
         <circle r="76" fill="url(#star-glow)"/>
-        <circle r="34" fill="none" stroke="${C.gold}" stroke-opacity="0.24" stroke-width="1.4" stroke-dasharray="2 5"/>
         <circle r="27" fill="url(#star-halo)"/>
-        <circle r="16" fill="url(#star-core)"/>
-        <path d="M -40,0 L 40,0 M 0,-40 L 0,40" stroke="${C.goldBright}" stroke-opacity="0.28" stroke-width="1"/>
+        <circle r="17" fill="url(#star-core)"/>
       </g>
     </g>
-    <g class="planets">
-  ${planetVisuals}
+    <g class="planets-front">
+  ${layer(true)}
     </g>
     ${shootingStarMarkup(shootPlanet, freshIndex)}
-    <g class="labels">
-  ${labels}
+    <g class="cards">
+  ${cards}
     </g>
     <g class="copy">
-      <text class="tag" x="64" y="96">PORTFOLIO / 2026</text>
+      <text class="tag" x="64" y="96">PORTFOLIO / 2027</text>
       <text class="h1" x="64" y="170">SUBHAMITA</text>
       <text class="h1" x="64" y="230">ADHIKARI</text>
       <text class="tagline" x="64" y="266">Beyond the Code. Into the Cosmos.</text>
       <text class="intro" x="64" y="322">AI/ML · Full-stack · Interface design</text>
-      <text class="legend" x="64" y="364">Each planet is a repository. Light marks activity.</text>
+      <text class="legend" x="64" y="364">Brighter planets have more recent commits.</text>
     </g>
   </g>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="${RX}" fill="none" stroke="${C.border}"/>
@@ -792,19 +623,17 @@ try {
   const data = await loadData();
   for (const planet of PLANETS) {
     planet.entry = data[planet.repo];
-    planet.metrics = labelMetrics(planet, planet.entry);
+    planet.metrics = { detail: detailFor(planet, planet.entry) };
     planet.activity = activity(planet.entry);
   }
 
-  fitOrbits(PLANETS);
-  const phases = choosePhases(PLANETS);
   const textures = {
     ocean: { uri: dataUri("ocean"), w: 256, h: 128 },
     gas: { uri: dataUri("gas"), w: 256, h: 128 },
     rocky: { uri: dataUri("rocky"), w: 256, h: 128 },
   };
   const skyUri = dataUri("sky");
-  const svg = buildSvg(PLANETS, phases, textures, skyUri);
+  const svg = buildSvg(PLANETS, textures, skyUri);
 
   const bytes = Buffer.byteLength(svg, "utf8");
   if (bytes > SIZE_LIMIT) {
@@ -814,7 +643,7 @@ try {
   writeFileSync(OUTPUT, svg, "utf8");
   const sizeKb = (statSync(OUTPUT).size / 1024).toFixed(1);
   console.log(
-    `universe: wrote assets/hero-galaxy.svg (${sizeKb} KB, ${SAMPLE ? "sample" : "live"} data, phases ${phases.degrees.map((d) => `${d.toFixed(0)}deg`).join(" / ")})`,
+    `universe: wrote assets/hero-galaxy.svg (${sizeKb} KB, ${SAMPLE ? "sample" : "live"} data)`,
   );
   for (const planet of PLANETS) {
     console.log(

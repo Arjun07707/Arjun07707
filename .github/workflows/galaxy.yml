@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "assets-src/fonts/Inter-*"
       - "assets-src/universe/**"
       - "scripts/bake-universe.mjs"
       - "scripts/build-universe.mjs"
