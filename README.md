@@ -111,9 +111,9 @@ Selected work across product engineering, applied AI, and insurance workflows.
 
 <h3>The Repo Aquarium</h3>
 
-<img src="./assets/aquarium.svg" alt="Animated aquarium: each fish is one of Arjun07707's repositories, sized by stars" width="100%">
+<img src="./assets/aquarium.svg" alt="Animated underwater scene where each fish is one of Arjun07707's repositories" width="100%">
 
-<sub>Every fish is one of my repositories; the big ones have the most stars.</sub>
+<sub>Every fish is one of my projects. The more active it is, the brighter it swims.</sub>
 
 </div>
 <!-- AQUARIUM:END -->

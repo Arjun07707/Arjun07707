@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "30 18 * * *" # 00:00 IST, 30 min after the 3D city job
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-aquarium.mjs"
+      - ".github/workflows/aquarium.yml"
 
 permissions:
   contents: write
